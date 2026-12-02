@@ -341,18 +341,22 @@ holds:
 ## Govern app deployment
 
 Deployment governance covers more than just where an app lands. A fully
-governed deployment controls three things:
+governed deployment controls the following:
 
 - **Where** the app is created: which databases and schemas are permitted
   deployment targets. Feature policies enforce this.
 - **Who** can create apps: which roles hold `CREATE APPLICATION SERVICE`
   on the target schema. Privilege grants enforce this.
+- **Which compute** new apps run on: managed compute or serverless compute. An
+  account parameter enforces this.
 - **What the app executes as:** the execution role’s scope of access, which
   determines what data is reachable through the app. This is addressed in
   [Govern execution scope](#label-snowflake-app-runtime-security-execution-scope).
 
-The controls below address the first two. Used together, they ensure that only
-pre-approved roles can deploy, and only to databases the administrator owns and manages.
+The controls below address where apps are created, who can create them, and which
+compute they run on. Used together, they ensure that only pre-approved roles can deploy,
+only to databases the administrator owns and manages, and only on the compute the
+administrator allows.
 
 ### Account-wide and per-database restrictions
 
@@ -413,6 +417,24 @@ After the policy is set, attempts to create an app or Artifact
 Repository in a personal database fail. Users must deploy to the shared destination
 database configured by
 [account administrator setup](/developer-guide/snowflake-app-runtime/account-admin-setup).
+
+### Requiring serverless compute for new apps
+
+To allow only apps on [serverless compute](/developer-guide/snowflake-app-runtime/serverless)
+in the account, an account administrator sets the
+[DISABLE\_CREATE\_APPLICATION\_SERVICE\_ON\_COMPUTE\_POOL](/sql-reference/parameters#label-disable-create-application-service-on-compute-pool)
+parameter:
+
+Copy code
+
+```
+ALTER ACCOUNT SET DISABLE_CREATE_APPLICATION_SERVICE_ON_COMPUTE_POOL = TRUE;
+```
+
+After the parameter is set, statements that create an Application Service on managed
+compute fail, including statements that omit `COMPUTE_RESOURCE`. Statements that set
+`COMPUTE_RESOURCE = SERVERLESS` succeed. The parameter doesn’t change or stop existing
+Application Services.
 
 ## Govern app distribution
 

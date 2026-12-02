@@ -19,7 +19,6 @@ Snowflake REST APIs provides the following APIs:
 - [Cortex Generic Anthropic API](/developer-guide/snowflake-rest-api/reference/cortex-generic-anthropic.html)
 - [Cortex Generic OpenAI API](/developer-guide/snowflake-rest-api/reference/cortex-generic-openai.html)
 - [Cortex Inference API](/developer-guide/snowflake-rest-api/reference/cortex-inference.html)
-- [Cortex Lite Agent API](/developer-guide/snowflake-rest-api/reference/cortex-lite-agent.html)
 - [Cortex Search Service API](/developer-guide/snowflake-rest-api/reference/cortex-search-service.html)
 - [Database API](/developer-guide/snowflake-rest-api/reference/database.html)
 - [Database Role API](/developer-guide/snowflake-rest-api/reference/database-role.html)

@@ -66,12 +66,13 @@ To configure the ODBC driver in a Windows environment, create a DSN for the driv
 
         For more information on these parameters, see [Required connection parameters](/developer-guide/odbc/odbc-parameters#label-odbc-connection-parameters-required).
       - All other parameters in the dialog are optional. In particular, the
-        proxy-related parameters should be specified only if you are using a proxy, and the
         Authenticator should be changed from the default (“snowflake”) only if needed.
         For more details about ODBC Data Source parameters, see
         [ODBC configuration and connection parameters](/developer-guide/odbc/odbc-parameters)
         and, in particular, [Optional connection parameters](/developer-guide/odbc/odbc-parameters#label-odbc-optional-connection-parameters).
       - The **Password** field accepts a value, but does not store the value. This is a security precaution to ensure passwords are never stored directly in the driver.
+      - Version 4.x does not save the **Proxy**, **Private key password**, or **Client Secret** fields. To set a proxy,
+        see [Configure a proxy](#label-odbc-windows-configure-proxy).
       - Version 4.x no longer shows a `Tracing(0-6)` field. Configure driver logging in `sf.odbc.ini`. See
         [Configuration differences](/developer-guide/odbc/odbc-migration#label-odbc-migration-config).
 
@@ -86,6 +87,28 @@ To configure the ODBC driver in a Windows environment, create a DSN for the driv
    4. Click **OK** to create the DSN.
 
 You can now reference this DSN in ODBC-based client applications for connecting to Snowflake.
+
+### Configure a proxy
+
+In ODBC 4.x, the DSN setup dialog does not save parameters that can contain credentials: `PROXY` (**Proxy**),
+`PRIV_KEY_FILE_PWD` (**Private key password**), and `OAUTH_CLIENT_SECRET` (**Client Secret**). Because a proxy URL can
+contain a user name and password, the dialog never saves `PROXY`, even when the value has no credentials. It does not
+show a warning. The **NoProxy** field is saved.
+
+To confirm what was saved, check the DSN’s registry key after you click **OK**. If `PROXY` is missing, set it with one of
+the following methods.
+
+To set a proxy:
+
+- Add `PROXY` to the connection string, for example `DSN=<DSN_NAME>;PROXY=proxyserver.example.com:80`.
+- Add `PROXY` as a **String Value** under the DSN’s registry key. See
+  [Setting parameters in Windows](/developer-guide/odbc/odbc-parameters#label-odbc-setting-parameters-windows).
+- Set `USE_PROXY_ENV=true` on the connection, and set the `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY` environment
+  variables. See [Connecting through a proxy server](/developer-guide/odbc/odbc-parameters#label-odbc-connecting-through-a-proxy-server).
+
+A `PROXY` value in the connection string overrides the value stored in the DSN. If you add `PROXY` to the registry
+manually, the dialog keeps the value when you save the DSN, but does not update it. To change the value, edit it in the
+registry.
 
 ### Configure logging
 

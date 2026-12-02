@@ -16,7 +16,7 @@ For specific syntax, usage notes, and examples, see:
 > - [CREATE CATALOG INTEGRATION](/sql-reference/sql/create-catalog-integration)
 > - [CREATE COMPUTE POOL](/sql-reference/sql/create-compute-pool)
 > - [CREATE CONNECTION](/sql-reference/sql/create-connection)
-> - [CREATE DATABASE](/sql-reference/sql/create-database) , [CREATE DATABASE (catalog-linked)](/sql-reference/sql/create-database-catalog-linked) , [CREATE DATABASE … CLONE](/sql-reference/sql/create-clone)
+> - [CREATE DATABASE](/sql-reference/sql/create-database) , [CREATE DATABASE (catalog-linked)](/sql-reference/sql/create-database-catalog-linked) , [CREATE DATABASE (zero-copy connector-linked)](/sql-reference/sql/create-database-zerocopy-linked) , [CREATE DATABASE … CLONE](/sql-reference/sql/create-clone)
 > - [CREATE DATABASE ROLE](/sql-reference/sql/create-database-role)
 > - [CREATE EXTERNAL ACCESS INTEGRATION](/sql-reference/sql/create-external-access-integration)
 > - [CREATE EXTERNAL VOLUME](/sql-reference/sql/create-external-volume)

@@ -1,6 +1,6 @@
 # Client versions & support policy
 
-The Snowflake Connector for Python and Snowflake ODBC Driver 4.x are generally available drivers built on the Universal Core. See [Universal Core](/developer-guide/universal-core/universal-core).
+The Snowflake Connector for Python, Snowflake ODBC Driver 4.x, and Snowflake JDBC Driver 5.x are generally available drivers built on the Universal Core. See [Universal Core](/developer-guide/universal-core/universal-core).
 
 Snowflake provides a CLI (command-line interface) as well as other client software (drivers, connectors, etc.) for connecting to Snowflake and using certain
 Snowflake features (for example, Apache Kafka for loading data, Apache Hive metadata for external tables). The clients must be installed on each local workstation or system from which
@@ -57,7 +57,7 @@ quarterly, semiannually).
 |  | [Ingest Java SDK](/user-guide/snowpipe-streaming/snowpipe-streaming-classic-overview) | 4.4.2 (or later) | 2.2.0 | [Release Notes](/release-notes/clients-drivers/ingest-java-sdk) | [Drivers and Libraries](https://developers.snowflake.com/drivers-and-libraries/) page |
 |  | Ingest Python SDK | 1.0.10 (or later) | 1.0.5 | [Release Notes](https://github.com/snowflakedb/snowflake-ingest-python/releases) (in GitHub) | [Drivers and Libraries](https://developers.snowflake.com/drivers-and-libraries/) page |
 |  | [Snowpipe Streaming SDK (for high-performance architecture)](/user-guide/snowpipe-streaming/snowpipe-streaming-high-performance-overview) | 1.2.0 (or later) | 1.0.0 | [Release Notes](/release-notes/clients-drivers/snowpipe-streaming-sdk) | [Java SDK](https://central.sonatype.com/artifact/com.snowflake/snowpipe-streaming) | [Python SDK](https://pypi.org/project/snowpipe-streaming/) |
-|  | [JDBC Driver](/developer-guide/jdbc/jdbc) | 4.4.0 (or later) | 3.20.0 (as of October 27, 2026) | [Release Notes](/release-notes/clients-drivers/jdbc) | [Drivers and Libraries](https://developers.snowflake.com/drivers-and-libraries/) page |
+|  | [JDBC Driver](/developer-guide/jdbc/jdbc) | 5.0.0 (or later) | 3.20.0 (as of October 27, 2026) | [Release Notes](/release-notes/clients-drivers/jdbc) | [Drivers and Libraries](https://developers.snowflake.com/drivers-and-libraries/) page |
 |  | [Node.js Driver](/developer-guide/node-js/nodejs-driver) | 3.4.1 (or later) | 1.15.0 (as of October 27, 2026) | [Release Notes](/release-notes/clients-drivers/nodejs) | [Drivers and Libraries](https://developers.snowflake.com/drivers-and-libraries/) page [3] |
 |  | [ODBC Driver](/developer-guide/odbc/odbc) | 4.2.0 (or later) | 3.5.0 (as of October 2, 2026) | [Release Notes](/release-notes/clients-drivers/odbc) | [ODBC Download](https://developers.snowflake.com/odbc/) page |
 |  | [PHP PDO Driver](/developer-guide/php-pdo/php-pdo-driver) | 4.3.1 (or later) | 3.0.3 (as of October 2, 2026) | [Release Notes](/release-notes/clients-drivers/php-pdo) | [Drivers and Libraries](https://developers.snowflake.com/drivers-and-libraries/) page |

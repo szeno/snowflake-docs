@@ -83,17 +83,24 @@ For installation, versioning, preview features, and support boundaries, see [Sno
 ### Choosing between DCM Projects and Terraform
 
 DCM Projects and Terraform solve the same problem at different layers, and many organizations use both: Terraform for the
-account-level layer that platform teams own, and DCM Projects for the objects inside databases that data engineers own. Both
-manage roles and grants, so at that layer the choice depends on which team owns them.
+account-level layer, such as accounts, users, and integrations, and DCM Projects for the objects inside databases that data
+engineers own. Platform teams also use DCM Projects for infrastructure templates that they deploy and maintain for multiple teams,
+such as a standard set of databases, warehouses, and roles for each business unit. Both tools manage roles and grants, so at that
+layer the choice depends on which team owns them.
+
+If you already have a Terraform setup that works, you don’t need to replace it. You can adopt DCM Projects alongside it for
+schema-level objects. Manage each object with only one tool, so that the two don’t compete to reconcile the same state.
 
 The following table compares the two tools:
 
 | Consideration | DCM Projects | Snowflake Terraform provider |
 | --- | --- | --- |
+| Built for | Data engineers, analytics engineers, and platform teams | DevOps engineers and platform teams |
 | Typical scope | Objects inside a database, such as schemas, tables, views, dynamic tables, and tasks, plus databases, warehouses, and roles | Account-level objects, such as users, integrations, and policies |
 | Resources outside Snowflake | Not supported; Snowflake objects only | Supported through other Terraform providers in the same configuration |
 | Authoring language | SQL `DEFINE` statements, with Jinja2 templating built in | Terraform configuration language (HCL), with modules for reuse |
-| Where it runs | Inside Snowflake, executed by your account | Outside Snowflake, wherever you run Terraform |
+| Where it runs | Server-side in Snowflake, executed by your account | Client-side, wherever you run Terraform |
+| User interface | Snowflake-native UI in Snowsight Workspaces, plus Snowflake CLI and SQL | Terraform CLI or your CI/CD tooling; web interface through HCP Terraform, the HashiCorp-managed service |
 | Multiple environments | Deployment targets and configuration profiles in `manifest.yml` | Terraform modules and per-environment pipelines |
 
 Expand
@@ -103,11 +110,6 @@ Show lessSee more
 Whichever tool you choose, confirm that it covers the object types you need. See
 [Supported entities in DCM Projects](/user-guide/dcm-projects/dcm-projects-supported-entities) for DCM Projects and the
 [provider documentation](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs) for Terraform.
-
-Note
-
-If you already have a Terraform setup that works, you don’t need to replace it. You can adopt DCM Projects alongside it for
-schema-level objects. Manage each object with only one tool, so that the two don’t compete to reconcile the same state.
 
 ### dbt Projects on Snowflake
 

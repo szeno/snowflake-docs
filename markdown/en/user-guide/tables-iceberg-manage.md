@@ -64,6 +64,9 @@ Note
 - For Snowflake-managed Iceberg tables, if a DML operation fails unexpectedly and rolls back, some Parquet files might get written to your
   external cloud storage but won’t be tracked or referenced by your Iceberg table metadata. These Parquet files are orphan files.
 
+  For tables that use an external volume on Amazon S3, you can enable orphan file deletion to detect, tag, and optionally delete orphan files.
+  For more information, see [Orphan file deletion for Snowflake-managed Iceberg tables](/user-guide/tables-iceberg-orphan-file-deletion).
+
   If you see a mismatch between storage usage for your
   external cloud storage and Snowflake, you might have orphan files in your external cloud storage. To see your storage usage for Snowflake,
   you can use the [TABLE\_STORAGE\_METRICS view](/sql-reference/info-schema/table_storage_metrics) or [TABLE\_STORAGE\_METRICS view](/sql-reference/account-usage/table_storage_metrics).
@@ -517,7 +520,10 @@ Table optimization automatically performs maintenance to improve the performance
 
 Note
 
-- Snowflake doesn’t support orphan file deletion for Snowflake-managed Iceberg tables. If you see a mismatch between storage usage for your
+- For Snowflake-managed Iceberg tables that use an external volume on Amazon S3 that you own, you can enable orphan file deletion. For more information, see
+  [Orphan file deletion for Snowflake-managed Iceberg tables](/user-guide/tables-iceberg-orphan-file-deletion).
+
+  For other tables, if you see a mismatch between storage usage for your
   external cloud storage and Snowflake, you might have orphan files in your external cloud storage. To see your storage usage for Snowflake,
   you can use the [TABLE\_STORAGE\_METRICS view](/sql-reference/info-schema/table_storage_metrics) or [TABLE\_STORAGE\_METRICS view](/sql-reference/account-usage/table_storage_metrics).
   If you see a mismatch, contact [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support) for assistance with determining whether you have orphan files and removing them.
@@ -531,6 +537,7 @@ Snowflake supports the Iceberg table optimization features summarized in the fol
 | [Data compaction](#label-tables-iceberg-configure-table-optimization-snowflake-managed-data-compaction) | ✔ | ✔ | - Billable. [2] - Enabled by default. |
 | [Manifest compaction](#label-tables-iceberg-configure-table-optimization-snowflake-managed-manifest-compaction) | ✔ | ✔ | - No cost. - Enabled automatically; you can’t disable it. |
 | [Snapshot expiry](#label-tables-iceberg-configure-table-optimization-snowflake-managed-snapshot-expiry) | ✔ | ✔ | - No cost. - Enabled automatically; you can’t disable it. |
+| [Orphan file deletion](#label-tables-iceberg-configure-table-optimization-snowflake-managed-orphan-file-deletion) (Preview) |  | ✔ | - No cost. Billable when generally available. [3] - Disabled by default. Requires enablement by Snowflake Support and an opt-in. - External volumes on Amazon S3 only. |
 
 Expand
 
@@ -539,6 +546,8 @@ Show lessSee more
 [1] Unlike the other table optimization features, Automatic Clustering is billed separately as a standalone feature.
 
 [2] For Iceberg tables that use Snowflake storage (`EXTERNAL_VOLUME = SNOWFLAKE_MANAGED`), data compaction is bundled when only Snowflake writes to the table. For details, see [Storage optimization cost](/user-guide/tables-iceberg-internal-storage#label-tables-iceberg-internal-storage-optimization-cost).
+
+[3] Snowflake doesn’t bill for orphan file deletion until the feature is generally available. Your cloud storage provider charges you for the requests that Snowflake makes against your bucket during each run, such as list, get, and tag requests.
 
 ### Automatic Clustering
 
@@ -588,6 +597,19 @@ Snapshot expiry systematically deletes old snapshots and their unique data and m
 based on predefined retention policies.
 
 This feature is enabled automatically and you can’t disable it.
+
+### Orphan file deletion
+
+[Preview Feature — Open](/release-notes/preview-features)
+
+Available in all commercial Amazon Web Services (AWS) regions. Requires enablement.
+
+Orphan file deletion finds files in your table’s storage location that no table version references, such as files left behind by a
+failed DML operation. Snowflake tags these orphan files and, if you choose, deletes them after a cooling period. Removing orphan files
+reduces your cloud storage costs.
+
+Orphan file deletion supports Snowflake-managed Iceberg tables that use an external volume on Amazon S3 that you own. It’s disabled by
+default. To enable it, see [Orphan file deletion for Snowflake-managed Iceberg tables](/user-guide/tables-iceberg-orphan-file-deletion).
 
 ## Maintain tables that use an external catalog
 

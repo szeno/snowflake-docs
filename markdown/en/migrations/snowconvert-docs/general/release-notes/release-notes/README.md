@@ -6152,7 +6152,7 @@ SnowConvert AI now supports the conversion of DB2 stored procedures to Snowflake
 
 #### PuPr AI Verification
 
-- Added new [AI Verification](../../../../snowconvert-docs/snowconvert-ai-verification) step for SQL Server migrations.
+- Added new AI Verification step for SQL Server migrations.
 
 #### SQL Server
 

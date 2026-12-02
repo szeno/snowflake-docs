@@ -56,17 +56,16 @@ data durability in such a scenario, replicate your critical account objects to a
 in a different region.
 
 With asynchronous replication, secondary replicas typically lag behind the primary objects based on the replication schedule you
-configure. Secondary replica objects are at most 2x the time interval between scheduled refreshes behind the primary objects. For
-example, if you choose to replicate a primary replication or failover group every 30 minutes, the secondary objects in the group
-are at most 60 minutes behind the primary objects during an outage.
+configure. In the worst case, secondary replica objects can lag the primary objects by up to twice the configured refresh interval.
+For example, with a 30-minute schedule, secondary objects can be up to 60 minutes behind the primary objects during an outage.
 
 Depending on your business needs you could choose to:
 
-> - Recover [reads first](#label-reads-before-writes) to let client applications read data that is 30 minutes stale.
-> - Recover [writes first](#label-writes-before-reads) to reconcile the last 30 minutes of data on the new primary before
+> - Recover [reads first](#label-reads-before-writes) to let client applications read data that is up to 60 minutes stale.
+> - Recover [writes first](#label-writes-before-reads) to reconcile up to the last 60 minutes of data on the new primary before
 >   opening up reads from client applications.
-> - Recover both reads and writes simultaneously, that is, open up reads from client applications on data that is 30 minutes stale as
->   you reconcile the last 30 minutes of data on the new primary.
+> - Recover both reads and writes simultaneously, that is, open up reads from client applications on data that is up to 60 minutes stale as
+>   you reconcile up to the last 60 minutes of data on the new primary.
 
 ### Normal status: Region is operational
 

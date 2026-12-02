@@ -8,7 +8,7 @@ Possible values for the `agent_type` column:
 
 - `CORTEX_AGENT`: A persistent, named [Cortex Agent](/user-guide/snowflake-cortex/cortex-agents).
 - `CORTEX_LITE_AGENT`: A stateless, on-demand lite agent invoked through the
-  [REST API](/developer-guide/snowflake-rest-api/cortex-lite-agent/cortex-lite-agent-introduction) or via a Snowflake CoCo client.
+  [REST API](/user-guide/snowflake-cortex/cortex-agents-run#label-snowflake-lite-agents-run-rest-api) or via a Snowflake CoCo client.
 - `EXTERNAL_AGENT`: A third-party agent using a
   [SERVICE\_AGENT](/user-guide/admin-user-management#label-user-management-types) user type or a
   [custom OAuth integration](/user-guide/oauth-custom#configuring-agent-sessions) configured with

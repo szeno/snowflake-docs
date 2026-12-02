@@ -170,8 +170,6 @@ Select the artifact that matches your Scala version and the connector version yo
 dependencies or POM file. Use the version listed for the `net.snowflake:snowflake-jdbc` dependency.
 Release notes describe changes but do not list the JDBC dependency for every connector release.
 
-For more details on downloading and installing the Snowflake JDBC Driver, see [Downloading / integrating the JDBC Driver](/developer-guide/jdbc/jdbc-download).
-
 ### Step 3 (Optional): Verify the Snowflake Connector for Spark Package Signature
 
 To verify the Snowflake Connector for Spark package signature:

@@ -379,3 +379,13 @@ To determine whether the connector finished re-reading the CDC change tables:
   you can’t reconfigure or cancel the process, and it will continue until the currently-read positions reach the latest values.
 - Switching to the earliest position on a running connector will, for any tables being re-processed,
   finish their existing journals, and create new journal tables.
+
+## Troubleshooting
+
+### Every column is dropped and re-added after a schema change
+
+On runtimes earlier than [Runtime Extensions 2026.11.10.8](/user-guide/data-integration/openflow/version-history#label-runtime-extensions-2026-11-10-8), when Object Identifier Resolution is case-sensitive and the `QUOTED_IDENTIFIERS_IGNORE_CASE` parameter is `TRUE` for the connector’s session, the connector can’t match the uppercase column names that Snowflake reports. It treats every source column as missing and every stored column as removed, and runs a rename-and-re-add cycle on the destination table.
+
+**Solution**
+
+Upgrade the runtime to Runtime Extensions 2026.11.10.8 or later. For more information, see [Manage Openflow](/user-guide/data-integration/openflow/manage).

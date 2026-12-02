@@ -50,7 +50,7 @@ Available to all accounts.
 
 On [serverless compute](/developer-guide/snowflake-app-runtime/serverless),
 the `compute_resource` column in `SHOW APPLICATION SERVICES`
-output shows `SERVERLESS`. A serverless app that stopped after its idle period
+output shows `SERVERLESS`. A serverless app that suspended after its idle period
 shows `SUSPENDED` with `current_instances` at `0`. That’s expected: the next
 request starts it again, so you don’t resume it.
 
@@ -117,7 +117,7 @@ Available to all accounts.
 On serverless compute, live logs come from the running instance, so you can
 read them only while the app runs. While the app isn’t running, live logs fail
 with `Failed to retrieve CNG app logs from the orchestrator.` To see logs from a
-stopped app, open the app to start it, or read historical logs from the event
+suspended app, open the app to resume it, or read historical logs from the event
 table instead:
 
 Copy code

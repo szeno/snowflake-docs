@@ -13,14 +13,43 @@ SELECT * FROM TABLE(SNOWFLAKE.POSTGRES.LIST_MIRRORS());
 ## Roles and permissions
 
 Managing mirrors (create, alter, drop, inspect, monitor) requires the **`postgres_mirror_admin`**
-application role on `snowflake.postgres`. `ACCOUNTADMIN` grants it to the role that manages
-mirrors:
+application role on `snowflake.postgres`. You grant it once to the role that manages mirrors.
+Which role can make that grant depends on your account:
+
+- **In an [organization account](/user-guide/organization-accounts):** The `SNOWFLAKE`
+  application grants `postgres_mirror_admin` to the `GLOBALORGADMIN` role, which sits above
+  `ACCOUNTADMIN` in the role hierarchy. `ACCOUNTADMIN` has no privilege on the application
+  role, so `GLOBALORGADMIN`, or a role that already holds it `WITH GRANT OPTION`, must grant it.
+- **In other accounts:** `ACCOUNTADMIN` grants it.
+
+Organization accountOther accounts
 
 Copy code
 
 ```
-GRANT APPLICATION ROLE snowflake.postgres_mirror_admin TO ROLE ACCOUNTADMIN;
+USE ROLE GLOBALORGADMIN;
+GRANT APPLICATION ROLE snowflake.postgres_mirror_admin TO ROLE mirror_ops;
 ```
+
+Copy code
+
+```
+USE ROLE ACCOUNTADMIN;
+GRANT APPLICATION ROLE snowflake.postgres_mirror_admin TO ROLE mirror_ops;
+```
+
+You can grant the role to `ACCOUNTADMIN` or to a custom role such as `mirror_ops`. After the
+grant, that role can manage mirrors on the instances it owns, without `GLOBALORGADMIN` or
+`ACCOUNTADMIN`.
+
+If you don’t know who holds `GLOBALORGADMIN`, run `SHOW GRANTS OF ROLE GLOBALORGADMIN` to see
+which users have it. If you run the grant as `ACCOUNTADMIN` in an organization account, it
+fails unless your user also holds `GLOBALORGADMIN`. See
+[Granting postgres\_mirror\_admin fails](/user-guide/snowflake-postgres/postgres-data-mirroring-troubleshooting#label-mirror-admin-grant-fails).
+
+The application role grants `USAGE` on the `snowflake.postgres` schema and its mirror
+procedures. It doesn’t give the role ownership of the source instance, which the procedures
+also require, as described next.
 
 The caller of every mirror management procedure must also own the source PostgreSQL instance.
 The procedures verify this before doing any privileged work, so a user who holds
@@ -288,11 +317,31 @@ The role that owns the alert must hold the `postgres_mirror_admin` application r
 source Postgres instance. The procedures only see mirrors on instances the caller owns:
 `list_mirrors` silently returns nothing for other instances.
 
+If `mirror_ops` doesn’t already hold `postgres_mirror_admin`, grant it first. Who can make the
+grant depends on your account type. See [Roles and permissions](#roles-and-permissions).
+
+Organization accountOther accounts
+
+Copy code
+
+```
+USE ROLE GLOBALORGADMIN;
+GRANT APPLICATION ROLE snowflake.postgres_mirror_admin TO ROLE mirror_ops;
+```
+
 Copy code
 
 ```
 USE ROLE ACCOUNTADMIN;
 GRANT APPLICATION ROLE snowflake.postgres_mirror_admin TO ROLE mirror_ops;
+```
+
+Then grant the privileges for the alert:
+
+Copy code
+
+```
+USE ROLE ACCOUNTADMIN;
 GRANT EXECUTE ALERT ON ACCOUNT TO ROLE mirror_ops;
 GRANT CREATE ALERT ON SCHEMA ops.public TO ROLE mirror_ops;
 GRANT USAGE ON WAREHOUSE ops_wh TO ROLE mirror_ops;

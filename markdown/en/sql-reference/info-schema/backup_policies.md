@@ -17,7 +17,7 @@ This Information Schema view provides information on backup policies.
 | BACKUP\_POLICY\_CATALOG | VARCHAR | Database that the backup policy belongs to. |
 | SCHEDULE | VARCHAR | Schedule for backup creation. |
 | EXPIRE\_AFTER\_DAYS | NUMBER | Days after backup creation when backup should be expired and automatically deleted. |
-| HAS\_RETENTION\_LOCK | VARCHAR | Indicates whether the policy includes a retention lock. Y if the policy has a retention lock; N otherwise.  Retention lock protects backups from being deleted by anyone for the defined retention period. The retention lock also prevents the retention period from being decreased on the policy. |
+| HAS\_RETENTION\_LOCK | VARCHAR | Indicates whether the policy includes a retention lock. YES if the policy has a retention lock; NO otherwise.  Retention lock protects backups from being deleted by anyone for the defined retention period. The retention lock also prevents the retention period from being decreased on the policy. |
 | OWNER | VARCHAR | Name of the role that owns the backup policy. |
 | OWNER\_ROLE\_TYPE | VARCHAR | Type of role that owns the backup policy. Account role or Database role. |
 | CREATED | TIMESTAMP\_LTZ | Date and time when the backup policy was created. |

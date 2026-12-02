@@ -95,9 +95,26 @@ Feature — Preview
 This feature is in preview.
 
 Snowflake CoCo for Microsoft Excel and Snowflake CoCo for Google Sheets add CoCo as a chat pane inside your spreadsheet,
-connected to your live Snowflake data. From the pane, you can query data with natural language or SQL; build pivot
-tables, charts, and formulas; and use the semantic views your role can access. Queries run under your own role, so
-access control, masking, and row access policies apply to the data that reaches your spreadsheet.
+connected to your live Snowflake data. Queries run under your own role, so access control, masking, and row access
+policies apply to the data that reaches your spreadsheet.
+
+Key capabilities:
+
+- **Natural language and SQL queries:** Load live Snowflake results into your spreadsheet from a prompt, a SQL query, or
+  the `/catalog` browser.
+- **Pivots, charts, and formulas:** Build native pivot tables, charts, and formulas. In Microsoft Excel, live pivots are
+  computed in Snowflake without loading the source rows into the workbook.
+- **Formatting:** Format cells, add conditional formatting and data validation, sort ranges, and manage sheets.
+- **Semantic views:** Use the metric definitions in your [semantic views](/user-guide/views-semantic/overview), so results
+  stay consistent across users and reports.
+- **Intelligent refresh:** Re-run the queries behind your data to bring a spreadsheet up to date, without a request to the
+  model.
+- **Change review and citations:** Review a before-and-after of each change, and trace each value to the query or metric
+  that produced it.
+- **CORTEX functions:** In Microsoft Excel, call `=CORTEX.ASK()`, `=CORTEX.SUMMARIZE()`, and other functions in cells.
+  Each function runs a Cortex AI Function on your warehouse.
+- **Skills, MCP, and files:** Run CoCo skills, use the tools of your connected MCP servers, and attach files such as PDFs
+  and SQL scripts.
 
 For details, see [Snowflake CoCo for Microsoft Excel](/user-guide/cortex-code/cortex-code-excel-integration) and
 [Snowflake CoCo for Google Sheets](/user-guide/cortex-code/cortex-code-sheets-integration).
@@ -224,7 +241,8 @@ Snowflake account.
 ### CoCo for Microsoft Excel and Google Sheets billing
 
 Snowflake CoCo for Microsoft Excel and Snowflake CoCo for Google Sheets are billed based on token consumption for
-customers with an existing Snowflake account. For pricing details, see
+customers with an existing Snowflake account. In Microsoft Excel, each `CORTEX` function in a cell also uses warehouse
+compute, and its Cortex AI Function is billed for the tokens it processes. For pricing details, see
 [Snowflake CoCo for Microsoft Excel](/user-guide/cortex-code/cortex-code-excel-integration) and
 [Snowflake CoCo for Google Sheets](/user-guide/cortex-code/cortex-code-sheets-integration).
 

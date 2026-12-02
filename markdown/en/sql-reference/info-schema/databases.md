@@ -17,7 +17,7 @@ This view uses Snowflake terminology of “database” whereas all the other Inf
 | CREATED | TIMESTAMP\_LTZ | Creation time of the database. |
 | LAST\_ALTERED | TIMESTAMP\_LTZ | Date and time the object was last altered by a DML, DDL, or background metadata operation. See [Usage Notes](#usage-notes). |
 | RETENTION\_TIME | NUMBER | Number of days that historical data is retained for Time Travel. |
-| TYPE | VARCHAR | Specifies the type of database. Valid values are:     - APPLICATION : a Snowflake Native App.   - APPLICATION\_PACKAGE : an application package.   - STANDARD: a normal database.   - IMPORTED DATABASE: a database created from a share.   - PERSONAL DATABASE: a personal database, linked to its owner. |
+| TYPE | VARCHAR | Specifies the type of database. Valid values are:     - APPLICATION: a Snowflake Native App.   - APPLICATION\_PACKAGE: an application package.   - STANDARD: a normal database.   - IMPORTED DATABASE: a database created from a share.   - PERSONAL DATABASE: a personal database, linked to its owner.   - CATALOG-LINKED DATABASE: a database linked to an external Iceberg catalog. See [Use a catalog-linked database for Apache Iceberg™ tables](/user-guide/tables-iceberg-catalog-linked-database). |
 | OWNER\_ROLE\_TYPE | VARCHAR | The type of role that owns the object, for example `ROLE`.   If a Snowflake Native App owns the object, the value is `APPLICATION`.   Snowflake returns NULL if you delete the object because a deleted object does not have an owner role. |
 
 Expand

@@ -3,6 +3,8 @@
 Creates a new [catalog-linked database](/user-guide/tables-iceberg-catalog-linked-database) for Apache Iceberg™ tables that use
 an external Iceberg REST catalog.
 
+To create a catalog-linked database from a Zero-Copy connector, see [CREATE DATABASE (zero-copy connector-linked)](/sql-reference/sql/create-database-zerocopy-linked).
+
 ## Syntax
 
 Copy code

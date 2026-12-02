@@ -166,12 +166,18 @@ EXECUTE DBT PROJECT [ IF EXISTS ] [ FROM WORKSPACE <name> ]
 
 ## Output
 
+If the dbt project execution succeeds, the command returns a single row with the following columns.
+
+If the dbt project execution fails, the command doesn’t return a row. Instead, it fails with an error that includes the dbt error
+message. To retrieve the full dbt log for the failed execution, call [SYSTEM$GET\_DBT\_LOG](/sql-reference/functions/system_get_dbt_log) with the
+query ID of the failed execution. To retrieve the log files and artifacts that dbt writes to the `/target` directory, see
+[Access dbt artifacts and logs programmatically](/user-guide/data-engineering/dbt-projects-on-snowflake-monitoring-observability#label-dbt-projects-artifacts-and-logs).
+
 | Column | Description |
 | --- | --- |
-| `0|1 Success` | `TRUE` if the dbt project object executed successfully; otherwise, `FALSE`. If the dbt project object fails to execute, an exception message is returned. |
-| `EXCEPTION` | Any exception message returned by the dbt project execution. If the dbt project object executes successfully, the string `None` is returned. |
+| `SUCCESS` | Always `TRUE`. This column is retained for backward compatibility; a failed execution returns an error instead of a row. |
+| `EXCEPTION` | Always the string `None`. This column is retained for backward compatibility; a failed execution returns an error instead of a row. |
 | `STDOUT` | The standard output returned by the dbt project execution. |
-| `OUTPUT_ARCHIVE_URL` | The URL of the output archive that contains output files of the dbt project execution. This includes log files and artifacts that dbt writes to the `/target` directory. For more information, see [About dbt artifacts](https://docs.getdbt.com/reference/artifacts/dbt-artifacts) in dbt documentation. Selecting this link directly results in an error; however, you can use this URL to retrieve dbt project files and output. For more information, see [Access dbt artifacts and logs programmatically](/user-guide/data-engineering/dbt-projects-on-snowflake-monitoring-observability#label-dbt-projects-artifacts-and-logs). |
 
 Expand
 

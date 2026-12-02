@@ -54,8 +54,9 @@ Select **Begin Setup** to open **App Development Setup**.
 
 ### Choose roles
 
-Under **What roles will be making apps?**, select every role that should build
-and deploy apps (for example `PRODUCT_MANAGER` and `DATA_ENGINEER`).
+Under **What roles will be making apps?**, select every role that should build,
+deploy and own apps (for example `PRODUCT_MANAGER` and `DATA_ENGINEER`). See
+[The deploy role is the owner role](/developer-guide/snowflake-app-runtime/privileges#label-snowflake-app-runtime-privileges-deploy-role-owner).
 
 ![App Development Setup dialog with Selected roles chosen and DATA_ENGINEER and PRODUCT_MANAGER listed under Who will be making apps, with the Resources section collapsed](/static/images/screens/snowflake-apps-admin-setup-choose-roles.png)
 

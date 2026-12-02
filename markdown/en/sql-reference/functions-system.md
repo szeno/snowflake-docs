@@ -37,6 +37,7 @@ SELECT SYSTEM$TYPEOF('a');
 | [SYSTEM$BLOCK\_SNOWFLAKE\_MANAGED\_STORAGE\_VOLUME\_PUBLIC\_ACCESS\_WITH\_EXCEPTION](/sql-reference/functions/system_block_snowflake_managed_storage_volume_public_access_with_exception) |  |
 | [SYSTEM$CANCEL\_ALL\_QUERIES](/sql-reference/functions/system_cancel_all_queries) |  |
 | [SYSTEM$CANCEL\_QUERY](/sql-reference/functions/system_cancel_query) |  |
+| [SYSTEM$CANCEL\_TASK\_GRAPH](/sql-reference/functions/system_cancel_task_graph) |  |
 | [SYSTEM$CLEANUP\_DATABASE\_ROLE\_GRANTS](/sql-reference/functions/system_cleanup_database_role_grants) |  |
 | [SYSTEM$COMMIT\_MOVE\_ORGANIZATION\_ACCOUNT](/sql-reference/functions/system_commit_move_organization_account) |  |
 | [SYSTEM$CONVERT\_PIPES\_SQS\_TO\_SNS](/sql-reference/functions/system_convert_pipes_sqs_to_sns) |  |
@@ -126,6 +127,7 @@ SELECT SYSTEM$TYPEOF('a');
 | [SYSTEM$USER\_TASK\_CANCEL\_ONGOING\_EXECUTIONS](/sql-reference/functions/system_user_task_cancel_ongoing_executions) |  |
 | [SYSTEM$VERIFY\_DNS\_DOMAIN](/sql-reference/functions/system_verify_dns_domain) |  |
 | [SYSTEM$WAIT](/sql-reference/functions/system_wait) |  |
+| [SYSTEM$ZEROCOPY\_REFRESH\_SEMANTIC\_VIEW](/sql-reference/functions/system_zerocopy_refresh_semantic_view) |  |
 | **Information** |  |
 | [EXTRACT\_SEMANTIC\_CATEGORIES](/sql-reference/functions/extract_semantic_categories) |  |
 | [GET\_ANACONDA\_PACKAGES\_REPODATA](/sql-reference/functions/get_anaconda_packages_repodata) |  |
@@ -216,6 +218,7 @@ SELECT SYSTEM$TYPEOF('a');
 | [SYSTEM$GET\_TAG\_ON\_CURRENT\_TABLE](/sql-reference/functions/system_get_tag_on_current_table) |  |
 | [SYSTEM$GET\_TASK\_GRAPH\_CONFIG](/sql-reference/functions/system_get_task_graph_config) |  |
 | [SYSTEM$GET\_TZDB\_VERSION](/sql-reference/functions/system_get_tzdb_version) |  |
+| [SYSTEM$GET\_ZEROCOPY\_CONNECTOR\_LINKED\_DATABASE\_CONFIG](/sql-reference/functions/system_get_zerocopy_connector_linked_database_config) |  |
 | [SYSTEM$HOLD\_PRIVILEGE\_ON\_ACCOUNT](/sql-reference/functions/system_hold_privilege_on_account) |  |
 | [SYSTEM$INTERNAL\_STAGES\_PUBLIC\_ACCESS\_STATUS](/sql-reference/functions/system_internal_stages_public_access_status) |  |
 | [SYSTEM$IS\_APPLICATION\_ALL\_MANDATORY\_TELEMETRY\_EVENT\_DEFINITIONS\_ENABLED](/sql-reference/functions/system_is_application_all_mandatory_telemetry_event_definitions_enabled) |  |

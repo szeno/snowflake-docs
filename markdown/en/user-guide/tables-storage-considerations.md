@@ -79,7 +79,7 @@ rows can then be added, deleted, or updated in the clone independently from the 
 and are protected through CDP.
 
 In addition, clones can be cloned, with no limitations on the number or iterations of clones that can be created (e.g. you can create a clone of a clone of a clone, and so on), which results
-in a n-level hierarchy of cloned objects, each with their own portion of shared and independent data storage.
+in an n-level hierarchy of cloned objects, each with their own portion of shared and independent data storage.
 
 Note
 
@@ -162,7 +162,7 @@ In data platforms, tables are typically either *fact* or *dimension* tables, whi
   micro-partitions that store this data begin the life-cycle transitions associated with CDP. For high-churn dimension tables, the resulting storage associated with Time Travel and Fail-safe data
   can be much larger than the active table storage.
 
-For the vast majority of dimension tables, the CDP storage cost associated with these updates are reasonable. Dimension tables are usually small in size and even if frequently updated, the cost of
+For the vast majority of dimension tables, the CDP storage cost associated with these updates is reasonable. Dimension tables are usually small in size and even if frequently updated, the cost of
 storage in Snowflake is inexpensive and the benefits of CDP far outweigh the costs.
 
 For some larger, high-churn dimension tables, the storage costs associated with CDP can be significant. When multiple updates are made to a table, all of the impacted micro-partitions are re-created
@@ -187,7 +187,7 @@ every micro-partition within the table (consisting of 200 GB of physical storage
 > Total Storage:
 > :   32.2 TB
 
-For large, high-churn dimension tables that incur overly-excessive CDP costs, the solution is to create these tables as transient with zero Time Travel retention (i.e. DATA\_RETENTION\_TIME\_IN\_DAYS=0)
+For large, high-churn dimension tables that incur excessive CDP costs, the solution is to create these tables as transient with zero Time Travel retention (i.e. DATA\_RETENTION\_TIME\_IN\_DAYS=0)
 and then copy these tables on a periodic basis into a permanent table. This effectively creates a full backup of these tables. Because each backup is protected by CDP, when a new backup is created,
 the old one can be deleted.
 

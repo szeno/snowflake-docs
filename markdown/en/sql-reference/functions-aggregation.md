@@ -15,6 +15,7 @@ some other value when passed zero rows.
 | Function Name | Notes |
 | --- | --- |
 | **General Aggregation** |  |
+| [ACCUMULATE](/sql-reference/functions/accumulate) |  |
 | [ANY\_VALUE](/sql-reference/functions/any_value) |  |
 | [AVG](/sql-reference/functions/avg) |  |
 | [CORR](/sql-reference/functions/corr) |  |

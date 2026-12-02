@@ -1,6 +1,12 @@
 # Managing Snowflake connections
 
-Before you can use Snowflake CLI, you must define connections, which specify how Snowflake CLI connects to Snowflake. Snowflake CLI uses the following precedence hierarchy to determine which value to use when a connection parameter is defined in multiple locations:
+Before you can use Snowflake CLI, you must define a connection, which specifies how Snowflake CLI connects to Snowflake.
+
+Note
+
+On a laptop, sign in with [Snowflake OAuth for local applications](#label-snowcli-oauth-local). Snowflake CLI opens your browser. You do not create an OAuth client or paste a token.
+
+Snowflake CLI uses the following precedence hierarchy to determine which value to use when a connection parameter is defined in multiple locations:
 
 - Command-line parameters
 - Environment variables overriding specific `config.toml` parameters, such as `SNOWFLAKE_CONNECTIONS_MYCONNECTION_PASSWORD`
@@ -462,13 +468,14 @@ Note
 
 If you use the `SNOWFLAKE_PRIVATE_KEY_RAW` environment variable, you should not also define `SNOWFLAKE_PRIVATE_KEY_FILE`.
 
-## Additional ways to authenticate your connection
+## Choose an authentication method
 
-You can also use the following methods to authenticate your connection to Snowflake:
+A connection that includes a password uses password authentication. For a person using Snowflake CLI on their own computer, use Snowflake OAuth for local applications instead. The other methods on this page are for a key pair, a token you already have, your own OAuth client, a service, or an identity provider you configure yourself.
 
+- [Sign in with Snowflake OAuth for local applications](#label-snowcli-oauth-local)
 - [Use a private key file for authentication](#label-snowcli-private-key)
-- [Use OAuth authentication](#label-snowcli-oauth)
-- [Use the OAuth 2.0 Authorization Code flow](#label-snowcli-oauth-code-flow)
+- [Use an OAuth access token from a file](#label-snowcli-oauth)
+- [Use your own OAuth client (authorization code)](#label-snowcli-oauth-code-flow)
 - [Use the OAuth 2.0 Client Credentials flow](#label-snowcli-oauth-client-flow)
 - [Use multi-factor authentication (MFA)](#label-snowcli-mfa)
 - [Use MFA caching](#label-snowcli-mfa-caching)
@@ -476,6 +483,43 @@ You can also use the following methods to authenticate your connection to Snowfl
 - [Use an external browser](#label-snowcli-externalbrowser)
 - [Use PAT (Programmatic Access Token)](#label-snowcli-pat)
 - [Use workload identity federation (WIF)](#label-snowcli-wif)
+
+### Sign in with Snowflake OAuth for local applications
+
+Snowflake CLI opens your browser, you sign in with your identity provider, and Snowflake CLI uses Snowflake’s built-in local application. You do not create a security integration or set a client ID.
+
+The computer running Snowflake CLI must be able to open a browser. This sign-in does not work for a service, or for a remote session that has no browser. An account administrator can disable the built-in integration. See [Using Snowflake OAuth for local applications](/user-guide/oauth-local-applications).
+
+Add a connection like the following:
+
+Copy code
+
+```
+[connections.myconnection]
+account = "my_account"
+user = "jdoe"
+warehouse = "my_wh"
+authenticator = "OAUTH_AUTHORIZATION_CODE"
+oauth_scope = "refresh_token"
+oauth_enable_refresh_tokens = true
+client_store_temporary_credential = true
+```
+
+Leave out `oauth_client_id` and `oauth_client_secret`.
+
+The access token from the browser expires quickly. The last three parameters let the next `snow` command sign in again without opening the browser:
+
+- `oauth_scope = "refresh_token"` asks Snowflake to issue a refresh token along with the access token.
+- `oauth_enable_refresh_tokens = true` tells Snowflake CLI to exchange that refresh token for a new access token when the current one expires.
+- `client_store_temporary_credential = true` saves both tokens in the credential store on this computer, so a later command can find them. On macOS that store is Keychain. On Windows it is Credential Manager. On Linux it is the system keyring. Without a keyring, Snowflake CLI opens the browser again.
+
+If the connection also sets `role`, include that role in `oauth_scope`. A scope you set replaces the role scope Snowflake CLI would have added:
+
+Copy code
+
+```
+oauth_scope = "refresh_token session:role:MY_ROLE"
+```
 
 ### Use a private key file for authentication
 
@@ -522,9 +566,11 @@ Note
 
 If your private key is passphrase-protected, set the `PRIVATE_KEY_PASSPHRASE` environment variable to that passphrase.
 
-### Use OAuth authentication
+### Use an OAuth access token from a file
 
-To connect using OAuth, you can do either of the following:
+Use this when you already have an OAuth access token. For browser sign-in on a laptop, use [Sign in with Snowflake OAuth for local applications](#label-snowcli-oauth-local) instead.
+
+To connect with a token file, you can do either of the following:
 
 - Specify the `--token-file-path` option in the `snow connection add` command, as shown:
 
@@ -545,11 +591,11 @@ To connect using OAuth, you can do either of the following:
   token_file_path = "my-token.txt"
   ```
 
-### Use the OAuth 2.0 Authorization Code flow
+### Use your own OAuth client (authorization code)
 
-The OAuth 2.0 Authorization Code flow is a secure method for a client application to obtain an access token from an authorization server on behalf of a user, without revealing the user’s credentials. For more information about this flow and its parameters, see [Enable the OAuth 2.0 Authorization Code flow](/developer-guide/python-connector/python-connector-connect#label-python-oauth-code-flow) in the Snowflake Connector for Python documentation.
+Use this when the account requires your own OAuth client ID and client secret. For Snowflake’s built-in local application, use [Sign in with Snowflake OAuth for local applications](#label-snowcli-oauth-local) instead. For more information about this flow and its parameters, see [Enable the OAuth 2.0 Authorization Code flow](/developer-guide/python-connector/python-connector-connect#label-python-oauth-code-flow) in the Snowflake Connector for Python documentation.
 
-To use the OAuth 2.0 Authorization Code flow, add a connection definition to your `config.toml` file similar to the following:
+Add a connection definition to your `config.toml` file similar to the following:
 
 Copy code
 
@@ -561,14 +607,18 @@ account = "account"
 oauth_client_id = "client_id"
 oauth_client_secret = "client_secret"
 oauth_redirect_uri = "http://localhost:8001/snowflake/oauth-redirect"
-oauth_scope = "session:role:PUBLIC"
+oauth_scope = "refresh_token session:role:PUBLIC"
+oauth_enable_refresh_tokens = true
+client_store_temporary_credential = true
 ```
+
+`refresh_token` in `oauth_scope`, plus `oauth_enable_refresh_tokens` and `client_store_temporary_credential`, are what let a later command skip the browser. See [Sign in with Snowflake OAuth for local applications](#label-snowcli-oauth-local).
 
 ### Use the OAuth 2.0 Client Credentials flow
 
-The OAuth 2.0 Client Credentials flow provides a secure way for machine-to-machine (M2M) authentication, such as the Snowflake Connector for Python connecting to a backend service. Unlike the OAuth 2.0 Authorization Code flow, this method does not rely on any user-specific data. For more information about this flow and its parameters, see [Enable the OAuth 2.0 Client Credentials flow](/developer-guide/python-connector/python-connector-connect#label-python-oauth-client-flow) in the Snowflake Connector for Python documentation.
+Use this for a service that signs in as itself. There is no person and no browser. For a laptop, use [Sign in with Snowflake OAuth for local applications](#label-snowcli-oauth-local) instead. For more information about this flow and its parameters, see [Enable the OAuth 2.0 Client Credentials flow](/developer-guide/python-connector/python-connector-connect#label-python-oauth-client-flow) in the Snowflake Connector for Python documentation.
 
-To use the OAuth 2.0 Client Credentials flow, add a connection definition to your `config.toml` file similar to the following:
+Add a connection definition to your `config.toml` file similar to the following:
 
 Copy code
 

@@ -301,6 +301,13 @@ To update the UDF to emit trace data:
 
      A span represents a procedure’s or UDF’s execution unit, within which you can add multiple events.
    - Add an event (with its own attributes) to record as part of the span.
+
+   Note
+
+   By default, Snowflake includes the `snowflake-telemetry-python` package when you create a Python function. If your account has a
+   package policy, Snowflake doesn’t include the package automatically. In that case, add
+   `PACKAGES = ('snowflake-telemetry-python')` after the `RUNTIME_VERSION` line in the statement. For more information, see
+   [Emitting trace events in Python](/developer-guide/logging-tracing/tracing-python).
 3. Paste and run the following statement to execute the function you just created.
 
    Copy code

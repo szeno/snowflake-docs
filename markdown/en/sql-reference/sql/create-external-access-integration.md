@@ -3,6 +3,11 @@
 Creates an [external access integration](/developer-guide/external-network-access/creating-using-external-network-access) for access
 to external network locations from a UDF or procedure handler.
 
+This command supports the following variants:
+
+- [CREATE OR ALTER EXTERNAL ACCESS INTEGRATION](#label-create-or-alter-external-access-integration-syntax): Creates an external access integration if it doesn’t exist or alters an existing external access integration. (Public Preview)
+- [DEFINE EXTERNAL ACCESS INTEGRATION](#label-define-external-access-integration-syntax): Declarative definition of an external access integration’s target state inside a DCM project. (Public Preview)
+
 See also:
 :   [ALTER EXTERNAL ACCESS INTEGRATION](/sql-reference/sql/alter-external-access-integration) , [DROP INTEGRATION](/sql-reference/sql/drop-integration) ,
     [SHOW INTEGRATIONS](/sql-reference/sql/show-integrations) , [DESCRIBE INTEGRATION](/sql-reference/sql/desc-integration)
@@ -19,6 +24,42 @@ CREATE [ OR REPLACE ] EXTERNAL ACCESS INTEGRATION <name>
   ENABLED = { TRUE | FALSE }
   [ COMMENT = '<string_literal>' ]
 ```
+
+## Variant syntax
+
+### CREATE OR ALTER EXTERNAL ACCESS INTEGRATION
+
+[Preview Feature](/release-notes/preview-features) — Open
+
+Available to all accounts.
+
+Creates a new external access integration if it doesn’t already exist, or transforms an existing external access integration into
+the external access integration defined in the statement. A CREATE OR ALTER EXTERNAL ACCESS INTEGRATION statement follows the
+syntax rules of a CREATE EXTERNAL ACCESS INTEGRATION statement and has the same limitations as an
+[ALTER EXTERNAL ACCESS INTEGRATION](/sql-reference/sql/alter-external-access-integration) statement.
+
+CREATE OR ALTER EXTERNAL ACCESS INTEGRATION supports the same properties as CREATE EXTERNAL ACCESS INTEGRATION. For the
+properties, see [Syntax](#label-create-external-access-integration-syntax). Write
+`CREATE OR ALTER EXTERNAL ACCESS INTEGRATION <name>` in place of `CREATE [ OR REPLACE ] EXTERNAL ACCESS INTEGRATION <name>`.
+
+For more information, see [CREATE OR ALTER EXTERNAL ACCESS INTEGRATION usage notes](#label-create-or-alter-external-access-integration-usage-notes) and
+[CREATE OR ALTER <object>](/sql-reference/sql/create-or-alter).
+
+### DEFINE EXTERNAL ACCESS INTEGRATION
+
+[Preview Feature](/release-notes/preview-features) — Open
+
+Available to all accounts.
+
+DCM Projects uses `DEFINE EXTERNAL ACCESS INTEGRATION` statements to create and manage external access integrations declaratively
+inside a DCM project. A `DEFINE EXTERNAL ACCESS INTEGRATION` statement uses the same syntax as
+[CREATE OR ALTER EXTERNAL ACCESS INTEGRATION](#label-create-or-alter-external-access-integration-syntax), with the keyword
+`DEFINE` in place of `CREATE OR ALTER`.
+A `DEFINE EXTERNAL ACCESS INTEGRATION` statement has the same limitations as a CREATE OR ALTER EXTERNAL ACCESS INTEGRATION
+statement. For more information, see [CREATE OR ALTER EXTERNAL ACCESS INTEGRATION usage notes](#label-create-or-alter-external-access-integration-usage-notes).
+You can use `DEFINE EXTERNAL ACCESS INTEGRATION` only inside DCM project definition files, not as standalone SQL.
+To learn more about DCM Projects, see
+[External access integration](/user-guide/dcm-projects/dcm-projects-supported-entities#label-dcm-projects-object-type-external-access-integration).
 
 ## Required parameters
 
@@ -89,6 +130,7 @@ A [role](/user-guide/security-access-control-overview#label-access-control-overv
 | USAGE | Secret | Required for all secrets referenced by the integration. |
 | USAGE | Schema | Required for all schemas containing any secrets referenced by the integration. |
 | CREATE EXTERNAL ACCESS INTEGRATION | Account | Grants the ability to create external access integrations. This privilege does not grant the ability to create other types of integrations. |
+| OWNERSHIP | External access integration | Required only when executing a [CREATE OR ALTER EXTERNAL ACCESS INTEGRATION](#label-create-or-alter-external-access-integration-syntax) statement for an existing external access integration. |
 
 Expand
 
@@ -129,6 +171,10 @@ For general information about roles and privilege grants for performing SQL acti
 
   Customers should ensure that no personal data (other than for a User object), sensitive data, export-controlled data, or other regulated data is entered as metadata when using the Snowflake service. For more information, see [Metadata fields in Snowflake](/sql-reference/metadata).
 - CREATE OR REPLACE *<object>* statements are atomic. That is, when an object is replaced, the old object is deleted and the new object is created in a single transaction.
+
+## CREATE OR ALTER EXTERNAL ACCESS INTEGRATION usage notes
+
+- All limitations of the [ALTER EXTERNAL ACCESS INTEGRATION](/sql-reference/sql/alter-external-access-integration) command apply.
 
 ## Examples
 
@@ -254,3 +300,29 @@ For a more complete example, refer to [Creating and using an external access int
    | 快乐星期四！                                          |
    -------------------------------------------------------
    ```
+
+### Create and alter an external access integration using the CREATE OR ALTER EXTERNAL ACCESS INTEGRATION command
+
+Create an external access integration `google_apis_access_integration` that uses the network rule and secret from the previous
+example:
+
+Copy code
+
+```
+CREATE OR ALTER EXTERNAL ACCESS INTEGRATION google_apis_access_integration
+  ALLOWED_NETWORK_RULES = (google_apis_network_rule)
+  ALLOWED_AUTHENTICATION_SECRETS = (oauth_token)
+  ENABLED = TRUE;
+```
+
+Alter the external access integration `google_apis_access_integration` to add a comment:
+
+Copy code
+
+```
+CREATE OR ALTER EXTERNAL ACCESS INTEGRATION google_apis_access_integration
+  ALLOWED_NETWORK_RULES = (google_apis_network_rule)
+  ALLOWED_AUTHENTICATION_SECRETS = (oauth_token)
+  ENABLED = TRUE
+  COMMENT = 'Access to the Google Translation API';
+```

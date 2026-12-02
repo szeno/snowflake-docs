@@ -41,7 +41,7 @@ The function returns `'TRUE'` in the following scenarios:
 - A Snowflake first-party agent is executing the query, including:
   - A named [Cortex Agent](/user-guide/snowflake-cortex/cortex-agents) (data agent)
   - A stateless lite agent invoked through a Snowflake CoCo client (CLI, Desktop, or web) or the
-    [REST API](/developer-guide/snowflake-rest-api/cortex-lite-agent/cortex-lite-agent-introduction)
+    [REST API](/user-guide/snowflake-cortex/cortex-agents-run#label-snowflake-lite-agents-run-rest-api)
   - A query initiated through Snowflake CoWork
 - An external agent is executing the query, including:
   - An agent that connects to Snowflake through a managed MCP server

@@ -19,8 +19,10 @@ The following commands serve as the base for all DDL commands:
 
 DCM Projects also supports [`DEFINE`](/user-guide/dcm-projects/dcm-projects-supported-entities#label-dcm-projects-objects) and
 [`ATTACH`](/user-guide/dcm-projects/dcm-projects-supported-entities#label-dcm-projects-attachments) statements, which parallel
-this syntax but can be used only inside DCM project definition files, not as standalone SQL statements. For syntax and usage,
-see [Supported entities in DCM Projects](/user-guide/dcm-projects/dcm-projects-supported-entities).
+this syntax. They aren’t standalone SQL statements: you use them in a DCM project definition file, or inline in the
+`BEGIN ... END` block of an [EXECUTE DCM](/sql-reference/sql/execute-dcm) statement, which plans or deploys them without a DCM Project
+object. For more about the inline form, see the [inline DCM guide](/user-guide/dcm-projects/dcm-projects-inline). For syntax
+and usage, see [Supported entities in DCM Projects](/user-guide/dcm-projects/dcm-projects-supported-entities).
 
 Each command takes an *object type* and *identifier*, as well as additional parameters and options. The descriptions for the
 [individual commands](/sql-reference/sql-all) provide the syntax and full list of parameters that can be specified for each

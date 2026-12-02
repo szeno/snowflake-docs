@@ -51,8 +51,8 @@ on [trial accounts](/user-guide/admin-trial-account).
   version. See [Deploy an app](/developer-guide/snowflake-app-runtime/deploy).
 - **Compute.** Managed compute is generally available and the default: the app
   is always on until you suspend it. Serverless compute (Public Preview) starts
-  the app on the first request, stops it after an idle period, and starts it
-  again on the next request. See [Serverless compute](/developer-guide/snowflake-app-runtime/serverless).
+  the app on the first request, suspends it after an idle period, and resumes
+  it on the next request. See [Serverless compute](/developer-guide/snowflake-app-runtime/serverless).
 
 ## Quick start with Snowsight Workspaces
 

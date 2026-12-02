@@ -2,6 +2,43 @@
 
 This page documents notable changes to Cortex Code.
 
+## 1.2.58 (Nov 30, 2026)
+
+### Added
+
+- Verified queries in semantic view details: `cortex semantic-views describe` now lists a semantic view’s verified queries near the top, with each question and how to use it through `cortex analyst query --view=...` or `cortex semantic-views get`. `--json` output now includes `verifiedQueries`.
+- Click to move the cursor: You can now click in the prompt to move the cursor there. Turn it on with the `mouseClickToMoveCursor` setting in `/settings` (Preferences) or `COCO_MOUSE_CLICKS=1`. While it’s on, select text with Shift-drag (Option-drag in iTerm2) and scroll history with the keyboard.
+- Search every object type at once: `cortex search object --types=all` searches every account object type in one call. When you ask CoCo CLI to find an object by name without saying its type, it now uses this search, so application services are no longer missed.
+- Subscriptions: Added `cortex subscriptions create|list|get|delete|notify` for managing Cortex Triggers subscriptions.
+- Auto mode over ACP: `cortex acp serve --auto-mode` starts sessions in auto mode, where a classifier approves safe tool calls, if auto mode is enabled for the account.
+- Session resume over ACP: `cortex acp serve` now supports `session/resume`. Clients that opt in can also have idle sessions unloaded and be notified when that happens, so long-running ACP servers no longer keep every session in memory.
+- `CORTEX_CODE_NO_DEBUG_HISTORY`: Set this environment variable, or the matching `env` key in `settings.json`, to stop CoCo CLI from writing local debug conversation logs. Conversation history and resume keep working.
+
+### Changed
+
+- Plan mode without confirmation: When the agent asks to switch into plan mode, CoCo CLI now switches right away, including in auto mode, instead of asking you first. Approving the plan before implementation is still a separate step.
+- `-c` with a different account: If `settings.json` pins the agent connection to one account and you start CoCo CLI with `-c` for a connection on another account, CoCo CLI now asks whether the agent should also use the `-c` connection or only SQL should. Your choice applies to that launch only. Headless runs keep the existing behavior and don’t ask.
+- `--type` required for memory saves: `cortex memory remember` now requires `--type` (or `--rule`). `--tags` and `CORTEX_MEMORY_TAGS` now also scope its duplicate and related-memory checks.
+- Repository hooks require trust: Hooks from repository settings and repository plugins now run only when the project is trusted and its settings source is selected.
+- Dashboard validation: `cortex dashboard validate` now reports Vega expressions and field names that don’t parse, which previously passed validation and failed later in Snowsight. A `spec_revision` newer than CoCo CLI supports is now a warning, and the other rules still run. Dashboard spec support is updated to 2.20.0.
+- Safer config writes: `settings.json` and `connections.toml` are now written atomically, so a crash or a full disk can’t leave them empty or truncated. A newly created `connections.toml` is readable only by you (`0600`).
+- Credentials redacted in logs: Bash commands and SQL in permission log lines are now redacted before they’re written to the log file.
+- Faster exit: CoCo CLI now waits at most 2 seconds for telemetry when it exits, so an unreachable collector no longer adds up to 30 seconds to each command.
+- Skill and plugin search ranking: `cortex skill find` and `cortex plugin find` now keep the search service’s ranking, so relevant results are no longer dropped by the default `--limit`.
+- ACP thinking level per session: Setting `thought_level` over ACP now changes only that session. It no longer changes other sessions or `settings.json`.
+- Cortex Sense wording: The Cortex Sense inbox no longer shows internal user ID numbers. Next steps no longer show internal question types. The notes step now asks which types of questions a skill or agent should refuse to answer.
+
+### Fixed
+
+- SQL failing for the rest of a session: After a session expired or a proxy refused a request, `sql_execute` could fail every query with `SQL execution returned no query ID and result is unavailable`. It now sees the real error and reconnects.
+- Turns failing on slow agent profile checks: A slow `SHOW AGENTS` no longer fails turns with `could not describe agent profile`. CoCo CLI now checks the profile at startup, on reconnect or a connection or role change, and when you act on profiles, instead of before every request.
+- `snow -c` session handoff: When the agent runs `snow -c <connection>`, CoCo CLI now hands off the session for that connection, not the active one. If it can’t tell which connection a command uses, it hands off none.
+- Hooks that ignore termination: An interactive hook that times out and ignores `SIGTERM` is now force-stopped, and the terminal is always released.
+- Clean shutdown: CoCo CLI no longer exits abruptly on `SIGINT` or `SIGTERM` while Jupyter or MCP sign-in is in use, so its own cleanup runs. `cortex mcp serve` now exits within 5 seconds of shutdown.
+- `python_repl` tool results: Text and number results from `coco.tool()` are now real `str`, `int`, and `float` values, so `json.loads`, `json.dumps`, and `in` work on them. `coco.tools()` can now be awaited, and a failure shows its reason, as `coco.tool()` does.
+- Catalog skills in Snowsight: A catalog skill with nested sub-skills now stays installed after a version update. Replacing an installed skill no longer fails with `ENOTEMPTY`. A skill installed from one workspace no longer shows as a conflicting local skill in another.
+- Symlinks in skill archives: Archive extraction now rejects symlinks that point to a sibling directory whose name starts with the target folder’s name.
+
 ## 1.2.46 (Nov 16, 2026)
 
 ### Added

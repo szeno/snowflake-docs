@@ -58,22 +58,22 @@ Show lessSee more
 
 **Additional columns**
 
-The *Available only in reader account usage views* column in the following table indicates whether the QUERY\_HISTORY column is available in the
+The *Available in reader account usage views* column in the following table indicates whether the QUERY\_HISTORY column is available in the
 [READER\_ACCOUNT\_USAGE](/sql-reference/account-usage) schema.
 
-| Column Name | Data Type | Description | Available only in reader account usage views |
+| Column Name | Data Type | Description | Available in reader account usage views |
 | --- | --- | --- | --- |
 | `reader_account_name` | VARCHAR | Name of the reader account in which the SQL statement was executed. | ✔ |
 | `query_id` | VARCHAR | Internal/system-generated identifier for the SQL statement. | ✔ |
-| `query_text` | VARCHAR | Text of the SQL statement. The limit is 100K characters. Longer SQL statements are truncated. |  |
+| `query_text` | VARCHAR | Text of the SQL statement. The limit is 100K characters. Longer SQL statements are truncated. | ✔ |
 | `database_id` | NUMBER | Internal/system-generated identifier for the database that was in use. | ✔ |
 | `database_name` | VARCHAR | Database that was specified in the context of the query at compilation. | ✔ |
 | `schema_id` | NUMBER | Internal/system-generated identifier for the schema that was in use. | ✔ |
 | `schema_name` | VARCHAR | Schema that was specified in the context of the query at compilation. | ✔ |
-| `query_type` | VARCHAR | DML, query, etc. If the query failed, then the query type may be UNKNOWN. |  |
+| `query_type` | VARCHAR | DML, query, etc. If the query failed, then the query type may be UNKNOWN. | ✔ |
 | `session_id` | NUMBER | Session that executed the statement. | ✔ |
 | `authn_event_id` | NUMBER | ID for the event for the authentication of the user for this query. This ID corresponds to the value in the `event_id` column in the [LOGIN\_HISTORY](/sql-reference/account-usage/login_history) view. |  |
-| `user_name` | VARCHAR | User who issued the query. |  |
+| `user_name` | VARCHAR | User who issued the query. | ✔ |
 | `role_name` | VARCHAR | Role that was active in the session at the time of the query. | ✔ |
 | `warehouse_id` | NUMBER | Internal/system-generated identifier for the warehouse that was used. | ✔ |
 | `warehouse_name` | VARCHAR | Warehouse that the query executed on, if any. | ✔ |
@@ -115,7 +115,7 @@ The *Available only in reader account usage views* column in the following table
 | `inbound_data_transfer_cloud` | VARCHAR | Source cloud provider for statements that load data from another region and/or cloud. | ✔ |
 | `inbound_data_transfer_region` | VARCHAR | Source region for statements that load data from another region and/or cloud. | ✔ |
 | `inbound_data_transfer_bytes` | NUMBER | Number of bytes transferred in a replication operation from another account. The source account could be in the same region or a different region than the current account. | ✔ |
-| `list_external_files_time` | NUMBER | Time (in milliseconds) spent listing external files. |  |
+| `list_external_files_time` | NUMBER | Time (in milliseconds) spent listing external files. | ✔ |
 | `credits_used_cloud_services` | NUMBER | Number of credits used for cloud services. This value does not take into account the [adjustment for cloud services](/user-guide/cost-understanding-compute#label-understanding-billing-for-cloud-services-usage), and may therefore be greater than the credits that are billed. To determine how many credits were actually billed, run queries against the [metering daily history](/sql-reference/organization-usage/metering_daily_history). | ✔ |
 | `reader_account_deleted_on` | TIMESTAMP\_LTZ | Time and date (in the UTC time zone) when the reader account is deleted. | ✔ |
 | `release_version` | VARCHAR | Release version in the format of `major_release.minor_release.patch_release`. |  |
@@ -147,7 +147,7 @@ The *Available only in reader account usage views* column in the following table
 | `user_schema_name` | VARCHAR | When the value in the `user_type` column is SNOWFLAKE\_SERVICE, it specifies the service’s schema name; otherwise, it’s NULL. |  |
 | `user_schema_id` | VARCHAR | When the value in the `user_type` column is SNOWFLAKE\_SERVICE, it specifies the internal, Snowflake-generated identifier for the service’s schema; otherwise, it’s NULL. |  |
 | `bind_values` | ARRAY | Bind values in serialized form. If the query contains no bind values, then this column contains an empty array. If the array is too large or the [ALLOW\_BIND\_VALUES\_ACCESS](/sql-reference/parameters#label-allow-bind-values-access) parameter is set to `FALSE`, this column contains NULL. For more information, see [Retrieve bind variable values](/sql-reference/bind-variables#label-bind-variables-retrieving-values). |  |
-| `agent_type` | VARCHAR | The type of agent that directly invoked the query. Possible values: `CORTEX_AGENT` (persistent, named [Cortex Agent](/user-guide/snowflake-cortex/cortex-agents)), `CORTEX_LITE_AGENT` (stateless, on-demand agent via the [REST API](/developer-guide/snowflake-rest-api/cortex-lite-agent/cortex-lite-agent-introduction) or Snowflake CoCo client), `EXTERNAL_AGENT` (external agent using a [SERVICE\_AGENT](/user-guide/admin-user-management#label-user-management-types) user type, a [custom OAuth integration](/user-guide/oauth-custom#configuring-agent-sessions) configured with `IS_AGENTIC = TRUE`, or an [OAuth token exchange](/user-guide/oauth-token-exchange) with `act` type `agent`). NULL if not invoked by an agent. |  |
+| `agent_type` | VARCHAR | The type of agent that directly invoked the query. Possible values: `CORTEX_AGENT` (persistent, named [Cortex Agent](/user-guide/snowflake-cortex/cortex-agents)), `CORTEX_LITE_AGENT` (stateless, on-demand agent via the [REST API](/user-guide/snowflake-cortex/cortex-agents-run#label-snowflake-lite-agents-run-rest-api) or Snowflake CoCo client), `EXTERNAL_AGENT` (external agent using a [SERVICE\_AGENT](/user-guide/admin-user-management#label-user-management-types) user type, a [custom OAuth integration](/user-guide/oauth-custom#configuring-agent-sessions) configured with `IS_AGENTIC = TRUE`, or an [OAuth token exchange](/user-guide/oauth-token-exchange) with `act` type `agent`). NULL if not invoked by an agent. |  |
 
 Expand
 

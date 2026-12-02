@@ -105,22 +105,48 @@ Tables without a primary key are mirrored as **insert-only**: the CDC extension 
 `REPLICA IDENTITY NOTHING` on them, which causes Postgres to reject `UPDATE` and `DELETE` on the
 source. Add a primary key before mirroring if the table needs to support `UPDATE` or `DELETE`.
 
-## Step 2: Grant permissions (SQL only)
+## Step 2: Grant permissions
 
-If you’re creating a mirror using the Snowflake UI, skip this step — the UI grants these
-permissions automatically. If you’re using SQL, grant the `postgres_mirror_admin` application
-role to the role that will manage mirrors, and grant `USAGE` on the Postgres instance to the
-`snowflake` application:
+Grant the `postgres_mirror_admin` application role to the role that will manage mirrors. You need
+this grant whether you create the mirror using the Snowflake UI or SQL. Without it, the UI hides
+the **Mirror data** option and shows a message that you don’t have access to manage data mirroring.
+
+Run the grant as `GLOBALORGADMIN` in an [organization account](/user-guide/organization-accounts)
+or as `ACCOUNTADMIN` in other accounts. For the reason, and for how to find out who holds
+`GLOBALORGADMIN`, see
+[Roles and permissions](/user-guide/snowflake-postgres/postgres-data-mirroring-manage#roles-and-permissions).
+
+Organization accountOther accounts
 
 Copy code
 
 ```
+USE ROLE GLOBALORGADMIN;
 GRANT APPLICATION ROLE snowflake.postgres_mirror_admin TO ROLE "my_role";
+```
+
+Copy code
+
+```
+USE ROLE ACCOUNTADMIN;
+GRANT APPLICATION ROLE snowflake.postgres_mirror_admin TO ROLE "my_role";
+```
+
+This is a one-time grant. After this grant, `my_role` can manage mirrors on the instances it owns.
+
+Then grant `USAGE` on the Postgres instance to the `snowflake` application. If you create the
+mirror using the Snowflake UI, the UI makes this grant for you when your role has the privilege to
+make it. Otherwise, ask the instance owner to run it. If you’re using SQL, run the grant using a
+role that has the privilege to make it:
+
+Copy code
+
+```
 GRANT USAGE ON POSTGRES INSTANCE "my_instance" TO APPLICATION snowflake;
 ```
 
-If you create Iceberg targets on your own storage, also grant the volume to the application
-before you call `create_mirror`:
+If you’re using SQL to create Iceberg targets on your own storage, also grant the volume to the
+application before you call `create_mirror`:
 
 Copy code
 
@@ -128,7 +154,8 @@ Copy code
 GRANT USAGE ON EXTERNAL VOLUME my_iceberg_volume TO APPLICATION snowflake;
 ```
 
-If you pin the apply task to a user-managed warehouse, grant warehouse usage the same way:
+If you’re using SQL to pin the apply task to a user-managed warehouse, grant warehouse usage the
+same way:
 
 Copy code
 

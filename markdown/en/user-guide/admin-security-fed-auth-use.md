@@ -198,7 +198,7 @@ To enable connection caching:
      > ```
      > pip install "snowflake-connector-python[secure-local-storage,pandas]"
      > ```
-   - For the Snowflake JDBC Driver, see [Add the JNA classes to your classpath](/developer-guide/jdbc/jdbc-download#label-jdbc-driver-add-jna-classes-to-classpath).
+   - For the Snowflake JDBC Driver, see [Add the JNA classes to your classpath (4.x)](/developer-guide/jdbc/jdbc-configure#label-jdbc-driver-add-jna-classes-to-classpath).
 3. For the Snowflake Connector for Python, make sure the `client_store_temporary_credential` connection parameter is
    `True`. This is the default value. If your application sets it to `False`, the connector doesn’t cache the token. For more
    information, see [Connecting to Snowflake with the Python Connector](/developer-guide/python-connector/python-connector-connect).

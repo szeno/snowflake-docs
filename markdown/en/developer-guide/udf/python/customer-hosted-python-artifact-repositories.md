@@ -812,7 +812,7 @@ Tips:
 ### Other common pitfalls
 
 - **Upstream-side blocks (quarantine, ACL).** Your repository can refuse to serve specific packages or versions — Nexus quarantine, Azure DevOps ACLs, JFrog repository rules. Snowflake surfaces these as HTTP 403 errors. Confirm with your repository administrator. Snowflake Package Policy does *not* apply to customer-hosted repositories — governance for those objects lives entirely in your upstream.
-- **Pinning around blocked transitive deps.** If an indirect dep (e.g. `setuptools<82`) is blocked, pin around it: `PACKAGES = ('mypkg==1.2', 'setuptools<82')`.
+- **Pinning around blocked transitive deps.** If an indirect dep (for example, `setuptools<82`) is blocked, pin around it: `PACKAGES = ('mypkg==1.2', 'setuptools<82')`.
 - **Python runtime mismatch.** Wheels exist for 3.10 but not 3.11 (or vice versa). Try the other runtime.
 - **Trailing slash on** `INDEX_URL`. `pip` cares about the trailing `/simple/`. Re-paste the URL from `DESCRIBE` and visually check it.
 - **Token rotated on your side.** Update the secret with `ALTER SECRET ... SET PASSWORD = '<new>'` (re-test with Repro #2 first).

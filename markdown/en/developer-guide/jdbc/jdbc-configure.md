@@ -9,11 +9,18 @@ The connection parameters are now documented in the [JDBC Driver connection para
 
 ## Runtime dependencies
 
+Version 5.xVersion 4.x
+
+The JDBC Driver 5.x packages include everything the driver needs, except an SLF4J binding if you choose to log through SLF4J
+(see [Configuring JDBC logging](#label-configuring-jdbc-logging)). Don’t add the JNA libraries or the `--add-opens` JVM option that earlier versions needed.
+
+On newer Java versions, start your application with `--enable-native-access=ALL-UNNAMED` so that the driver can load its native library.
+Don’t set this option on Java 8 or Java 11. For details, see [Requirements for the JDBC Driver](/developer-guide/jdbc/java-install).
+
 The standard `snowflake-jdbc` JAR file bundles most of the libraries that the driver needs. To use connection caching and token
-caching, add [Java Native Access (JNA)](/developer-guide/jdbc/jdbc-download#label-jdbc-driver-add-jna-classes-to-classpath) to your classpath.
+caching, add [Java Native Access (JNA)](#label-jdbc-driver-add-jna-classes-to-classpath) to your classpath.
 
 If you manage dependencies yourself, use the `snowflake-jdbc-thin` artifact instead, which doesn’t bundle third-party libraries.
-For the Maven coordinates of each artifact, see [Downloading / integrating the JDBC Driver](/developer-guide/jdbc/jdbc-download).
 
 Note
 
@@ -26,9 +33,43 @@ Copy code
 --add-opens=java.base/java.nio=ALL-UNNAMED
 ```
 
+### Add the JNA classes to your classpath (4.x)
+
+Important
+
+This section applies to JDBC Driver 4.x only. JDBC Driver 5.x doesn’t use JNA.
+
+[Connection caching for browser-based SSO](/user-guide/admin-security-fed-auth-use#label-browser-based-sso-connection-caching) and
+[token caching for multi-factor authentication (MFA)](/user-guide/security-mfa#label-mfa-token-caching) require the use of the
+[Java Native Access (JNA) classes](https://github.com/java-native-access/jna/blob/master/README.md) to save data securely to the
+filesystem.
+
+As of version 3.12.18 of the JDBC Driver, the JNA classes are no longer packaged in the JDBC Driver JAR file. In the JDBC Driver
+`pom.xml` file, the dependencies on these classes are marked as optional.
+
+If you need to use connection caching or token caching, you must add the following libraries to your classpath:
+
+- For Mac and Linux:
+
+  - [JNA](https://mvnrepository.com/artifact/net.java.dev.jna/jna)
+- For Windows:
+
+  - [JNA](https://mvnrepository.com/artifact/net.java.dev.jna/jna)
+  - [JNA Platform](https://mvnrepository.com/artifact/net.java.dev.jna/jna-platform)
+
+The `pom.xml` file for the JDBC Driver specifies the version of the JNA classes that have been tested with the JDBC Driver. Snowflake recommends using this version (or the same major version) of
+the JNA classes.
+
+For more information, see [JDBC Driver page in the Maven Central Repository](https://central.sonatype.com/search?q=g%3Anet.snowflake%20snowflake-jdbc).
+
+Note
+
+For systems that use the aarch64 architecture (e.g. the Apple M1 chip), use version 5.7.0 or later of the JNA libraries.
+(JNA versions prior to v5.7.0 are not compatible with Windows and macOS systems that run on aarch64.)
+
 ## JDBC Driver class
 
-Version 4.xVersion 3.x
+Version 5.x and 4.xVersion 3.x
 
 Use `net.snowflake.client.api.driver.SnowflakeDriver` as the driver class in your JDBC application.
 
@@ -107,7 +148,7 @@ For documentation on individual connection parameters, see the [JDBC Driver conn
     ```
 
     As an alternative, rather than specifying these parameters in the connection string, you can set these parameters in a
-    `Properties` object that you pass to the `DriverManager.getConnectionIO` method.
+    `Properties` object that you pass to the `DriverManager.getConnection` method.
 
     Copy code
 
@@ -148,7 +189,11 @@ Any session parameter can be included in the connection string. For example:
 >     Default is `3600`.
 
 > `net.snowflake.jdbc.commons_logging_wrapper`
-> :   Specifies how to handle logs from commons logging. Possible values are:
+> :   Important
+>
+>     This parameter is available in JDBC Driver 4.x only. JDBC Driver 5.x doesn’t use commons logging, so you don’t need this parameter. See [Configuring JDBC logging](#label-configuring-jdbc-logging).
+>
+>     Specifies how to handle logs from commons logging. Possible values are:
 >
 >     - `ALL`: All logs from common logging are passed to `SFLogger` (`java.util.logging` or SLF4J is used internally).
 >     - `Default`: All logs from commons logging are forwarded to `java.util.logging`, and no logs are forwarded to the SLF4J logger.
@@ -194,7 +239,17 @@ A connection definition refers to a collection of connection-related parameters.
 For more information about `toml` file formats, see [TOML (Tom’s Obvious Minimal Language)](https://toml.io/en/).
 
 The connection string prefix: `jdbc:snowflake:auto` tells the driver to look for the connection configuration within the predefined (default) files.
-The JDBC driver looks for the `connections.toml` file in the following locations, in order:
+The JDBC driver looks for the connection definitions in the following locations:
+
+Version 5.xVersion 4.x
+
+1. The `connections.toml` file.
+2. The `[connections.<connection_name>]` tables in the `config.toml` file. If both files define a connection with the same name, the definition in `connections.toml` is used.
+
+The driver looks for both files in the directory that the `SNOWFLAKE_HOME` environment variable specifies, if that directory exists.
+Otherwise, it uses the default Snowflake configuration directory for your operating system.
+
+The driver looks for the `connections.toml` file in the following locations, in order:
 
 - The location specified by the `SNOWFLAKE_HOME` environment variable.
 - The `~/.snowflake/connections.toml` file, if the `~/.snowflake` directory exists.
@@ -253,6 +308,31 @@ jdbc:snowflake:auto?connectionName=aws-oauth-file
 
 This connection string tells the JDBC driver to look for the `aws-oauth-file` connection definition in the `connections.toml` file.
 
+Version 5.xVersion 4.x
+
+The driver determines which connection to use in the following order:
+
+1. The connection name that you specify in the `connectionName` or `connection_name` property of the `Properties` object, if any. A value in `Properties` overrides a value in the connection string, and the property name isn’t case-sensitive.
+2. The connection name that you specify in the connection string using the `jdbc:snowflake:auto?connectionName=<connection_name_in_toml_file>` syntax
+3. The connection name in the `SNOWFLAKE_DEFAULT_CONNECTION_NAME` shell environment variable
+4. The `default_connection_name` value in the `config.toml` file
+5. The default connection name, `default`
+
+The driver validates an `auto` connection string strictly. A malformed query string, a fragment, or the same option specified twice
+under different spellings fails with a `SQLException` for an invalid parameter value.
+
+If the connection name that you specify doesn’t exist, the driver throws an exception that contains the name of the missing connection, in the following format,
+and terminates the connection attempt:
+
+`The Connection <connection name> not found in connections.toml file.`
+
+The exception has SQLSTATE `22023` and vendor code `200047`.
+
+The driver no longer applies the following option spellings in a connection definition:
+`disableQueryContextCache`, `private_key_pwd`, `PRIVATE_KEY_PWD`, `PRIVATE_KEY_BASE64`, `wifHost`, and `workloadIdentityHost`.
+Use `disable_query_context_cache`, `PRIVATE_KEY_FILE_PWD`, and `workload_identity_host` instead. The driver also no longer reads
+the default workload identity token file at `/snowflake/session/token`.
+
 The driver determines which connection to use in the following order:
 
 1. Connection name specified in the connection string using the `jdbc:snowflake:auto?connectionName=<connection_name_in_toml_file>` syntax
@@ -277,13 +357,28 @@ Snowflake supports caching MFA tokens, including combining MFA token caching wit
 
 For more information, see [Using MFA token caching to minimize the number of prompts during authentication — \*optional\*](/user-guide/security-mfa#label-mfa-token-caching).
 
+Note
+
+In JDBC Driver 5.x, the `clientStoreTemporaryCredential` property controls caching of MFA tokens, browser-based SSO tokens, and OAuth tokens.
+The default is `true`. The driver ignores `clientRequestMfaToken` and logs a warning. For where the driver stores the cached credentials, see [File caches](#label-jdbc-file-caches).
+
 ## Using key pair authentication and key rotation
 
 The Snowflake JDBC driver supports key pair authentication and key rotation. This authentication method requires a 2048-bit (minimum) RSA key pair.
 
 To start, complete the initial configuration for key pair authentication as shown in [Key-pair authentication and key-pair rotation](/user-guide/key-pair-auth).
 
-Next, choose one of the following three options to configure either the JDBC connection properties or the JDBC connection string.
+Next, choose one of the following options to configure either the JDBC connection properties or the JDBC connection string.
+
+Version 5.xVersion 4.x
+
+1. Specify the private key via the `privateKey` property in the connection properties, as a `java.security.PrivateKey` object.
+2. Specify the private key as a PEM string via the `private_key` property in the connection properties.
+3. Specify the private key file name and password for that file as separate properties in the connection properties.
+4. Specify the private key file name and password for that file as part of the connection string.
+
+These options are described in more detail in the next four sections. Specify only one of them. For example, the driver rejects a
+connection that sets both `private_key` and `private_key_file`.
 
 1. Specify the private key via the privateKey property in the connection properties.
 2. Specify the private key file name and password for that file as separate properties in the connection properties.
@@ -294,6 +389,13 @@ These options are described in more detail in the next three sections.
 ### `privateKey` property in connection properties
 
 This section provides an example of setting the `privateKey` property to a private key in a file.
+
+Note
+
+JDBC Driver 5.x decrypts private keys in its native library, so it doesn’t need Bouncy Castle. This example uses Bouncy Castle only to
+load the key into a `java.security.PrivateKey` object. If you don’t already have such an object, use the
+[`private_key` property](#label-jdbc-private-key-pem-string) or the
+[`private_key_file` property](#label-jdbc-private-key-file-properties) instead.
 
 This example uses the [Bouncy Castle Crypto APIs](https://www.bouncycastle.org/java.html). In order to compile and run this
 example, you must include the following JAR files in your classpath:
@@ -434,6 +536,28 @@ Note
 Use forward slashes as file path separators on all operating systems, including Windows. The JDBC driver replaces forward slashes
 with the appropriate path separator for the platform.
 
+### Private key as a PEM string in connection properties
+
+This option is available in JDBC Driver 5.x only.
+
+You can specify the private key as a PEM string that begins with `-----BEGIN`. If the key is encrypted, also set the
+`private_key_password` property:
+
+Copy code
+
+```
+String privateKeyPem = new String(Files.readAllBytes(Paths.get("/tmp/rsa_key.p8")), StandardCharsets.UTF_8);
+
+Properties props = new Properties();
+props.put("user", "<user>");
+props.put("authenticator", "SNOWFLAKE_JWT");
+props.put("private_key", privateKeyPem);
+props.put("private_key_password", "dummyPassword");
+Connection connection = DriverManager.getConnection("jdbc:snowflake://myorganization-myaccount.snowflakecomputing.com", props);
+```
+
+If the PEM string is malformed, the connection fails with `Invalid private key format`.
+
 ### Private key file name and password as connection properties
 
 You can specify the private key file name and password as separate connection properties, for example:
@@ -487,7 +611,9 @@ java.security.InvalidKeyException: IOException : DER input, Integer tag error
 
 In this situation, you can use Bouncy Castle to decrypt the key by specifying the following JVM argument:
 
-Version 4.xVersion 3.x
+Version 5.xVersion 4.xVersion 3.x
+
+JDBC Driver 5.x decrypts the private key in its native library, so you don’t need a JVM argument.
 
 Copy code
 
@@ -518,6 +644,11 @@ To enable the OAuth 2.0 Authorization Code flow:
    - `oauthScope`: Scope requested in the identity provider authorization request. By default, it is derived from the role. When multiple scopes are required, the value should be a space-separated list of multiple scopes.
    - `oauthRedirectUri`: URI to use for authorization code redirection (Snowflake security integration metadata). Default: `http://127.0.0.1:{randomAvailablePort}`.
 
+Note
+
+In JDBC Driver 5.x, `oauthAuthorizationUrl` and `oauthTokenRequestUrl` must use HTTPS, except for loopback addresses. The driver rejects other `http` URLs when you connect.
+Earlier versions log a warning and use them.
+
 ## Using the OAuth 2.0 Client Credentials flow
 
 The OAuth 2.0 Client Credentials flow provides a secure way for machine-to-machine (M2M) authentication, such as the Snowflake Connector for Python connecting to a backend service. Unlike the OAuth 2.0 Authorization Code flow, this method does not rely on any user-specific data.
@@ -530,6 +661,11 @@ To enable the OAuth 2.0 Client Credentials flow:
    - `oauthClientSecret`: Value of the `client secret` provided by the identity provider for Snowflake integration (Snowflake security integration metadata)
    - `oauthTokenRequestUrl`: Identity provider endpoint supplying the access tokens to the driver.
    - `oauthScope`: Scope requested in the identity provider authorization request. By default, it is derived from the role. When multiple scopes are required, the value should be a space-separated list of multiple scopes.
+
+Note
+
+In JDBC Driver 5.x, `oauthTokenRequestUrl` must use HTTPS, except for loopback addresses. The driver rejects other `http` URLs when you connect.
+Earlier versions log a warning and use them.
 
 ## Authenticating with a programmatic access token (PAT)
 
@@ -544,6 +680,14 @@ To enable the workload identity federation authenticator, do the following:
 1. Set the `authenticator` connection parameter to `WORKLOAD_IDENTITY`.
 2. Set the `workloadIdentityProvider` connection parameter to `AWS`, `AZURE`, `GCP`, or `OIDC`, based on your platform.
 3. For OpenID Connect (OIDC), specify the `token` connection parameter.
+
+Note
+
+In JDBC Driver 5.x:
+
+- A `workloadIdentity*` parameter that you set with any other authenticator causes the connection to fail instead of being ignored.
+- With the `OIDC` provider, specifying `workloadIdentityImpersonationPath` fails the connection. Remove it.
+- The `workloadIdentityAwsExternalId` parameter isn’t supported with the `AWS` provider. Specifying a value fails the connection.
 
 ### Rotating OIDC tokens (Kubernetes)
 
@@ -597,6 +741,14 @@ You can use a proxy server with the Snowflake JDBC Driver in the following ways:
 Note
 
 Proxy settings specified in the connection string take precedence over JVM system properties.
+
+Note
+
+In JDBC Driver 5.x:
+
+- The JVM system properties apply only when the connection doesn’t set a proxy. For each proxy, you must set both the host and the port.
+- The driver merges the `NO_PROXY` environment variable into `http.nonProxyHosts`.
+- The `socksProxyHost` and `socksProxyPort` system properties and `java.net.useSystemProxies` don’t apply, and the `disableSocksProxy` parameter doesn’t change routing.
 
 Tip
 
@@ -734,6 +886,15 @@ Copy code
 &nonProxyHosts=*.example.com%7Clocalhost%7Cmyorganization-myaccount.snowflakecomputing.com%7C192.168.91.*
 ```
 
+Note
+
+In JDBC Driver 5.x, matching works as follows:
+
+- An entry such as `foo.com` bypasses `foo.com` and its subdomains. JDBC Driver 4.x bypasses only the exact host.
+- A `*` entry bypasses domain names but not IP addresses.
+- To bypass a range of IP addresses, use CIDR notation, for example `10.0.0.0/8`. A wildcard pattern such as `192.168.*` isn’t treated as a CIDR range.
+- Matching is case-sensitive.
+
 #### Specifying the Protocol Used to Connect to the Proxy Server
 
 - To specify the protocol used to connect to the proxy server, use the `proxyProtocol` parameter. The default value is `http`, but `https` is also valid.
@@ -746,16 +907,45 @@ Copy code
 &proxyProtocol=https
 ```
 
-## OCSP
+## OCSP and certificate revocation checking
 
 When the driver connects, Snowflake sends a certificate to confirm that the connection is to Snowflake rather than to
-a host that is impersonating Snowflake. The driver sends that certificate to an OCSP (Online Certificate Status
+a host that is impersonating Snowflake.
+
+Version 5.xVersion 4.x
+
+Drivers built on the Universal Core do not support OCSP-based certificate revocation checking. Revocation checking is available only through CRLs (certificate revocation lists), and it is off by default.
+
+If you require revocation checking, enable CRL checking and evaluate it in a non-production environment under a realistic workload. Confirm that your network allows outbound access to the CRL distribution points named in Snowflake’s certificate chain: a driver that cannot reach a distribution point cannot complete a revocation check.
+
+To enable CRL checking, set the `crl_check_mode` connection property to one of the following values:
+
+- `ENABLED`: Checks the certificate against the CRLs and fails the connection (fail-close) if the check can’t be completed or the certificate is revoked.
+- `ADVISORY`: Checks the certificate against the CRLs, but doesn’t fail the connection (fail-open) if the check can’t be completed.
+- `DISABLED`: Doesn’t check certificate revocation. This is the default.
+
+Copy code
+
+```
+Properties props = new Properties();
+props.put("crl_check_mode", "ENABLED");
+```
+
+The `ocspFailOpen` property is still accepted, but it doesn’t check any certificate. The `net.snowflake.jdbc.ocspFailOpen` and
+`net.snowflake.jdbc.ocspResponseCacheDir` system properties and the `disableOCSPChecks` and `insecureMode` parameters
+no longer have an effect.
+
+The driver sends that certificate to an OCSP (Online Certificate Status
 Protocol) server to verify that the certificate has not been revoked.
 
 If the driver cannot reach the OCSP server to verify the certificate, the driver can
 [“fail open” or “fail closed”](/user-guide/ocsp#label-ocsp-fail-open-or-fail-close).
 
 ### Choosing fail-open or fail-close mode
+
+Important
+
+This section applies to JDBC Driver 4.x and earlier. JDBC Driver 5.x doesn’t use OCSP.
 
 JDBC Driver versions prior to 3.8.0 default to fail-close. Versions 3.8.0 and later default to fail-open.
 You can override the default behavior in any of the following ways:
@@ -783,14 +973,18 @@ You can override the default behavior in any of the following ways:
 
 ### Verifying the OCSP connector or driver version
 
+Important
+
+This section applies to JDBC Driver 4.x and earlier. JDBC Driver 5.x doesn’t use OCSP.
+
 For more information about the driver or connector version, configuration, and OCSP behavior, see
 [OCSP Configuration](/user-guide/ocsp).
 
 ### OCSP response cache server
 
-Note
+Important
 
-The OCSP response cache server is currently supported by the Snowflake JDBC Driver 3.6.0 and higher.
+The OCSP response cache server is available in JDBC Driver 3.6.0 through 4.x only. JDBC Driver 5.x doesn’t use OCSP or the OCSP response cache server.
 
 Snowflake clients initiate every connection to a Snowflake service endpoint with a “handshake” that establishes a secure connection before actually transferring data. As part of the handshake, a
 client authenticates the TLS certificate for the service endpoint. The revocation status of the certificate is checked by sending a client certificate request to one of the OCSP
@@ -814,6 +1008,27 @@ A connection failure occurs when the response from the OCSP server is delayed be
 If none of the cache layers contain the OCSP response, the client then attempts to fetch the validation status directly from the OCSP server for the CA.
 
 ## File caches
+
+Version 5.xVersion 4.x
+
+To improve usability, the driver caches the tokens that it obtains during authentication: ID tokens for browser-based SSO, MFA tokens,
+and OAuth access and refresh tokens. Caching is enabled by default. To disable it, set the `clientStoreTemporaryCredential` connection property to `false`.
+
+The driver stores the cached tokens as follows:
+
+- On macOS, in the macOS Keychain.
+- On Windows, in Windows Credential Manager.
+- On Linux, in the D-Bus Secret Service or the kernel keyutils keystore. If neither is available, the driver writes the tokens
+  to a `credential_cache_v2.json` file, in a directory that only the current user can access. The driver looks for the directory in the following locations, in order:
+
+  1. The directory that the `SF_TEMPORARY_CREDENTIAL_CACHE_DIR` environment variable specifies. The directory must exist.
+  2. `$XDG_CACHE_HOME/snowflake`
+  3. `~/.cache/snowflake`
+
+If your application runs on a shared Linux host without a system keystore, and you don’t want the driver to write tokens to a file, disable caching.
+
+The JVM options `-Dnet.snowflake.jdbc.temporaryCredentialCacheDir` and `-Dnet.snowflake.jdbc.ocspResponseCacheDir` aren’t supported.
+Use the environment variable instead. The driver doesn’t cache OCSP responses.
 
 To improve usability, the driver uses file caches for authentication and OCSP responses. By default, these files are stored in the following directories:
 
@@ -842,6 +1057,30 @@ Note that the JVM options should be set on launch, and not programmatically (via
 
 ## Configuring JDBC logging
 
+Version 5.xVersion 4.x
+
+The driver delivers messages from its Java classes and from its native library to your application’s logger. Native library messages
+use the `net.snowflake.client.CoreLogger` logger. `DEBUG` is the finest level. To set the level, configure both the
+`net.snowflake.client` and `net.snowflake.client.CoreLogger` loggers.
+
+The driver supports the following logging frameworks:
+
+- [Java Core Logging Facilities](#label-configuring-jdbc-java-core-logging) (default logger for the driver)
+- [Simple Logging Facade for Java](#label-configuring-jdbc-logging-facade)
+
+JDBC Driver 5.x doesn’t read the `sf_client_config.json` logging configuration file or the `client_config_file` connection parameter, and it doesn’t use commons-logging.
+
+To select the logging framework, set the `net.snowflake.jdbc.loggerImpl` JVM option. If you don’t set it, or if you set it to an unrecognized value,
+the driver uses `java.util.logging`.
+
+When you use `java.util.logging` and set the `tracing` connection property to a `java.util.logging` level name, such as `INFO` or `FINE`, the driver
+writes the log to `%h/snowflake_jdbc%u.log`, where `%h` is your home directory. The driver doesn’t do this when you set the
+`java.util.logging.config.file` system property or when you use SLF4J.
+
+To write diagnostic information to a file for Snowflake Support, set the `SNOWFLAKE_TROUBLESHOOTING_ENABLED` environment variable to `true` before you start the process.
+The driver writes `sf_driver_troubleshooting.log` to the directory that the `SNOWFLAKE_TROUBLESHOOTING_REPORT_PATH` environment variable specifies, or to the current directory
+if the variable isn’t set.
+
 Starting with version 3.0.4, the JDBC driver supports the following logging frameworks:
 
 - [Java Core Logging Facilities](#label-configuring-jdbc-java-core-logging) (default logger for the driver)
@@ -849,6 +1088,62 @@ Starting with version 3.0.4, the JDBC driver supports the following logging fram
 - [Logging Configuration File](#label-configuring-jdbc-logging-config)
 
 ### Java core logging facilities (`Java.util.logging`)
+
+Version 5.xVersion 4.x
+
+By default, the `java.util.logging` uses `ConsoleHandler` to write to the standard error stream. You can set the Boolean `JAVA_LOGGING_CONSOLE_STD_OUT` Java system property to `true` (for example, `-DJAVA_LOGGING_CONSOLE_STD_OUT=true`), which writes all logs to the standard output stream. The default value is `false`. You can’t set this property as a connection property.
+
+If you enable `JAVA_LOGGING_CONSOLE_STD_OUT`, you can also set the `JAVA_LOGGING_CONSOLE_STD_OUT_THRESHOLD` Java system property to set the maximum log level the driver should write to standard output. Any log messages with a higher level than specified are sent to standard error. Possible values for this property include:
+
+- `OFF`
+- `SEVERE`
+- `WARNING`
+- `INFO`
+- `CONFIG`
+- `FINE`
+- `FINER`
+- `FINEST`
+- `ALL`
+
+`java.util.logging` is the default logger. To choose it explicitly, specify the following option for the JVM:
+
+> `-Dnet.snowflake.jdbc.loggerImpl=net.snowflake.client.log.JDK14Logger`
+
+Then, you can customize the logging configuration using the application programming interface (API) for the logger.
+
+For more details, see the [java.util.logging Package documentation](https://docs.oracle.com/javase/8/docs/api/java/util/logging/package-summary.html).
+
+For example, create a file named `logging.properties` that includes the following contents:
+
+> Copy code
+>
+> ```
+> handlers = java.util.logging.ConsoleHandler, java.util.logging.FileHandler
+>
+> .level = INFO
+>
+> java.util.logging.FileHandler.pattern = /tmp/snowflake_jdbc%u.log
+> java.util.logging.FileHandler.limit = 5000000
+> java.util.logging.FileHandler.count = 10
+> java.util.logging.FileHandler.level = INFO
+> java.util.logging.FileHandler.formatter = java.util.logging.SimpleFormatter
+>
+> java.util.logging.ConsoleHandler.level = INFO
+> java.util.logging.ConsoleHandler.formatter = java.util.logging.SimpleFormatter
+>
+> net.snowflake.client.level = INFO
+> net.snowflake.client.CoreLogger.level = INFO
+> ```
+
+Specify the JVM parameters before the `-jar` option on the command line:
+
+> Copy code
+>
+> ```
+> java -Dnet.snowflake.jdbc.loggerImpl=net.snowflake.client.log.JDK14Logger -Djava.util.logging.config.file=logging.properties -jar application.jar
+> ```
+
+Where `application.jar` references the application code for the JDBC driver. The log files are located in `/tmp/snowflake_jdbc*`.
 
 By default, the `java.util.logging` uses `ConsoleHandler` to write to the standard error stream. You can set the Boolean `JAVA_LOGGING_CONSOLE_STD_OUT` java or connection property to `true`, which writes all logs to the standard output stream. The default value is `false`.
 
@@ -952,15 +1247,23 @@ To choose this logger, set the JVM option:
 
 > `-Dnet.snowflake.jdbc.loggerImpl=net.snowflake.client.log.SLF4JLogger`.
 >
-> You must add `slf4j-api` and its implementation (for example, `logback`) to the `classpath`.
+> You must add `slf4j-api` and its implementation (for example, `logback`) to the `classpath`. The JDBC Driver 5.x packages don’t include `slf4j-api`.
 
 For more information, see the [Simple Logging Facade for Java (SLF4J) documentation](http://www.slf4j.org).
 
 ### Bridging logs from commons-logging
 
+Important
+
+This section applies to JDBC Driver 4.x only. JDBC Driver 5.x doesn’t use commons logging.
+
 Some of the libraries use Apache commons-logging for logging. Handling these logs is configured by the `net.snowflake.jdbc.commons_logging_wrapper` JVM option that was added in version 3.22.0. For details, see [Other parameters](#label-other-jdbc-connection-parameters).
 
 ### Logging configuration file
+
+Important
+
+This section applies to JDBC Driver 4.x only. JDBC Driver 5.x doesn’t read the `sf_client_config.json` file or the `client_config_file` connection parameter.
 
 Alternatively, you can easily specify the [log level](https://github.com/snowflakedb/snowflake-jdbc/blob/master/src/main/java/net/snowflake/client/internal/log/SFLogLevel.java) and
 the directory in which to save log files in the `sf_client_config.json` configuration file.
@@ -1021,7 +1324,7 @@ Note
 By default, the JDBC driver allows you to execute PUT and GET commands. If you don’t want to allow PUT and GET
 commands access to the local file system, you can disable these commands in the following ways:
 
-Version 4 .xVersion 3.x
+Version 5.x and 4.xVersion 3.x
 
 - Set the [JDBC\_ENABLE\_PUT\_GET](/sql-reference/parameters#label-jdbc-enable-put-get) server parameter to `FALSE`.
 - Set the JDBC [enablePutGet](/developer-guide/jdbc/jdbc-parameters#label-jdbc-connection-parameters-enableputget) connection parameter to `false`.
@@ -1031,6 +1334,10 @@ Version 4 .xVersion 3.x
 - Call the `SFBaseSession.setEnablePutGet(false)` method.
 
 ## HTTP headers customization feature in Snowflake JDBC driver
+
+Important
+
+This feature is available in JDBC Driver 4.x and earlier. JDBC Driver 5.x doesn’t include the `HttpHeadersCustomizer` interface or the `setHttpHeadersCustomizers` method and has no replacement.
 
 To programmatically add custom HTTP headers to requests made by the Snowflake JDBC driver, implement the `HttpHeadersCustomizer` interface and register your implementation(s). This allows flexible, programmatic injection of dynamic or static headers.
 

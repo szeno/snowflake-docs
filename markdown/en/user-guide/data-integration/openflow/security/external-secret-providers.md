@@ -146,6 +146,9 @@ provider permissions. For Openflow-specific issues, check the following:
 | Integration isn’t discovered | Confirm that the execute-as role has `USAGE` on the integration and that the integration matches **Integration Name Pattern**. |
 | Secret isn’t exposed as a parameter | Confirm that the secret matches **Secret Name Pattern** and that its value uses a supported mapping described on this page. |
 | Gen 1 value is stale or its Parameter Context is missing | Run **Fetch** and confirm that the generated Parameter Context is inherited by the connector. |
+| Error `SECRET '<name>' does not exist or not authorized` or `Insufficient privileges to operate on SECRET` | The execute-as role can’t access the secret. Grant `USAGE` on the database and schema that contain the secret, and grant `READ` on the secret itself. Most connectors require a secret of type `GENERIC_STRING`; check the connector’s setup page for the required type. Fetching stops at the first secret that the role can’t read, so other secrets that the integration exposes might be missing grants too. Check all of them. |
+| A parameter is empty even though the provider has a value | A local parameter with the same name and an empty value overrides the value that the connector inherits from the provider. Delete the empty local parameter, or set its value. |
+| A PEM private key fails to parse | The stored secret contains literal `\n` characters instead of line breaks. Store the key with real line breaks, then restart the connector (gen 2) or run **Fetch** (gen 1). |
 
 Expand
 

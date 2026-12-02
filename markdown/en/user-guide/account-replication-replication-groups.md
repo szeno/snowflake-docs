@@ -100,8 +100,8 @@ process.
 
 The example below uses CREATE FAILOVER GROUP to create a failover group named `provider_dr_fg` and
 that includes a replication group. The object types included in the replication group include
-a database named `provider_dr_db`, a share named `provider_dr_share` and its allowed account is
-`myorg.myaccount1`. Finally, this example includes an allowed account named `myorg.myaccount2`.
+a database named `provider_dr_db` and a share named `provider_dr_share`. The allowed account is
+`myorg.myaccount2`, the target account for the secondary failover group.
 
 Copy code
 

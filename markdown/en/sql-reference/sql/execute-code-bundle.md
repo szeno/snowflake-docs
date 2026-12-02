@@ -81,6 +81,7 @@ EXECUTE CODE BUNDLE FROM '<source>'
     | `type: custom`, `compute_type: warehouse`, `language: java` or `scala` | The stage path of the JAR file that contains the main class, for example `'@my_db.my_schema.my_stage/app/app.jar'`. A directory is rejected. Add other JAR files with `properties.java_dependencies.jars`; JAR files next to the main JAR aren’t added to the classpath. |
     | `type: custom`, `compute_type: compute_pool` | A workspace path, for example `'snow://workspace/USER$.PUBLIC."my_workspace"/versions/live'`. Stages aren’t supported. For a shared workspace, use a committed version; `versions/live` isn’t supported. |
     | `type: spark` | For Scala or Java, the stage path of the `.jar` file. For Python, the stage directory that contains the entrypoint file, with no trailing slash. See [Submit Spark jobs on Snowflake](/developer-guide/snowpark-connect/snowpark-connect-submit-code-bundle#submit-with-sql). |
+    | `type: ml` | Anonymous runs aren’t supported. Create a Code Bundle and execute it by name instead. See [Run ML Jobs with Code Bundles](/developer-guide/code-bundles/ml-code-bundles). |
 
     Expand
 
@@ -116,6 +117,9 @@ EXECUTE CODE BUNDLE FROM '<source>'
     [Pass arguments computed at runtime](#label-execute-code-bundle-dynamic-arguments).
 
     Only strings are supported; other data types (such as integers or Booleans) are interpreted as NULL.
+
+    Don’t pass secret values in `ARGUMENTS`. They appear in query text and query history. Use secrets in the
+    `code_bundle.yml` specification instead.
 
     The `ARGUMENTS` syntax differs between the two commands: `EXECUTE CODE BUNDLE` takes a parenthesized list of strings, while
     [EXECUTE NOTEBOOK PROJECT](/sql-reference/sql/execute-notebook-project) takes a single string.
@@ -468,6 +472,10 @@ import sys
 print(sys.argv)  # ['jobs/main.py', '--source-table', 'raw_sales', '--output-table', 'sales_agg']
 ```
 
+If you submit this task definition from a client that splits scripts on semicolons, such as `snow sql`, wrap the
+`BEGIN ... END` body in `EXECUTE IMMEDIATE $$ ... $$`. Otherwise the body is cut at its first `;`. A `$$`-quoted body
+can’t contain an inline `WITH SPECIFICATION $$ ... $$`, so keep the specification in `code_bundle.yml`.
+
 The same pattern works with other values available at runtime, such as a predecessor task’s return value from
 [SYSTEM$GET\_PREDECESSOR\_RETURN\_VALUE](/sql-reference/functions/system_get_predecessor_return_value) or a session variable
 set with [SET](/sql-reference/sql/set).
@@ -480,3 +488,27 @@ Copy code
 -- Not supported.
 ARGUMENTS = (SYSTEM$GET_TASK_GRAPH_CONFIG('source_table'));
 ```
+
+### Pass a return value to successor tasks
+
+When the entrypoint is a function (`file.py:function`), the function’s return value is the result of the command.
+Capture it with `INTO` and publish it with [SYSTEM$SET\_RETURN\_VALUE](/sql-reference/functions/system_set_return_value):
+
+Copy code
+
+```
+CREATE TASK my_db.my_schema.load_task
+  WAREHOUSE = my_wh
+AS
+DECLARE
+  result VARCHAR;
+BEGIN
+  EXECUTE CODE BUNDLE my_db.my_schema.my_bundle
+    ENTRYPOINT = 'jobs.py:load_sales'
+    INTO :result;
+  CALL SYSTEM$SET_RETURN_VALUE(:result);
+END;
+```
+
+Successor tasks read the value with
+[SYSTEM$GET\_PREDECESSOR\_RETURN\_VALUE](/sql-reference/functions/system_get_predecessor_return_value).

@@ -80,21 +80,25 @@ To view these columns, you must use a role with the MONITOR privilege.
 | --- | --- | --- |
 | QUERY\_ID | TEXT | ID of the query. |
 | QUERY\_START\_TIME | TIMESTAMP\_LTZ | The time the query started. |
-| QUERY\_END\_TIME | TIMESTAMP\_LTZ | The time the query ended. |
-| USER\_NAME | TEXT | The user that created the dbt project object. |
+| QUERY\_END\_TIME | TIMESTAMP\_LTZ | The time the query ended. For an execution that is still running (`STATE` is `RUNNING`), this column doesn’t contain a valid end time. |
+| USER\_NAME | TEXT | The user that ran the execution. |
 | OBJECT\_NAME | TEXT | Name of the workspace or dbt project object the execution belonged to. |
 | OBJECT\_TYPE | TEXT | Type of object, such as WORKSPACE or DBT PROJECT. |
 | DATABASE\_NAME | TEXT | Database of the object. |
 | SCHEMA\_NAME | TEXT | Schema of the object. |
 | COMMAND | TEXT | The command that was run for the object. |
 | ARGS | TEXT | The arguments that were used in the run for the object. |
-| ERROR\_CODE | NUMBER | If applicable, the error code for the run. |
+| ERROR\_CODE | TEXT | If applicable, the error code for the run. |
 | ERROR\_MESSAGE | TEXT | If applicable, error message stating why the run failed. |
 | WAREHOUSE | TEXT | Warehouse used for the object. |
-| STATE | TEXT | State of run, such as HANDLED\_ERROR or SUCCESS. |
+| STATE | TEXT | State of the run. One of the following values:  - `RUNNING`: The execution is in progress. - `SUCCESS`: The dbt command completed successfully. - `HANDLED_ERROR`: The dbt command ran but reported a failure, such as a failed model or test. - `UNHANDLED_ERROR`: The execution failed before completing all of its models or tests, for example because the query was canceled or the `profiles.yml` file is invalid.  The distinction between `HANDLED_ERROR` and `UNHANDLED_ERROR` applies only to dbt 1.x projects. For dbt 2.x projects, a failed execution is reported as `HANDLED_ERROR`, even if it fails before running any models or tests (for example, because the `dbt_project.yml` file is invalid). |
 | DBT\_VERSION | TEXT | The version of dbt Core used to run the project, such as `1.9.4`. This is the version of the dbt engine, not a version of your dbt project. |
 | DBT\_SNOWFLAKE\_VERSION | TEXT | The version of the dbt-snowflake adapter package used for the run, such as `1.9.2`. This is not a version of your dbt project. |
 | ENVIRONMENT | TEXT | The environment (defined in the `env.yml` file) used for this run. `NULL` if the run didn’t use an environment. For more information, see [Use SQL environment variables and private Git packages](/user-guide/data-engineering/dbt-projects-on-snowflake-environment-variables). |
+| WRITEBACK | BOOLEAN | Whether the run wrote its generated target and log files back to the live version of the dbt project object. This is the effective value for the run: the `WRITEBACK` value specified in [EXECUTE DBT PROJECT](/sql-reference/sql/execute-dbt-project) if present; otherwise, the object’s `DEFAULT_WRITEBACK` value. |
+| TARGET\_PATH | TEXT | The dbt target directory used for the run, relative to the dbt project root, such as `target`. Reflects the `--target-path` flag or a target path environment variable, such as `DBT_TARGET_PATH`, if set; otherwise, the dbt default. `NULL` if the path wasn’t recorded for the run. |
+| LOG\_PATH | TEXT | The dbt log directory used for the run, relative to the dbt project root, such as `logs`. Reflects the `--log-path` flag or a log path environment variable, such as `DBT_LOG_PATH`, if set; otherwise, the dbt default. `NULL` if the path wasn’t recorded for the run. |
+| LAST\_DEPLOYED\_FROM | VARIANT | Information about where the dbt project object was most recently deployed from, such as a Git repository or a stage. Depending on the source, it can contain `git_url` or `stage_url`, `git_commit`, `git_branch`, `user`, and `timestamp` fields. The value is recorded when the run starts, so later deployments of the project don’t change it. `NULL` for workspace runs and for dbt project objects with no recorded deployment metadata. This value comes from the `last_deployed_from` column returned by [SHOW DBT PROJECTS](/sql-reference/sql/show-dbt-projects). |
 
 Expand
 

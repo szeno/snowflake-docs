@@ -88,6 +88,7 @@ accountParams ::=
   CLIENT_ENCRYPTION_KEY_SIZE = <integer>
   CORTEX_ENABLED_CROSS_REGION = { 'DISABLED' | 'ANY_REGION' | '<list_of_regions>' }
   DISALLOWED_SPCS_WORKLOAD_TYPES = { '<list_of_workload_types>' | 'ALL' }
+  DISABLE_CREATE_APPLICATION_SERVICE_ON_COMPUTE_POOL = TRUE | FALSE
   DISABLE_EXECUTE_DATA_METRIC_FUNCTION_GRANT_TO_PUBLIC = TRUE | FALSE
   DISABLE_USER_PRIVILEGE_GRANTS = TRUE | FALSE
   DEFAULT_DBT_VERSION = { '<version>' }
@@ -616,6 +617,14 @@ Disable user privilege grants:
 >
 > ```
 > ALTER ACCOUNT SET DISABLE_USER_PRIVILEGE_GRANTS = TRUE;
+> ```
+
+Block creation of Snowflake App Runtime Application Services on managed compute, so that new apps must use serverless compute. For more information, see [DISABLE\_CREATE\_APPLICATION\_SERVICE\_ON\_COMPUTE\_POOL](/sql-reference/parameters#label-disable-create-application-service-on-compute-pool).
+
+> Copy code
+>
+> ```
+> ALTER ACCOUNT SET DISABLE_CREATE_APPLICATION_SERVICE_ON_COMPUTE_POOL = TRUE;
 > ```
 
 Bind an External OAuth security integration for MCP servers and advertise scopes:

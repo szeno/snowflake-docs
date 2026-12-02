@@ -599,6 +599,22 @@ Ways to use it:
 - List certified tables for a topic before writing SQL, and warn when a selected object is uncertified
 - Route Discover-Not-Access (DNA) objects through the request-access workflow instead of ad-hoc grants
 
+## Horizon Catalog connectors
+
+### `metadata-connections`
+
+Explain, inspect, and troubleshoot [Horizon Catalog connectors](/user-guide/snowflake-horizon/connectors) (preview), which bring metadata and lineage from external BI tools, databases, and pipeline tools, such as Power BI, Tableau, dbt, and Databricks, into Horizon Catalog. CoCo loads this skill when you ask how to connect an external tool to Horizon Catalog, which connectors are supported, what privileges a connection needs, how to list your metadata connections, or why a connection isn’t ingesting metadata.
+
+This skill is read-only. It doesn’t create, change, or delete connections, and it doesn’t handle connection credentials. You create and manage connections in Snowsight, under **Catalog** » **Connections**. To list connections from SQL, CoCo runs `SHOW METADATA CONNECTORS`, which returns only the connections that your current role can see. To see connections, your role needs the privileges described in [Metadata access control](/user-guide/snowflake-horizon/connectors/access-control).
+
+Ways to use it:
+
+- Find out which connectors are available and what each one needs before you add a connection in Snowsight
+- List the metadata connections that your role can see, and check which privileges a role needs to create or use a connection
+- Diagnose a connection that isn’t ingesting metadata, or a **Connections** page that doesn’t appear in Snowsight
+
+To trace lineage after a connection ingests metadata, such as finding what feeds a Power BI dashboard, CoCo uses [`lineage`](/user-guide/cortex-code/bundled-skills#label-bundled-skill-lineage).
+
 ## Data governance and security
 
 ### `access-troubleshooter`

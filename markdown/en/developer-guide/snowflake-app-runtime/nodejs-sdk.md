@@ -179,9 +179,10 @@ settles.
 
 ## Run long-running queries
 
-A query that can outlast an HTTP request, or the server instance that started
-it, can run as a detached query. One request submits the query and returns right
-away. Later requests check on it, and any instance of the app can handle them:
+Aim to answer each request within 90 seconds. A query that can outlast an HTTP
+request, or the server instance that started it, can run as a detached query.
+One request submits the query and returns right away. Later requests check on
+it, and any instance of the app can handle them:
 
 Copy code
 

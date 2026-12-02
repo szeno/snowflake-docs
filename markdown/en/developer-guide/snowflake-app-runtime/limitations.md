@@ -84,7 +84,7 @@ These limits apply to
 - An existing Application Service keeps its compute type. To move an app to
   serverless compute, deploy a new service. See
   [Move an existing app to serverless compute](/developer-guide/snowflake-app-runtime/serverless#label-snowflake-app-runtime-serverless-switch).
-- Local state doesn’t survive a stop. See
+- Local state doesn’t survive a suspend or a restart. See
   [Design for ephemeral compute](/developer-guide/snowflake-app-runtime/serverless#label-snowflake-app-runtime-serverless-state-caching).
 
 ## Workspaces preview

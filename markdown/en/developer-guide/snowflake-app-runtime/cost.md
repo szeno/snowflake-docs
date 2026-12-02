@@ -61,7 +61,7 @@ Apps left running while idle still accrue credits. To stop an app you don’t
 need, see [Start, stop, and scale a Snowflake App Runtime app](/developer-guide/snowflake-app-runtime/scale-and-suspend).
 
 On serverless compute, an app accrues credits only while it runs. Snowflake
-starts the app on the first request and stops it after the idle period set by
+starts the app on the first request and suspends it after the idle period set by
 `auto_suspend_secs`, so an app with no traffic doesn’t consume compute.
 
 ## Find App Runtime usage in metering views
@@ -252,7 +252,7 @@ On managed compute, an app runs until you suspend or drop it, so a deployed
 app that nobody uses still consumes compute. To control cost:
 
 - **Migrate to serverless compute** for apps with intermittent traffic.
-  Serverless apps stop when idle and report credits for each app. See
+  Serverless apps suspend when idle and report credits for each app. See
   [Move an existing app to serverless compute](/developer-guide/snowflake-app-runtime/serverless#label-snowflake-app-runtime-serverless-switch).
 - **Drop unused apps.** Use
   [`DROP APPLICATION SERVICE`](/sql-reference/sql/drop-application-service)
@@ -263,5 +263,5 @@ app that nobody uses still consumes compute. To control cost:
 
 ## Next steps
 
-- Set how long a serverless app stays idle before it stops: [Set the idle timeout](/developer-guide/snowflake-app-runtime/scale-and-suspend#label-snowflake-app-runtime-scale-idle-timeout).
+- Set how long a serverless app stays idle before it suspends: [Set the idle timeout](/developer-guide/snowflake-app-runtime/scale-and-suspend#label-snowflake-app-runtime-scale-idle-timeout).
 - Query hourly App Runtime credit usage: [SNOWFLAKE\_APP\_RUNTIME\_COMPUTE\_HISTORY view](/sql-reference/account-usage/snowflake_app_runtime_compute_history).

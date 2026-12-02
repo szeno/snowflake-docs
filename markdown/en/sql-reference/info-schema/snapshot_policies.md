@@ -21,7 +21,7 @@ This Information Schema view provides information on snapshot policies.
 | SNAPSHOT\_POLICY\_CATALOG | VARCHAR | Database that the snapshot policy belongs to. |
 | SCHEDULE | VARCHAR | Schedule for snapshot creation. |
 | EXPIRE\_AFTER\_DAYS | NUMBER | Days after snapshot creation when snapshot should be expired and automatically deleted. |
-| HAS\_RETENTION\_LOCK | VARCHAR | Indicates whether the policy includes a retention lock. Y if the policy has a retention lock; N otherwise.  Retention lock protects snapshots from being deleted by anyone for the defined retention period. The retention lock also prevents the retention period from being decreased on the policy. |
+| HAS\_RETENTION\_LOCK | VARCHAR | Indicates whether the policy includes a retention lock. YES if the policy has a retention lock; NO otherwise.  Retention lock protects snapshots from being deleted by anyone for the defined retention period. The retention lock also prevents the retention period from being decreased on the policy. |
 | OWNER | VARCHAR | Name of the role that owns the snapshot policy. |
 | OWNER\_ROLE\_TYPE | VARCHAR | Type of role that owns the snapshot policy. Account role or Database role. |
 | CREATED | TIMESTAMP\_LTZ | Date and time when the snapshot policy was created. |

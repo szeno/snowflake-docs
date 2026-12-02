@@ -23,7 +23,7 @@ GRANT DATABASE ROLE SNOWFLAKE.PYPI_REPOSITORY_USER TO ROLE some_user_role;
 `SNOWFLAKE.PYPI_REPOSITORY_USER` is required for any role that uses `snowflake.snowpark.pypi_shared_repository`, including roles that execute UDFs or stored procedures referencing it.
 
 With this role, you can install the package from the repository. When you create the UDF, you set the `ARTIFACT_REPOSITORY` parameter to the artifact repository name.
-You also set the `PACKAGES` parameter to the list of the names of the packages that will come from artifact repository. In the following example, because the artifact repository is configured with PyPI, the package `scikit-learn` is sourced from PyPI:
+You also set the `PACKAGES` parameter to the list of the names of the packages that will come from the artifact repository. In the following example, because the artifact repository is configured with PyPI, the package `scikit-learn` is sourced from PyPI:
 
 Copy code
 
@@ -218,7 +218,7 @@ If the package install fails for the function or procedure creation part, run th
 Copy code
 
 ```
-pip install <package name> --only-binary=:all: --python-version 3.12 –platform <platform_tag>
+pip install <package name> --only-binary=:all: --python-version 3.12 --platform <platform_tag>
 ```
 
 ### Limitations
@@ -250,7 +250,7 @@ CREATE WAREHOUSE so_warehouse WITH
    RESOURCE_CONSTRAINT = 'MEMORY_16X_X86';
 ```
 
-To install a package with native code via importing from Stage, use the following example:
+To install a package with native code via importing from a stage, use the following example:
 
 Copy code
 
@@ -279,7 +279,7 @@ Anaconda is one of two package sources available for Python UDFs and stored proc
 ### Licensing terms
 
 - **In Snowflake:** Governed by your existing Snowflake customer agreement, including the Anaconda usage restrictions described in this documentation. No separate Anaconda terms apply for in-Snowflake use.
-- **Local development:** From Snowflake’s [dedicated Anaconda repository](https://repo.anaconda.com/pkgs/snowflake/) : Subject to Anaconda’s Embedded End Customer Terms and Anaconda’s Terms of Service posted on the repository. Local use is limited to developing/testing workloads intended for deployment in Snowflake.
+- **Local development:** From Snowflake’s [dedicated Anaconda repository](https://repo.anaconda.com/pkgs/snowflake/): Subject to Anaconda’s Embedded End Customer Terms and Anaconda’s Terms of Service posted on the repository. Local use is limited to developing/testing workloads intended for deployment in Snowflake.
 
 ### User guidelines
 
@@ -319,13 +319,13 @@ Snowflake provides standard package support, including:
 
 #### Warranty and SLA
 
-Anaconda packages are third-party software provided *as-is* and are not covered by Snowflake’s warranty or SLA (Service-level agreement).
+Anaconda packages are third-party software provided *as-is* and are not covered by Snowflake’s warranty or SLA (Service Level Agreement).
 
 #### Security practices
 
 Anaconda packages provided by Snowflake are built on trusted infrastructure and digitally signed.
 
-For more details, see [Anaconda’s Security Practices](https://www.anaconda.com/docs/reference/policies-practices/security) .
+For more details, see [Anaconda’s Security Practices](https://www.anaconda.com/docs/reference/policies-practices/security).
 
 #### Compliance and licensing
 
@@ -333,7 +333,7 @@ Each package includes its own open-source license. Customers must comply with in
 
 #### Frequently asked questions
 
-- **Can I use packages from other Anaconda channels (e.g., conda-forge or Anaconda Defaults)?** No. Other channels are separate offerings and may require a commercial license from Anaconda.
+- **Can I use packages from other Anaconda channels (for example, conda-forge or Anaconda Defaults)?** No. Other channels are separate offerings and may require a commercial license from Anaconda.
 - **Can I use these packages locally for projects unrelated to Snowflake?** No. Local usage is strictly limited to developing or testing workloads intended for Snowflake deployment. Other uses require a separate Anaconda license.
 - **Why does Snowpark Container Services require separate licensing?** Using packages in custom Docker images extends beyond Snowflake’s integrated environment, necessitating separate Anaconda licensing.
 

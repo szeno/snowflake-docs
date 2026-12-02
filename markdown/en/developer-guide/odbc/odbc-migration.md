@@ -61,6 +61,7 @@ If you require fail-close revocation checking, set `CRL_MODE=ENABLED` and evalua
 
 - If you use `OAUTH_TOKEN_REQUEST_URL` or `OAUTH_AUTHORIZATION_URL` with a plaintext `http://` endpoint (other than a loopback address), switch it to `https://`.
 - If you rely on `HTTP_PROXY` / `HTTPS_PROXY` / `NO_PROXY` environment variables being picked up automatically, set `USE_PROXY_ENV=true` on the connection.
+- If you set a proxy in the Windows DSN setup dialog, set it in the connection string or the DSN’s registry key instead, because the 4.x dialog does not save `PROXY`. See [Configure a proxy](/developer-guide/odbc/odbc-windows#label-odbc-windows-configure-proxy).
 - Tokens cached by ODBC 3.x are stored in `credential_cache_v1.json`. Version 4.x reads `credential_cache_v2.json`, so expect one extra authentication after upgrading.
 
 ### Step 6: Validate before cutover
@@ -133,6 +134,7 @@ The 4.x installer sets `DriverManagerEncoding=UTF-32` for iODBC. If you use unix
 | Driver name | `SnowflakeDSIIDriver` | `Snowflake ODBC` |
 | Library | `SnowflakeDSIIDriver.dll` | `sfodbc.dll` |
 | Logging controls | Legacy tracing controls | `sf.odbc.ini` |
+| Proxy in the DSN setup dialog | Saved by dialog | Not saved by dialog |
 | MSI architectures | 32-bit or 64-bit | 32-bit, 64-bit, or ARM64 |
 
 Expand
@@ -143,6 +145,9 @@ Choose an MSI that matches the application architecture. The 4.x installation di
 `%ProgramFiles%\Snowflake ODBC Driver\`. Repoint DSNs that still name **SnowflakeDSIIDriver** to **Snowflake ODBC**.
 Configure logging in `sf.odbc.ini` instead of the former `Tracing(0-6)` field; see
 [configuration differences](#label-odbc-migration-config).
+
+The 4.x DSN setup dialog does not save `PROXY` and does not show a warning. See
+[Windows proxy configuration](/developer-guide/odbc/odbc-windows#label-odbc-windows-configure-proxy).
 
 ## Configuration differences
 

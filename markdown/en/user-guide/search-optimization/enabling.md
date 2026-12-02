@@ -137,7 +137,7 @@ ARRAY, or OBJECT.
 You can specify the wildcard asterisk character (`*`) instead of a list of columns. In this case, the optimization is
 automatically enabled on all the columns of supported types.
 
-If specified, the [ANALYZER =&gt; ‘analyzer\_name’](/sql-reference/functions/search#label-search-analyzer) argument must be one of the choices that is documented for the
+If specified, the [ANALYZER => ‘analyzer\_name’](/sql-reference/functions/search#label-search-analyzer) argument must be one of the choices that is documented for the
 SEARCH function. If you don’t specify an analyzer, the DEFAULT\_ANALYZER is used.
 
 Note

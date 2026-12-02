@@ -18,9 +18,11 @@ secure views) containing data you wish to share with other Snowflake accounts.
 
 - [CREATE DATABASE](/sql-reference/sql/create-database)
 - [CREATE DATABASE (catalog-linked)](/sql-reference/sql/create-database-catalog-linked)
+- [CREATE DATABASE (zero-copy connector-linked)](/sql-reference/sql/create-database-zerocopy-linked)
 - [CREATE DATABASE … CLONE](/sql-reference/sql/create-clone)
 - [ALTER DATABASE](/sql-reference/sql/alter-database)
 - [ALTER DATABASE (catalog-linked)](/sql-reference/sql/alter-database-catalog-linked)
+- [ALTER DATABASE (zero-copy connector-linked)](/sql-reference/sql/alter-database-zerocopy-linked)
 - [DESCRIBE DATABASE](/sql-reference/sql/desc-database)
 - [DROP DATABASE](/sql-reference/sql/drop-database)
 - [UNDROP DATABASE](/sql-reference/sql/undrop-database)

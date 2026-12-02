@@ -90,7 +90,7 @@ Show lessSee more
 | [`label`](#label-snowflake-apps-manifest-profile), [`description`](#label-snowflake-apps-manifest-profile), [`icon`](#label-snowflake-apps-manifest-profile) | Presentation metadata on the deployed service |
 | [`execute_as_role`](#label-snowflake-apps-manifest-execute-as-role) | Execution role for a personal-database app |
 | [`auto_resume`](#label-snowflake-apps-manifest-auto-resume) | Resume the service when a request arrives. Managed compute only |
-| [`auto_suspend_secs`](#label-snowflake-apps-manifest-auto-suspend-secs) | Idle seconds before a serverless app stops. Serverless only |
+| [`auto_suspend_secs`](#label-snowflake-apps-manifest-auto-suspend-secs) | Idle seconds before a serverless app suspends. Serverless only |
 | [`min_instances`](#label-snowflake-apps-manifest-min-instances), [`max_instances`](#label-snowflake-apps-manifest-max-instances) | Fewest and most instances while the app is up. Managed compute only |
 | [`environment_variables`](#label-snowflake-apps-manifest-environment-variables) | Non-sensitive container environment variables |
 | [`secrets`](#label-snowflake-apps-manifest-secrets) | Snowflake secrets mounted under `/secrets/<name>/` |
@@ -297,8 +297,8 @@ app always starts on request, so you can’t set `auto_resume: false` when
 
 ### auto\_suspend\_secs
 
-Serverless only. The idle period, in seconds, after which Snowflake stops a
-serverless app. The next request starts it again. Defaults to `3600` (1 hour),
+Serverless only. The idle period, in seconds, after which Snowflake suspends a
+serverless app. The next request resumes it. Defaults to `3600` (1 hour),
 which is also the minimum.
 
 Copy code
@@ -309,12 +309,12 @@ auto_suspend_secs: 7200
 
 The value must be a multiple of 60 from `3600` through `86400` (1 hour through
 24 hours). For example, `3600`, `7200`, and `86400` are valid. Snowflake rejects `0`,
-`1800`, and `3601`. You can’t turn off the idle stop on serverless compute.
+`1800`, and `3601`. You can’t turn off idle suspension on serverless compute.
 
 An app on managed compute runs until you suspend it. See
 [Start, stop, and scale a Snowflake App Runtime app](/developer-guide/snowflake-app-runtime/scale-and-suspend).
 
-A stopped serverless app isn’t the same as a disabled app: a request can’t
+A suspended serverless app isn’t the same as a disabled app: a request can’t
 start an app that you explicitly disabled.
 
 ### min\_instances and max\_instances
@@ -427,7 +427,7 @@ The compute the Application Service runs on:
 
 - `MANAGED_COMPUTE_POOL` (default): compute Snowflake runs for your account.
   The app runs until you suspend it.
-- `SERVERLESS` (Public Preview): the app starts on the first request and stops after
+- `SERVERLESS` (Public Preview): the app starts on the first request and suspends after
   the idle period in [`auto_suspend_secs`](#label-snowflake-apps-manifest-auto-suspend-secs).
 
 Copy code

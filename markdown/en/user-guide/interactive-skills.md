@@ -36,43 +36,67 @@ If you have a dashboard that needs to respond quickly to many users, you can ask
 
 ```
 I want to make my sales dashboard faster. The dashboard queries
-SALES_DB.PUBLIC.ORDERS, filters on order date and region, and needs to
+SNOWFLAKE_SAMPLE_DATA.TPCH_SF100.ORDERS, filters on order date and region, and needs to
 respond in under a second for about 100 concurrent users. Help me set up
 interactive analytics.
 ```
 
 In this example, the skill helps the AI agent inspect the table and its current clustering, and then build a plan. The plan typically covers creating an interactive warehouse, attaching the table, and configuring a fallback warehouse. Review the plan, then approve each change.
 
+In this example, the request has a catch: the ORDERS table doesn’t have a region column, so the agent can’t filter on region directly. Instead, the agent might suggest creating a dynamic table that joins ORDERS with the customer, nation, and region data and pre-aggregates the result. Because the SNOWFLAKE\_SAMPLE\_DATA database is read-only, the agent might also propose creating that dynamic table in a database that you own, or even creating a new database just for this purpose. This shows how the skill can help you reshape data when the existing table isn’t suited to interactive analytics as is.
+
 ### Example: check whether a query is a good fit
 
-Not every query benefits from an interactive warehouse. Before you change anything, you can ask the skill to check whether a specific query is a good candidate:
+The skill can help you determine whether a query is already well suited for an interactive warehouse, or whether you should use pre-aggregations or different clustering keys to improve performance and make the query fit an interactive analytics workload.
+
+For example, you can ask the skill to analyze the following query to confirm that it’s a strong fit for an interactive warehouse:
 
 ```
 Is the following query a good fit for an interactive warehouse? The database
-is DM_TESTTPCH_BENCH_DB and the schema is TPCH_SF100.
+is SNOWFLAKE_SAMPLE_DATA and the schema is TPCH_SF100.
 
-SELECT N_NAME, COUNT(*) AS ORDERS
-FROM ORDERS AS O
-INNER JOIN CUSTOMER AS C ON O_CUSTKEY = C_CUSTKEY
-INNER JOIN NATION AS N ON C_NATIONKEY = N_NATIONKEY
-WHERE O_ORDERDATE BETWEEN '1996-01-01' AND '1996-12-31'
-GROUP BY ROLLUP (N_NAME)
-ORDER BY N_NAME NULLS LAST;
+-- TPC-H Query 6
+SELECT
+    SUM(L_EXTENDEDPRICE * L_DISCOUNT) AS REVENUE
+FROM LINEITEM
+WHERE (L_SHIPDATE >= DATE '1994-01-01')
+    AND (L_SHIPDATE < DATEADD(YEAR, 1, DATE '1994-01-01'))
+    AND (L_DISCOUNT BETWEEN 0.06 - 0.01 AND 0.06 + 0.01)
+    AND (L_QUANTITY < 24);
 ```
 
-In this example, the skill helps the AI agent measure the query instead of judging it by its shape. The agent runs the query on a standard warehouse, collects metrics such as elapsed time and bytes scanned, checks the table’s clustering, and then bases its recommendation on those measurements.
+In contrast, another query might work well enough as is, but could perform even better with a few improvements. The skill helps you identify options to make it better suited for high-concurrency, low-latency workloads:
+
+```
+Is the following query a good fit for an interactive warehouse? The database
+is SNOWFLAKE_SAMPLE_DATA and the schema is TPCH_SF100.
+
+-- Orders shipped by nation
+SELECT
+  N_NAME, COUNT(*) AS ORDERS
+FROM ORDERS AS O
+  INNER JOIN CUSTOMER AS C ON O_CUSTKEY = C_CUSTKEY
+  INNER JOIN NATION AS N ON C_NATIONKEY = N_NATIONKEY
+WHERE
+  O_ORDERDATE BETWEEN '1996-01-01' AND '1996-12-31'
+GROUP BY ROLLUP (N_NAME)
+ORDER BY
+  N_NAME NULLS LAST;
+```
+
+In these examples, the skill helps the AI agent measure the query instead of judging it by its shape. The agent runs the query on a standard warehouse, collects metrics such as elapsed time and bytes scanned, checks the table’s clustering, and then bases its recommendation on those measurements.
 
 ### Example: choose a clustering key
 
 Correct clustering is pivotal for getting the best performance out of Interactive Analytics. You can use the provided skill to make sure clustering is used and is actually helping the performances:
 
 ```
-Suggest a clustering key for SALES_DB.PUBLIC.ORDERS. Most queries filter on
-ORDER_DATE and CUSTOMER_REGION, and some sort by ORDER_DATE descending with
-a LIMIT.
+Suggest a clustering key for SNOWFLAKE_SAMPLE_DATA.TPCH_SF100.ORDERS. Most queries filter on
+order date and customer region, and some sort by order date descending with
+a LIMIT of 100.
 ```
 
-In this example, the skill helps the AI agent read the table’s current clustering together with your filter and sort patterns, and then recommend clustering columns. Because the prompt mentions a descending sort with a LIMIT, the agent considers a key that matches the sort column so that “most recent rows” queries prune well.
+In this example, the skill helps the AI agent read the table’s current clustering together with your filter and sort patterns, and then recommend clustering columns. Because the prompt mentions a descending sort with a LIMIT, the agent considers a key that matches the sort column so that “most recent rows” queries prune well. Because the SNOWFLAKE\_SAMPLE\_DATA database is read-only, you can’t change the clustering of ORDERS in place. The agent might instead propose creating a clustered copy of the table, such as an interactive table, in a database that you own.
 
 ### Example: manage a warehouse
 
@@ -198,31 +222,45 @@ The load generator and the benchmark API run on `CPU_X64_M` compute pool nodes i
 To find out whether a dashboard query meets its latency target when many users run it at the same time, you can ask the skill to benchmark it. Provide the query, the P95 target, and the number of concurrent users:
 
 ```
-Benchmark this query on an interactive warehouse. It needs to return in under
-a second at P95 with 100 concurrent users. Use database DM_TESTTPCH_BENCH_DB,
-schema TPCH_SF100, and my connection named my_connection.
+$interactive-benchmark I have the following query
 
-SELECT N_NAME, COUNT(*) AS ORDERS
-FROM ORDERS AS O
-INNER JOIN CUSTOMER AS C ON O_CUSTKEY = C_CUSTKEY
-INNER JOIN NATION AS N ON C_NATIONKEY = N_NATIONKEY
-WHERE O_ORDERDATE BETWEEN '1996-01-01' AND '1996-12-31'
-GROUP BY ROLLUP (N_NAME)
-ORDER BY N_NAME NULLS LAST;
+-- Shipped items in a month
+SELECT
+  L_SHIPDATE::DATE AS L_SHIPDATE, COUNT(*) AS ITEMS
+FROM
+  LINEITEM AS L
+  INNER JOIN ORDERS AS O ON L_ORDERKEY = O_ORDERKEY
+  INNER JOIN CUSTOMER AS C ON O_CUSTKEY = C_CUSTKEY
+  INNER JOIN NATION AS N ON C_NATIONKEY = N_NATIONKEY
+WHERE
+  L_SHIPDATE BETWEEN '1996-01-01' AND '1996-01-31'
+AND
+  N_NAME = 'UNITED STATES'
+GROUP BY ALL
+ORDER BY L_SHIPDATE;
+
+and I want to understand how it can benefit from interactive analytics. The query is
+used in a dashboard along with other queries. The query must answer in less than a
+second. The database with the table used by the query is SNOWFLAKE_SAMPLE_DATA and
+the schema is TPCH_SF100. The filter on ship date will be different and also it
+might happen that users filter data for a specific nation, region, or market.
+The query must perform well also when there are 50 concurrent users.
+
+How can I make sure that I can obtain the performance I need?
 ```
 
-In this example, the skill helps the AI agent validate the query, deploy the benchmark services to SPCS, and run a load test with 100 simulated users. The agent then compares the measured P95 latency against your one-second goal and, if needed, scales the warehouse within your limits and retests.
+In this example, the skill helps the AI agent validate the query, deploy the benchmark services to SPCS, and run a load test with 50 simulated users. The agent then compares the measured P95 latency against your one-second goal and, if needed, scales the warehouse within your limits and retests.
 
 ### Example: size a warehouse for a latency target
 
 If you want to know how much warehouse capacity a target load needs, you can ask the skill to find out and set the limits that it can’t exceed:
 
 ```
-Can my query handle 200 concurrent users with a P95 latency under 500 ms?
+Can my query handle 100 concurrent users with a P95 latency under 500 ms?
 Don't scale beyond a Large warehouse and limit scale-out to 8 clusters.
 ```
 
-In this example, the skill helps the AI agent treat the limits that you give as the ceiling for scale-up and scale-out. The agent escalates the warehouse size or cluster count only up to those limits, and the report shows whether the 500 ms goal was met at 200 users.
+In this example, the skill helps the AI agent treat the limits that you give as the ceiling for scale-up and scale-out. The agent escalates the warehouse size or cluster count only up to those limits, and the report shows whether the 500 ms goal was met at 100 users.
 
 ### Example: find the maximum requests per second
 
@@ -230,20 +268,18 @@ To find out how many requests per second a specific warehouse configuration can 
 
 ```
 What's the maximum QPS that a Small interactive warehouse with 2 clusters
-can sustain for this query with 100 concurrent users? Use database
-DM_TESTTPCH_BENCH_DB, schema TPCH_SF100, and my connection named
-my_connection.
+can sustain for this query? Use database SNOWFLAKE_SAMPLE_DATA, schema TPCH_SF100.
 
-SELECT N_NAME, COUNT(*) AS ORDERS
-FROM ORDERS AS O
-INNER JOIN CUSTOMER AS C ON O_CUSTKEY = C_CUSTKEY
-INNER JOIN NATION AS N ON C_NATIONKEY = N_NATIONKEY
-WHERE O_ORDERDATE BETWEEN '1996-01-01' AND '1996-12-31'
-GROUP BY ROLLUP (N_NAME)
-ORDER BY N_NAME NULLS LAST;
+SELECT
+    SUM(L_EXTENDEDPRICE * L_DISCOUNT) AS REVENUE
+FROM LINEITEM
+WHERE (L_SHIPDATE >= DATE '1994-01-01')
+    AND (L_SHIPDATE < DATEADD(YEAR, 1, DATE '1994-01-01'))
+    AND (L_DISCOUNT BETWEEN 0.06 - 0.01 AND 0.06 + 0.01)
+    AND (L_QUANTITY < 24);
 ```
 
-In this example, the skill helps the AI agent run the load test with 100 simulated users that send requests with no think time against a fixed Small warehouse with 2 clusters. The agent doesn’t scale the warehouse. The report shows the sustained requests per second and the P50, P95, and P99 latency at that load.
+In this example, the skill helps the AI agent run a load test that sends requests with no think time against a fixed Small warehouse with 2 clusters. The agent doesn’t scale the warehouse. The report shows the sustained requests per second and the P50, P95, and P99 latency at that load.
 
 ### Getting started
 
@@ -261,4 +297,5 @@ If you plan to run more than one benchmark within the same hour, consider keepin
 
 - [Snowflake interactive analytics](/user-guide/interactive)
 - [Performance for Snowflake interactive analytics](/user-guide/interactive-performance)
+- [Use the sample database](/user-guide/sample-data-using)
 - [Cortex Code](/user-guide/cortex-code/cortex-code)

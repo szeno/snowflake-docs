@@ -430,6 +430,98 @@ To create an external volume in Snowflake by using Snowsight, follow these steps
 >
 > 12. Select **Create**.
 
+## Grant permissions for orphan file deletion
+
+If you use [orphan file deletion](/user-guide/tables-iceberg-orphan-file-deletion) for Snowflake-managed Apache Iceberg™ tables, the IAM
+policy that you attached to the IAM role of your external volume must include additional permissions. The permissions let Snowflake
+tag orphan files, verify that versioning is enabled on your bucket, and remove specific object versions. If you created your external
+volume before orphan file deletion was available, update the IAM policy manually. Snowflake doesn’t update it for you.
+
+[Preview Feature — Open](/release-notes/preview-features)
+
+Available in all commercial Amazon Web Services (AWS) regions. Requires enablement.
+
+The following table lists the additional permissions:
+
+| Permission | Resource | Purpose |
+| --- | --- | --- |
+| `s3:PutObjectTagging` | Objects in the bucket | Tag orphan files. |
+| `s3:GetObjectTagging` | Objects in the bucket | Confirm that a file is tagged before it’s deleted. |
+| `s3:GetObjectVersionTagging` | Objects in the bucket | Read tags on specific object versions. |
+| `s3:PutObjectVersionTagging` | Objects in the bucket | Update tags on specific object versions, for example when restoring files. |
+| `s3:DeleteObjectVersion` | Objects in the bucket | Remove specific object versions. The policy in step 1 already includes it. |
+| `s3:ListBucketVersions` | The bucket | List object versions. |
+| `s3:GetBucketVersioning` | The bucket | Verify that versioning is enabled. |
+
+Expand
+
+Show lessSee more
+
+To grant the permissions, do the following:
+
+1. Log in to the AWS Management Console.
+2. From the home dashboard, search for and select **IAM**.
+3. From the left-hand navigation pane, select **Policies**, and then select the policy that you attached to the IAM role of your
+   external volume.
+4. Select **Edit**, and then select **JSON**.
+5. Add the following actions to your policy. Replace `my_bucket` with your bucket name.
+
+   - Add the object tagging actions to the statement that grants object-level access (the statement with the
+     `arn:aws:s3:::<my_bucket>/*` resource).
+   - Add a statement for the bucket-level actions that don’t use the `s3:prefix` condition.
+
+   Copy code
+
+   ```
+   {
+   "Version": "2012-10-17",
+   "Statement": [
+         {
+            "Effect": "Allow",
+            "Action": [
+               "s3:PutObject",
+               "s3:GetObject",
+               "s3:GetObjectVersion",
+               "s3:DeleteObject",
+               "s3:DeleteObjectVersion",
+               "s3:PutObjectTagging",
+               "s3:GetObjectTagging",
+               "s3:GetObjectVersionTagging",
+               "s3:PutObjectVersionTagging"
+            ],
+            "Resource": "arn:aws:s3:::<my_bucket>/*"
+         },
+         {
+            "Effect": "Allow",
+            "Action": [
+               "s3:ListBucket",
+               "s3:GetBucketLocation"
+            ],
+            "Resource": "arn:aws:s3:::<my_bucket>",
+            "Condition": {
+               "StringLike": {
+                     "s3:prefix": [
+                        "*"
+                     ]
+               }
+            }
+         },
+         {
+            "Effect": "Allow",
+            "Action": [
+               "s3:ListBucketVersions",
+               "s3:GetBucketVersioning"
+            ],
+            "Resource": "arn:aws:s3:::<my_bucket>"
+         }
+   ]
+   }
+   ```
+6. Select **Next**, and then select **Save changes**.
+
+Orphan file deletion also requires versioning on the bucket. For more information, see
+[Protecting files with versioning and object retention](/user-guide/tables-iceberg-managing-external-volumes#label-tables-iceberg-enable-storage-versioning).
+
 # Next steps
 
 After you configure an external volume, you can create an Iceberg table.

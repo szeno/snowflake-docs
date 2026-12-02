@@ -43,7 +43,7 @@ You can view log entries in Snowsight through Snowflake Trail.
 
 Note
 
-Before you can view log messages, you must [enable telemetry data collection](/developer-guide/logging-tracing/logging-tracing-enabling).
+Notebooks on container runtime write logs and metrics to the event table without enabling telemetry data collection. The `LOG_LEVEL` and `METRIC_LEVEL` parameters don’t affect them.
 
 ### Identify your event table
 

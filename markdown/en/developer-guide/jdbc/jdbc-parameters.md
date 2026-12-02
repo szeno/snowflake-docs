@@ -4,6 +4,12 @@ This topic lists the connection parameters that you can use to configure the JDB
 You can set these parameters in the [JDBC connection string](/developer-guide/jdbc/jdbc-configure#label-jdbc-connection-string) or in a Java `Properties`
 object.
 
+## Changes in JDBC Driver 5.x
+
+This reference documents the parameters of JDBC Driver 4.x and 5.x. An entry whose behavior differs in 5.x starts with a **JDBC Driver 5.x** callout. A red callout marks a parameter that 5.x removed or no longer reads. Entries without a callout behave the same in both versions.
+
+The 5.x driver passes connection properties to the native core, which uses canonical lowercase names with underscores, such as `proxy_host`. For the parameters that 5.x supports, the legacy names in this reference still work in the connection string and in `Properties`, and they are not case-sensitive. The canonical names also work, and they are the names that `connections.toml` uses. The driver logs a warning for a property that it does not recognize, so a removed parameter does not fail the connection.
+
 ## Required parameters
 
 This section lists the parameters that you must set in the connection string or in the `Map` of properties.
@@ -36,6 +42,10 @@ You must also set the [parameters for authentication](#label-jdbc-connection-par
 >     the default value by setting `allowUnderscoresInHost` to `true`.
 
 ### `authenticator`
+
+JDBC Driver 5.x
+
+All values in the table below are supported, and the value is not case-sensitive. A key pair together with `authenticator=snowflake` fails the connection with a conflicting-parameters error instead of using key pair authentication. Leave `authenticator` unset or use `snowflake_jwt` when you pass a private key.
 
 > Description:
 > :   Specifies the authenticator to use for verifying user login credentials. You can set this to one of the following
@@ -86,6 +96,10 @@ You must also set the [parameters for authentication](#label-jdbc-connection-par
 > :   `snowflake`
 
 ### `disableGcsDefaultCredentials`
+
+JDBC Driver 5.x
+
+Removed. The driver ignores this parameter and the `net.snowflake.jdbc.disableGcsDefaultCredentials` Java property. There is no direct equivalent.
 
 > Description:
 > :   Specifies whether use the default credential lookup instead of external application default credentials when using GCP (Google Cloud Platform).
@@ -163,10 +177,18 @@ You must also set the [parameters for authentication](#label-jdbc-connection-par
 
 ### `privatekey`
 
+JDBC Driver 5.x
+
+Besides a `java.security.PrivateKey` object, the value can be a PEM or base64 string.
+
 > Description:
 > :   Specifies the private key for the specified user. See [Using key pair authentication and key rotation](/developer-guide/jdbc/jdbc-configure#label-jdbc-using-key-pair-authentication).
 
 ### `private_key_base64`
+
+JDBC Driver 5.x
+
+The value can be a base64 string or a PEM string.
 
 > Description:
 > :   Specifies the base64 encoded private key for the specified user. See
@@ -190,6 +212,10 @@ You must also set the [parameters for authentication](#label-jdbc-connection-par
 >     [Using key pair authentication and key rotation](/developer-guide/jdbc/jdbc-configure#label-jdbc-using-key-pair-authentication).
 
 ### `token`
+
+JDBC Driver 5.x
+
+The driver reads the token only from `token` or from the file named by `token_file_path` (the file wins when both are set). The 4.x behavior of reading the OAuth token from the `password` property, described below, is not available.
 
 > Description:
 > :   Specifies the OAuth token to use for authentication, where `<string>` is the token. This parameter is
@@ -234,10 +260,18 @@ You must also set the [parameters for authentication](#label-jdbc-connection-par
 
 ### `oauthAuthorizationUrl`
 
+JDBC Driver 5.x
+
+A URL that does not use HTTPS fails the connection unless it points to a loopback address.
+
 > Description:
 > :   Identity provider endpoint supplying the authorization code to the driver. When Snowflake is used as an identity provider, this value is derived from the `server` or `account` parameters.
 
 ### `oauthTokenRequestUrl`
+
+JDBC Driver 5.x
+
+A URL that does not use HTTPS fails the connection unless it points to a loopback address.
 
 > Description:
 > :   Identity Provider endpoint supplying the access tokens to the driver. When using Snowflake as an Identity Provider, this value is derived from the `server` or `account` parameters.
@@ -254,10 +288,18 @@ You must also set the [parameters for authentication](#label-jdbc-connection-par
 
 ### `workloadIdentityProvider`
 
+JDBC Driver 5.x
+
+Any workload identity setting together with an `authenticator` other than `WORKLOAD_IDENTITY` fails the connection instead of being ignored.
+
 > Description:
 > :   Platform of the workload identity provider. Possible values include: `AWS`, `AZURE`, `GCP`, and `OIDC`.
 
 ### `workloadImpersonationPath`
+
+JDBC Driver 5.x
+
+The connection property is named `workloadIdentityImpersonationPath`. It fails the connection when `authenticator` is not `WORKLOAD_IDENTITY`.
 
 > Description:
 > :   String containing a list of identities separated with commas that provide an identity chain to use when connecting to Snowflake. Elements are either a full service account address or a service account’s unique ID.
@@ -306,6 +348,10 @@ You must also set the [parameters for authentication](#label-jdbc-connection-par
 
 ### `disableSocksProxy`
 
+JDBC Driver 5.x
+
+Removed. The driver ignores this parameter. It does not read SOCKS proxy settings from the Java system properties, so there is nothing to disable.
+
 > Description:
 > :   Specifies whether the driver should ignore the SOCKS proxy configuration specified in the Java system options:
 >
@@ -320,6 +366,10 @@ You must also set the [parameters for authentication](#label-jdbc-connection-par
 > :   `off`
 
 ### `nonProxyHosts`
+
+JDBC Driver 5.x
+
+The driver converts the Java `|` separator to a comma and `*.example.com` to `.example.com`. A `.example.com` entry also matches `example.com` itself, not only its subdomains.
 
 > Description:
 > :   Specifies the lists of hosts that the driver should connect to directly, bypassing the proxy server. See
@@ -345,6 +395,10 @@ You must also set the [parameters for authentication](#label-jdbc-connection-par
 
 ### `proxyProtocol`
 
+JDBC Driver 5.x
+
+Only the value `https` changes the behavior. Any other value connects to the proxy over HTTP.
+
 > Description:
 > :   Specifies the protocol used to connect to the proxy server. See
 >     [Specifying a proxy server in the JDBC connection string](/developer-guide/jdbc/jdbc-configure#label-java-connecting-using-a-proxy-server-using-connection-string) for details.
@@ -359,6 +413,10 @@ You must also set the [parameters for authentication](#label-jdbc-connection-par
 >     [Specifying a proxy server in the JDBC connection string](/developer-guide/jdbc/jdbc-configure#label-java-connecting-using-a-proxy-server-using-connection-string) for details.
 
 ### `useProxy`
+
+JDBC Driver 5.x
+
+When `useProxy` is not `true`, the driver uses the Java proxy system properties only if `-Dhttp.useProxy=true` is also set. It reads `http.proxyHost`, `http.proxyPort`, `https.proxyHost`, `https.proxyPort`, and the related user, password, and `nonProxyHosts` properties, and also the `NO_PROXY` environment variable.
 
 > Description:
 > :   Specifies whether the driver should use a proxy:
@@ -375,6 +433,10 @@ You must also set the [parameters for authentication](#label-jdbc-connection-par
 
 ### `loginTimeout`
 
+JDBC Driver 5.x
+
+The default is `120` seconds, not `60`. The timeout covers the whole login operation, including retries.
+
 > Description:
 > :   Specifies the number of seconds to wait for a response when connecting to the Snowflake service before returning a login failure error.
 >
@@ -383,6 +445,10 @@ You must also set the [parameters for authentication](#label-jdbc-connection-par
 
 ### `networkTimeout`
 
+JDBC Driver 5.x
+
+The driver converts the milliseconds to whole seconds, rounding up. It applies to operations other than login and queries, such as closing the session and heartbeats, including their retries. The default is `120` seconds, not no timeout. `0` disables the limit. Use [`queryTimeout`](/developer-guide/jdbc/jdbc-parameters#label-jdbc-connection-parameters-query-timeout) to limit queries and `HTTP_CLIENT_SOCKET_TIMEOUT` to limit a single HTTP attempt.
+
 > Description:
 > :   Specifies the number of milliseconds to wait for a response when interacting with the Snowflake service before returning an error. `0` (zero) specifies that no network timeout is set.
 >
@@ -390,6 +456,10 @@ You must also set the [parameters for authentication](#label-jdbc-connection-par
 > :   `0`
 
 ### `net.snowflake.jdbc.http_client_connection_timeout_in_ms`
+
+JDBC Driver 5.x
+
+Removed as a Java system property. Set the connection property `HTTP_CLIENT_CONNECTION_TIMEOUT` (milliseconds, rounded up to seconds) instead.
 
 > Description:
 > :   Specifies the maximum time, in milliseconds, to wait on fully establishing a new connection (including TLS negotiation) with the remote host.
@@ -400,6 +470,10 @@ You must also set the [parameters for authentication](#label-jdbc-connection-par
 > :   `60000` (1 minute)
 
 ### `net.snowflake.jdbc.http_client_socket_timeout_in_ms`
+
+JDBC Driver 5.x
+
+Removed as a Java system property. Set the connection property `HTTP_CLIENT_SOCKET_TIMEOUT` (milliseconds, rounded up to seconds) instead. The value limits a single HTTP attempt, not the time between two data packets.
 
 > Description:
 > :   Specifies the maximum time, in milliseconds, to wait for data (time of inactivity between two data packets) after a connection is successfully established.
@@ -444,6 +518,10 @@ These options are available in driver versions 3.27.0 and later.
 
 ### `ENABLE_CRL_IN_MEMORY_CACHING`
 
+JDBC Driver 5.x
+
+Set it as a connection property. The driver does not read Java system properties for it.
+
 > Description:
 > :   Whether to enable in-memory caching of CRLs. If enabled, the driver caches CRLs in memory to improve performance. Applies only when `CERT_REVOCATION_CHECK_MODE` is not `DISABLED`.
 >
@@ -451,6 +529,10 @@ These options are available in driver versions 3.27.0 and later.
 > :   `true`
 
 ### `ENABLE_CRL_DISK_CACHING`
+
+JDBC Driver 5.x
+
+Set it as a connection property. The driver does not read Java system properties for it.
 
 > Description:
 > :   Whether to enable disk caching of CRLs. If enabled, the driver caches CRLs on disk to improve performance. Applies only when `CERT_REVOCATION_CHECK_MODE` is not `DISABLED`.
@@ -460,6 +542,10 @@ These options are available in driver versions 3.27.0 and later.
 
 ### `CRL_CACHE_VALIDITY_TIME`
 
+JDBC Driver 5.x
+
+Set it as a connection property. The driver does not read Java system properties for it.
+
 > Description:
 > :   Specifies the time, in seconds, that a CRL is considered valid. After this time, the CRL is refreshed from the source.
 >
@@ -467,6 +553,10 @@ These options are available in driver versions 3.27.0 and later.
 > :   `86400` (1 day)
 
 ### `CRL_RESPONSE_CACHE_DIR`
+
+JDBC Driver 5.x
+
+Set it as a connection property. The driver does not read Java system properties for it.
 
 > Description:
 > :   Specifies the directory where the CRL response cache is stored.
@@ -478,6 +568,10 @@ These options are available in driver versions 3.27.0 and later.
 > - macOS: `$HOME/Library/Caches/Snowflake/crls`
 
 ### `CRL_ON_DISK_CACHE_REMOVAL_DELAY`
+
+JDBC Driver 5.x
+
+Set it as a connection property. The driver does not read Java system properties for it.
 
 > Description:
 > :   Specifies the time, in seconds, to delay removing the on-disk cache.
@@ -494,6 +588,10 @@ These options are available in driver versions 3.27.0 and later.
 
 ### `CLEAR_BATCH_ONLY_AFTER_SUCCESSFUL_EXECUTION`
 
+JDBC Driver 5.x
+
+Removed. The driver ignores this parameter. `executeBatch` and `executeLargeBatch` clear the batch after every execution, whether it succeeds or fails.
+
 > Description:
 > :   Specifies whether to clear batch entries only when a batch updates successfully.
 >
@@ -506,6 +604,10 @@ These options are available in driver versions 3.27.0 and later.
 > :   `false`
 
 ### `client_config_file`
+
+JDBC Driver 5.x
+
+Removed. The driver does not read `sf_client_config.json`. Configure logging as described in [Configuring JDBC logging](/developer-guide/jdbc/jdbc-configure#label-configuring-jdbc-logging).
 
 > Description:
 > :   Specifies the path of a [logging configuration file](/developer-guide/jdbc/jdbc-configure#label-configuring-jdbc-logging-config) that you
@@ -528,12 +630,20 @@ These options are available in driver versions 3.27.0 and later.
 
 ### `DIAGNOSTICS_ALLOWLIST_FILE`
 
+JDBC Driver 5.x
+
+The file is optional. Without it, the driver checks only the host of your account. See [Troubleshooting with JDBC Driver 5.x](/developer-guide/jdbc/jdbc-diagnostic-service#label-jdbc-troubleshooting-5x).
+
 > Description:
 > :   Full path and filename of the JSON file containing the output of the [SYSTEM$ALLOWLIST](/sql-reference/functions/system_allowlist) or [SYSTEM$ALLOWLIST\_PRIVATELINK](/sql-reference/functions/system_allowlist_privatelink) functions.
 >
 >     If `ENABLE_DIAGNOSTICS` is `true`, you must provide this parameter.
 
 ### `disableOCSPChecks`
+
+JDBC Driver 5.x
+
+Removed. The driver does not use OCSP, so this parameter has no effect. Revocation checking is off by default. To check revocation lists, use [`CERT_REVOCATION_CHECK_MODE`](/developer-guide/jdbc/jdbc-parameters#label-jdbc-crl-parameters-cert-revocation-check-mode).
 
 > Description:
 > :   When `true`, driver does not perform any OCSP checks
@@ -542,6 +652,10 @@ These options are available in driver versions 3.27.0 and later.
 > :   `false`
 
 ### `ENABLE_DIAGNOSTICS`
+
+JDBC Driver 5.x
+
+The driver runs the [connection diagnostic](/developer-guide/jdbc/jdbc-diagnostic-service#label-jdbc-connection-diagnostic-5x) and then continues to connect. It does not throw the diagnostics-mode exception. See [Troubleshooting with JDBC Driver 5.x](/developer-guide/jdbc/jdbc-diagnostic-service#label-jdbc-troubleshooting-5x).
 
 > Description:
 > :   When `true` and the calling application invokes the `DriverManager` or `DataSource` `getConnection()` method, the driver runs several connectivity tests and writes the results in a pre-configured log file. The driver also returns the following exception:
@@ -590,6 +704,10 @@ These options are available in driver versions 3.27.0 and later.
 
 ### `IMPLICIT_SERVER_SIDE_QUERY_TIMEOUT`
 
+JDBC Driver 5.x
+
+Removed. The driver ignores this parameter. Use [`queryTimeout`](/developer-guide/jdbc/jdbc-parameters#label-jdbc-connection-parameters-query-timeout) to set a client-side limit for queries.
+
 > Description:
 > :   Specifies whether to send a timeout in the query sent to Snowflake.
 >
@@ -601,10 +719,18 @@ These options are available in driver versions 3.27.0 and later.
 
 ### `insecureMode`
 
+JDBC Driver 5.x
+
+Removed. The driver does not use OCSP, so this parameter has no effect. See [`disableOCSPChecks`](/developer-guide/jdbc/jdbc-parameters#label-jdbc-connection-parameters-disableocspchecks).
+
 > Description:
 > :   Deprecated. See [disableOCSPChecks](/developer-guide/jdbc/jdbc-parameters#label-jdbc-connection-parameters-disableocspchecks).
 
 ### `JAVA_LOGGING_CONSOLE_STD_OUT`
+
+JDBC Driver 5.x
+
+The driver reads this setting only as a Java system property, for example `-DJAVA_LOGGING_CONSOLE_STD_OUT=true`, and only when it logs through `java.util.logging`. See [Configuring JDBC logging](/developer-guide/jdbc/jdbc-configure#label-configuring-jdbc-logging).
 
 > Description:
 > :   Specifies whether to write log message to standard output instead of standard error.
@@ -613,6 +739,10 @@ These options are available in driver versions 3.27.0 and later.
 > :   `false`
 
 ### `JAVA_LOGGING_CONSOLE_STD_OUT_THRESHOLD`
+
+JDBC Driver 5.x
+
+The driver reads this setting only as a Java system property, for example `-DJAVA_LOGGING_CONSOLE_STD_OUT_THRESHOLD=INFO`, and only when it logs through `java.util.logging`. See [Configuring JDBC logging](/developer-guide/jdbc/jdbc-configure#label-configuring-jdbc-logging).
 
 > Description:
 > :   Specifies the maximum log message level to write to standard output. Higher log levels are written to standard error. Valid only when `JAVA_LOGGING_CONSOLE_STD_OUT` is `true`. Possible values include:
@@ -631,6 +761,10 @@ These options are available in driver versions 3.27.0 and later.
 > :   none, which is equivalent to setting the value to `OFF` or `SEVERE`.
 
 ### `JDBC_ARROW_TREAT_DECIMAL_AS_INT`
+
+JDBC Driver 5.x
+
+In 4.x this parameter applied only to Arrow results. The 5.x driver converts JSON results to Arrow, so it also applies when `JDBC_QUERY_RESULT_FORMAT` is `JSON`. With `JDBC_TREAT_DECIMAL_AS_INT` set to `false`, `getObject()` returns `Long` for a scale-0 number instead of `BigDecimal` unless both parameters are `false`. The default is unchanged.
 
 > Description:
 > :   Specifies whether to return all numbers in an arrow result set from a `getObject` call as integers. If this value and the JDBC\_TREAT\_DECIMAL\_AS\_INT parameter values are both `false`, all integer numbers in arrow return sets from a `getObject` call are returned as a `BigDecimal` type.
@@ -656,6 +790,10 @@ These options are available in driver versions 3.27.0 and later.
 
 ### `JDBC_QUERY_RESULT_FORMAT`
 
+JDBC Driver 5.x
+
+The driver converts JSON results to Arrow, so both values go through the same result handling.
+
 > Description:
 > :   Specifies which result format to use while fetching or processing the results of a query sent to Snowflake. Possible values include:
 >
@@ -667,6 +805,10 @@ These options are available in driver versions 3.27.0 and later.
 
 ### `maxHttpRetries`
 
+JDBC Driver 5.x
+
+The value is the total number of attempts, including the first request, not the number of retries. The default is `6`, not `7`, and `1` means no retry. The value also applies to result chunk downloads.
+
 > Description:
 > :   Specifies the maximum number of times to retry failed HTTP requests before returning an error.
 >
@@ -674,6 +816,10 @@ These options are available in driver versions 3.27.0 and later.
 > :   7
 
 ### `net.snowflake.jdbc.max_connections`
+
+JDBC Driver 5.x
+
+Removed. The driver ignores this property. The native core manages its own HTTP connection pool, and the pool size is not configurable.
 
 > Description:
 > :   Specifies the total maximum connections available in the connection pool.
@@ -683,6 +829,10 @@ These options are available in driver versions 3.27.0 and later.
 
 ### `net.snowflake.jdbc.max_connections_per_route`
 
+JDBC Driver 5.x
+
+Removed. The driver ignores this property. The native core manages its own HTTP connection pool, and the pool size is not configurable.
+
 > Description:
 > :   Specifies the maximum number of connections allowed for a single port or URL. The value cannot
 >     exceed the [net.snowflake.jdbc.max\_connections](/developer-guide/jdbc/jdbc-parameters#label-jdbc-connection-parameters-net-snowflake-jdbc-max-connections) value.
@@ -691,6 +841,10 @@ These options are available in driver versions 3.27.0 and later.
 > :   `300`
 
 ### `net.snowflake.jdbc.objectMapper.maxJsonStringLength`
+
+JDBC Driver 5.x
+
+Removed. The driver ignores this property. The native core parses Snowflake responses, so the Jackson string length limit does not apply.
 
 > Description:
 > :   Specifies the maximum number of bytes for a string. You can increase the value for this Java property to set a larger buffer for Snowflake response deserialization if you receive error messages similar to the following:
@@ -704,11 +858,19 @@ These options are available in driver versions 3.27.0 and later.
 
 ### `ocspFailOpen`
 
+JDBC Driver 5.x
+
+Removed. The driver does not use OCSP, so this parameter has no effect. See [`CERT_REVOCATION_CHECK_MODE`](/developer-guide/jdbc/jdbc-parameters#label-jdbc-crl-parameters-cert-revocation-check-mode) for the `ADVISORY` mode, which logs revocation errors without blocking the connection.
+
 > Description:
 > :   Specifies that the driver should “fail open” if unable reach the OCSP server to verify the certificate. See
->     [OCSP](/developer-guide/jdbc/jdbc-configure#label-jdbc-ocsp-response-cache-server).
+>     [OCSP and certificate revocation checking](/developer-guide/jdbc/jdbc-configure#label-jdbc-ocsp-response-cache-server).
 
 ### `OWNER_ONLY_STAGE_FILE_PERMISSIONS_ENABLED`
+
+JDBC Driver 5.x
+
+Removed. The driver ignores this parameter. Files that GET downloads are created with owner-only permissions (`0600`) on Unix by default. Set `unsafe_file_write=true` to use the process umask instead.
 
 > Description:
 > :   Sets owner-only permissions (0600) on the directory created for stage files.
@@ -717,6 +879,10 @@ These options are available in driver versions 3.27.0 and later.
 > :   `false`
 
 ### `putGetMaxRetries`
+
+JDBC Driver 5.x
+
+The value is the total number of attempts, including the first. The default is `6`, not `25`, and the driver also uses `6` when the value is `0` or negative.
 
 > Description:
 > :   Specifies the maximum number of times to retry PUT/GET exceptions for storage clients.
@@ -767,6 +933,10 @@ These options are available in driver versions 3.27.0 and later.
 
 ### `tracing`
 
+JDBC Driver 5.x
+
+The driver writes a log file only when you set `tracing` and no `java.util.logging.config.file` system property is set, and it logs through `java.util.logging`. The level is not set by default, so the driver does not create a log file on its own. See [Configuring JDBC logging](/developer-guide/jdbc/jdbc-configure#label-configuring-jdbc-logging).
+
 > Description:
 > :   Specifies the log level for the driver. The driver uses the standard Java log utility. You can set this parameter
 >     to one of the following log levels:
@@ -783,3 +953,75 @@ These options are available in driver versions 3.27.0 and later.
 >
 > Default:
 > :   `INFO`
+
+## Additional parameters in JDBC Driver 5.x
+
+The native core accepts the following parameters in addition to those described above. Set them as connection properties or in `connections.toml`. Some of them also exist in 4.x under the same or a different spelling.
+
+### Authentication
+
+| Parameter | Description | Default |
+| --- | --- | --- |
+| `token_file_path` | Path to a file that contains a token for PAT, OAuth, or OIDC workload identity authentication. When you set both `token` and `token_file_path`, the driver uses the file. | None |
+| `jwt_timeout` | Lifetime, in seconds, of each JSON Web Token (JWT) that key pair authentication creates. | `120` |
+| `client_store_temporary_credential` | Whether to store ID tokens, OAuth tokens, and MFA tokens in the operating system credential store. The name `clientStoreTemporaryCredential` also works. | `true` |
+| `enable_dpop_bound_session` | Binds the session to a DPoP key (RFC 9449) that the driver generates at login. Supported only with `SNOWFLAKE_JWT` and `WORKLOAD_IDENTITY`. | `false` |
+| `oauth_enable_dpop` | Enables DPoP proof-of-possession (RFC 9449) for OAuth. | `false` |
+| `oauth_disable_pkce` | Disables the PKCE S256 challenge for `OAUTH_AUTHORIZATION_CODE`. | `false` |
+| `oauth_credentials_in_body` | Sends the client ID and client secret in the body of the `OAUTH_CLIENT_CREDENTIALS` token request instead of in the HTTP Basic header. | `false` |
+| `connection_name` | Name of the connection to load from the `connections.toml` configuration file. | None |
+
+Expand
+
+Show lessSee more
+
+### Timeouts and retries
+
+| Parameter | Description | Default |
+| --- | --- | --- |
+| `connect_timeout` | Timeout, in seconds, for name lookup, TCP connect, and TLS handshake of an HTTP request. `0` means no timeout. Set in milliseconds as `HTTP_CLIENT_CONNECTION_TIMEOUT`. | `60` |
+| `retry_timeout` | Timeout, in seconds, for a single HTTP attempt within a retry loop. `0` means no timeout. Set in milliseconds as `HTTP_CLIENT_SOCKET_TIMEOUT`. | `300` |
+| `request_timeout` | Wall-clock timeout, in seconds, for operations other than login and queries, including retries. `0` means no timeout. See [`networkTimeout`](/developer-guide/jdbc/jdbc-parameters#label-jdbc-connection-parameters-network-timeout). | `120` |
+| `chunk_download_read_timeout` | Number of seconds that a result chunk download can receive no data before the driver retries it. `0` or a negative value disables the timer. A body that breaks off mid-download is retried either way. The name `chunkDownloadReadTimeout` also works. | `30`, or the value of `retry_timeout` when you set it |
+| `retry_extra_status_codes` | Comma-separated HTTP status codes to retry in addition to the built-in set (408, 429, 307, 308, and 5xx). | None |
+| `retry_backoff_base_ms` | Initial delay, in milliseconds, of the exponential backoff between retry attempts. | `250` |
+| `retry_backoff_cap_ms` | Maximum delay, in milliseconds, of the exponential backoff between retry attempts. | `16000` |
+| `retry_backoff_factor` | Multiplier that the driver applies to the backoff delay after each retry attempt. | `2.0` |
+| `retry_backoff_jitter` | Jitter strategy for the backoff delay: `none`, `full`, or `decorrelated`. | `decorrelated` |
+
+Expand
+
+Show lessSee more
+
+### TLS and certificate revocation
+
+| Parameter | Description | Default |
+| --- | --- | --- |
+| `verify_certificates` | Whether to verify the server TLS certificate. | `true` |
+| `verify_hostname` | Whether to verify the server host name in the TLS certificate. | `true` |
+| `custom_root_store_path` | Path to a custom root certificate store. | None |
+| `tls_prefer_post_quantum` | Prefers the post-quantum X25519MLKEM768 key exchange. Whether it is used depends on the server. | `false` |
+| `crl_max_download_size` | Maximum size, in bytes, of a CRL download. The driver aborts a larger download. | `20971520` (20 MiB) |
+| `crl_http_timeout` | HTTP timeout, in seconds, for requests to CRL endpoints. | `10` |
+| `crl_connection_timeout` | Connection timeout, in seconds, for CRL endpoints. | `10` |
+
+Expand
+
+Show lessSee more
+
+### Files, logging, and other
+
+| Parameter | Description | Default |
+| --- | --- | --- |
+| `unsafe_file_write` | When `true`, files that GET downloads use the process umask permissions instead of owner-only permissions (`0600`). Ignored on Windows. | `false` |
+| `log_query_text` | Includes the SQL text, truncated to `log_max_query_length`, in INFO query logs. | `false` |
+| `log_max_query_length` | Maximum number of characters of a query string in log messages. | `80` |
+| `log_query_parameters` | Includes the bound values, truncated, in INFO query logs. Requires `log_query_text`. | `false` |
+| `disable_query_context_cache` | When `true`, the driver does not send or use the client-side query context cache. The name `disableQueryContextCache` also works. | `false` |
+| `validate_default_parameters` | Whether to check at connect time that the default database, schema, and warehouse exist. | None |
+| `platform_detection_timeout_ms` | Timeout, in milliseconds, for each platform detection probe. `0` skips the metadata and STS probes. Values above `5000` are reduced to `5000`. The name `platformDetectionTimeoutMs` also works. | `2000` per probe, when unset |
+| `disable_platform_detection` | When `true`, the driver does not probe the platform. The name `disablePlatformDetection` also works. | None |
+
+Expand
+
+Show lessSee more

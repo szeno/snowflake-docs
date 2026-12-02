@@ -122,6 +122,19 @@ integrations.
 
 Requires approval for creating, modifying, or dropping SCIM security integrations.
 
+## Where MPA applies
+
+MPA applies to SQL statements that match your policy, whether they run from Snowsight, SnowSQL,
+a driver, or the SQL API. Statements inside a stored procedure or task are rejected if they match
+a protected operation.
+
+SCIM requests that attach or detach a network, authentication, session, or password policy on a
+user, or that delete or rename an approver, are also rejected. SCIM can’t request approval, so make
+the change with SQL instead.
+
+Changes that Snowflake or your identity provider makes automatically, such as just-in-time
+provisioning, invitations, and SCIM group membership, don’t require approval.
+
 ## Key personas
 
 ### Requester
@@ -138,13 +151,18 @@ Once the required approvals are received, the Requester must replay the exact
 original SQL statement to execute it. The replay window is 3 days after the
 request is approved. Each approved request can be re-executed only once: after a
 successful replay, the request moves to the `Executed` state, and running the
-operation again requires a new request and new approvals. The Requester can also
-self-cancel any of their own pending requests at any time.
+operation again requires a new request and new approvals. If the replayed statement
+fails while it runs (for example, because the warehouse is suspended), the request
+stays in the `APPROVED` state, and the Requester can run the statement again. The
+Requester can also self-cancel any of their own pending requests at any time.
 
 Because this flow requires a user to submit a justification and replay the
 statement after approval, protected operations fail if they are executed from
-tasks or stored procedures. For the same reason, SCIM actions that attempt a
-protected operation fail.
+tasks or stored procedures. For details, see [Where MPA applies](#where-mpa-applies).
+
+One exception applies: statements that a
+[Snowflake Native App](/developer-guide/native-apps/native-apps-about) runs on objects
+in its own application database don’t require approval.
 
 ### Approver
 
@@ -327,7 +345,8 @@ SELECT SYSTEM$CAST_MULTI_PARTY_APPROVAL_VOTE(
    notified and must replay the exact same SQL statement. The engine matches the
    statement to the approved request and executes the change. The replay window is
    3 days after approval. After a successful replay, the request moves to the `Executed`
-   state.
+   state. If the statement fails while it runs, the request stays `APPROVED`, and you can
+   run it again.
 
    To replay an approved request from Snowsight, select **Governance & Security**, then
    **Requests & approvals**, then **History**, and then **Created by me**. Select the

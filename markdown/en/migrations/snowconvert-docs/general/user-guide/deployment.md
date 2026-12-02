@@ -20,7 +20,7 @@ Objects with EWIs have critical issues that must be fixed before deployment. The
 
 Note
 
-For detailed information about FDMs and EWIs, please refer to the [SnowConvert AI Technical Documentation](../technical-documentation/README).
+For detailed information about FDMs and EWIs, please refer to the [SnowConvert AI Technical Documentation](/migrations/snowconvert-docs/general/technical-documentation/issues-and-troubleshooting/README).
 
 ## Supported authentication methods
 
@@ -101,5 +101,5 @@ Note
 Only successfully converted objects are available for deployment. You must resolve objects with EWI errors before you can deploy them.
 
 After completing the deployment process, your database objects are available in your Snowflake environment. You can then proceed
-with [data migration](./data-migration) to transfer your data to complete the full migration process and make everything ready for use in your
+with [data migration](/migrations/aim-for-datawarehouses/data-migration-validation/data-migration) to transfer your data to complete the full migration process and make everything ready for use in your
 applications and workflows.

@@ -16,6 +16,26 @@ Note
 - The clone of the container itself (database or schema) doesn’t inherit the privileges granted on the source container.
 - For pipes, the role that creates the clone has the OWNERSHIP privilege on the pipes.
 
+For example, suppose that the role `analyst` has the following privileges on the source database `db1`:
+
+Copy code
+
+```
+GRANT USAGE ON DATABASE db1 TO ROLE analyst;
+GRANT USAGE ON SCHEMA db1.schema1 TO ROLE analyst;
+GRANT SELECT ON TABLE db1.schema1.table1 TO ROLE analyst;
+```
+
+After you run `CREATE DATABASE db1_clone CLONE db1;`, the role `analyst` has the USAGE privilege on `db1_clone.schema1` and the
+SELECT privilege on `db1_clone.schema1.table1`, because privileges on child objects are inherited. The role doesn’t have the USAGE
+privilege on `db1_clone` itself, because privileges on the source container aren’t inherited. Grant it separately:
+
+Copy code
+
+```
+GRANT USAGE ON DATABASE db1_clone TO ROLE analyst;
+```
+
 [CREATE <object> … CLONE](/sql-reference/sql/create-clone) statements for most objects do not copy grants on the source object to the object clone.
 However, [CREATE <object>](/sql-reference/sql/create) commands that support the COPY GRANTS clause (for example, CREATE TABLE, CREATE VIEW) enable you to
 optionally copy grants to object clones. For example, the [CREATE TABLE](/sql-reference/sql/create-table) … CLONE command syntax supports the

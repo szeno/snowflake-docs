@@ -69,6 +69,12 @@ For general information about roles and privilege grants for performing SQL acti
 
 - A Code Bundle’s default version is `LAST`, so after you add a version, runs that use the Code Bundle by name use the new version. To see
   the default and last versions, use [DESCRIBE CODE BUNDLE](/sql-reference/sql/desc-code-bundle).
+- The new version must come from the same stage or workspace that the Code Bundle was created from. A different path on the
+  same stage works. A different stage fails with `Source notebook project location must match existing notebook project source`.
+  To find the original source, check `last_version_source_location_uri` in the output of
+  [DESCRIBE CODE BUNDLE](/sql-reference/sql/desc-code-bundle).
+- You can’t add versions to a Code Bundle created from a local directory with `snow bundle create --source ./path`, because its
+  source is a temporary stage. To update one, recreate it with `snow bundle create --overwrite`, and then re-apply its grants.
 - Renaming a Code Bundle isn’t supported. To use a different name, create a Code Bundle with the new name and drop the old one. Update any
   tasks that run the old name.
 - To run the `ALTER CODE BUNDLE` command, execute it from a SQL file or SQL worksheet, not from within a notebook cell.

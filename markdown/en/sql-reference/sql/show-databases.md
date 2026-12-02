@@ -96,7 +96,7 @@ SHOW [ TERSE ] DATABASES [ HISTORY ] [ LIKE '<pattern>' ]
 
 `WITH PRIVILEGES object_privilege [ , object_privilege [ , ... ] ]`
 :   Optionally limits rows to objects for which the [active role](/user-guide/security-access-control-overview#label-access-control-overview-active-roles) for the current
-    user has been granted all of the specified privileges in the list on the object.
+    user has been granted any of the specified privileges in the list on the object.
 
     If a CREATE <object> privilege is included in the privileges list, the command excludes objects for which secondary roles have
     been granted privileges. This is because only the primary role has the authorization to create objects. For more information, see
@@ -193,7 +193,7 @@ SHOW DATABASES HISTORY;
 +---------------------------------+-----------+------------+------------+--------+--------+---------+---------+----------------+---------------------------------+----------+-----------------+-------------------+-------------------------------------+
 ```
 
-Show all databases that you have been granted the USAGE and MODIFY privileges on:
+Show all databases that you have been granted the `USAGE` or `MODIFY` privilege on:
 
 Copy code
 

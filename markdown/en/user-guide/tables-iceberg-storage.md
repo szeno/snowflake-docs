@@ -49,7 +49,7 @@ The two storage options have different cost structures. The following table summ
 | --- | --- | --- |
 | **Cloud storage API request cost** | No charges when you use the Snowflake engine. Billed when you use an external engine. | Billed by your cloud provider at standard API rates (for example, S3 GET, PUT, and LIST). Can be a notable portion of total storage cost. |
 | **Data compaction** | Handled automatically and free when Snowflake writes to the table. | Additional charge that varies with the workload. |
-| **Orphan files** | Snowflake manages cleanup. You don’t pay for orphan files. | You’re responsible for detecting and cleaning up orphan files. Cloud storage for orphan files is billed by your cloud provider. |
+| **Orphan files** | Snowflake manages cleanup. You don’t pay for orphan files. | You’re responsible for detecting and cleaning up orphan files. Cloud storage for orphan files is billed by your cloud provider. For Snowflake-managed tables on Amazon S3, you can enable [orphan file deletion](/user-guide/tables-iceberg-orphan-file-deletion). |
 
 Expand
 

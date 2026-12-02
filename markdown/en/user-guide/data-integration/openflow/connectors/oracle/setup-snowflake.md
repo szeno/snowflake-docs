@@ -30,15 +30,18 @@ role to a service user rather than relying on the runtime’s managed token. See
 [Set up key-pair authentication for Openflow - BYOC Deployments](/user-guide/data-integration/openflow/setup-openflow-byoc-key-pair-auth)
 to create the service user.
 
-1. Create a database to store the replicated data, and grant the execute-as role
-   [USAGE and CREATE SCHEMA](/user-guide/security-access-control-privileges#label-database-privileges) on it. The connector creates
-   destination schemas automatically. Snowflake recommends a dedicated destination database per
-   connector, to avoid collisions with other data sources including other connectors.
+1. Create a new destination database for the replicated data, and grant the execute-as role
+   [USAGE and CREATE SCHEMA](/user-guide/security-access-control-privileges#label-database-privileges) on it. Keep this database separate from
+   the database that holds your Openflow infrastructure objects, such as the runtime, connector,
+   and secrets.
 
-   Keep this destination database separate from the database that holds your Openflow
-   infrastructure objects, such as the runtime, the connector, and any secrets. A connector
-   creates destination objects based on the source schema and table names, so those names aren’t
-   under your control and can change as the source changes.
+   Using a dedicated destination database for each connector is safest because the connector
+   creates destination schemas and tables based on the source schema and table names. Multiple
+   connectors can use the same destination database, but you must prevent name collisions. To
+   change how destination schemas are named, for example to replicate several source databases
+   into one destination database, set the **Destination Schema Pattern** parameter (gen 1) or
+   the **Destination Schema Strategy** parameter (gen 2) before the connector starts ingesting
+   data. You can’t change it afterward.
 
    Copy code
 
@@ -47,6 +50,17 @@ to create the service user.
 
    GRANT USAGE ON DATABASE <destination_database> TO ROLE OPENFLOW_<RUNTIME_NAME>_EXECUTE_AS_RL;
    GRANT CREATE SCHEMA ON DATABASE <destination_database> TO ROLE OPENFLOW_<RUNTIME_NAME>_EXECUTE_AS_RL;
+   ```
+
+   If your source has a schema named `public` and you use case-insensitive object identifier
+   resolution, the connector maps it to the existing `PUBLIC` schema. Grant the execute-as role
+   privileges on `PUBLIC`, and make sure there are no tables in it whose names match source tables:
+
+   Copy code
+
+   ```
+   GRANT USAGE, CREATE TABLE, CREATE STREAM ON SCHEMA <destination_database>.PUBLIC
+     TO ROLE OPENFLOW_<RUNTIME_NAME>_EXECUTE_AS_RL;
    ```
 2. Designate a warehouse for the connector to use, and grant the execute-as role **USAGE** and
    **OPERATE** on it. Start with the `XSMALL` warehouse size, then experiment with size depending

@@ -139,7 +139,7 @@ then you also can’t drop the schema or database containing the policy.
 | `comment` | Comment for snapshot policy. |
 | `schedule` | Schedule for snapshot creation. |
 | `expire_after_days` | Number of days after snapshot creation when snapshot expires. |
-| `has_retention_lock` | Indicates whether the policy includes a retention lock.  `Y` if policy has retention lock; `N` otherwise.  For more information, see [Retention lock](/user-guide/backups#label-snapshots-concept-retention-lock). |
+| `has_retention_lock` | Indicates whether the policy includes a retention lock.  `true` if policy has retention lock; `false` otherwise.  For more information, see [Retention lock](/user-guide/backups#label-snapshots-concept-retention-lock). |
 | `owner` | Name of the role with the OWNERSHIP privilege on the snapshot set. |
 | `owner_role_type` | Type of role with the OWNERSHIP privilege on the snapshot policy. |
 

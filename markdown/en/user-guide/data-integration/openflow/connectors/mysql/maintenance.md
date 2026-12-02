@@ -43,13 +43,30 @@ To monitor the replication status of tables with metrics, see [Monitor the Openf
 
 ## Restart table replication
 
-Note
+Restart replication for a table when it’s in a FAILED state or when you want to reload it
+from scratch. The connector re-snapshots the table in place, so you don’t need to drop the
+destination table. The steps depend on your connector generation; see
+[Openflow gen 1 and gen 2](/user-guide/data-integration/openflow/gen2/openflow-generations).
 
-This procedure re-snapshots the table in place. It requires Runtime Extensions version `2026.5.14.16` or later and connector version `0.49.0` or later. On earlier versions, re-snapshotting a table that already exists in Snowflake fails instead of reloading in place. Upgrade Runtime Extensions first, and then upgrade the connector flow before you use this procedure.
+### Gen 2
 
-Note
+Requires Runtime Extensions version `2026.9.29.2` or later.
 
-For gen 2 connectors, this feature is available with Runtime Extensions version `2026.9.29.2` or later. To re-snapshot a table from the Openflow UI, on **Installed Connectors**, open the menu for the connector and select **View details**. Select **Reload tables**, select the tables that you want to reload, and then select **Reload selected tables**. The canvas procedure in this topic still applies to gen 1 connectors.
+1. On **Installed Connectors**, open the menu for the connector and select **View details**.
+2. Select **Reload tables**, select the tables to reload, and then select **Reload selected tables**.
+3. To check progress, on **View details**, select **Reload tables** again and look at the **Status**
+   column. The status of each reloaded table moves from **New** to **Snapshot** and then to
+   **Incremental**. Select **Cancel** to close the dialog without reloading.
+
+### Gen 1
+
+Requires Runtime Extensions version `2026.5.14.16` or later and connector version `0.49.0`
+or later. On earlier versions, re-snapshotting a table that already exists in Snowflake fails
+instead of reloading in place. Upgrade Runtime Extensions first, and then upgrade the
+connector flow.
+
+To restart replication for a gen 1 connector, remove the tables from replication and then
+add them back:
 
 A table in a FAILED state (for example, due to a missing primary key or an unsupported schema change) does not restart automatically. If one or more tables enter a FAILED state or you need to restart replication from scratch, use the following procedure to remove and re-add the table or tables to replication.
 
@@ -471,3 +488,13 @@ To determine whether the connector finished re-reading the CDC stream:
 - If the connector is still migrating from binary log positions to GTIDs, it ignores a request to
   read from the earliest position and logs a warning. Keep `Starting Binlog Position` set to
   `Earliest` and the connector will automatically start the re-read once the GTID migration is complete.
+
+## Troubleshooting
+
+### Every column is dropped and re-added after a schema change
+
+On runtimes earlier than [Runtime Extensions 2026.11.10.8](/user-guide/data-integration/openflow/version-history#label-runtime-extensions-2026-11-10-8), when Object Identifier Resolution is case-sensitive and the `QUOTED_IDENTIFIERS_IGNORE_CASE` parameter is `TRUE` for the connector’s session, the connector can’t match the uppercase column names that Snowflake reports. It treats every source column as missing and every stored column as removed, and runs a rename-and-re-add cycle on the destination table.
+
+**Solution**
+
+Upgrade the runtime to Runtime Extensions 2026.11.10.8 or later. For more information, see [Manage Openflow](/user-guide/data-integration/openflow/manage).

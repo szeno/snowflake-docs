@@ -83,7 +83,7 @@ To better understand the hierarchy of the drivers’ business logic and the ABOR
   Running multiple queries in parallel typically consumes more memory, especially if more than one ResultSet is stored in memory at the same time.
 - When polling, handle the rare cases where a query does not succeed. For example, avoid the following potential infinite loop:
 
-  Version 4.xVersion 3.x
+  Version 5.x and 4.xVersion 3.x
 
   Copy code
 
@@ -144,7 +144,7 @@ To better understand the hierarchy of the drivers’ business logic and the ABOR
 
 Most of these examples require that the program import classes as shown below:
 
-> Version 4.xVersion 3.x
+> Version 5.x and 4.xVersion 3.x
 >
 > Copy code
 >
@@ -355,7 +355,7 @@ stream to an internal (i.e. Snowflake) stage as a file. (The [stage](/user-guide
 can be any internal stage type: table stage, user stage, or named stage. The JDBC driver does not support uploading to an external
 stage.) Here is the method exposed in the `SnowflakeConnection` class:
 
-Version 4.xVersion 3.x
+Version 5.x and 4.xVersion 3.x
 
 Copy code
 
@@ -465,7 +465,7 @@ file in an internal (i.e. Snowflake) stage to a stream. (The [stage](/user-guide
 can be any internal stage type: table stage, user stage, or named stage. The JDBC driver does not support downloading to an
 external stage.) Here is the method exposed in the `SnowflakeConnection` class:
 
-Version 4.xVersion 3.x
+Version 5.x and 4.xVersion 3.x
 
 Copy code
 
@@ -667,6 +667,8 @@ and result sets:
 > stmt.getUpdateCount();                              // 0 (no more results)
 > ```
 
+In JDBC Driver 5.x, `getQueryID()` returns the query ID of the parent multi-statement query, and calling `getMoreResults()` doesn’t change it. In JDBC Driver 4.x, after a synchronous multi-statement query, it returns the query ID of the first child statement.
+
 Snowflake recommends using `execute()` for multi-statement queries.
 The methods `executeQuery()` and `executeUpdate()` also support multiple statements, but will throw an exception if the first result is not the expected result type (result set and update count, respectively).
 
@@ -749,7 +751,7 @@ following approaches:
 - (In the JDBC Driver 3.13.3 and later versions) Call the `PreparedStatement.setObject` method, and use the
   `targetSqlType` parameter to specify one of the following Snowflake timestamp variations:
 
-  Version 4.xVersion 3.x
+  Version 5.x and 4.xVersion 3.x
 
   - `SnowflakeType.EXTRA_TYPES_TIMESTAMP_LTZ`
   - `SnowflakeType.EXTRA_TYPES_TIMESTAMP_TZ`
@@ -811,6 +813,15 @@ insert.
 > connection.commit();
 > ```
 
+Note
+
+In JDBC Driver 5.x:
+
+- If an `executeBatch()` call that uses array binding fails, the driver throws a `BatchUpdateException` and reports every submitted row as `EXECUTE_FAILED` (`-3`). JDBC Driver 4.x throws a `SnowflakeSQLException`.
+- `addBatch()` rejects a row that has no value for one of the placeholders.
+- `getUpdateCount()` returns `-1` after `executeBatch()` returns.
+- The `getBatchQueryIDs()` list is aligned by position with the array of update counts.
+
 When you use this technique to insert a large number of values, the driver can improve performance by streaming the data (without
 creating files on the local machine) to a temporary stage for ingestion. The driver automatically does this when the number of
 values exceeds a threshold.
@@ -830,6 +841,19 @@ Note
 For alternative ways to load data into the Snowflake database (including bulk loading using the COPY command), see
 [Load data into Snowflake](/guides-overview-loading-data).
 
+## Working with IPADDRESS values
+
+In JDBC Driver 5.x, when Snowflake returns a column with the [IPADDRESS data type](/sql-reference/data-types-ipaddress) as an
+IPADDRESS column, the driver handles it as follows:
+
+- `ResultSet.getObject` and `ResultSet.getObject(column, InetAddress.class)` return a `java.net.Inet4Address` or `java.net.Inet6Address`.
+  `ResultSet.getString` returns the address as text.
+- `ResultSetMetaData.getColumnType` returns `java.sql.Types.OTHER`, `getColumnTypeName` returns `IPADDRESS`, and `getColumnClassName`
+  returns `java.net.InetAddress`.
+- `PreparedStatement.setObject` accepts a `java.net.InetAddress` and binds its address as text.
+
+When Snowflake returns the column as text, the driver treats it as a text column.
+
 ## Java sample program
 
 For a working sample written in Java, right-click the name of the file, [SnowflakeJDBCExample.java](/static/samples/SnowflakeJDBCExample.java), and save the link/file to your local file system.
@@ -837,6 +861,11 @@ For a working sample written in Java, right-click the name of the file, [Snowfla
 ## Troubleshooting
 
 ### I/O error: Connection reset
+
+Important
+
+This section applies to JDBC Driver 4.x and earlier. JDBC Driver 5.x doesn’t read the `net.snowflake.jdbc.ttl` system property.
+The native library that performs the HTTP requests manages the connection pool and closes idle connections after 30 seconds.
 
 In some cases, the JDBC Driver might fail with the following error message after a period of inactivity:
 
@@ -875,11 +904,11 @@ the connection pool.
 ### Handling errors
 
 When handling errors and exceptions for a JDBC application, you can use the
-[ErrorCode.java](https://github.com/snowflakedb/snowflake-jdbc/blob/master/src/main/java/net/snowflake/client/api/exception/ErrorCode.java)
+[ErrorCode.java](https://github.com/snowflakedb/drivers/blob/main/jdbc/src/main/java/net/snowflake/client/api/exception/ErrorCode.java)
 file that Snowflake provides to determine the cause of the problems.
 Error codes specific to the JDBC driver start with **2**, in the form: 2\_NNNNN\_.
 
 Note
 
-The link to the **ErrorCode.java** in the public snowflake-jdbc git repository points to the latest version of the file, which might differ from
+The link to the **ErrorCode.java** in the public drivers git repository points to the latest version of the file, which might differ from
 the version of the JDBC driver you currently use.

@@ -304,7 +304,9 @@ Use the [GENERATE\_POSTGRES\_ACCESS\_TOKEN\_FOR\_USER](/sql-reference/functions/
 
 ### Access roles on replicas and forks
 
-A new replica or fork inherits the source instance’s authentication authority. Postgres users and
+A new replica or fork inherits the source instance’s authentication authority. A read replica also
+follows later authentication changes on its leader; see
+[Read replicas and forks](#label-sfpg-external-oauth-replicas). Postgres users and
 their access-role settings are copied, but each target instance has its own Postgres access roles.
 Snowflake grants on the source instance’s access roles aren’t copied. Grant access separately using
 the target instance’s qualified name:
@@ -441,10 +443,20 @@ regenerate the `application` role’s credentials.
 
 A new read replica or fork copies the source instance’s authentication settings. Passwords work as
 soon as the replica or fork is ready. External OAuth sign-in starts working within about an hour.
-To start it sooner, run `ALTER POSTGRES INSTANCE … SET AUTHENTICATION_PROPERTIES` on the new
-instance with the source instance’s values.
+To start it sooner on a fork, run `ALTER POSTGRES INSTANCE … SET AUTHENTICATION_PROPERTIES` on the
+fork with the source instance’s values.
 
-A later authentication change on the leader stays on the leader. Repeat it on each read replica.
+A read replica follows its leader’s authentication settings. When you change
+`AUTHENTICATION_AUTHORITY` or `AUTHENTICATION_PROPERTIES` on the leader, Snowflake applies the same
+change to each of its read replicas. Make authentication changes on the leader. On a read replica,
+the statement fails:
+
+```
+Operation ALTER POSTGRES INSTANCE SET/UNSET { AUTHENTICATION_AUTHORITY | AUTHENTICATION_PROPERTIES } is not supported for Postgres instance of type REPLICA.
+```
+
+A fork is independent after it is created. Authentication changes on the source don’t reach the
+fork, and changes on the fork don’t reach the source.
 
 ## Next steps
 

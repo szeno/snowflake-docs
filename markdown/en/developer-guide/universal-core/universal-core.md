@@ -1,6 +1,6 @@
 # Universal Core
 
-Availability is specific to each driver. ODBC 4.x and the Snowflake Connector for Python are generally available.
+Availability is specific to each driver. ODBC 4.x, the Snowflake Connector for Python, and JDBC Driver 5.x are generally available.
 See [Driver adoption](#label-universal-core-driver-adoption) for each driver’s status.
 
 The Snowflake **Universal Core** is a shared Rust library (`sf_core`) that contains the networking, authentication, data-transfer, and protocol logic that every Snowflake driver needs. Each driver is built as a thin, language-specific wrapper around this shared core; the Rust layer is not visible to application code.
@@ -93,7 +93,7 @@ The Universal Core is being rolled out across Snowflake drivers progressively. T
 | --- | --- | --- |
 | Python (`snowflake-connector-python` 5.x) | Generally available | Same package |
 | ODBC (Snowflake ODBC Driver 4.x) | Generally available | New major version, 4.x; replaces 3.x on the machine |
-| JDBC (Snowflake JDBC Driver 5.x) | Public preview | `snowflake-jdbc-native` with a platform classifier. `snowflake-jdbc-native-all` bundles every platform. See [Migrating from JDBC Driver 4.x to 5.x](/developer-guide/jdbc/jdbc-migrate-5x). |
+| JDBC (Snowflake JDBC Driver 5.x) | Generally available | `snowflake-jdbc-native` with a platform classifier. `snowflake-jdbc-native-all` bundles every platform. See [Migrating from JDBC Driver 4.x to 5.x](/developer-guide/jdbc/jdbc-migrate-5x). |
 | Node.js (`snowflake-sdk` 4.x) | Public preview | Same package, published with the npm `beta` tag. See [Version 4.0.0-beta.0 (November 12, 2026)](/release-notes/clients-drivers/nodejs-2026#label-nodejs-rn-4-0-0-beta-0). |
 | .NET | Planned |  |
 | Go | Planned |  |

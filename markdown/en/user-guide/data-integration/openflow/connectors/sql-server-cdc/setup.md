@@ -529,15 +529,18 @@ role to a service user rather than relying on the runtime’s managed token. See
 [Set up key-pair authentication for Openflow - BYOC Deployments](/user-guide/data-integration/openflow/setup-openflow-byoc-key-pair-auth)
 to create the service user.
 
-1. Create a database to store the replicated data, and grant the execute-as role
-   [USAGE and CREATE SCHEMA](/user-guide/security-access-control-privileges#label-database-privileges) on it. The connector creates
-   destination schemas automatically. Snowflake recommends a dedicated destination database per
-   connector, to avoid collisions with other data sources including other connectors.
+1. Create a new destination database for the replicated data, and grant the execute-as role
+   [USAGE and CREATE SCHEMA](/user-guide/security-access-control-privileges#label-database-privileges) on it. Keep this database separate from
+   the database that holds your Openflow infrastructure objects, such as the runtime, connector,
+   and secrets.
 
-   Keep this destination database separate from the database that holds your Openflow
-   infrastructure objects, such as the runtime, the connector, and any secrets. A connector
-   creates destination objects based on the source schema and table names, so those names aren’t
-   under your control and can change as the source changes.
+   Using a dedicated destination database for each connector is safest because the connector
+   creates destination schemas and tables based on the source schema and table names. Multiple
+   connectors can use the same destination database, but you must prevent name collisions. To
+   change how destination schemas are named, for example to replicate several source databases
+   into one destination database, set the **Destination Schema Pattern** parameter (gen 1) or
+   the **Destination Schema Strategy** parameter (gen 2) before the connector starts ingesting
+   data. You can’t change it afterward.
 
    Copy code
 
@@ -546,6 +549,17 @@ to create the service user.
 
    GRANT USAGE ON DATABASE <destination_database> TO ROLE OPENFLOW_<RUNTIME_NAME>_EXECUTE_AS_RL;
    GRANT CREATE SCHEMA ON DATABASE <destination_database> TO ROLE OPENFLOW_<RUNTIME_NAME>_EXECUTE_AS_RL;
+   ```
+
+   If your source has a schema named `public` and you use case-insensitive object identifier
+   resolution, the connector maps it to the existing `PUBLIC` schema. Grant the execute-as role
+   privileges on `PUBLIC`, and make sure there are no tables in it whose names match source tables:
+
+   Copy code
+
+   ```
+   GRANT USAGE, CREATE TABLE, CREATE STREAM ON SCHEMA <destination_database>.PUBLIC
+     TO ROLE OPENFLOW_<RUNTIME_NAME>_EXECUTE_AS_RL;
    ```
 2. Designate a warehouse for the connector to use, and grant the execute-as role **USAGE** and
    **OPERATE** on it. Start with the `XSMALL` warehouse size, then experiment with size depending
@@ -750,7 +764,7 @@ For failover behavior, see [Always On Availability Groups and source failover](/
 | Snowflake Authentication Strategy | When using:   - **Snowflake Openflow Deployment** or **BYOC**: Use SNOWFLAKE\_MANAGED.   This token is managed automatically by Snowflake.   BYOC deployments must have previously configured   [execute-as roles](/user-guide/data-integration/openflow/privileges#label-openflow-execute-as-role) to use SNOWFLAKE\_MANAGED. - **BYOC**: Alternatively, BYOC can use KEY\_PAIR as the value for the authentication strategy. | Yes |
 | Snowflake Account Identifier | When using:   - **SNOWFLAKE\_MANAGED** Authentication Strategy: Must be blank. - **KEY\_PAIR**: Snowflake account name formatted as [organization-name]-[account-name]. | Yes |
 | Snowflake Connection Strategy | When using KEY\_PAIR, specify the strategy for connecting to Snowflake:   - **STANDARD** (default): Connect using standard public routing to Snowflake services. - **PRIVATE\_CONNECTIVITY**: Connect using private addresses associated with the supporting cloud platform such as AWS PrivateLink. | Required for BYOC with KEY\_PAIR only, otherwise ignored. |
-| Snowflake Object Identifier Resolution | Specifies how source object identifiers such as schemas, tables, and column names are stored and queried in Snowflake. This setting dictates whether you must use double quotes in SQL queries.  Option 1: Default, case-insensitive (recommended).   - **Transformation**: All identifiers are converted to uppercase. For   example, `My_Table` becomes `MY_TABLE`. - **Queries**: SQL queries are case-insensitive and don’t require SQL   double quotes.   For example, `SELECT * FROM my_table;` returns the same results as `SELECT * FROM MY_TABLE;`.  Note  Snowflake recommends using this option if database objects are not expected to have mixed case names.  Important  Do not change this setting after connector ingestion has begun. Changing this setting after ingestion has begun breaks the existing ingestion. If you must change this setting, create a new connector instance.  Option 2: Case-sensitive.   - **Transformation**: Case is preserved.   For example, `My_Table` remains `My_Table`. - **Queries**: SQL queries must use double quotes to match the exact   case for database objects.   For example, `SELECT * FROM "My_Table";`.   Note  Snowflake recommends using this option if you must preserve source casing for legacy or compatibility reasons. For example, the source database includes table names that differ in case only, such as `MY_TABLE` and `my_table`, which result in a name collision when using case-insensitive comparisons. | Yes |
+| Snowflake Object Identifier Resolution | Specifies how source object identifiers, such as the names of schemas, tables, and columns, are stored and queried in Snowflake.   - **Case-insensitive (default, recommended):** Names are stored in uppercase, so queries don’t need double quotes. For example, `SELECT * FROM my_table;` returns the same results as `SELECT * FROM MY_TABLE;`. - **Case-sensitive:** Names keep their source case, so queries must use double quotes to match them. For example, `SELECT * FROM "My_Table";`.   Choose case-sensitive if you must preserve source casing. For example, if the source has names that differ only in case, such as `MY_TABLE` and `my_table`, they collide under case-insensitive resolution.  Important  Do not change this setting after the connector has begun ingesting data. Changing this setting after ingestion has begun breaks the existing ingestion. If you must change this setting, create a new connector instance. | Yes |
 | Snowflake Private Key | When using:   - **SNOWFLAKE\_MANAGED** Authentication Strategy: Must be blank. - **KEY\_PAIR**: Must be the RSA private key used for authentication, formatted according to PKCS8   standards and including standard PEM headers and footers. Note that either a Snowflake Private   Key File or a Snowflake Private Key must be defined. | No |
 | Snowflake Private Key File | When using:   - **SNOWFLAKE\_MANAGED** Authentication Strategy: The private key file must be blank. - **KEY\_PAIR**: Upload the file that contains the RSA private key used for authentication to Snowflake,   formatted according to PKCS8 standards and including standard PEM headers and footers.   The header line begins with `-----BEGIN PRIVATE`.   To upload the private key file, select the **Reference asset** checkbox. | No |
 | Snowflake Private Key Password | When using:   - **SNOWFLAKE\_MANAGED** Authentication Strategy: Must be blank. - **KEY\_PAIR**: Provide the password associated with the Snowflake Private Key File. | No |

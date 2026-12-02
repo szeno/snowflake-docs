@@ -64,9 +64,6 @@ For how gen 2 differs from gen 1 in supported operations and lifecycle, see
 
 **Operations shared with gen 1**
 
-- `GRANT OWNERSHIP` on gen 2 deployments, runtimes, or connectors can break underlying
-  functionality today. Avoid ownership transfer until an upcoming update; see
-  [Transferring OWNERSHIP](/user-guide/data-integration/openflow/gen2/openflow-generations#label-openflow-generations-ownership-transfer) in [Openflow gen 1 and gen 2](/user-guide/data-integration/openflow/gen2/openflow-generations).
 - For BYOC deployments, installation and upgrade documentation can only be downloaded from the UI;
   upgrades are not automatic. See [Manage Openflow](/user-guide/data-integration/openflow/manage).
 

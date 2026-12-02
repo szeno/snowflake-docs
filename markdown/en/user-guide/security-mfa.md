@@ -298,7 +298,7 @@ To enable MFA token caching, complete the following steps:
      > ```
      > pip install "snowflake-connector-python[secure-local-storage,pandas]"
      > ```
-   - For the Snowflake JDBC Driver, see [Add the JNA classes to your classpath](/developer-guide/jdbc/jdbc-download#label-jdbc-driver-add-jna-classes-to-classpath).
+   - For the Snowflake JDBC Driver, see [Add the JNA classes to your classpath (4.x)](/developer-guide/jdbc/jdbc-configure#label-jdbc-driver-add-jna-classes-to-classpath).
 
 To disable MFA token caching, unset the ALLOW\_CLIENT\_MFA\_CACHING parameter:
 

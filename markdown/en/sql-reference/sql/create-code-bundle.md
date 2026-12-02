@@ -143,7 +143,9 @@ For general information about roles and privilege grants for performing SQL acti
 - Include a `code_bundle.yml` file in the root of the source. For its fields, see the
   [`code_bundle.yml` reference](/developer-guide/code-bundles/code-bundle-yml-reference).
 - Use descriptive bundle names to simplify workflow orchestration.
-- Replacing a Code Bundle updates the stored source path and metadata.
+- Replacing a Code Bundle updates the stored source path and metadata. `CREATE OR REPLACE CODE BUNDLE` drops all grants on the
+  existing Code Bundle, and `COPY GRANTS` isn’t supported. Re-apply grants after replacing a bundle.
+- The source must be a directory, not a single file. A path that points to a file fails with `Given path must be a directory`.
 - To run the `CREATE CODE BUNDLE` command, you must execute it from a SQL file or SQL worksheet in Workspaces, not from within a notebook cell.
 
 ## Examples

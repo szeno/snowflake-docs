@@ -32,6 +32,9 @@ DESC[RIBE] VIEW <name>
 
   If a masking policy is not set on the column or if the Snowflake account is not Enterprise Edition or higher, Snowflake returns
   `NULL`.
+- The `null?` column for a view reflects whether the underlying table column is selected directly (optionally with a different
+  alias). If a view column is derived using an expression, such as a cast or a function call, the column is nullable regardless
+  of whether the source column is defined as `NOT NULL`.
 
 - To post-process the output of this command, you can use the [pipe operator](/sql-reference/operators-flow)
   (`->>`) or the [RESULT\_SCAN](/sql-reference/functions/result_scan) function. Both constructs treat the output as a

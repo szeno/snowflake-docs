@@ -104,7 +104,8 @@ pairs:
 
 ## Usage notes
 
-The output may include multiple entries for certain types (`STAGE`, etc.).
+- Only account administrators (users with the ACCOUNTADMIN role) can execute this function.
+- The output may include multiple entries for certain types (`STAGE`, and so on).
 
 ## Examples
 

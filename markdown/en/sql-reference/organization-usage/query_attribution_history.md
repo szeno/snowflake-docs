@@ -61,4 +61,4 @@ Show lessSee more
 
 - Latency for the view may be up to 180 minutes (3 hours).
 - This view doesn’t include records for jobs executed by [Adaptive Warehouses](/user-guide/warehouses-adaptive).
-- The QUERY\_ATTRIBUTE\_HISTORY view in the ACCOUNT\_USAGE schema contains most of the same columns as the QUERY\_ATTRIBUTE\_HISTORY view in the ORGANIZATION\_USAGE schema. For sample queries against the ACCOUNT\_USAGE view, see [Examples](/sql-reference/account-usage/query_attribution_history#label-query-attribution-history-examples). Simply replace SNOWFLAKE.ACCOUNT\_USAGE with SNOWFLAKE.ORGANIZATION\_USAGE in the queries to find organization-level information.
+- The QUERY\_ATTRIBUTION\_HISTORY view in the ACCOUNT\_USAGE schema contains most of the same columns as the QUERY\_ATTRIBUTION\_HISTORY view in the ORGANIZATION\_USAGE schema. For sample queries against the ACCOUNT\_USAGE view, see [Examples](/sql-reference/account-usage/query_attribution_history#label-query-attribution-history-examples). Simply replace SNOWFLAKE.ACCOUNT\_USAGE with SNOWFLAKE.ORGANIZATION\_USAGE in the queries to find organization-level information.

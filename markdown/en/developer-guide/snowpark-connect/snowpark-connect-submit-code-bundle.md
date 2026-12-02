@@ -743,6 +743,23 @@ SELECT SYSTEM$CANCEL_QUERY('<job_id>');
 POST /api/v2/code-bundle-executions/{executionId}:cancel
 ```
 
+### Compare with AWS EMR and Databricks
+
+If you’re moving Spark jobs from AWS EMR or Databricks, the following table maps the common steps to their Snowflake equivalents.
+
+| Step | AWS EMR | Databricks | Snowflake Code Bundle |
+| --- | --- | --- | --- |
+| Submit | `spark-submit` or add a step | `jobs/run-now` | `EXECUTE CODE BUNDLE ...` or `POST /api/v2/code-bundle-executions` |
+| Run ID | `StepId` | `run_id` | Query ID (the REST `job_id`) |
+| Poll | Describe the step | `runs/get` | `CODE_BUNDLE_HISTORY(QUERY_ID => ...)` or `GET /api/v2/code-bundle-executions/{id}` |
+| Cancel | `CancelSteps` | `runs/cancel` | `SYSTEM$CANCEL_QUERY('<id>')` or `POST /api/v2/code-bundle-executions/{id}:cancel` |
+| Schedule | EventBridge or Airflow | Jobs scheduler | [Snowflake task](#sql-schedule) |
+| Logs and UI | Spark history server | Spark UI | [Event table](#view-logs), filtered by query ID, and the [Spark Monitoring UI](#spark-ui) in Snowsight |
+
+Expand
+
+Show lessSee more
+
 ## SQL reference
 
 Spark jobs are submitted and managed with the `CODE BUNDLE` SQL commands. This section covers the commands as they apply

@@ -120,6 +120,8 @@ The `requirements_file` parameter specifies your `requirements.txt` or `pyprojec
 
 This property doesn’t apply to `type: ml`. To install packages in an ML Code Bundle, include a `requirements.txt` file in the root of your payload, as described in [Run ML Jobs with Code Bundles](/developer-guide/code-bundles/ml-code-bundles#label-ml-code-bundles-installing-packages).
 
+Don’t list `snowflake-snowpark-python` in the requirements file unless you need a specific version. The runtime already provides Snowpark.
+
 By default, packages are installed from the `snowflake.snowpark.pypi_shared_repository` [artifact repository](/developer-guide/udf/python/udf-python-packages). You can specify an alternate artifact repository under the `artifact_repositories` list.
 
 For example:
@@ -308,6 +310,10 @@ bundle:
     - API_ROOT: 'https://my_org.com/api/v3/'
     - TIMEOUT_MS: '100'
 ```
+
+Names that start with `SNOWFLAKE_` are reserved. A bundle that sets one fails with `'<name>' is not a permitted environment variable name`.
+
+Don’t put secret values in `env_vars`. The specification can appear in query text and query history. Use [`secrets`](#bundle-secrets) instead.
 
 ## bundle.stage\_mounts
 

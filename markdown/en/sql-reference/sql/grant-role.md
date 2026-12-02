@@ -39,10 +39,6 @@ GRANT ROLE <name> TO USER <user_name>
 `USER user_name`
 :   Grants the role to the specified user.
 
-[Preview Feature](/release-notes/preview-features) — Open
-
-The `FOR INTERVAL`, `UNTIL`, and `RESET EXPIRATION` clauses are in preview, and are available to all accounts.
-
 `FOR INTERVAL interval`
 :   Specifies that the grant of the role to the user expires after the specified length of time.
 

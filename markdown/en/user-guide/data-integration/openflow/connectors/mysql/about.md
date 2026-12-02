@@ -91,6 +91,7 @@ Show lessSee more
   Foreign key cascade deletions are executed internally by InnoDB (the storage engine used by MySQL and MariaDB) and aren’t recorded in the binary log,
   resulting in incomplete replication of dependent table deletions to Snowflake.
 - The connector doesn’t support the truncate table operation. `TRUNCATE` statements on the source are ignored, and the corresponding row deletions aren’t applied to the destination table.
+- The connector doesn’t support changing the replication key value of multiple rows in a single `UPDATE` statement. For more information, see [Changes to a replication key value](#label-mysql-replication-key-value-change).
 
 Note
 
@@ -290,6 +291,16 @@ current rows, filter on `_SNOWFLAKE_DELETED = FALSE`.
 
 This behavior applies when the replication key is a primary key or a
 user-declared logical key.
+
+Note
+
+The connector doesn’t support changing the replication key value of multiple
+rows in a single `UPDATE` statement (for example,
+`UPDATE t SET id = id + 1 ORDER BY id DESC`). MySQL records every row changed by
+one `UPDATE` statement at the same binary log position. When the new key of one
+row matches the old key of another row, the merge into the destination table can
+mark a current row as deleted. To change the replication key value of multiple
+rows, update each row in a separate `UPDATE` statement.
 
 ### Oversized values
 

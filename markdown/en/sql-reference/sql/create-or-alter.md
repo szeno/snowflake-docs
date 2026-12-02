@@ -37,6 +37,50 @@ This distinction explains both the key benefit and the key limitations:
 A `CREATE OR ALTER` statement defines the complete desired state of an object. Snowflake computes and applies the minimal set of changes
 needed to reach that state, using the same operations available through the corresponding `ALTER` command.
 
+## Using inline DCM instead of CREATE OR ALTER
+
+[Preview Feature](/release-notes/preview-features) — Open
+
+Available to all accounts.
+
+[Inline DCM](/user-guide/dcm-projects/dcm-projects-inline) is declarative too: in an [EXECUTE DCM](/sql-reference/sql/execute-dcm) statement, you
+describe the desired state of one or more objects with `DEFINE` statements. Use inline DCM instead of `CREATE OR ALTER` for the following
+use cases:
+
+- **Review changes before you apply them.** `EXECUTE DCM ... PLAN` validates the definitions against the account and returns a changeset to
+  review before anything changes. `EXECUTE DCM ... DEPLOY` then applies the changes.
+- **Change several related objects in one statement.** The `BEGIN ... END` block takes `DEFINE`, `GRANT`, and `ATTACH` statements, and
+  Snowflake sorts them by their dependencies.
+- **Set tags, policies, and grants declaratively.** `ATTACH` statements set tags, masking policies, row access policies, and data metric
+  functions, and `GRANT` statements grant privileges. `CREATE OR ALTER` doesn’t set them.
+- **Change a task in a started task graph.** Inline DCM changes the task without suspending it first. For an example, see
+  [Change started tasks and alerts](/user-guide/dcm-projects/dcm-projects-inline#label-inline-dcm-example-running-tasks).
+
+For the definitions that inline DCM supports, see
+[Supported definitions](/user-guide/dcm-projects/dcm-projects-inline#label-inline-dcm-supported-definitions).
+
+For example, plan a tag, a masking policy, and a grant on an existing table:
+
+Copy code
+
+```
+EXECUTE DCM PLAN FROM
+  BEGIN
+    DEFINE TAG MY_DB.MY_SCHEMA.PII;
+    DEFINE MASKING POLICY MY_DB.MY_SCHEMA.EMAIL_MASK
+      AS (VAL VARCHAR) RETURNS VARCHAR ->
+        CASE WHEN CURRENT_ROLE() = 'ANALYST' THEN VAL ELSE '***' END;
+
+    ATTACH TAG MY_DB.MY_SCHEMA.PII = 'email'
+      TO TABLE MY_DB.MY_SCHEMA.CUSTOMERS COLUMN EMAIL;
+    ATTACH MASKING POLICY MY_DB.MY_SCHEMA.EMAIL_MASK
+      TO TABLE MY_DB.MY_SCHEMA.CUSTOMERS COLUMN EMAIL;
+    GRANT SELECT ON TABLE MY_DB.MY_SCHEMA.CUSTOMERS TO ROLE ANALYST;
+  END;
+```
+
+After you review the plan, run the same statement with `DEPLOY`.
+
 See also:
 :   [CREATE <object>](/sql-reference/sql/create), [ALTER <object>](/sql-reference/sql/alter)
 
@@ -46,11 +90,14 @@ For specific syntax, usage notes, and examples, see:
 
 **Account Objects:**
 
+> - [CREATE OR ALTER API INTEGRATION](/sql-reference/sql/create-api-integration#label-create-or-alter-api-integration-syntax) (Preview)
 > - [CREATE OR ALTER AUTHENTICATION POLICY](/sql-reference/sql/create-authentication-policy#label-create-or-alter-auth-policy-syntax)
 > - [CREATE OR ALTER DATABASE](/sql-reference/sql/create-database#label-create-or-alter-database-syntax)
+> - [CREATE OR ALTER EXTERNAL ACCESS INTEGRATION](/sql-reference/sql/create-external-access-integration#label-create-or-alter-external-access-integration-syntax) (Preview)
 > - [CREATE OR ALTER NETWORK POLICY](/sql-reference/sql/create-network-policy#label-create-or-alter-network-policy-syntax)
 > - [CREATE OR ALTER ROLE](/sql-reference/sql/create-role#label-create-or-alter-role-syntax)
 > - [CREATE OR ALTER SHARE](/sql-reference/sql/create-share#label-create-or-alter-share-syntax)
+> - [CREATE OR ALTER STORAGE INTEGRATION](/sql-reference/sql/create-storage-integration#label-create-or-alter-storage-integration-syntax) (Preview)
 > - [CREATE OR ALTER WAREHOUSE](/sql-reference/sql/create-warehouse#label-create-or-alter-warehouse-syntax)
 
 **Database Objects:**
@@ -85,7 +132,8 @@ For specific syntax, usage notes, and examples, see:
 ## General usage notes
 
 - **Data governance**: The CREATE OR ALTER commands don’t support data governance changes. Existing tags or policies are unaffected by CREATE
-  OR ALTER statements and remain unchanged.
+  OR ALTER statements and remain unchanged. To set tags, masking policies, row access policies, data metric functions, or grants declaratively,
+  use inline DCM, which supports `ATTACH` and `GRANT` statements. For details, see the [inline DCM guide](/user-guide/dcm-projects/dcm-projects-inline).
 - **Unsetting object properties and parameters**: If a previously set property or parameter is absent in the modified object definition, it’s unset.
 
   If you unset an explicit [parameter](/sql-reference/parameters) value, the parameter is reset to the default value. If the parameter
@@ -137,7 +185,9 @@ The specific limitations of the CREATE OR ALTER <object> command depend on the o
 
 - CREATE OR ALTER TABLE commands don’t support search optimization because search optimization is not part of the CREATE TABLE syntax.
 - You can’t change the data type of a column in a table to an incompatible data type.
-- You must suspend a task before you can alter it.
+- You must suspend a task before you can alter it. Inline DCM changes a task in a started task graph without suspending it first: it suspends
+  the root task, applies the change, and resumes it. For an example, see
+  [Change started tasks and alerts](/user-guide/dcm-projects/dcm-projects-inline#label-inline-dcm-example-running-tasks).
 - CREATE OR ALTER TABLE … AS SELECT is currently not supported.
 - You can’t rename objects or columns, or change column order.
 

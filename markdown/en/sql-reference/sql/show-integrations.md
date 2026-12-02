@@ -30,18 +30,23 @@ Storage integrations:
 Copy code
 
 ```
-SHOW [ { API | CATALOG | EXTERNAL ACCESS | NOTIFICATION | SECURITY | STORAGE } ] INTEGRATIONS [ LIKE '<pattern>' ]
+SHOW [ { API | CATALOG | EXTERNAL ACCESS | NOTIFICATION | OPENFLOW DATA PLANE | OPENFLOW RUNTIME | SECURITY | STORAGE } ] INTEGRATIONS [ LIKE '<pattern>' ]
 ```
 
 ## Parameters
 
-`{ API | CATALOG | EXTERNAL ACCESS | NOTIFICATION | SECURITY | STORAGE }`
+`{ API | CATALOG | EXTERNAL ACCESS | NOTIFICATION | OPENFLOW DATA PLANE | OPENFLOW RUNTIME | SECURITY | STORAGE }`
 :   Returns integrations of the specified type only.
 
     For more information about some of these types, see the following topics:
 
     - [SHOW CATALOG INTEGRATIONS](/sql-reference/sql/show-catalog-integrations)
     - [SHOW NOTIFICATION INTEGRATIONS](/sql-reference/sql/show-notification-integrations)
+    - [SHOW OPENFLOW DATA PLANE INTEGRATIONS](/sql-reference/sql/show-oflow-data-plane-integration)
+
+    Gen 2 Openflow deployments and runtimes aren’t integrations. To list them, use
+    [SHOW OPENFLOW DEPLOYMENTS](/sql-reference/sql/show-openflow-deployments) and [SHOW OPENFLOW RUNTIMES](/sql-reference/sql/show-openflow-runtimes).
+    `OPENFLOW DATA PLANE` and `OPENFLOW RUNTIME` integrations represent gen 1 deployments and runtimes.
 
 `LIKE 'pattern'`
 :   Optionally filters the command output by object name. The filter uses case-insensitive pattern matching, with support for SQL

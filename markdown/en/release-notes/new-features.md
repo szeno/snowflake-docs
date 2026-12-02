@@ -45,7 +45,15 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 
 ## Recent feature updates
 
+- [Dec 4, 2026: Snowflake Postgres read replicas follow authentication changes on the leader](/release-notes/2026/other/2026-12-04-postgres-read-replica-authentication)
+- [Dec 01, 2026: CREATE OR ALTER and DCM Projects DEFINE for API, external access, and storage integrations (Preview)](/release-notes/2026/other/2026-12-01-dcm-define-integrations-preview)
+- [Dec 1, 2026: Z.ai GLM 5.4 model (Preview)](/release-notes/2026/other/2026-12-01-glm-5-4-preview)
+- [Dec 1, 2026: Temporary role grants to users (General availability)](/release-notes/2026/other/2026-12-01-temporary-role-grants-ga)
+- [JDBC Driver (v5.0.0)](/release-notes/clients-drivers/jdbc-2026)
+- [Snowpark Python (v1.59.0)](/release-notes/clients-drivers/snowpark-python-2026)
+- [Nov 30, 2026: Orphan file deletion for Snowflake-managed Apache Iceberg™ tables (Preview)](/release-notes/2026/other/2026-11-30-iceberg-orphan-file-deletion-preview)
 - [Nov 25, 2026: Snowflake Native Apps support for FedRAMP on Azure for apps with containers (General availability)](/release-notes/2026/other/2026-11-25-native-apps-spcs-azure-gov-ga)
+- [Nov 24, 2026: Inline DCM (Preview)](/release-notes/2026/other/2026-11-24-inline-dcm-public-preview)
 - [Nov 23, 2026: CoCo Desktop v2.1.0](/release-notes/2026/other/2026-11-23-coco-desktop-v2-1-0)
 - [Nov 23, 2026: Support for multiple tag-based row access policies (Preview)](/release-notes/2026/other/2026-11-23-multiple-tag-based-row-access-policies)
 - [Nov 20, 2026: AI\_COMPLETE adds support for Snowflake Decision (Preview)](/release-notes/2026/other/2026-11-20-ai-complete-snowflake-decision-public-preview)
@@ -134,13 +142,5 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 - [JDBC Driver (v5.0.0-RC1)](/release-notes/clients-drivers/jdbc-2026)
 - [JDBC Driver (v4.4.1)](/release-notes/clients-drivers/jdbc-2026)
 - [Snowflake CLI (v3.32.1)](/release-notes/clients-drivers/snowflake-cli-2026)
-- [Nov 1, 2026: Apache Iceberg™ tables: Read and write across Snowflake accounts with Snowflake Horizon Catalog, now without managing secrets (General availability)](/release-notes/2026/other/2026-11-01-horizon-catalog-integration-wif-ga)
-- [Oct 30, 2026: Cortex Training (Preview)](/release-notes/2026/other/2026-10-30-cortex-training-preview)
-- [Oct 30, 2026: CREATE OR ALTER SECRET, DCM Projects DEFINE SECRET, and environment variables (Preview)](/release-notes/2026/other/2026-10-30-dcm-define-secret-env-vars-preview)
-- [Oct 30, 2026: Hybrid table support for Google Cloud (Preview)](/release-notes/2026/other/2026-10-30-hybrid-tables-gcp-preview)
-- [October 30, 2026: Tri-Secret Secure for Snowflake storage for Apache Iceberg™ tables (General availability)](/release-notes/2026/other/2026-10-30-iceberg-snowflake-storage-tss-ga)
-- [October 30, 2026: Deep Research in Snowflake CoWork can research the web](/release-notes/2026/other/2026-10-30-snowflake-cowork-deep-research-web)
-- [Oct 30, 2026: External OAuth for Snowflake Postgres (General availability)](/release-notes/2026/other/2026-10-30-snowflake-postgres-external-oauth-ga)
-- [Oct 30, 2026: UUID data type in hybrid tables (General availability)](/release-notes/2026/other/2026-10-30-uuid-hybrid-tables-ga)
 
 For earlier feature updates, see [Feature updates earlier in 2026](/release-notes/feature-releases-2026).

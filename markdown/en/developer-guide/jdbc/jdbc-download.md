@@ -1,258 +1,167 @@
 # Downloading / integrating the JDBC Driver
 
-The JDBC driver (`snowflake-jdbc`) is provided as a JAR file, available as an artifact in Maven for download or for integration directly into your Java-based projects. Additionally, you can also download the following types of drivers from Maven:
+The Snowflake JDBC Driver is a Java library that is built on the [Universal Core](/developer-guide/universal-core/universal-core). It is published as artifacts in the
+Maven Central Repository, under the group ID `net.snowflake`. You can integrate it into a Java project with Maven or Gradle, or download a JAR file.
 
-- FIPS-compliant fat jar named `snowflake-jdbc-fips`.
-- Thin jar named `snowflake-jdbc-thin`.
+To move an existing application from JDBC Driver 4.x to 5.x, see [Migrating from JDBC Driver 4.x to 5.x](/developer-guide/jdbc/jdbc-migrate-5x).
 
-Source code for the additional types is the same, but their dependencies’ configurations are different, as follows:
+## Choose a package
 
-- The FIPS-compliant fat jar does not embed the FIPS Bouncy Castle dependencies, so you need to provide them during runtime.
-- The thin jar embeds only some dependencies, so you need to provide the other dependencies according to the pom file declaration.
+| Artifact | Contents | Use it when |
+| --- | --- | --- |
+| `snowflake-jdbc-native` with a platform classifier | The driver classes and the native library for one platform. Other dependencies resolve from the POM file. | You build with Maven or Gradle for a known platform. This is the smaller package. |
+| `snowflake-jdbc-native-all` | The driver classes, their dependencies, and the native library for every available platform in one JAR file. | You download the JAR file yourself, or one JAR file has to run on more than one platform. |
+| `snowflake-jdbc-native-fips` with a platform classifier | The same driver classes as the standard package, with a native library built against the AWS-LC FIPS module. | You need a FIPS build for one platform. |
+| `snowflake-jdbc-native-all-fips` | The same as `snowflake-jdbc-native-all`, with only the FIPS native libraries. | You need a FIPS build in one JAR file. |
 
-All JAR types are released together with the same version number.
+Expand
 
-Before downloading or integrating the driver, you should verify the version of the driver you are currently using. To verify your driver version, connect to Snowflake through a client application
-that uses the driver and check the driver version. If the application supports executing SQL queries, you can do this by calling the [CURRENT\_CLIENT](/sql-reference/functions/current_client) function.
+Show lessSee more
 
-## Requirements
+The classifiers are `linux-x86_64`, `linux-aarch_64`, `osx-x86_64`, `osx-aarch_64`, `windows-x86_64`, and `windows-aarch_64`. The FIPS packages are not available for
+musl-based Linux distributions or Windows ARM64. For the platforms that each package supports, see [Requirements for the JDBC Driver](/developer-guide/jdbc/java-install). For what a FIPS build is and
+isn’t, see [FIPS 140-3 considerations for drivers built on the Universal Core](/developer-guide/universal-core/universal-core-fips).
 
-For a list of the operating systems supported by Snowflake clients, see [Operating system support](/release-notes/requirements#label-client-operating-system-support).
+Important
 
-## Downloading the desired type of driver
+`snowflake-jdbc-native` without a classifier contains no native library, and the driver doesn’t run. Always set a classifier, or use
+`snowflake-jdbc-native-all`. Maven and Gradle don’t select the classifier for you.
 
-To download the driver, follow the steps for the desired driver type.
+Don’t leave `snowflake-jdbc`, `snowflake-jdbc-fips`, or `snowflake-jdbc-thin` on the classpath. All of these drivers register the `jdbc:snowflake:` URL, and
+`DriverManager` uses whichever one it finds first.
 
-### Download a standard driver
+## Integrate the driver into a Maven project
 
-To download the standard driver:
+To integrate the driver into a Maven project, add it as a dependency to your `pom.xml` file. Each example uses version 5.0.0. A later version of the
+driver might be available.
 
-1. Go to the Maven Central Repository for the standard driver.
+### Use a platform classifier
 
-   > <https://repo1.maven.org/maven2/net/snowflake/snowflake-jdbc>
-2. Select the directory for the version that you need.
-   The most recent version (4.4.0) is not always at the end of the list. Versions are listed alphabetically,
-   not numerically. For example, 3.10.x comes after 3.1.x, not after 3.9.x.
-3. Download the appropriate `snowflake-jdbc-#.#.#.jar` file:
+The [os-maven-plugin](https://github.com/trustin/os-maven-plugin) extension sets `${os.detected.classifier}` to the platform of the machine that runs the build:
 
-   > Note
-   >
-   > You can verify the JDBC driver version by entering the following command:
-   >
-   > `java -jar snowflake-jdbc-#.#.#.jar --version`, where `#.#.#` matches the version numbers in the downloaded file name.
-4. Optional: To [verify the driver package signature](#label-jdbc-driver-verify-package), download the corresponding `snowflake-jdbc-#.#.#.jar.asc` file.
+Copy code
 
-### Download a FIPS-compliant driver
+```
+<build>
+  <extensions>
+    <extension>
+      <groupId>kr.motd.maven</groupId>
+      <artifactId>os-maven-plugin</artifactId>
+      <version>1.7.1</version>
+    </extension>
+  </extensions>
+</build>
+```
 
-To download the FIPS-compliant driver:
+Then add the dependency:
 
-1. Go to the Maven Central Repository for the FIPS-compliant driver.
+```
+<dependency>
+  <groupId>net.snowflake</groupId>
+  <artifactId>snowflake-jdbc-native</artifactId>
+  <version>5.0.0</version>
+  <classifier>${os.detected.classifier}</classifier>
+</dependency>
+```
 
-   > <https://repo1.maven.org/maven2/net/snowflake/snowflake-jdbc-fips>
-2. Select the directory for the version that you need.
-   The most recent version (4.4.0) is not always at the end of the list. Versions are listed alphabetically,
-   not numerically. For example, 3.10.x comes after 3.1.x, not after 3.9.x.
-3. Download the appropriate `snowflake-jdbc-fips-#.#.#.jar` file:
+If you build for a fixed platform, set the classifier to a value from the list above, such as `linux-x86_64`, and skip the extension.
 
-   > Note
-   >
-   > You can verify the JDBC driver version by entering the following command:
-   >
-   > `java -jar snowflake-jdbc-fips-#.#.#.jar --version`, where `#.#.#` matches the version numbers in the downloaded file name.
-4. Optionally, you can [verify the driver package signature](#label-jdbc-driver-verify-package), download the corresponding `snowflake-jdbc-fips-#.#.#.jar.asc` file.
+### Use the package for all platforms
 
-### Download a thin-jar driver
+```
+<dependency>
+  <groupId>net.snowflake</groupId>
+  <artifactId>snowflake-jdbc-native-all</artifactId>
+  <version>5.0.0</version>
+</dependency>
+```
 
-To download the thin-jar driver:
+### Use a FIPS package
 
-1. Go to the Maven Central Repository for the thin-jar driver.
+Use one of the following dependencies. The platform-specific dependency needs the extension from the previous section or a fixed classifier.
 
-   > <https://repo1.maven.org/maven2/net/snowflake/snowflake-jdbc-thin>
-2. Select the directory for the version that you need.
-   The most recent version (4.4.0) is not always at the end of the list. Versions are listed alphabetically,
-   not numerically. For example, 3.10.x comes after 3.1.x, not after 3.9.x.
-3. Download the appropriate `snowflake-jdbc-thin-#.#.#.jar` file:
-
-   > Note
-   >
-   > You can verify the JDBC driver version by entering the following command:
-   >
-   > `java -jar snowflake-jdbc-thin-#.#.#.jar --version`, where `#.#.#` matches the version numbers in the downloaded file name.
-4. Optionally, you can [verify the driver package signature](#label-jdbc-driver-verify-package), download the corresponding `snowflake-jdbc-thin-#.#.#.jar.asc` file.
-
-## Optional: Verify the driver package signature
-
-To verify the JDBC driver package signature:
-
-1. From the public keyserver, download and import the Snowflake GPG public key for the version of the JDBC driver that you are
-   using:
-
-   - For version 3.22.0 and higher:
-
-     ```
-     $ gpg --keyserver hkp://keyserver.ubuntu.com --recv-keys 2A3149C82551A34A
-     ```
-   - For version 3.19.1 through 3.21.0:
-
-     ```
-     $ gpg --keyserver hkp://keyserver.ubuntu.com --recv-keys 5A125630709DD64B
-     ```
-   - For version 3.13.23 through 3.19.0:
-
-     ```
-     $ gpg --keyserver hkp://keyserver.ubuntu.com --recv-keys 630D9F3CAB551AF3
-     ```
-   - For version 3.12.13 through 3.13.22:
-
-     ```
-     $ gpg --keyserver hkp://keyserver.ubuntu.com --recv-keys 37C7086698CB005C
-     ```
-   - For version 3.6.26 through 3.12.12:
-
-     ```
-     $ gpg --keyserver hkp://keyserver.ubuntu.com --recv-keys EC218558EABB25A1
-     ```
-   - For version 3.6.25 and lower:
-
-     ```
-     $ gpg --keyserver hkp://keyserver.ubuntu.com --recv-keys 93DB296A69BE019A
-     ```
-
-     Note
-
-     If this command fails with the following error:
-
-     > Copy code
-     >
-     > ```
-     > gpg: keyserver receive failed: Server indicated a failure
-     > ```
-
-     then specify that you want to use port 80 for the keyserver:
-
-     > Copy code
-     >
-     > ```
-     > gpg --keyserver hkp://keyserver.ubuntu.com:80  ...
-     > ```
-2. Run the `gpg --verify` command to verify the signature of the package.
-
-   For the `--verify` command-line flag, specify the `.asc` file that you
-   [downloaded earlier](#label-jdbc-driver-download) as the signature file and the JAR file as the file containing the signed
-   data.
-
-   For example:
-
-   ```
-   $ gpg --verify snowflake-jdbc-4.4.0.jar.asc snowflake-jdbc-4.4.0.jar
-   gpg: Signature made Wed 22 Feb 2017 04:31:58 PM UTC using RSA key ID <gpg_key_id>
-   gpg: Good signature from "Snowflake Computing <snowflake_gpg@snowflake.net>"
-   ```
-
-   Specify the correct version numbers for the JDBC driver package you are verifying. Version 4.4.0 is used in this
-   example for illustration purposes only. The latest available version of the driver may be higher.
-
-   Note
-
-   Verifying the signature produces a warning similar to the following:
-
-   > Copy code
-   >
-   > ```
-   > gpg: Signature made Mon 24 Sep 2018 03:03:45 AM UTC using RSA key ID <gpg_key_id>
-   > gpg: Good signature from "Snowflake Computing <snowflake_gpg@snowflake.net>" unknown
-   > gpg: WARNING: This key is not certified with a trusted signature!
-   > gpg: There is no indication that the signature belongs to the owner.
-   > ```
-
-   To avoid the warning, you can grant the Snowflake GPG public key implicit trust.
-3. Your local environment can contain multiple GPG keys; however, for security reasons, Snowflake periodically rotates the public GPG key. As a best practice, we recommend deleting the existing public key
-   after confirming that the latest key works with the latest signed package:
-
-   Copy code
-
-   ```
-   $ gpg --delete-key "Snowflake Computing"
-   ```
-
-## Integrate the driver into a maven project
-
-To integrate the driver into a Maven project:
-
-- Add the driver as a dependency to your `pom.xml` file.
-
-For example:
-
-- Standard driver
+- Platform-specific:
 
   ```
-  <dependencies>
-    ...
-    <dependency>
-   <groupId>net.snowflake</groupId>
-   <artifactId>snowflake-jdbc</artifactId>
-   <version>4.4.0</version>
-    </dependency>
-    ...
-  </dependencies>
+  <dependency>
+    <groupId>net.snowflake</groupId>
+    <artifactId>snowflake-jdbc-native-fips</artifactId>
+    <version>5.0.0</version>
+    <classifier>${os.detected.classifier}</classifier>
+  </dependency>
   ```
-- FIPS-compliant driver
+- All platforms:
 
   ```
-  <dependencies>
-    ...
-    <dependency>
-   <groupId>net.snowflake</groupId>
-   <artifactId>snowflake-jdbc-fips</artifactId>
-   <version>4.4.0</version>
-    </dependency>
-    ...
-  </dependencies>
-  ```
-- Thin-jar driver
-
-  ```
-  <dependencies>
-    ...
-    <dependency>
-   <groupId>net.snowflake</groupId>
-   <artifactId>snowflake-jdbc-thin</artifactId>
-   <version>4.4.0</version>
-    </dependency>
-    ...
-  </dependencies>
+  <dependency>
+    <groupId>net.snowflake</groupId>
+    <artifactId>snowflake-jdbc-native-all-fips</artifactId>
+    <version>5.0.0</version>
+  </dependency>
   ```
 
-where the `<version>` tag specifies the version of the driver you want to integrate. Note that version 4.4.0 is used in this example for illustration purposes only. A later version of the driver might be available.
+## Integrate the driver into a Gradle project
 
-The developer notes are hosted along with the source code on [GitHub](https://github.com/snowflakedb/snowflake-jdbc).
+To integrate the driver into a Gradle project, add it as a dependency to your `build.gradle` file. Each example uses version 5.0.0. A later version of the
+driver might be available.
 
-## Add the JNA classes to your classpath
+### Use a platform classifier
 
-[Connection caching for browser-based SSO](/user-guide/admin-security-fed-auth-use#label-browser-based-sso-connection-caching) and
-[token caching for multi-factor authentication (MFA)](/user-guide/security-mfa#label-mfa-token-caching) require the use of the
-[Java Native Access (JNA) classes](https://github.com/java-native-access/jna/blob/master/README.md) to save data securely to the
-filesystem.
+The [osdetector](https://github.com/google/osdetector-gradle-plugin) plugin sets `osdetector.classifier` to the platform of the machine that runs the build:
 
-As of version 3.12.18 of the JDBC Driver, the JNA classes are no longer packaged in the JDBC Driver JAR file. In the JDBC Driver
-`pom.xml` file, the dependencies on these classes are marked as optional.
+Copy code
 
-If you need to use connection caching or token caching, you must add the following libraries to your classpath:
+```
+plugins {
+    id 'com.google.osdetector' version '1.7.3'
+}
+```
 
-- For Mac and Linux:
+Then add the dependency:
 
-  - [JNA](https://mvnrepository.com/artifact/net.java.dev.jna/jna)
-- For Windows:
+```
+implementation 'net.snowflake:snowflake-jdbc-native:5.0.0:${osdetector.classifier}'
+```
 
-  - [JNA](https://mvnrepository.com/artifact/net.java.dev.jna/jna)
-  - [JNA Platform](https://mvnrepository.com/artifact/net.java.dev.jna/jna-platform)
+If you build for a fixed platform, set the classifier to a value from the list above, such as `linux-x86_64`, and skip the plugin.
 
-The `pom.xml` file for the JDBC Driver specifies the version of the JNA classes that have been tested with the JDBC Driver. Snowflake recommends using this version (or the same major version) of
-the JNA classes.
+### Use the package for all platforms
 
-For more information, see [JDBC Driver page in the Maven Central Repository](https://central.sonatype.com/search?q=g%3Anet.snowflake%20snowflake-jdbc).
+```
+implementation 'net.snowflake:snowflake-jdbc-native-all:5.0.0'
+```
 
-Note
+### Use a FIPS package
 
-For systems that use the aarch64 architecture (e.g. the Apple M1 chip), use version 5.7.0 or later of the JNA libraries.
-(JNA versions prior to v5.7.0 are not compatible with Windows and macOS systems that run on aarch64.)
+- Platform-specific:
+
+  ```
+  implementation 'net.snowflake:snowflake-jdbc-native-fips:5.0.0:${osdetector.classifier}'
+  ```
+- All platforms:
+
+  ```
+  implementation 'net.snowflake:snowflake-jdbc-native-all-fips:5.0.0'
+  ```
+
+## Download a JAR file
+
+If you don’t use a build tool, download the self-contained `snowflake-jdbc-native-all` package. The platform-specific packages don’t include their
+dependencies, so use them with Maven or Gradle.
+
+1. Go to the Maven Central Repository for the package.
+
+   - Standard: <https://repo1.maven.org/maven2/net/snowflake/snowflake-jdbc-native-all>
+   - FIPS: <https://repo1.maven.org/maven2/net/snowflake/snowflake-jdbc-native-all-fips>
+2. Select the directory for the version that you need. The most recent version (5.0.0) is not always at the end of the list. Versions are listed
+   alphabetically, not numerically. For example, 5.10.0 comes after 5.1.0, not after 5.9.0.
+3. Download the `snowflake-jdbc-native-all-#.#.#.jar` file, or the `snowflake-jdbc-native-all-fips-#.#.#.jar` file for the FIPS package, where `#.#.#` is the
+   version number.
+4. Add the JAR file to the classpath of your application.
+
+## Verify the driver version
+
+To find the version of the driver that your application uses, connect to Snowflake and call `DatabaseMetaData.getDriverVersion()`. If the application
+supports executing SQL queries, you can also call the [CURRENT\_CLIENT](/sql-reference/functions/current_client) function.
+
+The JAR files don’t have a main class, so `java -jar <file>.jar --version` doesn’t print the version.

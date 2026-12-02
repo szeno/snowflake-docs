@@ -22,6 +22,10 @@ For object types, grants, and attachments still in preview, the completeness of 
 - [File format](#label-dcm-projects-object-type-file-format)
 - [Functions](#label-dcm-projects-object-type-function)
   - [Data metric functions](#label-dcm-projects-object-type-dmf-function)
+- [Integrations](#label-dcm-projects-object-type-integrations)
+  - [API integration](#label-dcm-projects-object-type-api-integration)
+  - [External access integration](#label-dcm-projects-object-type-external-access-integration)
+  - [Storage integration](#label-dcm-projects-object-type-storage-integration)
 - [Network rule](#label-dcm-projects-object-type-network-rule)
 - [Pipe](#label-dcm-projects-object-type-pipe)
 - [Policies](/user-guide/dcm-projects/dcm-projects-supported-entities#label-dcm-projects-object-type-policies)
@@ -297,6 +301,42 @@ To attach a UDMF (or a system DMF) to a table, view, or dynamic table, see
 
 For syntax, see
 [DEFINE DATA METRIC FUNCTION](/sql-reference/sql/create-data-metric-function#label-define-dmf-function-syntax).
+
+### Integrations
+
+[Preview Feature](/release-notes/preview-features) — Open
+
+Available to all accounts.
+
+DCM Projects supports defining the following integration types.
+
+#### API integration
+
+Use `DEFINE API INTEGRATION` to declaratively manage an [API integration](/sql-reference/sql/create-api-integration) in a
+DCM project. API integrations store configuration for HTTPS API services, including cloud proxy services, Git repository APIs, and
+external Model Context Protocol (MCP) servers. For syntax and limitations, see
+[DEFINE API INTEGRATION](/sql-reference/sql/create-api-integration#label-define-api-integration-syntax).
+
+Note
+
+Don’t write secrets or API keys as plain-text literals in a `DEFINE API INTEGRATION` statement. This applies to `API_KEY`
+(for Amazon API Gateway and Azure API Management) and to secrets inside `API_USER_AUTHENTICATION`, such as `OAUTH_CLIENT_SECRET`.
+Instead, declare them as [environment secrets](#label-dcm-projects-env-vars-and-secrets) and reference them with
+`_snow.env_secret("NAME")`, so that DCM Projects injects the values into the statement at runtime.
+
+#### External access integration
+
+Use `DEFINE EXTERNAL ACCESS INTEGRATION` to declaratively manage an
+[external access integration](/sql-reference/sql/create-external-access-integration) in a DCM project. External access integrations
+allow UDF or procedure handler code to access external network locations through configured network rules and, when needed, secrets. For syntax and limitations, see
+[DEFINE EXTERNAL ACCESS INTEGRATION](/sql-reference/sql/create-external-access-integration#label-define-external-access-integration-syntax).
+
+#### Storage integration
+
+Use `DEFINE STORAGE INTEGRATION` to declaratively manage a [storage integration](/sql-reference/sql/create-storage-integration) in a
+DCM project. Storage integrations connect Snowflake to external cloud storage without requiring users to supply cloud credentials
+when creating stages or loading and unloading data. For syntax and limitations, see
+[DEFINE STORAGE INTEGRATION](/sql-reference/sql/create-storage-integration#label-define-storage-integration-syntax).
 
 ### Network rule
 

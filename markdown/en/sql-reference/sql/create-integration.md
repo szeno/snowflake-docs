@@ -27,6 +27,11 @@ For specific syntax, usage notes, and examples, see:
 - [CREATE SECURITY INTEGRATION](/sql-reference/sql/create-security-integration)
 - [CREATE STORAGE INTEGRATION](/sql-reference/sql/create-storage-integration)
 
+Gen 2 Openflow deployments and runtimes aren’t integrations. To create them with SQL, see
+[CREATE OPENFLOW DEPLOYMENT](/sql-reference/sql/create-openflow-deployment) and [CREATE OPENFLOW RUNTIME](/sql-reference/sql/create-openflow-runtime).
+Gen 1 deployments and runtimes are stored as `OPENFLOW DATA PLANE` and `OPENFLOW RUNTIME`
+integrations. You create them in the Openflow UI, not with this command.
+
 ## General usage notes
 
 - `OR REPLACE` and `IF NOT EXISTS` clauses are mutually exclusive; they cannot both be used in the same statement.

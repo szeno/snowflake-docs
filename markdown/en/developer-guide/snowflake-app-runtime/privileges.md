@@ -52,6 +52,16 @@ Deploy roles receive the grants they need during Snowsight setup. When you run
 `snow app deploy`, Snowflake provisions the artifact repository and runs the
 remote build for you.
 
+### The deploy role is the owner role
+
+The role that first deploys an app owns it for the app’s lifetime, and the
+app’s owner’s rights queries run as that role. Ownership can’t be transferred,
+and later deploys require `OWNERSHIP`.
+
+Choose one deploy role per app or team before the first deploy, and grant it
+to every user and CI service user who deploys. Deploy with it as the primary
+role, because a new app is owned by the primary role.
+
 ## Create an Application Service with SQL
 
 If you run [CREATE APPLICATION SERVICE](/sql-reference/sql/create-application-service) directly (without

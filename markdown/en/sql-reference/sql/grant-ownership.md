@@ -84,6 +84,9 @@ GRANT OWNERSHIP
     - `NETWORK RULE`
     - `NOTEBOOK`
     - `ONLINE FEATURE TABLE`
+    - `OPENFLOW CONNECTOR`
+    - `OPENFLOW DEPLOYMENT`
+    - `OPENFLOW RUNTIME`
     - `PACKAGES POLICY`
     - `PASSWORD POLICY`
     - `PIPE`
@@ -118,7 +121,7 @@ GRANT OWNERSHIP
 `object_type_plural`
 :   Plural form of `object_type` (e.g. `TABLES`, `VIEWS`).
 
-    Note that bulk grants on data metric functions, maintenance policies, and pipes are not allowed.
+    Note that bulk grants on data metric functions, masking policies, maintenance policies, and pipes are not allowed.
 
 `role_name`
 :   The identifier for the role to which the object ownership is transferred.

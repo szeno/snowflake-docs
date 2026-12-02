@@ -169,7 +169,7 @@ along with the reason for rejection.
   However, database roles can only be granted to an account role, not directly to a user.
 - Time-bound grants (where the requester specifies an end date and time, or the approver sets an expiration)
   apply only to role-to-user grants. A grant to an existing account role cannot carry an expiration.
-  Time-bound grants also require the `ENABLE_TIMED_ACCESS_REQUEST_GRANTS` feature to be enabled for your account.
+  For more information about how these grants expire, see [Temporary role grants to users](/sql-reference/sql/grant-role#label-grant-role-temporary-grants-usage-notes).
 - The approver sees the missing privileges as an expression tree to help understand what access is required.
 - Configured `ACCESS_APPROVAL` contacts receive notifications but don’t have a dedicated
   review experience in Snowsight unless they hold the ACCOUNTADMIN or SECURITYADMIN role.

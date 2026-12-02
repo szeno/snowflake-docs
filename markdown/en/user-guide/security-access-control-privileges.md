@@ -17,7 +17,7 @@ to which it is applied, and not all objects support all privileges:
 | --- | --- | --- |
 | ALL [ PRIVILEGES ] | All | Grants all the privileges for the specified object type. |
 | APPLY | Policy, Tag | Grants the ability to assign a policy or tag to an object that can be tagged or protected by a policy. |
-| APPLYBUDGET | Database, Schema, Table, event table, hybrid table, Apache Iceberg™ table, Warehouse, Task, Pipe, Materialized View | Grants the ability to add or remove an object to or from a [budget](/user-guide/budgets). |
+| APPLYBUDGET | Database, Schema, Table, event table, hybrid table, Apache Iceberg™ table, Warehouse, Compute pool, Task, Pipe, Materialized View | Grants the ability to add or remove an object to or from a [budget](/user-guide/budgets). |
 | APPLY AGGREGATION POLICY | Global | Grants the ability to add and drop an aggregation policy on a table or view. |
 | APPLY AUTHENTICATION POLICY | Global | Grants the ability to add or drop an authentication policy on the Snowflake account or a user in the Snowflake account. |
 | APPLY BACKUP POLICY | Global | Grants the ability to add [backup](/user-guide/backups) policies to backup sets that don’t already have a policy. This privilege is granted to the ACCOUNTADMIN role and can be delegated. |
@@ -93,14 +93,14 @@ to which it is applied, and not all objects support all privileges:
 | MODIFY SESSION METRIC LEVEL | Global | Enables setting the level of metrics data captured for stored procedures and UDFs invoked in the current session. For more information, see [METRIC\_LEVEL](/sql-reference/parameters#label-metric-level). |
 | MODIFY SESSION TRACE LEVEL | Global | Enables setting the level of trace events captured for stored procedures and UDFs invoked in the current session. When tracing events, you must also set the LOG\_LEVEL parameter to one of its supported values. For more information, see [TRACE\_LEVEL](/sql-reference/parameters#label-trace-level). |
 | MODIFY TRACE LEVEL | Global | Enables setting the level of trace events captured for stored procedures and UDFs in the current account. When tracing events, you must also set the LOG\_LEVEL parameter to one of its supported values. For more information, see [TRACE\_LEVEL](/sql-reference/parameters#label-trace-level). |
-| MONITOR | User, Resource Monitor, Warehouse, Database, Schema, Task, Failover Group, Replication Group, Alert, Compute Pool, Service, Dynamic Table, Semantic View, Snowflake Native App, Agent, dbt Projects on Snowflake, DCM project | Grants the ability to see details within an object (for example, queries and usage within a warehouse).     For semantic views, the MONITOR privilege also allows you to view Cortex Analyst [monitoring and observability data](/user-guide/snowflake-cortex/cortex-analyst/admin-observability). |
+| MONITOR | User, Resource Monitor, Warehouse, Database, Schema, Task, Failover Group, Replication Group, Alert, Compute Pool, Service, Dynamic Table, Semantic View, Snowflake Native App, Agent, dbt Projects on Snowflake, DCM project, Openflow deployment, Openflow runtime | Grants the ability to see details within an object (for example, queries and usage within a warehouse).     For semantic views, the MONITOR privilege also allows you to view Cortex Analyst [monitoring and observability data](/user-guide/snowflake-cortex/cortex-analyst/admin-observability).     For Openflow deployments and runtimes, see [Openflow deployment and runtime privileges](#label-openflow-deployment-runtime-privileges). |
 | MONITOR CORTEX EXTENSIONS | Global | Grants the ability to view metadata for every Cortex Extension in the account. |
 | MONITOR EXECUTION | Global | Grants the ability to monitor pipes (Snowpipe) or tasks in the account. |
 | MONITOR ROLE | Global | Grants the ability to view roles in the account. |
 | MONITOR SECURITY | Global | Grants the ability to call system functions pertaining to [Customer-managed keys](/user-guide/security-encryption-manage#label-customer-managed-keys). |
 | MONITOR USAGE | Global | Grants the ability to monitor account-level usage and historical information for databases and warehouses; for more details, see [Enabling non-account administrators to monitor usage and billing history](/user-guide/security-access-control-configure#label-allow-other-users-to-monitor-usage-billing-history). Additionally grants the ability to view managed accounts using [SHOW MANAGED ACCOUNTS](/sql-reference/sql/show-managed-accounts). |
 | MONITOR USER | Global | Grants the ability to view users and all their properties in the account. |
-| OPERATE | Warehouse, Task, Dynamic table, Alert, Compute Pool, Service | Grants the ability to start, stop, suspend, or resume a virtual warehouse. Grants the ability to suspend or resume a task. Grants the ability to suspend, resume, or refresh a dynamic table. Grants the ability to suspend or resume a compute pool. Grants the ability to suspend or resume a Snowpark Container Services service and upgrade the service. Setting or unsetting service properties requires the OWNERSHIP privilege on the service. |
+| OPERATE | Warehouse, Task, Dynamic table, Alert, Compute Pool, Service, Openflow deployment, Openflow runtime | Grants the ability to start, stop, suspend, or resume a virtual warehouse. Grants the ability to suspend or resume a task. Grants the ability to suspend, resume, or refresh a dynamic table. Grants the ability to suspend or resume a compute pool. Grants the ability to suspend or resume a Snowpark Container Services service and upgrade the service. Setting or unsetting service properties requires the OWNERSHIP privilege on the service. For Openflow deployments and runtimes, see [Openflow deployment and runtime privileges](#label-openflow-deployment-runtime-privileges). |
 | OWNERSHIP | All | Grants the ability to drop, alter, and grant or revoke access to an object. Required to rename an object and create a temporary object with the same name as the object itself. OWNERSHIP is a special privilege on an object that is automatically granted to the role that created the object, but can also be transferred using the [GRANT OWNERSHIP](/sql-reference/sql/grant-ownership) command to a different role by the owning role or any role with the MANAGE GRANTS privilege. |
 | PLAN | DCM project | Grants the ability to run EXECUTE DCM PROJECT … PLAN, including PLAN DELTA, without the ability to deploy. PLAN runs with the privileges of the DCM project owner role. For more information, see [PLAN privilege](/user-guide/dcm-projects/dcm-projects-use#label-dcm-projects-plan-privilege). |
 | PURCHASE DATA EXCHANGE LISTING | Global | Grants the ability to purchase a paid listing. |
@@ -119,7 +119,7 @@ to which it is applied, and not all objects support all privileges:
 | USE AI FUNCTION <name> | Global | Grants the ability to use a specific Snowflake Cortex AI function (for example, `GRANT USE AI FUNCTION AI_COMPLETE ON ACCOUNT`). For the list of supported per-function privilege names, see [USE AI FUNCTION <name> — per-function privileges](/user-guide/snowflake-cortex/aisql-privileges-and-access#label-cortex-ai-function-per-function-privileges). |
 | USE AI FUNCTIONS | Global | Grants the ability to use Snowflake Cortex AI Functions. Users need both the USE AI FUNCTIONS account privilege and the CORTEX\_USER database role to use all Snowflake Cortex AI Functions. For more information, see [Snowflake Cortex AI Functions (including LLM functions)](/user-guide/snowflake-cortex/aisql). |
 | USE CORTEX TRAINING | Global | Grants the ability to create Cortex Training jobs, including model deployments. For more information, see [Cortex Training access control](/user-guide/snowflake-cortex/cortex-training#label-cortex-training-access-control). |
-| USAGE | Warehouse, Dataset, Data Exchange Listing, Integration, Database, Schema, Stage (external only), File Format, Sequence, Stored Procedure, User-Defined Types, User-Defined Function, External Function, Compute Pool, Snapshot, Backup Policy, Backup Set, Model, Model Monitor, dbt project object, Agent, MCP Server | Grants the ability to execute a [USE <object>](/sql-reference/sql/use) command on the object. Also grants the ability to execute a [SHOW <objects>](/sql-reference/sql/show) command on the object. Usage on a compute pool is required to create a Snowpark Container Services service. For models, USAGE grants the ability to run inference methods. It doesn’t grant access to the model’s underlying artifacts. For dbt Projects on Snowflake, grants the ability to SHOW, DESCRIBE, view execution history, and execute the dbt project object. |
+| USAGE | Warehouse, Dataset, Data Exchange Listing, Integration, Database, Schema, Stage (external only), File Format, Sequence, Stored Procedure, User-Defined Types, User-Defined Function, External Function, Compute Pool, Snapshot, Backup Policy, Backup Set, Model, Model Monitor, dbt project object, Agent, MCP Server, Openflow deployment, Openflow runtime | Grants the ability to execute a [USE <object>](/sql-reference/sql/use) command on the object. Also grants the ability to execute a [SHOW <objects>](/sql-reference/sql/show) command on the object. Usage on a compute pool is required to create a Snowpark Container Services service. For models, USAGE grants the ability to run inference methods. It doesn’t grant access to the model’s underlying artifacts. For dbt Projects on Snowflake, grants the ability to SHOW, DESCRIBE, view execution history, and execute the dbt project object. For Openflow deployments and runtimes, see [Openflow deployment and runtime privileges](#label-openflow-deployment-runtime-privileges). |
 | VIEW LINEAGE | Global | Grants the [ability to view data lineage](/user-guide/ui-snowsight-lineage), including upstream and downstream lineage objects and dependencies. |
 | WRITE | Stage (internal only), Image Repository, Git Repository, Cortex Extension | Grants the ability to perform any operations that require writing to an internal stage ([PUT](/sql-reference/sql/put), [REMOVE](/sql-reference/sql/remove), [COPY INTO <location>](/sql-reference/sql/copy-into-location), etc.). Grants the ability to upload an image to an image repository. |
 
@@ -175,6 +175,8 @@ The remaining sections in this topic describe the specific privileges available 
 | CREATE NOTIFICATION INTEGRATION | Enables creating a new notification integration. This privilege does not grant the ability to create other types of integrations. | Must be granted by the ACCOUNTADMIN role. |
 | CREATE STORAGE INTEGRATION | Enables creating a new storage integration. This privilege does not grant the ability to create other types of integrations. | Must be granted by the ACCOUNTADMIN role. |
 | CREATE NETWORK POLICY | Enables creating a new network policy. |  |
+| CREATE OPENFLOW DEPLOYMENT | Enables creating a new [Openflow](/user-guide/data-integration/openflow/about) deployment (gen 2). For more information, see [Openflow privileges](/user-guide/data-integration/openflow/privileges). |  |
+| CREATE OPENFLOW RUNTIME INTEGRATION | Enables adding a runtime to an existing gen 1 Openflow deployment. Gen 2 runtimes use the schema-level CREATE OPENFLOW RUNTIME privilege instead. For more information, see [Openflow privileges](/user-guide/data-integration/openflow/privileges). |  |
 | CREATE ORGANIZATION LISTING | Enables creating a new organization listing. |  |
 | CREATE ORGANIZATION PROFILE | Enables creating a new organization profile. |  |
 | CREATE ORGANIZATION USER | Enables creating a new [organization user](/user-guide/organization-users). | Must be granted by the GLOBALORGADMIN role in the organization account. |
@@ -364,12 +366,36 @@ Show lessSee more
 | --- | --- |
 | USAGE | Enables referencing the integration when executing other commands that use the integration. For more information, see access control requirements for [CREATE STAGE](/sql-reference/sql/create-stage#label-create-stage-privileges) and [CREATE EXTERNAL ACCESS INTEGRATION](/sql-reference/sql/create-external-access-integration#label-create-external-access-integration-privileges). |
 | USE\_ANY\_ROLE | Allows an OAuth client or user to switch roles only if this privilege is granted to the client or user. Configure the External OAuth security integration to use the `EXTERNAL_OAUTH_ANY_ROLE_MODE` parameter using [CREATE SECURITY INTEGRATION](/sql-reference/sql/create-security-integration-oauth-external) or [ALTER SECURITY INTEGRATION](/sql-reference/sql/alter-security-integration-oauth-external), or configure the Snowflake OAuth security integration to use the `OAUTH_ANY_ROLE_MODE` parameter using [CREATE SECURITY INTEGRATION](/sql-reference/sql/create-security-integration-oauth-snowflake) or [ALTER SECURITY INTEGRATION](/sql-reference/sql/alter-security-integration-oauth-snowflake). |
+| OPERATE | Applies to gen 1 Openflow deployments and runtimes. In SQL, these are the `OPENFLOW DATA PLANE INTEGRATION` and `OPENFLOW RUNTIME INTEGRATION` object types. For the operations that this privilege allows, see [Openflow privileges](/user-guide/data-integration/openflow/privileges). |
+| MONITOR | Applies to gen 1 Openflow deployments and runtimes. In SQL, these are the `OPENFLOW DATA PLANE INTEGRATION` and `OPENFLOW RUNTIME INTEGRATION` object types. For the operations that this privilege allows, see [Openflow privileges](/user-guide/data-integration/openflow/privileges). |
 | OWNERSHIP | Grants full control over an integration. Only a single role can hold this privilege on a specific object at a time. |
 | ALL [ PRIVILEGES ] | Grants all privileges, except OWNERSHIP, on the integration. |
 
 Expand
 
 Show lessSee more
+
+## Openflow deployment and runtime privileges
+
+Gen 2 Openflow deployments and runtimes support the following privileges. Gen 1 deployments and
+runtimes are integrations and use the integration privileges described earlier in this topic. For the
+operations that each privilege allows, see [Openflow privileges](/user-guide/data-integration/openflow/privileges).
+
+| Privilege | Usage |
+| --- | --- |
+| USAGE | On a deployment, enables creating runtimes in it and managing its endpoints. On a runtime, enables editing the canvas and installing connectors. |
+| OPERATE | On a deployment, enables upgrading it. On a runtime, enables restarting, upgrading, suspending, and activating it. |
+| MONITOR | Enables viewing details of the deployment or runtime. |
+| OWNERSHIP | Grants full control over the deployment or runtime. Only a single role can hold this privilege on a specific object at a time. |
+
+Expand
+
+Show lessSee more
+
+Openflow connectors support only the OWNERSHIP privilege. OWNERSHIP on the connector is required to rename,
+terminate, or drop it. Snowflake authorizes other connector operations through privileges on
+the parent runtime. For example, USAGE on the runtime lets a role alter connector settings and manage
+configuration versions.
 
 ## Authentication Policy privileges
 
@@ -570,6 +596,8 @@ Note
 | CREATE NETWORK RULE | Enables creating a new network rule in a schema. |
 | CREATE NOTEBOOK | Enables creating a new notebook in a schema. |
 | CREATE ONLINE FEATURE TABLE | Enables creating a new [online feature table](/sql-reference/sql/create-online-feature-table) in a schema. |
+| CREATE OPENFLOW CONNECTOR | Enables creating a new [Openflow connector](/sql-reference/sql/create-openflow-connector) (gen 2) in a schema. The role also needs USAGE on the runtime. The CREATE OPENFLOW CONNECTOR command is generally available, but each connector has its own availability (private preview, public preview, or generally available). To check a connector’s availability, see its page in [Openflow connectors](/user-guide/data-integration/openflow/connectors/about-openflow-connectors). |
+| CREATE OPENFLOW RUNTIME | Enables creating a new [Openflow runtime](/sql-reference/sql/create-openflow-runtime) (gen 2) in a schema. The role also needs OWNERSHIP or USAGE on the parent deployment. |
 | CREATE RESTRICTED SESSION SCOPE | Enables creating a new [restricted session scope](/user-guide/restricted-session-scope) in a schema. |
 | CREATE ROW ACCESS POLICY | Enables creating a new row access policy in a schema. |
 | CREATE SECRET | Enables creating a new secret in the current/specified schema or replaces an existing secret. |
@@ -1310,6 +1338,7 @@ Show lessSee more
 | MODIFY | Enables altering compute pool and setting properties. |
 | USAGE | Enables running a service or a job. It enables communicating with the service (create a service function, use public endpoints, and connect from another service). |
 | MONITOR | Enables viewing compute pool usage (number of services and jobs running), properties, and listing compute pools in the account for which the role has access privileges. |
+| APPLYBUDGET | Enables adding or removing a compute pool to or from a [budget](/user-guide/budgets). |
 | OWNERSHIP | Grants full control over the compute pool. Only a single role can hold this privilege on a specific compute pool object at a time. |
 
 Expand

@@ -40,6 +40,7 @@ This topic provides a list of all DDL and DML commands, as well as the SELECT co
 | [ALTER DATA MOVEMENT RULE](/sql-reference/sql/alter-data-movement-rule) | Replaces the MAX\_ROWS expression of an existing [data movement rule](/user-guide/data-movement-policies), sets or unsets its comment, or renames the rule. |
 | [ALTER DATABASE](/sql-reference/sql/alter-database) | Modifies the properties for an existing database. |
 | [ALTER DATABASE (catalog-linked)](/sql-reference/sql/alter-database-catalog-linked) | Modifies the properties for an existing [catalog-linked database](/user-guide/tables-iceberg-catalog-linked-database). |
+| [ALTER DATABASE (zero-copy connector-linked)](/sql-reference/sql/alter-database-zerocopy-linked) | Modifies the properties of a catalog-linked database that was created from a Zero-Copy connector. |
 | [ALTER DATABASE ROLE](/sql-reference/sql/alter-database-role) | Modifies the properties for an existing database role. |
 | [ALTER DATASET](/sql-reference/sql/alter-dataset) | Modifies a dataset by adding or dropping dataset versions. |
 | [ALTER DATASET … ADD VERSION](/sql-reference/sql/alter-dataset-add-version) | Adds a version to a dataset. |
@@ -171,6 +172,7 @@ This topic provides a list of all DDL and DML commands, as well as the SELECT co
 | [ALTER VARIABLE](/sql-reference/sql/alter-variable) | Modifies the properties of an existing [schema variable](/sql-reference/schema-variables). |
 | [ALTER VIEW](/sql-reference/sql/alter-view) | Modifies the properties for an existing view. |
 | [ALTER WAREHOUSE](/sql-reference/sql/alter-warehouse) | Suspends or resumes a [virtual warehouse](/user-guide/warehouses-overview), or aborts all queries (and other SQL statements) for a warehouse. |
+| [ALTER ZEROCOPY CONNECTOR](/sql-reference/sql/alter-zerocopy-connector) | Connects or disconnects a Zero-Copy connector, or modifies its properties. |
 | **B** |  |
 | [BEGIN](/sql-reference/sql/begin) | Begins a transaction in the current session. |
 | **C** |  |
@@ -214,6 +216,7 @@ This topic provides a list of all DDL and DML commands, as well as the SELECT co
 | [CREATE DATA MOVEMENT RULE](/sql-reference/sql/create-data-movement-rule) | Creates a new [data movement rule](/user-guide/data-movement-policies) in the current/specified schema or replaces an existing data movement rule. |
 | [CREATE DATABASE](/sql-reference/sql/create-database) | Creates a new database in the system. |
 | [CREATE DATABASE (catalog-linked)](/sql-reference/sql/create-database-catalog-linked) | Creates a new [catalog-linked database](/user-guide/tables-iceberg-catalog-linked-database) for Apache Iceberg™ tables that use an external Iceberg REST catalog. |
+| [CREATE DATABASE (zero-copy connector-linked)](/sql-reference/sql/create-database-zerocopy-linked) | Creates a read-only [catalog-linked database](/user-guide/tables-iceberg-catalog-linked-database) that mounts data from a data partner through a Zero-Copy connector. |
 | [CREATE DATABASE ROLE](/sql-reference/sql/create-database-role) | Create a new [database role](/user-guide/security-access-control-considerations#label-access-control-considerations-database-roles) or replace an existing database role in the system. |
 | [CREATE DATASET](/sql-reference/sql/create-dataset) | Creates a new [machine learning dataset](/developer-guide/snowflake-ml/dataset) in the current schema or the schema that you specify. |
 | [CREATE DBT PROJECT](/sql-reference/sql/create-dbt-project) | Creates a new [dbt project object](/user-guide/data-engineering/dbt-projects-on-snowflake) or replaces an existing dbt project. |
@@ -332,6 +335,7 @@ This topic provides a list of all DDL and DML commands, as well as the SELECT co
 | [CREATE OR ALTER VERSIONED SCHEMA](/sql-reference/sql/create-versioned-schema) | Creates a new versioned schema or modifies an existing versioned schema. |
 | [CREATE VIEW](/sql-reference/sql/create-view) | Creates a new view in the current/specified schema, based on a query of one or more existing tables (or any other valid query expression). |
 | [CREATE WAREHOUSE](/sql-reference/sql/create-warehouse) | Creates a new [virtual warehouse](/user-guide/warehouses-overview) in the system. |
+| [CREATE ZEROCOPY CONNECTOR](/sql-reference/sql/create-zerocopy-connector) | Creates a new Zero-Copy connector that connects your account to SAP® Business Data Cloud, Salesforce Data Cloud, or Workday Data Cloud, or replaces an existing connector. |
 | **D** |  |
 | [DELETE](/sql-reference/sql/delete) | Remove rows from a table. |
 | [DESCRIBE <object>](/sql-reference/sql/desc) | Describes the details for the specified object. |
@@ -427,6 +431,7 @@ This topic provides a list of all DDL and DML commands, as well as the SELECT co
 | [DESCRIBE VARIABLE](/sql-reference/sql/desc-variable) | Describes a [schema variable](/sql-reference/schema-variables), including its type, current value, default, and metadata. |
 | [DESCRIBE VIEW](/sql-reference/sql/desc-view) | Describes the columns in a view (or table). |
 | [DESCRIBE WAREHOUSE](/sql-reference/sql/desc-warehouse) | Describes a [virtual warehouse](/user-guide/warehouses-overview). |
+| [DESCRIBE ZEROCOPY CONNECTOR](/sql-reference/sql/desc-zerocopy-connector) | Describes a Zero-Copy connector, including its state, configuration, and linked databases. |
 | [DROP <object>](/sql-reference/sql/drop) | Removes the specified object from the system. |
 | [DROP ACCOUNT](/sql-reference/sql/drop-account) | Drops an account, which initiates the process of [deleting the account](/user-guide/organizations-manage-accounts-delete). |
 | [DROP AGENT](/sql-reference/sql/drop-agent) | Removes the specified [Cortex Agent](/user-guide/snowflake-cortex/cortex-agents) with the specified name from the current or specified database and schema. |
@@ -527,9 +532,11 @@ This topic provides a list of all DDL and DML commands, as well as the SELECT co
 | [DROP VARIABLE](/sql-reference/sql/drop-variable) | Removes a [schema variable](/sql-reference/schema-variables) from the schema. |
 | [DROP VIEW](/sql-reference/sql/drop-view) | Removes the specified view from the current/specified schema. |
 | [DROP WAREHOUSE](/sql-reference/sql/drop-warehouse) | Removes the specified [virtual warehouse](/user-guide/warehouses-overview) from the system. |
+| [DROP ZEROCOPY CONNECTOR](/sql-reference/sql/drop-zerocopy-connector) | Removes a Zero-Copy connector from the schema. |
 | **E** |  |
 | [EXECUTE ALERT](/sql-reference/sql/execute-alert) | Manually executes an [alert](/user-guide/alerts) independent of the schedule for the alert. |
 | [EXECUTE DBT PROJECT](/sql-reference/sql/execute-dbt-project) | Executes the specified [dbt project object](/user-guide/data-engineering/dbt-projects-on-snowflake) or the dbt project in a Snowflake workspace using the dbt command and command-line options specified. |
+| [EXECUTE DCM](/sql-reference/sql/execute-dcm) | Plans or deploys inline [DCM](/user-guide/dcm-projects/dcm-projects-overview) definitions without a DCM Project object. |
 | [EXECUTE DCM PROJECT](/sql-reference/sql/execute-dcm-project) | Executes one of the following actions on a [DCM project](/user-guide/dcm-projects/dcm-projects-overview). |
 | [EXECUTE IMMEDIATE](/sql-reference/sql/execute-immediate) | Executes a string that contains a SQL statement or a [Snowflake Scripting statement](/developer-guide/snowflake-scripting/blocks). |
 | [EXECUTE IMMEDIATE FROM](/sql-reference/sql/execute-immediate-from) | EXECUTE IMMEDIATE FROM executes the SQL statements specified in a file in a stage. |
@@ -772,6 +779,7 @@ This topic provides a list of all DDL and DML commands, as well as the SELECT co
 | [SHOW VIEWS](/sql-reference/sql/show-views) | Lists the views, including secure views, for which you have access privileges. |
 | [SHOW WAREHOUSES](/sql-reference/sql/show-warehouses) | Lists all the [virtual warehouses](/user-guide/warehouses-overview) in your account for which you have access privileges. |
 | [SHOW WORKSPACES](/sql-reference/sql/show-workspaces) | Lists the [workspaces](/user-guide/ui-snowsight/workspaces) for which you have access privileges. |
+| [SHOW ZEROCOPY CONNECTORS](/sql-reference/sql/show-zerocopy-connectors) | Lists the Zero-Copy connectors for which you have access privileges. |
 | **T** |  |
 | [TRUNCATE MATERIALIZED VIEW](/sql-reference/sql/truncate-materialized-view) | Removes all rows from a materialized view, but leaves the view intact (including all privileges and constraints on the materialized view). |
 | [TRUNCATE TABLE](/sql-reference/sql/truncate-table) | Removes all rows from a table but leaves the table intact (including all privileges and constraints on the table). |

@@ -40,7 +40,7 @@ a query predicate uses one of the following conditions:
 - [[ NOT ] IN](/sql-reference/functions/in) conditions
 - [[ NOT ] BETWEEN](/sql-reference/functions/between) conditions
 - [STARTSWITH](/sql-reference/functions/startswith) conditions
-- prefix patterns (`LIKE '<prefix>%'`)
+- [LIKE](/sql-reference/functions/like) prefix patterns (`LIKE '<prefix>%'`)
 
 Note that `ILIKE` patterns don’t qualify for index use and require a full table scan.
 

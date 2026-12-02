@@ -1,5 +1,9 @@
 # JDBC Driver API support
 
+JDBC Driver 5.x
+
+The supported interfaces and methods on this page are the same in JDBC Driver 5.x and 4.x, except where [Behavior differences](/developer-guide/jdbc/jdbc-migrate-5x#label-jdbc-migrate-5x-behavior) notes a difference. Among the differences are the update counts and query IDs that `Statement` and `PreparedStatement` batches report, the exceptions that failed batches and closed connections throw, `DatabaseMetaData` result sets, and the PUT and GET result columns. Driver-specific extension interfaces are in the `net.snowflake.client.api` packages.
+
 The Snowflake JDBC driver is a JDBC type 4 driver that supports the core JDBC functionality in version 1.0 of the JDBC API. You are welcome to try methods from later
 versions of the API, but Snowflake does not guarantee that these methods are supported.
 
@@ -875,7 +879,7 @@ The enum type is a Snowflake-specific type that:
 - Defines the constants that represent the status of [an asynchronous query](/developer-guide/jdbc/jdbc-using#label-jdbc-asynchronous-query).
 - Defines methods that return details about any errors that occurred when executing SQL statements.
 
-This enum type is in the `net.snowflake.client.core` package.
+This enum type is in the `net.snowflake.client.api.resultset` package.
 
 ### Enum constants
 

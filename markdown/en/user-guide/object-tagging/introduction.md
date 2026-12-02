@@ -156,6 +156,7 @@ A tag can be set on a column using a CREATE TABLE, CREATE VIEW, ALTER TABLE … 
 |  | Failover group |  |
 |  | Integration | All [types](/sql-reference/sql/create-integration) are supported.  Use an [ALTER INTEGRATION](/sql-reference/sql/alter-integration) command to set a tag on the integration. |
 |  | Network policy | Use an [ALTER NETWORK POLICY](/sql-reference/sql/alter-network-policy) command to set a tag on a network policy. |
+|  | Postgres instance | Use an [ALTER POSTGRES INSTANCE](/sql-reference/sql/alter-postgres-instance) command to set a tag on a Postgres instance. |
 |  | Replication group |  |
 |  | Role |  |
 |  | Share | Tags are set on the share by the data sharing provider. These tags are not visible to the data sharing consumer. Use an [ALTER SHARE](/sql-reference/sql/alter-share) command to set a tag on the share. |
@@ -182,6 +183,7 @@ A tag can be set on a column using a CREATE TABLE, CREATE VIEW, ALTER TABLE … 
 |  | Interactive table |  |
 |  | Join policy |  |
 |  | Materialized view |  |
+|  | Model | Use an [ALTER MODEL](/sql-reference/sql/alter-model) command to set a tag on a model. |
 |  | Notebook |  |
 |  | Password policy |  |
 |  | Pipe | Set a tag on a pipe with an [ALTER PIPE](/sql-reference/sql/alter-pipe) statement. |
@@ -190,6 +192,7 @@ A tag can be set on a column using a CREATE TABLE, CREATE VIEW, ALTER TABLE … 
 |  | Projection policy |  |
 |  | Semantic view |  |
 |  | Secret |  |
+|  | Service | Use an [ALTER SERVICE](/sql-reference/sql/alter-service) command to set a tag on a Snowpark Container Services service. |
 |  | Session policy |  |
 |  | Snapshot | For [block storage volume snapshots](/developer-guide/snowpark-container-services/block-storage-volume). |
 |  | Stage | Set a tag on a stage with an [ALTER STAGE](/sql-reference/sql/alter-stage) statement. |

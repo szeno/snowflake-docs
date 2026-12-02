@@ -29,7 +29,9 @@ case-insensitive in SQL.
 ## Mirror management procedures
 
 All procedures live in Snowflake in the `snowflake.postgres` schema and require the `postgres_mirror_admin`
-application role.
+application role. The caller must also own the source Postgres instance. Which role can grant the application role
+depends on your account type. See
+[Roles and permissions](/user-guide/snowflake-postgres/postgres-data-mirroring-manage#roles-and-permissions).
 
 | Procedure | Description |
 | --- | --- |

@@ -27,6 +27,7 @@ For specific syntax, usage notes, and examples, see:
 > - [ALTER CONNECTION](/sql-reference/sql/alter-connection)
 > - [ALTER DATABASE](/sql-reference/sql/alter-database)
 > - [ALTER DATABASE (catalog-linked)](/sql-reference/sql/alter-database-catalog-linked)
+> - [ALTER DATABASE (zero-copy connector-linked)](/sql-reference/sql/alter-database-zerocopy-linked)
 > - [ALTER DATABASE ROLE](/sql-reference/sql/alter-database-role)
 > - [ALTER DYNAMIC TABLE](/sql-reference/sql/alter-dynamic-table)
 > - [ALTER EXTERNAL ACCESS INTEGRATION](/sql-reference/sql/alter-external-access-integration)

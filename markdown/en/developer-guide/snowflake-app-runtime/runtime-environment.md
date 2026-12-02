@@ -204,6 +204,11 @@ Snowflake writes the credentials the app uses to query Snowflake:
 - **Caller token.** For caller’s rights queries, Snowflake adds an
   `Sf-Context-Current-User-Token` HTTP header to each incoming request.
 
+Snowflake also adds an `Sf-Context-Current-User` header with the signed-in
+user’s name, on both managed and serverless compute. For requests through
+authenticated ingress, Snowflake sets both headers itself and replaces any value
+the client sends, so the app can rely on them to identify the user.
+
 How you authenticate caller’s rights queries depends on the compute option:
 
 - **Managed compute.** Combine the two tokens

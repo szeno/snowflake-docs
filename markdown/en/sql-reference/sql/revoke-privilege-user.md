@@ -175,6 +175,7 @@ For more information about the privileges supported for each object type, see [A
     - `NETWORK RULE`
     - `NOTEBOOK`
     - `ONLINE FEATURE TABLE`
+    - `OPENFLOW RUNTIME`
     - `PACKAGES POLICY`
     - `PASSWORD POLICY`
     - `PIPE`

@@ -220,6 +220,8 @@ For more information about container metrics, see the OpenTelemetry [Kubelet Sta
 
 Some connectors report custom metrics. For these metrics, see the monitoring page of the connector:
 
+- [Openflow Connector for Kafka](/user-guide/data-integration/openflow/connectors/kafka/monitor)
+- [Openflow Connector for Amazon Kinesis Data Streams](/user-guide/data-integration/openflow/connectors/kinesis/monitor)
 - [Openflow Connector for MongoDB](/user-guide/data-integration/openflow/connectors/mongodb/monitor)
 - [Openflow Connector for MySQL](/user-guide/data-integration/openflow/connectors/mysql/monitor)
 - [Openflow Connector for Oracle](/user-guide/data-integration/openflow/connectors/oracle/monitor)

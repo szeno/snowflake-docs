@@ -132,6 +132,34 @@ this limit.
 Requests that exceed these limits might return HTTP 429. Retry with exponential
 backoff. To request higher limits, contact your Snowflake account team.
 
+## Availability in U.S. government regions
+
+In addition to commercial regions, Cortex Agents is available in the following [U.S. government regions](/user-guide/intro-regions#label-us-gov-regions):
+
+- US East (Commercial Gov - N. Virginia)
+- US West (Commercial Gov - Oregon)
+- US Gov East 1 (FedRAMP High Plus)
+- US Gov West 1 (FedRAMP High Plus)
+- US Gov West 1 (DoW)
+- US Gov Virginia (FedRAMP High Plus)
+
+Cortex Agents isn’t available in Azure US Gov Virginia (non-FedRAMP High).
+
+In government regions, agents reach models through
+[cross-region inference](/user-guide/snowflake-cortex/cross-region-inference#label-cortex-cross-region-fedramp-dod), which an
+account administrator must enable with the [CORTEX\_ENABLED\_CROSS\_REGION](/sql-reference/parameters#label-cortex-enable-cross-region)
+parameter. For the models available in each region, see
+[Model availability](/user-guide/snowflake-cortex/model-availability#label-cortex-model-availability-by-region).
+
+In US East (Commercial Gov - N. Virginia) and in the FedRAMP High Plus and DoW regions, the following features aren’t available:
+
+- The [code execution tool](/user-guide/snowflake-cortex/cortex-agents-code-execution-tool).
+- [MCP connectors](/user-guide/snowflake-cortex/cortex-agents-mcp-connectors), which let agents call remote MCP servers. The
+  [Snowflake-managed MCP server](/user-guide/snowflake-cortex/cortex-agents-mcp) is available.
+
+Availability in a government region doesn’t mean that Cortex Agents has completed formal FedRAMP assessment. For authorization
+status, contact your Snowflake account team.
+
 ## Limitations
 
 Cortex Agents APIs are not supported from within a Streamlit in Snowflake (SiS) application using a warehouse runtime. To call Cortex Agents APIs from a SiS app, use a container runtime instead. For more information, see [Runtime environments for Streamlit apps](/developer-guide/streamlit/app-development/runtime-environments).

@@ -162,7 +162,7 @@ Show lessSee more
 | formik-mui | 4.0.0-alpha.3 | npm | MIT | <https://github.com/stackworx/formik-mui/blob/master/LICENSE> |
 | fs-extra | 10.1.0 | npm | MIT | <https://github.com/jprichardson/node-fs-extra/blob/master/LICENSE> |
 | function-bind | 1.1.2 | npm | MIT | <https://github.com/Raynos/function-bind/blob/master/LICENSE> |
-| graceful-fs | 4.2.11 | npm | ISC | <https://github.com/isaacs/node-graceful-fs/blob/master/LICENSE> |
+| graceful-fs | 4.2.11 | npm | ISC | <https://github.com/isaacs/node-graceful-fs/blob/main/LICENSE.md> |
 | has-flag | 3.0.0 | npm | MIT | <https://github.com/sindresorhus/has-flag/blob/main/license> |
 | hasown | 2.0.0 | npm | MIT | <https://github.com/inspect-js/hasOwn/blob/master/LICENSE> |
 | hoist-non-react-statics | 3.3.2 | npm | BSD-3-Clause | <https://github.com/mridgway/hoist-non-react-statics/blob/main/LICENSE.md> |
@@ -173,7 +173,7 @@ Show lessSee more
 | i18next | 22.5.1 | npm | MIT | <https://github.com/i18next/i18next/blob/master/LICENSE> |
 | import-fresh | 3.3.0 | npm | MIT | <https://github.com/sindresorhus/import-fresh/blob/main/license> |
 | import-in-the-middle | 1.4.2 | npm | Apache-2.0 | <https://github.com/nodejs/import-in-the-middle/blob/main/LICENSE> |
-| inherits | 2.0.4 | npm | ISC | <https://github.com/isaacs/inherits/blob/main/LICENSE> |
+| inherits | 2.0.4 | npm | ISC | <https://github.com/isaacs/inherits/blob/main/LICENSE.md> |
 | inversify | 6.0.2 | npm | MIT | <https://github.com/inversify/InversifyJS/blob/master/LICENSE> |
 | inversify-react | 1.1.0 | npm | Apache-2.0 | <https://github.com/Kukkimonsuta/inversify-react/blob/master/LICENSE> |
 | is-arrayish | 0.2.1 | npm | MIT | <https://github.com/qix-/node-is-arrayish/blob/master/LICENSE> |
@@ -207,16 +207,16 @@ Show lessSee more
 | lodash.get | 4.4.2 | npm | MIT | <https://github.com/lodash/lodash/blob/master/LICENSE> |
 | lodash.isequal | 4.5.0 | npm | MIT | <https://github.com/lodash/lodash/blob/master/LICENSE> |
 | loose-envify | 1.4.0 | npm | MIT | <https://github.com/zertosh/loose-envify/blob/master/LICENSE> |
-| lru-cache | 6.0.0 | npm | ISC | <https://github.com/isaacs/node-lru-cache/blob/main/LICENSE> |
-| markdown-to-jsx | 7.3.2 | npm | MIT | <https://github.com/quantizor/markdown-to-jsx/blob/master/LICENSE> |
+| lru-cache | 6.0.0 | npm | ISC | <https://github.com/isaacs/node-lru-cache/blob/main/LICENSE.md> |
+| markdown-to-jsx | 7.3.2 | npm | MIT | <https://github.com/quantizor/markdown-to-jsx> |
 | matchmediaquery | 0.3.1 | npm | MIT | <https://github.com/ncochard/matchmediaquery/blob/master/LICENSE> |
 | microsoft/applicationinsights-web-snippet | 1.0.1 | npm | MIT | <https://github.com/microsoft/ApplicationInsights-JS/blob/main/tools/applicationinsights-web-snippet/LICENSE> |
 | mime-db | 1.52.0 | npm | MIT | <https://github.com/jshttp/mime-db/blob/master/LICENSE> |
 | mime-types | 2.1.35 | npm | MIT | <https://github.com/jshttp/mime-types/blob/master/LICENSE> |
 | mimic-fn | 3.1.0 | npm | MIT | <https://github.com/sindresorhus/mimic-function/blob/main/license> |
-| mkpath | 0.1.0 | npm | MIT | <https://github.com/jrajav/mkpath/blob/master/LICENSE> |
+| mkpath | 0.1.0 | npm | MIT | <https://www.npmjs.com/package/mkpath> |
 | module-details-from-path | 1.0.3 | npm | MIT | <https://github.com/watson/module-details-from-path/blob/master/LICENSE> |
-| ms | 2.1.2 | npm | MIT | <https://github.com/vercel/ms/blob/main/license.md> |
+| ms | 2.1.2 | npm | MIT | <https://github.com/vercel/ms/blob/main/LICENSE> |
 | mui-markdown | 0.5.7 | npm | MIT | <https://github.com/HPouyanmehr/mui-markdown/blob/main/package/package.json> |
 | mui/base | 5.0.0-beta.22 | npm | MIT | <https://github.com/mui/material-ui/blob/master/LICENSE> |
 | mui/core-downloads-tracker | 5.14.16 | npm | MIT | <https://github.com/mui/material-ui/blob/master/LICENSE> |
@@ -279,7 +279,7 @@ Show lessSee more
 | reselect | 4.1.8 | npm | MIT | <https://github.com/reduxjs/reselect/blob/master/LICENSE> |
 | resolve | 1.22.8 | npm | MIT | <https://github.com/browserify/resolve/blob/main/LICENSE> |
 | resolve-from | 4.0.0 | npm | MIT | <https://github.com/sindresorhus/resolve-from/blob/main/license> |
-| sax | 1.3.0 | npm | ISC | <https://github.com/isaacs/sax-js/blob/main/LICENSE> |
+| sax | 1.3.0 | npm | ISC | <https://github.com/isaacs/sax-js/blob/main/LICENSE.md> |
 | scheduler | 0.23.0 | npm | MIT | <https://github.com/facebook/react/blob/master/LICENSE> |
 | semver | 7.5.4 | npm | ISC | <https://github.com/npm/node-semver/blob/master/LICENSE> |
 | shallow-equal | 1.2.1 | npm | MIT | <https://github.com/moroshko/shallow-equal/blob/master/LICENSE> |
@@ -296,7 +296,7 @@ Show lessSee more
 | to-fast-properties | 2.0.0 | npm | MIT | <https://github.com/sindresorhus/to-fast-properties/blob/main/license> |
 | tootallnate/once | 2.0.0 | npm | MIT | <https://github.com/TooTallNate/once/blob/master/LICENSE> |
 | toposort | 2.0.2 | npm | MIT | <https://github.com/marcelklehr/toposort/blob/master/License> |
-| touch | 0.0.3 | npm | ISC | <https://github.com/isaacs/node-touch/blob/master/LICENSE> |
+| touch | 0.0.3 | npm | ISC | <https://github.com/isaacs/node-touch/blob/master/LICENSE.md> |
 | traverse | 0.3.9 | npm | MIT, X11 | <https://github.com/ljharb/js-traverse/blob/main/LICENSE> |
 | tslib | 2.6.2 | npm | 0BSD | <https://github.com/Microsoft/tslib/blob/master/LICENSE.txt> |
 | type-fest | 2.19.0 | npm | MIT, CC0-1.0 | <https://github.com/DefinitelyTyped/DefinitelyTyped/blob/master/LICENSE> |

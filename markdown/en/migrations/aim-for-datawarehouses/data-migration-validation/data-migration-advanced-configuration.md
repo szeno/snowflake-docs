@@ -206,6 +206,11 @@ Migrate the SALES schema to Iceberg spec v2 tables using my external volume MY_E
 
 The agent sets `target.tableType: "iceberg"` and fills in `target.icebergConfig` (`icebergSpec: v2`, `storageMode: compatible`, your external volume, and a `baseLocationPrefix` when the volume is a customer bucket). See [Apache Iceberg™ tables (spec v2 and v3)](./iceberg) and [Iceberg configuration](../manual-migration/data-migration-configuration-reference#iceberg-configuration-targeticebergconfig).
 
+During data migration setup, the agent asks for the **Target table type**, **Native** or **Iceberg**, on Amazon Redshift, Teradata, SQL Server, Azure Synapse, and Google BigQuery. It asks this before the extraction strategy, because an Iceberg target lists only the strategies that unload to cloud storage:
+
+- **Google BigQuery**: **EXPORT DATA to GCS**. Before you choose it, make sure that the BigQuery and Snowflake service accounts, GCS permissions, and a Snowflake external stage are ready, and that the workflow’s `exportDataGcsBucket` and `exportDataGcsPrefix` point at the same location as that stage and the Iceberg external volume.
+- **Azure Synapse**: **CETAS to Azure Blob**, which needs an Azure external data source, a Parquet file format, and a matching Snowflake external stage, or **Cloud-direct object storage**, which needs object storage write credentials and a matching Snowflake external stage. Direct reads over ODBC aren’t offered for an Iceberg target.
+
 ## Reducing lock contention on the source
 
 If migration reads are blocked by production writers, you can opt in to anti-locking query hints. This trades consistency guarantees (dirty reads) for reduced blocking, so use it only when locking is actually a problem.

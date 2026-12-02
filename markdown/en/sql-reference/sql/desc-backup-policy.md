@@ -67,7 +67,7 @@ To determine whether a backup policy is associated with any backup sets, use the
 | `comment` | Comment for backup policy. |
 | `schedule` | Schedule for backup creation. |
 | `expire_after_days` | Number of days after backup creation when backup expires. |
-| `has_retention_lock` | Indicates whether the policy includes a retention lock.  `Y` if policy has retention lock; `N` otherwise.  For more information, see [Retention lock](/user-guide/backups#label-backups-concept-retention-lock). |
+| `has_retention_lock` | Indicates whether the policy includes a retention lock.  `true` if policy has retention lock; `false` otherwise.  For more information, see [Retention lock](/user-guide/backups#label-backups-concept-retention-lock). |
 | `owner` | Name of the role with the OWNERSHIP privilege on the backup set. |
 | `owner_role_type` | Type of role with the OWNERSHIP privilege on the backup policy. |
 

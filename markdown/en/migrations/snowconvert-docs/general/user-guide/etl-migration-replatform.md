@@ -1,7 +1,7 @@
 # ETL Migration
 
 The Replatform feature of SnowConvert AI can be used to migrate your legacy ETL workflows to cloud-native architectures on Snowflake.
-This feature converts the legacy ETL packages into modern data transformation frameworks like [dbt Core](../../../../../../user-guide/data-engineering/dbt-projects-on-snowflake), while preserving the original orchestration logic using Snowflake’s native [TASKs](../../../../../../sql-reference/sql/create-task) and [stored procedures](../../../../../../sql-reference/sql/create-procedure).
+This feature converts the legacy ETL packages into modern data transformation frameworks like [dbt Core](/user-guide/data-engineering/dbt-projects-on-snowflake), while preserving the original orchestration logic using Snowflake’s native [TASKs](/sql-reference/sql/create-task) and [stored procedures](/sql-reference/sql/create-procedure).
 
 This topic describes the process to migrate [SSIS (SQL Server Integration Services)](https://learn.microsoft.com/en-us/sql/integration-services/sql-server-integration-services?view=sql-server-ver17) packages to dbt projects on Snowflake, using the Replatform feature.
 
@@ -320,7 +320,7 @@ Show lessSee more
 
 ### Control flow task output (orchestration)
 
-[SSIS control flow logic](https://learn.microsoft.com/en-us/sql/integration-services/control-flow/control-flow?view=sql-server-ver17) is converted into Snowflake orchestration using [TASK](../../../../../../sql-reference/sql/create-task) objects or [stored procedures](../../../../../../sql-reference/sql/create-procedure). This orchestration layer manages the execution sequence of your dbt projects and handles variables, containers, and package execution.
+[SSIS control flow logic](https://learn.microsoft.com/en-us/sql/integration-services/control-flow/control-flow?view=sql-server-ver17) is converted into Snowflake orchestration using [TASK](/sql-reference/sql/create-task) objects or [stored procedures](/sql-reference/sql/create-procedure). This orchestration layer manages the execution sequence of your dbt projects and handles variables, containers, and package execution.
 
 **Supported control flow elements**: For a complete list of supported tasks and containers, see the [SSIS Translation Reference](../../translation-references/ssis/README).
 

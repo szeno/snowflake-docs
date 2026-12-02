@@ -96,5 +96,5 @@ On this page, you can choose whether stored procedures are migrated to JavaScrip
 For SQL Server databases, you can use SnowConvert AI to complete the following tasks after conversion:
 
 - [Deployment](../../../user-guide/deployment)
-- [Data migration](../../../user-guide/data-migration)
+- [Data migration](/migrations/aim-for-datawarehouses/data-migration-validation/data-migration)
 - [Data validation](/migrations/aim-for-datawarehouses/manual-migration/data-validation)

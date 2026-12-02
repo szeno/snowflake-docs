@@ -37,16 +37,21 @@ Snowflake provides the following account parameters:
 | [COCO\_CLOUD\_AGENTS\_NON\_SNOWFLAKE\_EGRESS\_DISABLED](#label-coco-cloud-agents-non-snowflake-egress-disabled) | Used to disable non-Snowflake network egress from the Cortex Code Cloud Agents sandbox for the account. |
 | [COCO\_SNOWSIGHT\_ALLOW\_ALL\_PERMISSION\_OPTIONS\_DISABLED](#label-coco-snowsight-allow-all-permission-options-disabled) | Used to disable allow-all permission options and Bypass approvals for tool calls in Cortex Code in Snowsight. |
 | [CORTEX\_ENABLED\_CROSS\_REGION](#label-cortex-enable-cross-region) | Used to enable cross-region processing of Snowflake Cortex calls in a different region if the call cannot be processed in your account region. |
+| [CORTEX\_MCP\_SERVER\_FORCE\_SQL\_EXEC\_READ\_ONLY](#label-cortex-mcp-server-force-sql-exec-read-only) | Used to make the SQL execution tool of all Snowflake-managed MCP servers in the account read-only. |
 | [DEFAULT\_DBT\_VERSION](#label-default-dbt-version) | Used to set the default version for all future dbt project objects created in an account. |
+| [DISABLE\_CREATE\_APPLICATION\_SERVICE\_ON\_COMPUTE\_POOL](#label-disable-create-application-service-on-compute-pool) | Used to block creation of Snowflake App Runtime Application Services on managed compute, so that new apps must use serverless compute. |
 | [DISABLE\_EXECUTE\_DATA\_METRIC\_FUNCTION\_GRANT\_TO\_PUBLIC](#label-disable-execute-data-metric-function-grant-to-public) | Used to opt out of the automatic EXECUTE DATA METRIC FUNCTION grant to the `SNOWFLAKE.PUBLIC` application role. For more information, see [Data quality: EXECUTE DATA METRIC FUNCTION granted to SNOWFLAKE.PUBLIC by default (Pending)](/release-notes/bcr-bundles/un-bundled/bcr-2471). |
 | [DISABLE\_USER\_PRIVILEGE\_GRANTS](#label-disable-user-privilege-grants) | Used to disable granting of privileges directly to users. For more information, see [GRANT privileges to USERS Usage notes](/sql-reference/sql/grant-privilege-user#label-grant-privilege-user-usage-notes). |
 | [DISALLOWED\_SPCS\_WORKLOAD\_TYPES](#label-disallowed-spcs-workload-types) | Used to specify the workload types that are disallowed in your account to deploy to Snowpark Container Services. |
 | [ENABLE\_AUTOMATIC\_SENSITIVE\_DATA\_CLASSIFICATION\_LOG](#label-enable-automatic-sensitive-data-classification-log) | Controls whether events from sensitive data classification are logged to the user event table. |
 | [ENABLE\_BUDGET\_EVENT\_LOGGING](#label-enable-budget-event-logging) | Controls whether events from budgets are logged to the event table. |
+| [ENABLE\_CORTEX\_AUTOMATIC\_TABLE\_DESCRIPTIONS](#label-enable-cortex-automatic-table-descriptions) | Used to enable or disable automatic Cortex-generated table descriptions in Snowsight. |
+| [ENABLE\_CORTEX\_WEBSEARCH](#label-enable-cortex-websearch) | Used to allow Cortex Agents, CoCo, and Snowflake CoWork to use web search. |
 | [ENABLE\_DUAL\_STACK\_LOAD\_BALANCER](#label-enable-dual-stack-load-balancer) | Enables IPv6 ingress by adding dual-stack (IPv4 + IPv6) endpoints for the account (AWS only). |
 | [ENABLE\_EGRESS\_COST\_OPTIMIZER](#label-enable-egress-cost-optimizer) | Used to enable or disable listing auto-fulfillment egress cost optimization. |
 | [ENABLE\_IDENTIFIER\_FIRST\_LOGIN](#label-enable-identifier-first-login) |  |
 | [ENABLE\_INTERNAL\_STAGES\_PRIVATELINK](#label-enable-internal-stages-privatelink) | Allows the [SYSTEM$GET\_PRIVATELINK\_CONFIG](/sql-reference/functions/system_get_privatelink_config) function to return the `private-internal-stages` key in the query result. |
+| [ENABLE\_MANAGED\_ICEBERG\_ORPHAN\_FILE\_DELETION](#label-enable-managed-iceberg-orphan-file-deletion) | Used to opt in to orphan file deletion for Snowflake-managed Iceberg tables. Valid values: `TRUE`, `FALSE`. Default: `FALSE`. |
 | [ENABLE\_SNOWFLAKE\_MANAGED\_STORAGE\_VOLUME\_PRIVATELINK](#label-enable-snowflake-managed-storage-volume-privatelink) | Allows the [SYSTEM$GET\_PRIVATELINK\_CONFIG](/sql-reference/functions/system_get_privatelink_config) function to return the `privatelink-snowflake-managed-storage-volume-nfs` and `privatelink-snowflake-managed-storage-volume-fs` keys in the query result on Azure deployments. |
 | [ENABLE\_NOTEBOOK\_CREATION\_IN\_PERSONAL\_DB](#label-enable-notebook-creation-in-personal-db) | Used to enable or disable private notebooks on a Snowflake account. |
 | [ENABLE\_SPCS\_BLOCK\_STORAGE\_SNOWFLAKE\_FULL\_ENCRYPTION\_ENFORCEMENT](#label-enable-spcs-block-storage-snowflake-full-encryption-enforcement) | Used to enable enforcement of SNOWFLAKE\_FULL encryption for Snowpark Container Services [block-storage volumes and snapshots](/developer-guide/snowpark-container-services/block-storage-volume). |
@@ -57,14 +62,18 @@ Snowflake provides the following account parameters:
 | [ENFORCE\_NETWORK\_RULES\_FOR\_SNOWFLAKE\_MANAGED\_STORAGE\_VOLUME](#label-enforce-network-rules-for-snowflake-managed-storage-volume) |  |
 | [ENFORCE\_TAG\_PROPAGATION\_FOR\_DATA\_MOVEMENT\_POLICIES](#label-enforce-tag-propagation-for-data-movement-policies) | Controls whether tags with a data movement policy attached are required to have their propagation level set to `ON_DEPENDENCY_AND_DATA_MOVEMENT`. |
 | [EXTERNAL\_OAUTH\_ADD\_PRIVILEGED\_ROLES\_TO\_BLOCKED\_LIST](#label-external-oauth-add-privileged-roles-to-blocked-list) |  |
+| [ICEBERG\_OFD\_MIN\_CANDIDATE\_FILE\_AGE\_IN\_DAYS](#label-iceberg-ofd-min-candidate-file-age-in-days) | Used to specify the minimum file age, in days, before Snowflake considers a file an orphan file candidate. Default: `14` days. Range: 14 to 90 days. |
 | [INITIAL\_REPLICATION\_SIZE\_LIMIT\_IN\_TB](#label-initial-replication-size-in-tb) |  |
 | [LISTING\_AUTO\_FULFILLMENT\_INITIAL\_REFRESH\_SIZE\_LIMIT\_IN\_TB](#label-listing-auto-fulfillment-initial-refresh-size-limit-in-tb) | Used to set the maximum size limit for the initial refresh of a listing data product for Cross-Cloud Auto-Fulfillment. |
 | [LISTING\_AUTO\_FULFILLMENT\_REPLICATION\_REFRESH\_SCHEDULE](#label-listing-auto-fulfillment-replication-refresh-schedule) | Used to set the refresh schedule for all listings in an account. |
 | [MAP\_SCIM\_USERNAME\_TO\_ENTERPRISE\_ATTR](#label-map-scim-username-to-enterprise-attr) | Controls how SCIM user attributes map to the Snowflake `NAME` and `LOGIN_NAME` properties. |
+| [MANAGED\_ICEBERG\_ORPHAN\_FILE\_COOLING\_PERIOD\_IN\_DAYS](#label-managed-iceberg-orphan-file-cooling-period-in-days) | Used to specify the cooling period, which is the number of days between when Snowflake tags an orphan file and when it can schedule the file for deletion. Default: `30` days. Range: 7 to 30 days. |
+| [MANAGED\_ICEBERG\_ORPHAN\_FILE\_DELETION\_ACTION](#label-managed-iceberg-orphan-file-deletion-action) | Used to specify whether Snowflake deletes tagged orphan files or only leaves them tagged. Valid values: `TAG`, `DELETE`. Default: `TAG`. |
 | [MIN\_DATA\_RETENTION\_TIME\_IN\_DAYS](#label-min-data-retention-time-in-days) | Used to set the minimum data retention period for retaining historical data for Time Travel operations. |
 | [MIN\_STAGE\_UNDROP\_RETENTION\_TIME\_IN\_DAYS](#label-min-stage-undrop-retention-time-in-days) | Used to set the minimum retention period for restoring a dropped named internal stage with [UNDROP STAGE](/sql-reference/sql/undrop-stage). |
 | [NETWORK\_POLICY](#label-network-policy) | This is the only account parameter that can be set by either account administrators (that is, users with the ACCOUNTADMIN system role) or security administrators (that is, users with the SECURITYADMIN system role).   For more information, see [Object parameters](#label-object-parameters). |
 | [OAUTH\_ADD\_PRIVILEGED\_ROLES\_TO\_BLOCKED\_LIST](#label-oauth-add-privileged-roles-to-blocked-list) |  |
+| [OBJECT\_DESCRIPTION\_UI\_MODEL](#label-object-description-ui-model) | Used to specify the model that Snowflake Cortex uses to generate object descriptions. |
 | [PERIODIC\_DATA\_REKEYING](#label-periodic-data-rekeying) |  |
 | [READ\_CONSISTENCY\_MODE](#label-read-consistency-mode) |  |
 | [REQUIRE\_STORAGE\_INTEGRATION\_FOR\_STAGE\_CREATION](#label-require-storage-integration-for-stage-creation) |  |
@@ -727,7 +736,7 @@ Note
 - This parameter is not used for encrypting/decrypting files stored in external stages (that is, S3 buckets or Azure containers). Encryption/decryption of these files is accomplished using an external
   encryption key explicitly specified in the COPY command or in the named external stage referenced in the command.
 - If you are using the JDBC driver and you wish to set this parameter to 256 (for strong encryption), additional JCE policy files must be installed on each client machine from which
-  data is loaded/unloaded. For more information about installing the required files, see [Java requirements for the JDBC Driver](/developer-guide/jdbc/java-install).
+  data is loaded/unloaded. For more information about installing the required files, see [Requirements for the JDBC Driver](/developer-guide/jdbc/java-install).
 - If you are using the Python connector (or SnowSQL) and you wish to set this parameter to 256 (for strong encryption), no additional installation or configuration tasks are required.
 
 ## CLIENT\_MEMORY\_LIMIT
@@ -1184,6 +1193,27 @@ Values:
 Default:
 :   `-1` (no limit)
 
+## CORTEX\_MCP\_SERVER\_FORCE\_SQL\_EXEC\_READ\_ONLY
+
+Type:
+:   Account — Can be set only for Account
+
+Data Type:
+:   Boolean
+
+Description:
+:   Specifies whether the SQL execution tool (`SYSTEM_EXECUTE_SQL`) of every Snowflake-managed MCP server in the account is read-only. When set to `TRUE`, this parameter overrides the `read_only` setting of each SQL execution tool, so MCP clients can’t use the tool to modify data.
+
+Values:
+:   `TRUE`: The SQL execution tool of all Snowflake-managed MCP servers in the account is read-only.
+
+    `FALSE`: Each SQL execution tool uses its own `read_only` setting.
+
+Default:
+:   `FALSE`
+
+For more information, see [Snowflake-managed MCP server](/user-guide/snowflake-cortex/cortex-agents-mcp).
+
 ## CORTEX\_MODELS\_ALLOWLIST
 
 Warning
@@ -1477,7 +1507,7 @@ Description:
 
     Note
 
-    This parameter isn’t supported for [dynamic tables](/user-guide/dynamic-tables-about) and [Apache Iceberg™ tables](/user-guide/tables-iceberg).
+    This parameter isn’t supported for [dynamic tables](/user-guide/dynamic-tables/overview) and [Apache Iceberg™ tables](/user-guide/tables-iceberg).
     For Iceberg tables, use [ICEBERG\_DEFAULT\_DDL\_COLLATION](#label-iceberg-default-ddl-collation) instead.
     This parameter isn’t supported on indexed columns for hybrid tables.
 
@@ -1660,6 +1690,34 @@ Values:
 Default:
 :   `SYSTEM$STREAMLIT_NOTEBOOK_WH`
 
+## DISABLE\_CREATE\_APPLICATION\_SERVICE\_ON\_COMPUTE\_POOL
+
+Type:
+:   Account — Can be set only for Account
+
+Data Type:
+:   Boolean
+
+Description:
+:   Controls whether users can create a [Snowflake App Runtime](/developer-guide/snowflake-app-runtime/about-snowflake-app-runtime)
+    Application Service that runs on managed compute.
+
+    Set this parameter to `TRUE` to allow only apps on
+    [serverless compute](/developer-guide/snowflake-app-runtime/serverless) in the account. The setting
+    applies to [CREATE APPLICATION SERVICE](/sql-reference/sql/create-application-service) and to
+    `CREATE OR ALTER APPLICATION SERVICE` when it creates a new service. It doesn’t change or stop existing
+    Application Services.
+
+Values:
+:   `TRUE`: Statements that create an Application Service on managed compute fail. This includes statements that set
+    `COMPUTE_RESOURCE = MANAGED_COMPUTE_POOL` and statements that omit `COMPUTE_RESOURCE`. Statements that set
+    `COMPUTE_RESOURCE = SERVERLESS` succeed.
+
+    `FALSE`: Users can create Application Services on managed compute or serverless compute.
+
+Default:
+:   `FALSE`
+
 ## DISABLE\_EXECUTE\_DATA\_METRIC\_FUNCTION\_GRANT\_TO\_PUBLIC
 
 Type:
@@ -1791,6 +1849,60 @@ Values:
 
 Default:
 :   `TRUE`
+
+## ENABLE\_CORTEX\_AUTOMATIC\_TABLE\_DESCRIPTIONS
+
+Type:
+:   Account — Can be set only for Account
+
+Data Type:
+:   Boolean
+
+Description:
+:   Specifies whether Snowsight automatically generates a description for a table when a user opens the table’s details
+    and the table doesn’t have a description.
+
+    The generated description is shown as a suggestion. It’s saved as the table’s comment only if the user selects **Save**, and it
+    never replaces an existing description. Generating a description uses Snowflake Cortex and consumes credits, and it requires the
+    same access as generating a description on demand.
+
+Values:
+:   `TRUE`: Snowsight automatically suggests a description for a table that doesn’t have one.
+
+    `FALSE`: Snowsight doesn’t generate table descriptions automatically. Users can still generate descriptions on demand.
+    Existing descriptions aren’t changed.
+
+Default:
+:   `TRUE`
+
+For information about generating descriptions on demand, access control requirements, and costs, see
+[Generate descriptions with Snowflake Cortex](/user-guide/ui-snowsight-cortex-descriptions).
+
+## ENABLE\_CORTEX\_WEBSEARCH
+
+Type:
+:   Account — Can be set only for Account
+
+Data Type:
+:   Boolean
+
+Description:
+:   Specifies whether Cortex Agents, CoCo, and Snowflake CoWork can use web search in the account. When this parameter is `TRUE`,
+    web search queries and their results leave Snowflake and traverse the public internet.
+
+    The **Web search** toggle in Snowsight, under **AI & ML** » **Agents** » **Settings**, sets this parameter.
+
+    Snowflake Support can disable web search for an account. If you can’t change this parameter, contact Snowflake Support.
+
+Values:
+:   `TRUE`: Cortex Agents, CoCo, and Snowflake CoWork can use web search.
+
+    `FALSE`: Cortex Agents, CoCo, and Snowflake CoWork can’t use web search.
+
+Default:
+:   `FALSE`
+
+For more information, see [Enable web search](/user-guide/snowflake-cortex/cortex-agents-manage#label-cortex-agents-enable-web-search).
 
 ## ENABLE\_DATA\_COMPACTION
 
@@ -2010,6 +2122,25 @@ Values:
 :   `TRUE`: Returns the `private-internal-stages` key and value in the query result.
 
     `FALSE`: Doesn’t return the `private-internal-stages` key and value in the query result.
+
+Default:
+:   `FALSE`
+
+## ENABLE\_MANAGED\_ICEBERG\_ORPHAN\_FILE\_DELETION
+
+Type:
+:   Account — Can be set only for Account
+
+Data Type:
+:   Boolean
+
+Description:
+:   Specifies whether your account opts in to [orphan file deletion](/user-guide/tables-iceberg-orphan-file-deletion) for Snowflake-managed Apache Iceberg™ tables. Before you can set this parameter to `TRUE`, Snowflake Support must enable the feature for your account, and each external volume that backs a Snowflake-managed Iceberg table must have object tagging permissions and S3 bucket versioning.
+
+Values:
+:   `TRUE`: Snowflake detects and tags orphan files in storage that you own for the Snowflake-managed Iceberg tables in your account, and acts on them as set by [MANAGED\_ICEBERG\_ORPHAN\_FILE\_DELETION\_ACTION](#label-managed-iceberg-orphan-file-deletion-action).
+
+    `FALSE`: Snowflake doesn’t run orphan file deletion for your account.
 
 Default:
 :   `FALSE`
@@ -2686,6 +2817,25 @@ Values:
 Default:
 :   `2`
 
+## ICEBERG\_OFD\_MIN\_CANDIDATE\_FILE\_AGE\_IN\_DAYS
+
+Type:
+:   Account — Can be set only for Account
+
+Data Type:
+:   Integer
+
+Description:
+:   Specifies the minimum file age, in days, that a file in storage that you own for a Snowflake-managed Apache Iceberg™ table must have before Snowflake considers it an orphan file candidate. File age is measured from the last modified time of the file. For more information, see [Orphan file deletion for Snowflake-managed Iceberg tables](/user-guide/tables-iceberg-orphan-file-deletion).
+
+Values:
+:   Minimum: `14`
+
+    Maximum: `90`
+
+Default:
+:   `14`
+
 ## INITIAL\_REPLICATION\_SIZE\_LIMIT\_IN\_TB
 
 Type:
@@ -3230,6 +3380,44 @@ Values:
 Default:
 :   `1`
 
+## MANAGED\_ICEBERG\_ORPHAN\_FILE\_COOLING\_PERIOD\_IN\_DAYS
+
+Type:
+:   Account — Can be set only for Account
+
+Data Type:
+:   Integer
+
+Description:
+:   Specifies the cooling period, which is the number of days between when Snowflake tags an orphan file in storage that you own for a Snowflake-managed Apache Iceberg™ table and when Snowflake takes the action set by [MANAGED\_ICEBERG\_ORPHAN\_FILE\_DELETION\_ACTION](#label-managed-iceberg-orphan-file-deletion-action). For more information, see [Orphan file deletion for Snowflake-managed Iceberg tables](/user-guide/tables-iceberg-orphan-file-deletion).
+
+Values:
+:   Minimum: `7`
+
+    Maximum: `30`
+
+Default:
+:   `30`
+
+## MANAGED\_ICEBERG\_ORPHAN\_FILE\_DELETION\_ACTION
+
+Type:
+:   Account — Can be set only for Account
+
+Data Type:
+:   String (constant)
+
+Description:
+:   Specifies the action that Snowflake takes on orphan files of Snowflake-managed Apache Iceberg™ tables after the cooling period ends. Snowflake reads this value when the cooling period ends, so a change applies to files that were already tagged. For more information, see [Orphan file deletion for Snowflake-managed Iceberg tables](/user-guide/tables-iceberg-orphan-file-deletion).
+
+Values:
+:   `TAG`: Snowflake leaves the files tagged in your storage and doesn’t delete them.
+
+    `DELETE`: Snowflake deletes the files.
+
+Default:
+:   `TAG`
+
 ## MIN\_DATA\_RETENTION\_TIME\_IN\_DAYS
 
 Type:
@@ -3360,6 +3548,25 @@ Values:
 
 Default:
 :   `TRUE`
+
+## OBJECT\_DESCRIPTION\_UI\_MODEL
+
+Type:
+:   Account — Can be set only for Account
+
+Data Type:
+:   String
+
+Description:
+:   Specifies the Snowflake Cortex model used to generate object descriptions, such as table and column descriptions. The value must be the name of a model that’s available in your region and allowed by [CORTEX\_MODELS\_ALLOWLIST](#label-cortex-models-allowlist).
+
+Values:
+:   The name of any Snowflake Cortex model that’s available in your account, such as `llama3.1-8b`.
+
+Default:
+:   `llama3.1-8b`
+
+For more information, see [Generate descriptions with Snowflake Cortex](/user-guide/ui-snowsight-cortex-descriptions).
 
 ## ODBC\_TREAT\_DECIMAL\_AS\_INT
 

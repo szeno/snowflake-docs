@@ -116,10 +116,33 @@ AI capabilities such as
 [Cortex Analyst](/user-guide/snowflake-cortex/cortex-analyst)
 directly on top of the SAP® data in Snowflake.
 
+To regenerate this semantic view after the CSN changes, call
+[SYSTEM$ZEROCOPY\_REFRESH\_SEMANTIC\_VIEW](/sql-reference/functions/system_zerocopy_refresh_semantic_view). Existing grants on the view are preserved:
+
+Copy code
+
+```
+SELECT SYSTEM$ZEROCOPY_REFRESH_SEMANTIC_VIEW('my_sales_order');
+```
+
 Use `SYNC_INTERVAL_SECONDS` to control how frequently Snowflake
 automatically discovers schema and table changes from the shared data
 product. The value can range from 30 to 86400 seconds (1 day). The
 default value for SAP® BDC is 86400 seconds.
+
+`SYNC_INTERVAL_SECONDS` is the only property that you can change after you create the database. To change it, use
+`ALTER DATABASE ... UPDATE LINKED_ZEROCOPY_CONNECTOR`. This requires the `MODIFY` privilege on the database, or
+ownership of it:
+
+Copy code
+
+```
+ALTER DATABASE my_sales_order UPDATE LINKED_ZEROCOPY_CONNECTOR
+  SET SYNC_INTERVAL_SECONDS = 3600;
+```
+
+The Salesforce-only properties `LEGACY_SALESFORCE_SCHEMA_ALIAS` and `SALESFORCE_USER_FRIENDLY_NAME` don’t apply to
+SAP® BDC catalog-linked databases.
 
 You can create multiple catalog-linked databases from the same connector, one per data product
 shared from SAP® BDC.

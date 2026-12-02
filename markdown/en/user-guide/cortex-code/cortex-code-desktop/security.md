@@ -14,7 +14,7 @@ For the per-feature controls, see:
 - [Hooks](/user-guide/cortex-code/cortex-code-desktop/hooks)
 - [Subagents](/user-guide/cortex-code/cortex-code-desktop/agents)
 - [Agentic Browser](/user-guide/cortex-code/cortex-code-desktop/agentic-browser)
-- [Scheduled tasks](/user-guide/cortex-code/cortex-code-desktop/scheduled-tasks)
+- [Automations](/user-guide/cortex-code/cortex-code-desktop/automations)
 - [Onboarding and authentication](/user-guide/cortex-code/cortex-code-desktop/onboarding-and-authentication)
 
 ## The trust model

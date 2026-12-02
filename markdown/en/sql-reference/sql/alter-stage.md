@@ -543,10 +543,10 @@ Depending on the file format type specified (`FILE_FORMAT = ( TYPE = ... )`), yo
     :   One or more singlebyte or multibyte characters that separate fields in an input file (data loading) or unloaded file (data unloading). Accepts common escape sequences or the following singlebyte or multibyte characters:
 
         Singlebyte characters:
-        :   Octal values (prefixed by `\\`) or hex values (prefixed by `0x` or `\x`). For example, for records delimited by the circumflex accent (`^`) character, specify the octal (`\\136`) or hex (`0x5e`) value.
+        :   Octal values (prefixed by `\\`) or hex values (prefixed by `0x` or `\x`). For example, for fields delimited by the circumflex accent (`^`) character, specify the octal (`\\136`) or hex (`0x5e`) value.
 
         Multibyte characters:
-        :   Hex values (prefixed by `\x`). For example, for records delimited by the cent (`¢`) character, specify the hex (`\xC2\xA2`) value.
+        :   Hex values (prefixed by `\x`). For example, for fields delimited by the cent (`¢`) character, specify the hex (`\xC2\xA2`) value.
 
             The delimiter for RECORD\_DELIMITER or FIELD\_DELIMITER cannot be a substring of the delimiter for the other file format option (For example, `FIELD_DELIMITER = 'aa' RECORD_DELIMITER = 'aabb'`).
 

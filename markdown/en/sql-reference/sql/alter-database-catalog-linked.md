@@ -2,6 +2,8 @@
 
 Modifies the properties for an existing [catalog-linked database](/user-guide/tables-iceberg-catalog-linked-database).
 
+To modify a catalog-linked database that was created from a Zero-Copy connector, see [ALTER DATABASE (zero-copy connector-linked)](/sql-reference/sql/alter-database-zerocopy-linked).
+
 Database modifications include the following actions:
 
 - Enabling or turning off automatic discovery.

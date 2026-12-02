@@ -114,12 +114,11 @@ ALTER POSTGRES INSTANCE "my_instance"
     APPLY IMMEDIATELY;
 ```
 
-## Mirroring setup fails on newly created Snowflake accounts
+## Granting postgres\_mirror\_admin fails
 
-On newly created Snowflake accounts, the `snowflake` application might not be fully provisioned
-immediately. Attempting to grant the
+Granting the
 [`postgres_mirror_admin` role](/user-guide/snowflake-postgres/postgres-data-mirroring-manage#roles-and-permissions)
-too soon fails with:
+fails with:
 
 Copy code
 
@@ -127,7 +126,32 @@ Copy code
 SQL compilation error: Application role 'SNOWFLAKE.POSTGRES_MIRROR_ADMIN' does not exist or not authorized.
 ```
 
-**Solution:** Wait up to one hour after account creation before setting up mirroring.
+This error has two possible causes.
+
+**Cause 1: You ran the grant as `ACCOUNTADMIN` in an organization account.** In an
+[organization account](/user-guide/organization-accounts), the `SNOWFLAKE` application grants
+`postgres_mirror_admin` to the `GLOBALORGADMIN` role, which sits above `ACCOUNTADMIN` in the role
+hierarchy. `ACCOUNTADMIN` has no privilege on the application role, so `ACCOUNTADMIN` can’t grant the application role. Using
+`USE SECONDARY ROLES ALL` doesn’t help unless your user also holds `GLOBALORGADMIN`.
+
+**Solution:** Run the grant as `GLOBALORGADMIN`. You can grant the role to `ACCOUNTADMIN` or to a
+custom role:
+
+Copy code
+
+```
+USE ROLE GLOBALORGADMIN;
+GRANT APPLICATION ROLE snowflake.postgres_mirror_admin TO ROLE ACCOUNTADMIN;
+```
+
+If you don’t know who holds `GLOBALORGADMIN`, run `SHOW GRANTS OF ROLE GLOBALORGADMIN` to see
+which users have it.
+
+**Cause 2: The account is newly created.** On newly created Snowflake accounts, the `snowflake`
+application might not be fully provisioned immediately, so granting the role too soon fails.
+
+**Solution:** Wait up to one hour after account creation before setting up mirroring. If the error
+persists after an hour, contact Snowflake Support.
 
 ## Dropping the source Postgres database fails while mirrors are active
 

@@ -23,11 +23,22 @@ The agent then generates a unified comprehensive report in an `html` format for 
 ## Running an Assessment
 
 When you start a new migration project, the Snowflake AIM Agent for Data Warehouses will run an Assessment for you as part of initial setup.
-When the html report is ready, the agent will open it in your browser for you to review
+When the html report is ready, the agent will open it in your browser for you to review.
+
+The assessment doesn’t run AI analysis of SSIS packages or Informatica PowerCenter workflows. It reports them from the analyzer, and each package or workflow without an AI analysis shows **AI analysis pending**. After the assessment, ask the agent to run AI analysis on one, some, or all of them.
 
 ## Output of Assessment
 
 On completion of the Assessment, you will see an interactive report that allows you to view objects and apply filters based on the object status. You can export the object lists into `csv` files.
+
+The report is a set of HTML pages in the `assessment/report` folder of your project. Open `index.html` to start at **Migration Journey**, and use the left navigation bar to move between sections. Each section is its own page, so large projects load faster.
+
+### PDF summary
+
+The assessment also writes `index.pdf` next to `index.html`. The PDF is a short summary you can share. Long lists, such as flagged objects, waves, and the SSIS package and Informatica workflow tables, are cut short in the PDF, with a note that the full view is in the HTML report or in the AIM app. The full objects table is left out of the PDF.
+
+The PDF is printed with a Chrome, Edge, or Chromium browser on your computer. If none is installed, or the HTML report is larger than 128 MB, the assessment skips the PDF and still writes the HTML report.
+
 The four sections of the unified report consist of:
 
 - [Overview](#label-overview)
@@ -63,7 +74,14 @@ Excluding these objects from the migration may help in reducing the migration ef
 
 ### Dynamic SQL report
 
-This section contains a list of all source code files that were found to contain dynamic SQL. Select any file to view the dynamic SQL code. The detailed view shows the sections of the SQL file containing dynamic SQL and the corresponding line numbers. Select **Complexity** to view the assessed migration complexity of the dynamic SQL code in the file.
+The **Dynamic SQL Analysis** page groups the dynamic SQL in your code by the conversion issue (EWI) that SnowConvert AI reported for it. It shows:
+
+- **Code units** with unresolved dynamic SQL occurrences, and the total number of **Unresolved occurrences**.
+- **Unresolved occurrences categories**: a chart and a table with each issue’s **Title**, **Code**, **Severity**, number of unresolved occurrences, number of code units, and percentage. Expand a row to read **What it is**, **Why it was flagged**, and the **Snowflake recommendation**, with a link to the issue’s documentation.
+- **Key Findings**.
+- A **Code Units** list with each unit’s **Name**, **Complexity**, unresolved occurrences, and **File**. Complexity is the severity of the issue reported for the occurrence: Critical, High, Medium, or Low.
+
+Select a code unit to see its dynamic SQL occurrences and the issue reported for each one.
 
 ### Waves report
 

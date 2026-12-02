@@ -231,6 +231,9 @@ For general information about roles and privilege grants for performing SQL acti
   regenerate credentials.
 - An instance’s current network policy is considered an instance property, so changing it requires both OWNERSHIP or MODIFY
   on the instance and USAGE on the new network policy.
+- You can’t set or unset `AUTHENTICATION_AUTHORITY` or `AUTHENTICATION_PROPERTIES` on a read replica. Change them on the
+  leader instance. Snowflake applies the change to each of its read replicas. See
+  [Read replicas and forks](/user-guide/snowflake-postgres/postgres-authentication#label-sfpg-external-oauth-replicas).
 - Regarding metadata:
 
   Attention

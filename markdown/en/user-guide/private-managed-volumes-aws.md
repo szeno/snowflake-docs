@@ -86,7 +86,7 @@ Depending on the organization, it might be necessary to coordinate the configura
 
 Complete the following steps to configure and implement secure access to a Snowflake-managed storage volume through a VPC endpoint:
 
-1. As the AWS administrator, create a VPC endpoint to S3 using the AWS Console. Record the VPCE DNS Name for
+1. As the AWS administrator, create a VPC endpoint to S3 using the AWS Console. Record the VPCE DNS name for
    use in the next step; do not record any VPCE DNS zonal names.
 
    The VPCE DNS Name can be found by

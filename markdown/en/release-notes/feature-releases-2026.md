@@ -4,7 +4,13 @@ This topic lists the feature updates that occurred earlier in 2026.
 
 For more recent feature updates, see [Snowflake server release notes and feature updates](/release-notes/new-features).
 
+- [Dec 4, 2026: Snowflake Postgres read replicas follow authentication changes on the leader](/release-notes/2026/other/2026-12-04-postgres-read-replica-authentication)
+- [Dec 01, 2026: CREATE OR ALTER and DCM Projects DEFINE for API, external access, and storage integrations (Preview)](/release-notes/2026/other/2026-12-01-dcm-define-integrations-preview)
+- [Dec 1, 2026: Z.ai GLM 5.4 model (Preview)](/release-notes/2026/other/2026-12-01-glm-5-4-preview)
+- [Dec 1, 2026: Temporary role grants to users (General availability)](/release-notes/2026/other/2026-12-01-temporary-role-grants-ga)
+- [Nov 30, 2026: Orphan file deletion for Snowflake-managed Apache Iceberg™ tables (Preview)](/release-notes/2026/other/2026-11-30-iceberg-orphan-file-deletion-preview)
 - [Nov 25, 2026: Snowflake Native Apps support for FedRAMP on Azure for apps with containers (General availability)](/release-notes/2026/other/2026-11-25-native-apps-spcs-azure-gov-ga)
+- [Nov 24, 2026: Inline DCM (Preview)](/release-notes/2026/other/2026-11-24-inline-dcm-public-preview)
 - [Nov 23, 2026: CoCo Desktop v2.1.0](/release-notes/2026/other/2026-11-23-coco-desktop-v2-1-0)
 - [Nov 23, 2026: Support for multiple tag-based row access policies (Preview)](/release-notes/2026/other/2026-11-23-multiple-tag-based-row-access-policies)
 - [Nov 20, 2026: AI\_COMPLETE adds support for Snowflake Decision (Preview)](/release-notes/2026/other/2026-11-20-ai-complete-snowflake-decision-public-preview)

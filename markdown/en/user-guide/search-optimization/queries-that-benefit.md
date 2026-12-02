@@ -190,10 +190,11 @@ Additionally, the search optimization service doesn’t support the following:
 - Materialized views.
 - Column concatenation.
 - Analytical expressions.
-- Casts on table columns (except for fixed-point numbers cast to strings).
+- Casts on table columns (except for fixed-point numbers cast to strings and casts on columns with semi-structured data types).
 
   Although search optimization supports predicates with implicit and explicit casts on constant values, it doesn’t support
-  predicates that cast values in the actual table column (except for casts from INTEGER and NUMBER to VARCHAR).
+  predicates that cast values in the actual table column (except for casts from `INTEGER` and `NUMBER` to `VARCHAR`
+  and casts on columns with semi-structured data types).
 
   For example, the following predicates are supported because they use implicit and explicit casts on constant values (not values
   in the table column):
@@ -223,8 +224,8 @@ Additionally, the search optimization service doesn’t support the following:
   The search optimization service considers the original column values, not the values after the cast. As a result,
   the search optimization service is not used for queries with these predicates.
 
-As noted, the exception to this rule is casting NUMBER or INTEGER values to VARCHAR values in the table column. The
-search optimization service does support this type of predicate:
+As noted, one exception to this rule is casting `NUMBER` or `INTEGER` values to `VARCHAR` values in the table column.
+The search optimization service does support this type of predicate:
 
 > Copy code
 >
@@ -233,6 +234,11 @@ search optimization service does support this type of predicate:
 > -- (where values in a numeric column are cast to a string)
 > WHERE cast(numeric_column as varchar) = '2'
 > ```
+
+Search optimization also supports casts on columns with semi-structured data types, such as `VARIANT`. You can cast an
+element of the column to a supported type, or cast the whole value to `VARCHAR`, and compare the result to a constant.
+For the supported types and examples, see
+[Supported data types for constants and casts in predicates for semi-structured types](/user-guide/search-optimization/semi-structured-queries#label-search-optimization-service-variant-predicates-types).
 
 Search optimization doesn’t improve performance of queries that use [Time Travel](/user-guide/data-time-travel)
 because search optimization works only on active data.

@@ -177,5 +177,5 @@ TLS certificate. See
 ## Next steps
 
 - Query your data: [Query Snowflake from a Snowflake App Runtime app](/developer-guide/snowflake-app-runtime/query-snowflake).
-- Learn how serverless compute starts and stops: [Serverless compute for Snowflake App Runtime](/developer-guide/snowflake-app-runtime/serverless).
+- Learn how serverless compute starts and suspends: [Serverless compute for Snowflake App Runtime](/developer-guide/snowflake-app-runtime/serverless).
 - Share the app with other roles: [Share a Snowflake App Runtime app](/developer-guide/snowflake-app-runtime/access-control).

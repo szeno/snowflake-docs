@@ -19,7 +19,7 @@ Use `FROM DEPLOYMENT` to restore a previous deployment (without restoring data) 
 the account’s drift from that deployment.
 
 See also:
-:   [CREATE DCM PROJECT](/sql-reference/sql/create-dcm-project), [ALTER DCM PROJECT](/sql-reference/sql/alter-dcm-project), [DESCRIBE DCM PROJECT](/sql-reference/sql/desc-dcm-project), [DROP DCM PROJECT](/sql-reference/sql/drop-dcm-project), [SHOW DCM PROJECTS](/sql-reference/sql/show-dcm-projects), [SHOW DEPLOYMENTS IN DCM PROJECT](/sql-reference/sql/show-deployments-in-dcm-project)
+:   [CREATE DCM PROJECT](/sql-reference/sql/create-dcm-project), [ALTER DCM PROJECT](/sql-reference/sql/alter-dcm-project), [DESCRIBE DCM PROJECT](/sql-reference/sql/desc-dcm-project), [DROP DCM PROJECT](/sql-reference/sql/drop-dcm-project), [EXECUTE DCM](/sql-reference/sql/execute-dcm), [SHOW DCM PROJECTS](/sql-reference/sql/show-dcm-projects), [SHOW DEPLOYMENTS IN DCM PROJECT](/sql-reference/sql/show-deployments-in-dcm-project)
 
 ## Syntax
 
@@ -510,6 +510,10 @@ An example of the JSON output for a data quality test:
 ```
 
 ## Usage notes
+
+To plan or deploy definitions without a DCM Project object, use [EXECUTE DCM](/sql-reference/sql/execute-dcm). That command returns the
+same changeset, but it doesn’t record a deployment and it doesn’t manage the objects it creates. For more information, see
+[Inline DCM](/user-guide/dcm-projects/dcm-projects-inline).
 
 When executing a DCM project with `EXECUTE DCM PROJECT ... PLAN`, the output structure and simulation are the same as for deployment, but no
 changes are applied to the account. `PLAN` lets you verify whether the rendered definition files have valid syntax, what changes the current

@@ -174,6 +174,8 @@ The ACCOUNT\_USAGE schema contains the following views. The **Type** column iden
 | [GRANTS\_TO\_USERS](/sql-reference/account-usage/grants_to_users) | Object | 2 hours |  |  |
 | [HYBRID\_TABLES](/sql-reference/account-usage/hybrid_tables) | Object | 3 hours |  |  |
 | [HYBRID\_TABLE\_USAGE\_HISTORY](/sql-reference/account-usage/hybrid_table_usage_history) | Historical | 3 hours |  | Data retained for 1 year. (As of March 1, 2026, hybrid table requests are no longer billed, and metering was disabled soon after this pricing change took effect.) |
+| [ICEBERG\_ORPHAN\_FILE\_CANDIDATES\_HISTORY](/sql-reference/account-usage/iceberg_orphan_file_candidates_history) | Historical |  |  | Data retained for 1 year. |
+| [ICEBERG\_ORPHAN\_FILE\_DETECTION\_HISTORY](/sql-reference/account-usage/iceberg_orphan_file_detection_history) | Historical |  |  | Data retained for 1 year. |
 | [ICEBERG\_STORAGE\_OPTIMIZATION\_HISTORY](/sql-reference/account-usage/iceberg_storage_optimization_history) | Historical | 2 hours |  | Data retained for 1 year. |
 | [INDEX\_COLUMNS](/sql-reference/account-usage/index_columns) | Object | 3 hours |  |  |
 | [INDEXES](/sql-reference/account-usage/indexes) | Object | 3 hours |  |  |

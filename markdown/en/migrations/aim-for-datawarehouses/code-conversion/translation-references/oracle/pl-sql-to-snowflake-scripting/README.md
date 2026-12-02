@@ -1992,7 +1992,7 @@ Copy code
 
 Danger
 
-The Oracle ***cursor declaration*** is not required so it might be commented out on the output code. The ***cursor definition*** will be used instead of and it will be converted to the Snowflake Scripting ***cursor declaration***. Please go to the [CURSOR](https://github.com/snowflake-mountain/SC.Docs/blob/main/translation-reference/translation-reference-1/pl-sql-to-snowflake-scripting/broken-reference/#README) section to get more information about cursor definition.
+The Oracle ***cursor declaration*** is not required so it might be commented out on the output code. The ***cursor definition*** will be used instead of and it will be converted to the Snowflake Scripting ***cursor declaration***. Please go to the [CURSOR](/migrations/aim-for-datawarehouses/code-conversion/translation-references/oracle/pl-sql-to-snowflake-scripting/cursor) section to get more information about cursor definition.
 
 #### Exception declaration
 

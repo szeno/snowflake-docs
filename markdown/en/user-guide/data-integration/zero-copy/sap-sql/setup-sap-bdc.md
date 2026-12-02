@@ -4,9 +4,10 @@ This topic describes the steps to set up an SAP® Business Data Cloud connection
 
 Note
 
-The Snowflake account must be Standard, Enterprise, or Business Critical edition and must be on
-AWS commercial or Azure commercial in a supported region as described in
-[Supported Cloud Regions](/user-guide/intro-regions).
+The Snowflake account must be Standard, Enterprise, or Business Critical edition and must be in an
+AWS, Azure, or GCP commercial region. For the full list, see [Supported cloud regions](/user-guide/intro-regions).
+SAP® BDC Connect for Snowflake isn’t available in Virtual Private Snowflake (VPS), government regions, or the People’s
+Republic of China. For details, see [Supported regions](/user-guide/data-integration/zero-copy/about-sap-snowflake#label-sap-supported-regions).
 
 SAP® BDC Connect for Snowflake is not available for Snowflake trial accounts.
 

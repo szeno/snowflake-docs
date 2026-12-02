@@ -6,9 +6,9 @@ runs. Both depend on the app’s
 
 - On managed compute, an app runs until you suspend it.
 - On serverless compute (Public Preview), an app starts on the first request
-  and stops after an idle period.
+  and suspends after an idle period.
 
-To have an app stop when nobody uses it, see
+To have an app suspend when nobody uses it, see
 [Move an existing app to serverless compute](/developer-guide/snowflake-app-runtime/serverless#label-snowflake-app-runtime-serverless-switch).
 
 ## Stop and start an app
@@ -30,8 +30,8 @@ If `RESUME` fails because the runtime image is blocked, upgrade to a new
 package version first. See
 [Snowflake App Runtime limitations](/developer-guide/snowflake-app-runtime/limitations).
 
-Serverless apps don’t support `SUSPEND` and `RESUME`. A serverless app stops
-on its own when idle and starts again on the next request. See
+Serverless apps don’t support `SUSPEND` and `RESUME`. A serverless app suspends
+on its own when idle and resumes on the next request. See
 [Set the idle timeout for a serverless app](#label-snowflake-app-runtime-scale-idle-timeout). To take a serverless app
 offline, disable it. See
 [Disable and enable a serverless app](#label-snowflake-app-runtime-scale-serverless-disable).
@@ -46,7 +46,7 @@ or enable it. See
 
 Available to all accounts.
 
-By default, Snowflake stops a serverless app after 3600 seconds (1 hour)
+By default, Snowflake suspends a serverless app after 3600 seconds (1 hour)
 without requests. To use a longer idle period, set `auto_suspend_secs` in
 [`app.yml`](/developer-guide/snowflake-app-runtime/app-yml):
 
@@ -58,7 +58,7 @@ auto_suspend_secs: 7200
 
 For valid values, see
 [`auto_suspend_secs`](/developer-guide/snowflake-app-runtime/app-yml#label-snowflake-apps-manifest-auto-suspend-secs).
-You can’t turn off idle stopping.
+You can’t turn off idle suspension.
 
 Serverless apps always start on request, so you can’t set
 `auto_resume: false`. A request can’t start an app that you disabled.

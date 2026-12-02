@@ -62,6 +62,13 @@ Horizon Catalog refreshes the metadata from each connected source every 24 hours
 
 - [dbt](/user-guide/snowflake-horizon/connectors/dbt)
 
+## Lineage when you recreate an object
+
+Dropping and recreating a Snowflake object, for example with `CREATE OR REPLACE TABLE`, gives the object a new internal
+identifier. Lineage edges from the object to an external object, such as a BI dashboard, are kept. Lineage edges into the
+recreated object are removed, and the connector restores them the next time it refreshes metadata from the source. You don’t
+need to take any action. For more information, see [Lineage persistence when you recreate a Snowflake object](/user-guide/external-lineage#label-external-lineage-object-identity).
+
 ## Query collected metadata with Account Usage views
 
 The objects that connectors collect from external systems are available as rows in views in the ACCOUNT\_USAGE schema of the

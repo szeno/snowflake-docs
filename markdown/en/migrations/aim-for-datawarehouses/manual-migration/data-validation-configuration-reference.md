@@ -215,6 +215,8 @@ When `validationConfiguration` is omitted, defaults are: schema validation and m
 | `onUntranslatable` | `String` (`"substitute"`, `"fail"`) | Teradata only. How untranslatable characters in non-Latin Teradata character sets (for example `KANJISJIS`, `GRAPHIC`) are handled when the source is translated to Unicode for L3 row hashing. `"substitute"` (default) replaces each untranslatable character so comparison proceeds; `"fail"` fails the affected task instead. Set globally or per table. See [Character set handling](../data-migration-validation/validate-teradata#character-set-handling). |
 | `acceptedTransformations` | `Array` | Rules merged with workflow-root and per-table rules. |
 | `extraction` | `Object` | Optional. How L3 signature extracts leave the source. Same `strategy` and `externalStage` values as [data migration extraction](./data-migration-configuration-reference#extractionstrategy-model). See [L3 extraction](#l3-extraction). |
+| `rowChecksumGate` | `String` (`"auto"`, `"on"`, `"off"`) | Whether L3 first compares a checksum of each key range before it extracts row signatures. `"off"` (default) always extracts signatures; `"auto"` gates tables with at least 100,000,000 target rows; `"on"` gates every non-empty table. Set globally or per table. Amazon Redshift, SQL Server, and PostgreSQL sources with a Snowflake target only. See [Row checksum gate](#row-checksum-gate). |
+| `rowChecksumBisection` | `Object` | Optional. How the row checksum gate narrows a mismatch to the key ranges that differ. See [Bisection settings](#row-checksum-bisection). |
 
 Expand
 
@@ -288,6 +290,76 @@ Show lessSee more
 
 Reuse the same Worker TOML and `externalStage` as migration for that source. Snowflake stage grants and object-store IAM (S3, Azure Blob, GCS) are listed once on [Required privileges: External stage and storage integration](../data-migration-validation/required-privileges#external-stage-and-storage-integration).
 
+### Row checksum gate
+
+On a large table, extracting row signatures for every partition is the slowest part of L3, even when source and target match. The row checksum gate checks first: each side computes a row count and a checksum of its rows per key range. Ranges that match are valid without signature extraction. Ranges that differ are split into smaller ranges and checked again, and L3 extracts signatures only for the ranges that still differ.
+
+#### Supported platforms
+
+| Source | Target | Row checksum gate |
+| --- | --- | --- |
+| Amazon Redshift | Snowflake | Supported |
+| SQL Server | Snowflake | Supported |
+| PostgreSQL | Snowflake | Supported |
+| All other sources, including Teradata, Oracle, IBM DB2, Azure Synapse, BigQuery, and Snowflake | Snowflake | Not supported. `rowChecksumGate` is accepted, but L3 extracts row signatures as if it were `off`. |
+
+Expand
+
+Show lessSee more
+
+Set `rowChecksumGate` in `validationConfiguration`, or in a table’s own `validationConfiguration` to override it for that table:
+
+| Value | Behavior |
+| --- | --- |
+| `off` | Default. L3 extracts row signatures for every partition. |
+| `auto` | The gate runs when the target table holds at least 100,000,000 rows. Tables with [accepted transformations](#accepted-transformations), or with source numbers that L3 can’t compare exactly, aren’t gated, because their checksums can’t match. |
+| `on` | The gate runs on every non-empty table. |
+
+Expand
+
+Show lessSee more
+
+The gate runs only when all of the following are true. Otherwise the table is validated as if the gate were off:
+
+- `rowValidation` is `true`, and the table has index columns on both sides.
+- It’s a full validation. Incremental validation and re-validation don’t use the gate.
+- The source and target are a [supported pair](#row-checksum-gate-platforms).
+
+If a checksum query fails, the table fails with an execution error. It doesn’t fall back to full L3.
+
+A table is split into key ranges by its partition columns (`columnNamesToPartitionBy`, configured or inferred). A table with no partition column is checked as one range, and a mismatch runs L3 on the whole table.
+
+#### Bisection settings
+
+`rowChecksumBisection` tunes how the gate splits ranges that differ. Every key is optional:
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `initialBisectionPartitions` | `Integer` | Sized from the target table | Number of key ranges in the first check, at least `1`. Two more ranges are added for source keys below and above the target’s key range. When omitted, each range holds at most about 250,000,000 rows, 50 GB, or 5,000,000,000 cells (rows times columns). |
+| `bisectionFactor` | `Integer` | `4` | How many smaller ranges each differing range is split into. At least `2`. |
+| `maxBisectionCycles` | `Integer` | No limit | How many times a differing range can be split again. Past the limit, L3 checks the range. `0` never splits. |
+| `bisectionEarlyStopping` | `Boolean` | `true` | When `true`, the first differing range of a cycle skips the cycle’s checks that haven’t started. Skipped ranges are reported as not checked, and the table is invalid. Set `false` to check every range. |
+
+Expand
+
+Show lessSee more
+
+A differing range stops being split, and L3 checks it, once it holds no more rows than the L3 partition size (`targetPartitionSizeRows`, default 5,000,000). A table tracks at most 2,000 ranges; once it reaches that, the remaining differing ranges go to L3 without being split.
+
+A table’s own `rowChecksumBisection` block replaces the workflow’s block entirely; keys it omits take their defaults, not the workflow’s values. Any other key fails the workflow.
+
+Copy code
+
+```
+validationConfiguration:
+  rowValidation: true
+  rowChecksumGate: auto
+  rowChecksumBisection:
+    bisectionFactor: 8
+    maxBisectionCycles: 3
+    bisectionEarlyStopping: false
+```
+
 ### Validation levels and result codes
 
 **Schema validation (L1)** compares table name, column names, ordinal position, data types, character length, numeric precision and scale, nullability, and row count. Results use `SUCCESS`, `WARNING` (treated as a pass), or `FAILURE`.
@@ -305,10 +377,14 @@ Reuse the same Worker TOML and `externalStage` as migration for that source. Sno
 | `DUPLICATE_SOURCE` | The index-column key appears more than once on the **source** side. |
 | `DUPLICATE_TARGET` | The index-column key appears more than once on the **target** side. |
 | `DUPLICATE_BOTH_SIDES` | The index-column key is duplicated on **both** the source and the target. |
+| `CHECKSUM_MISMATCH` | The row checksum gate found a key range that differs, and L3 didn’t compare it row by row (for example, the target holds no rows in the range). `SOURCE_INDEX_VALUES` holds the range, both row counts, and the reason. |
+| `CHECKSUM_NOT_CHECKED` | The row checksum gate skipped this key range because another range in the same cycle differed first (`bisectionEarlyStopping`). |
 
 Expand
 
 Show lessSee more
+
+Tables with `CHECKSUM_MISMATCH` or `CHECKSUM_NOT_CHECKED` ranges report missing, extra and mismatched row counts as a lower bound.
 
 Task-level failures are recorded in `DATA_VALIDATION_ERROR`, distinct from row-level `MISMATCH` results. The error message for each failed task begins with one of the [error codes](#data-validation-error-codes) below.
 

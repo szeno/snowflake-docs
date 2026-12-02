@@ -1,8 +1,9 @@
 # Drivers
 
-[Snowflake ODBC Driver 4.x](/developer-guide/odbc/odbc) is generally available, and
-[Snowflake Connector for Python](/developer-guide/python-connector/python-connector) is generally available.
-Both are built on the Universal Core, a shared Rust library.
+[Snowflake ODBC Driver 4.x](/developer-guide/odbc/odbc), the
+[Snowflake Connector for Python](/developer-guide/python-connector/python-connector), and
+[Snowflake JDBC Driver 5.x](/developer-guide/jdbc/jdbc) are generally available.
+All three are built on the Universal Core, a shared Rust library.
 
 See [Universal Core](/developer-guide/universal-core/universal-core).
 

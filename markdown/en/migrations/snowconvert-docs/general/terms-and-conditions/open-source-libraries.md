@@ -32,7 +32,7 @@
 | H.Formatters.System.Text.Json | 14.0.0 | nuget |  | <https://github.com/HavenDV/H.Pipes/blob/master/LICENSE.txt> |
 | H.Pipes | 14.0.0 | nuget |  | <https://github.com/HavenDV/H.Pipes/blob/master/LICENSE.txt> |
 | H.Pipes.AccessControl | 14.0.0 | nuget |  | <https://github.com/HavenDV/H.Pipes/blob/master/LICENSE.txt> |
-| IronCompress | 1.6.3 | nuget |  | <https://github.com/aloneguid/ironcompress/blob/master/LICENSE> |
+| IronCompress | 1.6.3 | nuget |  | <https://www.nuget.org/packages/IronCompress> |
 | Markdig | 0.41.1 | nuget |  | <https://github.com/xoofx/markdig/blob/master/license.txt> |
 | Microsoft.ApplicationInsights | 2.22.0 | nuget |  | <https://github.com/Microsoft/ApplicationInsights-dotnet/blob/master/LICENSE> |
 | Microsoft.Bcl | 1.1.10 | nuget |  | <https://github.com/dotnet/runtime/blob/master/LICENSE.TXT> |
@@ -108,7 +108,7 @@
 | NamedPipeServerStream.NetFrameworkVersion | 1.1.13 | nuget |  | <https://github.com/HavenDV/NamedPipeServerStream.NetFrameworkVersion/blob/master/LICENSE.txt> |
 | Newtonsoft.Json | 13.0.4 | nuget |  | <https://github.com/JamesNK/Newtonsoft.Json/blob/master/LICENSE.md> |
 | Npgsql | 9.0.3 | nuget |  | <https://github.com/npgsql/npgsql/blob/master/LICENSE> |
-| Parquet.Net | 5.1.1 | nuget |  | <https://github.com/aloneguid/parquet-dotnet/blob/master/LICENSE> |
+| Parquet.Net | 5.1.1 | nuget |  | <https://www.nuget.org/packages/Parquet.Net> |
 | SQLitePCLRaw.bundle\_e\_sqlite3 | 2.1.2 | nuget |  | <https://github.com/ericsink/SQLitePCL.raw/blob/master/LICENSE.TXT> |
 | SQLitePCLRaw.bundle\_green | 2.1.11 | nuget |  | <https://github.com/ericsink/SQLitePCL.raw/blob/master/LICENSE.TXT> |
 | SQLitePCLRaw.core | 2.1.2 | nuget |  | <https://github.com/ericsink/SQLitePCL.raw/blob/master/LICENSE.TXT> |
@@ -124,7 +124,7 @@
 | Serilog.Sinks.Debug | 2.0.0 | nuget |  | <https://github.com/serilog/serilog-sinks-debug/blob/master/LICENSE> |
 | Serilog.Sinks.File | 6.0.0 | nuget |  | <https://github.com/serilog/serilog-sinks-file/blob/master/LICENSE> |
 | SharpZipLib | 1.4.2 | nuget |  | <https://github.com/icsharpcode/SharpZipLib/blob/master/LICENSE.txt> |
-| Snappier | 1.1.6 | nuget |  | <https://github.com/brantburnett/Snappier/blob/master/LICENSE> |
+| Snappier | 1.1.6 | nuget |  | <https://github.com/brantburnett/Snappier/blob/main/COPYING.txt> |
 | Spectre.Console | 0.49.1 | nuget |  | <https://github.com/spectreconsole/spectre.console/blob/master/LICENSE.md> |
 | Spectre.Console.Cli | 0.49.1 | nuget |  | <https://github.com/spectreconsole/spectre.console/blob/master/LICENSE.md> |
 | System.Buffers | 4.3.0 | nuget |  | <https://github.com/dotnet/maintenance-packages/blob/master/LICENSE> |
@@ -271,11 +271,11 @@ Show lessSee more
 | @esbuild/win32-arm64 | 0.25.12 | npm |  | <https://github.com/evanw/esbuild/blob/master/LICENSE.md> |
 | @esbuild/win32-ia32 | 0.25.12 | npm |  | <https://github.com/evanw/esbuild/blob/master/LICENSE.md> |
 | @esbuild/win32-x64 | 0.25.12 | npm |  | <https://github.com/evanw/esbuild/blob/master/LICENSE.md> |
-| @formatjs/ecma402-abstract | 2.3.6 | npm |  | <https://github.com/formatjs/formatjs/blob/main/LICENSE.md> |
+| @formatjs/ecma402-abstract | 2.3.6 | npm |  | <https://github.com/formatjs/formatjs> |
 | @formatjs/fast-memoize | 2.2.7 | npm |  | <https://github.com/formatjs/formatjs#readme/blob/master/LICENSE.md> |
 | @formatjs/icu-messageformat-parser | 2.11.4 | npm |  | <https://github.com/formatjs/formatjs#readme/blob/master/LICENSE.md> |
 | @formatjs/icu-skeleton-parser | 1.8.16 | npm |  | <https://github.com/formatjs/formatjs#readme/blob/master/LICENSE.md> |
-| @formatjs/intl | 3.1.8 | npm |  | <https://github.com/formatjs/formatjs/blob/main/LICENSE.md> |
+| @formatjs/intl | 3.1.8 | npm |  | <https://github.com/formatjs/formatjs> |
 | @formatjs/intl-localematcher | 0.6.2 | npm |  | <https://github.com/formatjs/formatjs#readme/blob/master/LICENSE.md> |
 | @inversifyjs/common | 1.5.2 | npm |  | <https://github.com/inversify/monorepo/blob/master/LICENSE> |
 | @inversifyjs/container | 1.14.1 | npm |  | <https://github.com/inversify/monorepo/blob/master/LICENSE> |
@@ -291,7 +291,7 @@ Show lessSee more
 | @jridgewell/source-map | 0.3.11 | npm |  | <https://github.com/jridgewell/source-map/blob/main/LICENSE> |
 | @jridgewell/sourcemap-codec | 1.5.5 | npm |  | <https://github.com/jridgewell/sourcemap-codec/blob/main/LICENSE> |
 | @jridgewell/trace-mapping | 0.3.9 | npm |  | <https://github.com/jridgewell/trace-mapping/blob/main/LICENSE> |
-| @kurkle/color | 0.3.4 | npm |  | <https://github.com/kurkle/color/blob/master/LICENSE.md> |
+| @kurkle/color | 0.3.4 | npm |  | <https://github.com/kurkle/color/blob/main/LICENSE> |
 | @parcel/watcher | 2.5.1 | npm |  | <https://github.com/parcel-bundler/watcher/blob/master/LICENSE> |
 | @parcel/watcher-android-arm64 | 2.5.1 | npm |  | <https://github.com/parcel-bundler/watcher/blob/master/LICENSE> |
 | @parcel/watcher-darwin-arm64 | 2.5.1 | npm |  | <https://github.com/parcel-bundler/watcher/blob/master/LICENSE> |
@@ -427,7 +427,7 @@ Show lessSee more
 | debug | 4.4.3 | npm |  | <https://github.com/debug-js/debug#readme/blob/master/LICENSE.md> |
 | decimal.js | 10.6.0 | npm |  | <https://github.com/MikeMcl/decimal.js#readme/blob/master/LICENSE.md> |
 | decode-named-character-reference | 1.2.0 | npm |  | <https://github.com/wooorm/decode-named-character-reference/blob/master/license> |
-| dedent | 1.7.0 | npm |  | <https://github.com/dmnd/dedent/blob/master/LICENSE> |
+| dedent | 1.7.0 | npm |  | <https://github.com/dmnd/dedent/blob/main/LICENSE.md> |
 | define-data-property | 1.1.4 | npm |  | <https://github.com/ljharb/define-data-property/blob/master/LICENSE> |
 | dequal | 2.0.3 | npm |  | <https://github.com/lukeed/dequal/blob/master/license> |
 | detect-libc | 1.0.3 | npm |  | <https://github.com/lovell/detect-libc/blob/master/LICENSE> |
@@ -498,7 +498,7 @@ Show lessSee more
 | immutable | 5.1.4 | npm |  | <https://github.com/immutable-js/immutable-js/blob/master/LICENSE> |
 | inherits | 2.0.4 | npm |  | <https://github.com/isaacs/inherits/blob/master/LICENSE.md> |
 | inline-style-parser | 0.2.6 | npm |  | <https://github.com/remarkablemark/inline-style-parser/blob/master/LICENSE> |
-| intl-messageformat | 10.7.18 | npm |  | <https://github.com/formatjs/formatjs/blob/main/LICENSE.md> |
+| intl-messageformat | 10.7.18 | npm |  | <https://github.com/formatjs/formatjs> |
 | invariant | 2.2.4 | npm |  | <https://github.com/zertosh/invariant#readme/blob/master/LICENSE.md> |
 | inversify | 7.10.4 | npm |  | <https://github.com/inversify/monorepo/blob/master/LICENSE> |
 | is-alphabetical | 2.0.1 | npm |  | <https://github.com/wooorm/is-alphabetical/blob/master/license> |
@@ -584,7 +584,7 @@ Show lessSee more
 | micromark-util-types | 2.0.2 | npm |  | <https://github.com/micromark/micromark.git#main/blob/master/LICENSE.md> |
 | micromatch | 4.0.8 | npm |  | <https://github.com/micromatch/micromatch/blob/master/LICENSE> |
 | mimic-function | 5.0.1 | npm |  | <https://github.com/sindresorhus/mimic-function/blob/master/license> |
-| minimatch | 9.0.5 | npm |  | <https://github.com/isaacs/minimatch/blob/main/LICENSE> |
+| minimatch | 9.0.5 | npm |  | <https://github.com/isaacs/minimatch/blob/main/LICENSE.md> |
 | minipass | 7.1.2 | npm |  | <https://github.com/isaacs/minipass/blob/master/LICENSE.md> |
 | ms | 2.1.3 | npm |  | <https://github.com/vercel/ms/blob/master/LICENSE> |
 | nanoid | 3.3.11 | npm |  | <https://github.com/ai/nanoid/blob/master/LICENSE> |
@@ -601,7 +601,7 @@ Show lessSee more
 | path-scurry | 2.0.0 | npm |  | <https://github.com/isaacs/path-scurry/blob/master/LICENSE.md> |
 | picocolors | 1.1.1 | npm |  | <https://github.com/alexeyraspopov/picocolors/blob/master/LICENSE> |
 | picomatch | 4.0.3 | npm |  | <https://github.com/micromatch/picomatch/blob/master/LICENSE> |
-| playwright-trx-reporter | 1.0.10 | npm |  | <https://github.com/estruyf/playwright-trx-reporter/blob/master/LICENSE> |
+| playwright-trx-reporter | 1.0.10 | npm |  | <https://www.npmjs.com/package/playwright-trx-reporter> |
 | possible-typed-array-names | 1.1.0 | npm |  | <https://github.com/ljharb/possible-typed-array-names/blob/master/LICENSE> |
 | postcss | 8.5.6 | npm |  | <https://github.com/postcss/postcss/blob/master/LICENSE> |
 | primereact | 10.9.7 | npm |  | <https://github.com/primefaces/primereact/blob/master/LICENSE.md> |
@@ -615,7 +615,7 @@ Show lessSee more
 | quill-delta | 5.1.0 | npm |  | <https://github.com/quilljs/delta/blob/master/LICENSE> |
 | react | 19.2.0 | npm |  | <https://github.com/facebook/react/blob/master/LICENSE> |
 | react-dom | 19.2.0 | npm |  | <https://github.com/facebook/react/blob/master/LICENSE> |
-| react-intl | 7.1.14 | npm |  | <https://github.com/formatjs/formatjs/blob/master/LICENSE.md> |
+| react-intl | 7.1.14 | npm |  | <https://github.com/formatjs/formatjs> |
 | react-is | 16.13.1 | npm |  | <https://github.com/facebook/react/blob/master/LICENSE> |
 | react-markdown | 10.1.0 | npm |  | <https://github.com/remarkjs/react-markdown/blob/master/license> |
 | react-router | 7.9.5 | npm |  | <https://github.com/remix-run/react-router/blob/master/LICENSE.md> |

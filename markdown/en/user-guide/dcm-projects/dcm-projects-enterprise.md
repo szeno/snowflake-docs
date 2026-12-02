@@ -379,3 +379,17 @@ quickly create and destroy isolated developer environments to test different sol
 
 This applies to all account-level objects, such as databases, roles, and warehouses. You then need to apply these templated names to all
 fully qualified names of nested objects.
+
+### Account-level setup outside DCM Projects
+
+DCM Projects manage objects within an existing Snowflake account. Some account-level setup isn’t part of the
+[supported entities](/user-guide/dcm-projects/dcm-projects-supported-entities), for example:
+
+- Creating new Snowflake accounts
+- Managing users
+- Integrations and private connectivity, such as AWS PrivateLink or Azure Private Link connections
+
+Enterprise teams that manage these layers as code can use Terraform for them and DCM Projects for the objects inside each account. The
+[Snowflake Terraform provider](/user-guide/terraform) manages accounts, users, and integrations. Private connectivity endpoints in
+your cloud environment are managed through the Terraform provider for that cloud platform. For a comparison of the two tools, see
+[Choosing between DCM Projects and Terraform](/developer-guide/builders/devops-with-snowflake#label-builder-devops-dcm-vs-terraform).

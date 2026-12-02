@@ -17,7 +17,7 @@ the JDBC driver requires the 64-bit version of Java 1.7 (or higher).
 
 If the required version of Java is not installed on the client machine where
 `sfsql` will be installed, it must be installed. For more information, see
-[Java requirements for the JDBC Driver](/developer-guide/jdbc/java-install).
+[Requirements for the JDBC Driver](/developer-guide/jdbc/java-install).
 
 ## Configure Client Login
 

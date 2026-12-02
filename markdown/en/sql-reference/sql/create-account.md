@@ -10,7 +10,7 @@ See also:
 Copy code
 
 ```
-CREATE ACCOUNT <name>
+CREATE ACCOUNT [ IF NOT EXISTS ] <name>
       ADMIN_NAME = '<string_literal>'
     { ADMIN_PASSWORD = '<string_literal>' | ADMIN_RSA_PUBLIC_KEY = '<string_literal>' }
     [ ADMIN_USER_TYPE = { PERSON | SERVICE | LEGACY_SERVICE | NULL } ]
@@ -116,6 +116,8 @@ Only [organization administrators](/user-guide/organization-administrators) can 
 
   - Create a new account using the SQL command described in the current topic.
   - Contact [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support) to link an existing account to your organization.
+- If you specify `IF NOT EXISTS` and an account with the same name already exists in the organization, the statement succeeds without
+  creating a new account.
 - By default, the maximum number of accounts in an organization cannot exceed 25. To have this limit raised, contact Snowflake Support.
 - It takes about 30 seconds for the DNS changes to propagate before you can access a newly created account. If the account is not accessible
   immediately, wait for approximately 30 seconds and try again.

@@ -67,4 +67,4 @@ For more information, please refer to the Snowflake Dynamic Table [documentation
 For Amazon Redshift databases, you can use SnowConvert AI to complete the following tasks after conversion:
 
 - [Deployment](../../../user-guide/deployment)
-- [Data migration](../../../user-guide/data-migration)
+- [Data migration](/migrations/aim-for-datawarehouses/data-migration-validation/data-migration)

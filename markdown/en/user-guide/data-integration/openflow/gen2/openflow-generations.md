@@ -154,15 +154,8 @@ Gen 2 runtimes are schema-level objects. Required privileges are:
 ### Connector privileges (Public Preview)
 
 Most connector operations derive privileges from the parent runtime. If you have `USAGE` on the
-runtime, you can start, stop, configure, and terminate connectors in that runtime. `OWNERSHIP` on
-the connector object itself is required for metadata changes, rename, and `DROP`.
-
-### Transferring OWNERSHIP
-
-`GRANT OWNERSHIP` on gen 2 Openflow deployments, runtimes, or connectors can break underlying
-functionality today (for example, deployment agent credentials or runtime control-plane bindings).
-The command is accepted in SQL, but **avoid transferring ownership** until an upcoming update
-addresses this behavior.
+runtime, you can configure connectors in that runtime and manage their configuration versions.
+`OWNERSHIP` on the connector object itself is required to rename, terminate, or drop it.
 
 ## Behavior differences
 

@@ -161,6 +161,10 @@ Use a connector to:
 - Ingest and continuously update SharePoint files for custom processing within Snowflake
 - Optionally ingest file permissions (document ACLs variant) to persist access controls downstream
 
+Important
+
+The connector doesn’t ingest custom document library columns. It captures a fixed set of file attributes, and no setting adds more. The only workaround is to customize the connector definition, as described in [Use case 3](#use-case-3-customize-the-connector-definition).
+
 ### Set up the connector
 
 As a data engineer, perform the following tasks to configure the connector:

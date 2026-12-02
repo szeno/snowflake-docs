@@ -500,12 +500,16 @@ The following considerations and limitations apply to Iceberg tables, and are su
 
 **Table optimization**
 
-- Snowflake doesn’t support orphan file deletion for Snowflake-managed Iceberg tables. If you see a mismatch between storage usage for your
+- For Snowflake-managed Iceberg tables that use an external volume on Amazon S3 that you own, you can enable orphan file deletion. For more information, see
+  [Orphan file deletion for Snowflake-managed Iceberg tables](/user-guide/tables-iceberg-orphan-file-deletion).
+
+  For other tables, if you see a mismatch between storage usage for your
   external cloud storage and Snowflake, you might have orphan files in your external cloud storage. To see your storage usage for Snowflake,
   you can use the [TABLE\_STORAGE\_METRICS view](/sql-reference/info-schema/table_storage_metrics) or [TABLE\_STORAGE\_METRICS view](/sql-reference/account-usage/table_storage_metrics).
   If you see a mismatch, contact [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support) for assistance with determining whether you have orphan files and removing them.
 - For Snowflake-managed Iceberg tables, if a DML operation fails unexpectedly and rolls back, some Parquet files might get written to your
   external cloud storage but won’t be tracked or referenced by your Iceberg table metadata. These Parquet files are orphan files.
+  For tables that use an external volume on Amazon S3, see [Orphan file deletion for Snowflake-managed Iceberg tables](/user-guide/tables-iceberg-orphan-file-deletion).
 
 **External query engines through Snowflake Horizon Catalog**
 

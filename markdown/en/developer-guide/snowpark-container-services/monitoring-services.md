@@ -19,8 +19,8 @@ Use a combination of the following settings to control which container logs are 
 
 - In the service specification, use the [logExporter](/developer-guide/snowpark-container-services/specification-reference#label-snowpark-containers-spec-reference-spec-logexporters) field
   to indicate which stream (stdout/stderr) should be sent to the event table.
-- In [CREATE SERVICE](/sql-reference/sql/create-service) or
-  [ALTER SERVICE](/sql-reference/sql/alter-service) command, specify the LOG\_LEVEL parameter to indicate the severity at which logs are collected.
+- In the service specification, use the `logExporters.eventTableConfig.logLevel` field to indicate the severity at which
+  container logs are collected. The default is `INFO`. The `LOG_LEVEL` parameter doesn’t affect container logs.
 
 When a service container is running, you can also retrieve the container log, without saving the logs to the event table by using the
 [SYSTEM$GET\_SERVICE\_LOGS](/sql-reference/functions/system_get_service_logs) system function. This process is most useful during development and testing
@@ -731,7 +731,7 @@ For example, if your service container is currently running but was restarted a 
 
 Snowflake logs these platform events in the [event table](#label-snowpark-containers-working-with-services-using-event-table) in your account. By default, platform events are not logged. To enable the logging of platform events, set the [LOG\_EVENT\_LEVEL](/sql-reference/parameters#label-log-event-level) parameter when creating resources (for example, when running CREATE SERVICE) or use ALTER statements to update the level for existing resources.
 
-Container log lines from standard output and standard error still use [LOG\_LEVEL](/sql-reference/parameters#label-log-level); platform events use `LOG_EVENT_LEVEL`. For more information, see [Parameters](/sql-reference/parameters) and [New LOG\_EVENT\_LEVEL parameter to control events](/release-notes/bcr-bundles/2026_02/bcr-2229).
+The `LOG_LEVEL` parameter doesn’t affect container log lines from standard output and standard error. Those lines are controlled by the `logExporters.eventTableConfig.logLevel` field in the [service specification](/developer-guide/snowpark-container-services/specification-reference#label-snowpark-containers-spec-reference-spec-logexporters). The `LOG_EVENT_LEVEL` parameter applies to platform events only. For more information, see [Parameters](/sql-reference/parameters) and [New LOG\_EVENT\_LEVEL parameter to control events](/release-notes/bcr-bundles/2026_02/bcr-2229).
 
 Note
 

@@ -9,6 +9,7 @@ generic configuration fields, see the [`code_bundle.yml` reference](/developer-g
 | `type` | Required | All | Must be `spark` for Spark jobs. |
 | `compute_type` | Required | All | Must be `warehouse`. The job runs on the session’s warehouse. |
 | `language` | Required | All | `scala`, `java`, or `python`. |
+| `compute_options` | Required | All | Object that holds the compute options. Include it even when you don’t set any of its fields (for example, `compute_options: {}`). |
 | `compute_options.runtime_version` | Optional | All | The Snowpark Connect for Spark client version ([`snowpark-connect`](/release-notes/clients-drivers/snowpark-connect-2026)) to run with, installed at job startup (for example, `"1.41.0"`). Defaults to the latest available client version. Also determines the `snowflake-snowpark-python` version and the supported Python range. |
 | `compute_options.language_version` | Required for Scala/Java; Optional for Python | All | For Python, the Python interpreter version (for example, `"3.12"`); defaults to `"3.11"` and is constrained by the selected client version. Required for Scala/Java: the Scala binary version (`"2.12"` or `"2.13"`), which must match your JAR’s compiled Scala version. |
 | `properties.spark_conf` | Optional | All | Map of Spark configuration properties. |
@@ -17,7 +18,7 @@ generic configuration fields, see the [`code_bundle.yml` reference](/developer-g
 | `properties.python_dependencies.wheels` | Optional | Python | List of Python wheels (`.whl`) on a stage. On warehouse compute the wheels are staged with the job but are not automatically installed; to install packages, use `packages` or `requirements_files`. |
 | `properties.python_dependencies.requirements_files` | Optional | Python | List of stage paths to `requirements.txt` files. |
 | `properties.python_dependencies.packages` | Optional | Python | List of PyPI packages to install (for example, `numpy==1.26.4`). |
-| `artifact_repositories` | Optional | Python | List of artifact repositories used to resolve PyPI dependencies (on warehouse compute, at most one). Defaults to `snowflake.snowpark.pypi_shared_repository`. |
+| `artifact_repositories` | Optional | Python | List of artifact repositories used to resolve PyPI dependencies (on warehouse compute, at most one). Must be a YAML list, even for one repository. Defaults to `snowflake.snowpark.pypi_shared_repository`. |
 | `secrets` | Optional | All | List of [Snowflake secrets](/sql-reference/sql/create-secret) to attach. |
 | `external_access_integrations` | Optional | All | List of [external access integrations](/developer-guide/external-network-access/creating-using-external-network-access) to attach. |
 

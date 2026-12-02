@@ -10,6 +10,8 @@ Snowflake connectors are supported in every region where Snowflake Openflow is a
 
 This topic describes how to maintain the Openflow Connector for Amazon Kinesis Data Streams connector, including how to manage and reset the connector state.
 
+To monitor records consumed from Kinesis and rows sent to Snowflake, see [Monitor the Openflow Connector for Amazon Kinesis Data Streams](/user-guide/data-integration/openflow/connectors/kinesis/monitor).
+
 ## Manage connector state
 
 The Openflow Connector for Amazon Kinesis Data Streams connector uses DynamoDB to store the consumer application state.

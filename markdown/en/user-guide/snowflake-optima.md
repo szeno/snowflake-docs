@@ -129,7 +129,7 @@ If Snowflake Optima optimized the query, one or more of the following insights c
 
 | Insight | Description |
 | --- | --- |
-| **Snowflake Optima used** | The query benefited from [Optima Metadata](#optima-metadata) and/or [Optima Indexing](#optima-indexing)—for example, improved partition pruning or accelerated point lookups on filtered columns. |
+| **Snowflake Optima used** | The query benefited from [Optima Metadata](#optima-metadata) and/or [Optima Indexing](#optima-indexing), for example, improved partition pruning or accelerated point lookups on filtered columns. |
 | **Snowflake Optima planning used** | The query benefited from [Optima Planning](#optima-planning). Snowflake applied a learned execution plan that improved performance for this query. |
 
 Expand

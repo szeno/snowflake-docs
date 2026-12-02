@@ -135,15 +135,18 @@ role to a service user rather than relying on the runtime’s managed token. See
 [Set up key-pair authentication for Openflow - BYOC Deployments](/user-guide/data-integration/openflow/setup-openflow-byoc-key-pair-auth)
 to create the service user.
 
-1. Create a database to store the replicated data, and grant the execute-as role
-   [USAGE and CREATE SCHEMA](/user-guide/security-access-control-privileges#label-database-privileges) on it. The connector creates
-   destination schemas automatically. Snowflake recommends a dedicated destination database per
-   connector, to avoid collisions with other data sources including other connectors.
+1. Create a new destination database for the replicated data, and grant the execute-as role
+   [USAGE and CREATE SCHEMA](/user-guide/security-access-control-privileges#label-database-privileges) on it. Keep this database separate from
+   the database that holds your Openflow infrastructure objects, such as the runtime, connector,
+   and secrets.
 
-   Keep this destination database separate from the database that holds your Openflow
-   infrastructure objects, such as the runtime, the connector, and any secrets. A connector
-   creates destination objects based on the source schema and table names, so those names aren’t
-   under your control and can change as the source changes.
+   Using a dedicated destination database for each connector is safest because the connector
+   creates destination schemas and tables based on the source schema and table names. Multiple
+   connectors can use the same destination database, but you must prevent name collisions. To
+   change how destination schemas are named, for example to replicate several source databases
+   into one destination database, set the **Destination Schema Pattern** parameter (gen 1) or
+   the **Destination Schema Strategy** parameter (gen 2) before the connector starts ingesting
+   data. You can’t change it afterward.
 
    Copy code
 
@@ -152,6 +155,17 @@ to create the service user.
 
    GRANT USAGE ON DATABASE <destination_database> TO ROLE OPENFLOW_<RUNTIME_NAME>_EXECUTE_AS_RL;
    GRANT CREATE SCHEMA ON DATABASE <destination_database> TO ROLE OPENFLOW_<RUNTIME_NAME>_EXECUTE_AS_RL;
+   ```
+
+   If your source has a schema named `public` and you use case-insensitive object identifier
+   resolution, the connector maps it to the existing `PUBLIC` schema. Grant the execute-as role
+   privileges on `PUBLIC`, and make sure there are no tables in it whose names match source tables:
+
+   Copy code
+
+   ```
+   GRANT USAGE, CREATE TABLE, CREATE STREAM ON SCHEMA <destination_database>.PUBLIC
+     TO ROLE OPENFLOW_<RUNTIME_NAME>_EXECUTE_AS_RL;
    ```
 2. Designate a warehouse for the connector to use, and grant the execute-as role **USAGE** and
    **OPERATE** on it. Start with the `XSMALL` warehouse size, then experiment with size depending
@@ -193,8 +207,9 @@ configure the connector in one pass:
 - **The MariaDB JDBC driver `.jar` file.** You supply the driver file itself, so download it
   beforehand.
 - **A JDBC connection URL**, which must use the `jdbc:mariadb` scheme because the connector
-  connects through the MariaDB driver. SSL is configured in the URL itself rather than as a
-  separate property, by appending an `sslMode` parameter.
+  connects through the MariaDB driver. To use SSL, append an `sslMode` parameter to the URL. The
+  `sslMode` parameter secures the JDBC connection that the connector uses for schema discovery and
+  snapshots. It doesn’t apply to the binlog connection that reads changes.
 - **A source database user** with the privileges described in
   [Source database setup](#source-database-setup).
 - **The source database user’s password.**
@@ -226,6 +241,10 @@ Note
 The catalog lists two entries with the same name, **MySQL and MariaDB**. The gen 2 entry is the
 one marked with a **Gen 2** tag, and it also carries a **Preview** tag during public preview. The
 gen 1 entry has no tag.
+
+Important
+
+**Gen 2 doesn’t support TLS on the binlog connection yet.** The connector reads changes through a separate binlog connection, and in gen 2 that connection doesn’t use the `sslMode` in the JDBC URL. If your MySQL source requires secure transport (`require_secure_transport=ON`, or a user with `REQUIRE SSL`), the binlog connection is rejected with `Connections using insecure transport are prohibited` or an access denied error (1045). Use the gen 1 MySQL connector for these sources until gen 2 supports TLS on the binlog connection. For the gen 1 steps, see [Enable TLS on the binlog connection (gen 1)](#label-mysql-gen1-binlog-tls).
 
 Install the connector from the Openflow connector catalog.
 
@@ -298,7 +317,7 @@ table gives the parameter name and its purpose so you can prepare before enterin
 
 | Parameter | Wizard step | Description |
 | --- | --- | --- |
-| Source Database Connection URL | Source | The JDBC URL to the MySQL or MariaDB source. It must start with `jdbc:mariadb://` and can include the SSL mode. For example: `jdbc:mariadb://db.example.com:3306/?sslMode=verify-full`. |
+| Source Database Connection URL | Source | The JDBC URL to the MySQL or MariaDB source. It must start with `jdbc:mariadb://` and can include the SSL mode. For example: `jdbc:mariadb://db.example.com:3306/?sslMode=verify-full`. The SSL mode applies to the JDBC connection only, not to the binlog connection. |
 | Source Database Driver | Source | The [MariaDB JDBC driver](https://mariadb.com/downloads/connectors/connectors-data-access/java8-connector/) `.jar`, uploaded in the wizard. |
 | Source Database User | Source | The source database user with `REPLICATION SLAVE`, `REPLICATION CLIENT`, `SELECT`, and `RELOAD` privileges. |
 | Source Database Password | Source | A Snowflake secret of type `GENERIC_STRING` holding the source user’s password, with `READ` granted to the execute-as role. |
@@ -308,7 +327,7 @@ table gives the parameter name and its purpose so you can prepare before enterin
 | Snowflake Destination Database | Destination details | The database where replicated data is persisted. The execute-as role needs `USAGE` and `CREATE SCHEMA` on it. |
 | Snowflake Warehouse | Destination details | The warehouse used for merge operations. Start with `XSMALL`; for many tables, a multi-cluster warehouse scales better than a larger size. |
 | Destination Schema Strategy | Destination details | How destination schemas are named, to avoid collisions when consolidating more than one source database into a single Snowflake database. Fixed after first apply. |
-| Object Identifier Resolution | Destination details | Whether source object names are stored case-sensitively (default) or uppercased (recommended). Fixed after first apply. |
+| Object Identifier Resolution | Destination details | Whether source object names are case-insensitive (default) or case-sensitive. Case-insensitive names are stored in uppercase, so queries don’t need double quotes. Case-sensitive names keep their source case, so queries must double-quote them. Fixed after first apply. |
 | Oversized Value Strategy | Destination details | How oversized values are handled: **Fail Table**, **Set Null**, or **Prune Row**. Defaults to **Set Null**. To replicate large values up to the Snowpipe Streaming limits for data types and rows, select **Prune Row**. |
 | Error Handling Strategy | Destination details | How invalid rows are handled. Defaults to **Log Errors and Continue**. |
 | Table Storage Format | Destination details | Standard Snowflake tables or Iceberg tables. Applies to both destination and journal tables. Fixed after first apply. |
@@ -345,6 +364,33 @@ To configure specific tables for replication, edit the MySQL Ingestion Parameter
 MySQL Ingestion Parameters context, the configuration is picked up by the connector, and the replication lifecycle starts for every table.
 
 To run multiple CDC connector instances on one runtime, see .
+
+### Enable TLS on the binlog connection (gen 1)
+
+The `sslMode` parameter in the JDBC URL doesn’t apply to the binlog connection. In the shipped gen 1 flow, the
+processor that reads the binlog has **SSL Mode** set to `DISABLED` and no SSL context service. If your MySQL source
+requires secure transport, configure TLS on that processor:
+
+1. In the connector’s process group, stop the **Read MySQL CDC Stream** processor (`CaptureChangeMySQL`), and then
+   open its configuration.
+2. Set **SSL Mode** to `Verify CA` or `Verify Identity`.
+3. In **SSL Context Service**, create a `StandardSSLContextService` and set its truststore properties:
+
+   - **Truststore Filename**: The full path to a truststore file that contains the certificate authority for your
+     MySQL server, or an Asset reference.
+   - **Truststore Password**: The password for the truststore.
+   - **Truststore Type**: The truststore format (`PKCS12`, `JKS`, or `BCFKS`).
+
+   Then enable the service.
+4. Apply the changes, and then start the **Read MySQL CDC Stream** processor.
+
+With either `Verify` mode, the processor applies the same TLS settings to its JDBC connection, so these two
+properties secure both connections.
+
+Caution
+
+This customization is easy to lose when you upgrade the connector. **Show Local Changes** doesn’t list the nested
+SSL context service, so record your settings and reapply them after each upgrade.
 
 ### MySQL Source Parameters
 
@@ -393,7 +439,7 @@ Show lessSee more
 | Column Filter JSON | Optional. A JSON array of filter objects specifying which columns to include or exclude per table. For syntax details and examples, see [Replicate a subset of columns in a table](#replicate-a-subset-of-columns-in-a-table). |
 | Table Key Configuration Service | Optional. A `JsonTableKeyConfigService` controller service that supplies a user-declared logical key for one or more tables. The service exposes a **Table Key Configuration JSON** property where you define the key mappings. When configured, the logical key takes the highest priority and overrides any primary key that the connector would otherwise auto-detect.  For more information, see [Specify a logical key for a table](#label-mysql-logical-key). |
 | Merge Task Schedule CRON | A CRON expression defining when the connector merges journal data into destination tables, which is when warehouse cost accrues. The **Merge Journal to Destination** processor performs the merge on this schedule. With no new changes waiting, no merge runs and the warehouse is free to auto-suspend. Set it to `* * * * * ?` for continuous merges (lowest latency, highest cost), or schedule merges to limit warehouse run time. The connector evaluates the schedule in the UTC time zone.  For example:  - The string `* 0 * * * ?` indicates that you want to schedule merges at the full hour for one minute. - The string `* 20 14 ? * MON-FRI` indicates that you want to schedule merges at 2:20 PM every   Monday through Friday.  For additional information and examples, see the cron triggers tutorial in the [Quartz Documentation](https://www.quartz-scheduler.org/documentation/quartz-2.5.x/tutorials/crontrigger.html). |
-| Object Identifier Resolution | Specifies how source object identifiers such as the names of schemas, tables, and columns are stored and queried in Snowflake. This setting specifies that you must use double quotes in SQL queries.  Option 1: Default, case-sensitive. For backwards compatibility.   - **Transformation**: Case is preserved.   For example, `My_Table` remains `My_Table`. - **Queries**: SQL queries must use double quotes to match the exact case for database objects.   For example, `SELECT * FROM "My_Table";`.   Note  Snowflake recommends using this option if you must preserve source casing for legacy or compatibility reasons. For example, if the source database includes table names that differ in case only–such as `MY_TABLE` and `my_table`–that would result in a name collision when using when using case-insensitive comparisons. Option 2: Recommended, case-insensitive  - **Transformation**: All identifiers are converted to uppercase. For example, `My_Table` becomes `MY_TABLE`. - **Queries**: SQL queries are case-insensitive and don’t require SQL double quotes.   For example, `SELECT * FROM my_table;` returns the same results as `SELECT * FROM MY_TABLE;`.   Note  Snowflake recommends using this option if database objects are not expected to have mixed case names.  Important  Do not change this setting after the connector has begun ingesting data. Changing this setting after ingestion has begun breaks the existing ingestion. If you must change this setting, create a new connector instance. |
+| Object Identifier Resolution | The default is case-sensitive.  Specifies how source object identifiers, such as the names of schemas, tables, and columns, are stored and queried in Snowflake.   - **Case-sensitive:** Names keep their source case, so queries must use double quotes to match them. For example, `SELECT * FROM "My_Table";`. - **Case-insensitive (recommended):** Names are stored in uppercase, so queries don’t need double quotes. For example, `SELECT * FROM my_table;` returns the same results as `SELECT * FROM MY_TABLE;`.   Choose case-sensitive if you must preserve source casing. For example, if the source has names that differ only in case, such as `MY_TABLE` and `my_table`, they collide under case-insensitive resolution.  Important  Do not change this setting after the connector has begun ingesting data. Changing this setting after ingestion has begun breaks the existing ingestion. If you must change this setting, create a new connector instance. |
 | Concurrent Snapshot Queries | Maximum number of concurrent queries to the source database to run in the Snapshot flow. Increasing this can speed up snapshotting large numbers of tables, but will also increase the load on the source database. |
 
 Expand

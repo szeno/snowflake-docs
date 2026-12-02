@@ -245,6 +245,28 @@ def latest_summary_and_after(thread_id: int):
 
 The returned list starts with the latest summary (if one exists), followed by every conversation message created after it, in chronological order. To continue the thread from this context, pass the newest assistant `message_id` from the returned list as `parent_message_id` in a subsequent request; see [Continue the conversation](#label-cortex-agents-threads-continue-the-conversation).
 
+## Thread retention
+
+By default, Snowflake automatically deletes a thread when either of the following conditions is met:
+
+- The thread hasn’t been updated for 180 days, based on its `updated_on` value. Adding a message to the thread, for example by
+  running an agent with the thread’s `thread_id`, resets this period, and so does
+  [updating the thread](/user-guide/snowflake-cortex/cortex-agents-threads-rest-api#update-thread).
+- The thread was created more than 365 days ago, even if it’s still in use.
+
+Deleting a thread also deletes all of its messages, including `compaction` summary messages, and any files uploaded to the
+thread.
+
+Warning
+
+Deletion is permanent. You can’t recover a deleted thread or its messages. To keep a conversation longer, retrieve its messages
+with the [Describe thread](/user-guide/snowflake-cortex/cortex-agents-threads-rest-api#label-cortex-agents-threads-rest-api-describe) endpoint
+and store them yourself.
+
+After a thread is deleted, requests that use its `thread_id` fail with an error saying that the thread doesn’t exist or that you
+aren’t authorized to access it. To continue the conversation, start a new thread, as described in
+[Start a new thread and use it with Agent Run](#label-cortex-agents-threads-start-a-new-thread-and-use-it-with-agent-run).
+
 ## Troubleshooting
 
 In rare cases, the Agent API might fail to store the assistant message.

@@ -5,7 +5,7 @@
 Available to all accounts.
 
 With serverless compute, a Snowflake App Runtime app runs only while people use
-it. Snowflake starts the app when a request arrives and stops it after an idle
+it. Snowflake starts the app when a request arrives and suspends it after an idle
 period, so you don’t pay to keep it running between uses. You opt in per app by
 setting `compute_resource: SERVERLESS` in
 [`app.yml`](/developer-guide/snowflake-app-runtime/app-yml).
@@ -23,12 +23,12 @@ used at month end. It supports Node.js and
    its response when the app is up.
 2. The app serves requests while people use it.
 3. When no requests arrive for the idle period, 3600 seconds (1 hour) by
-   default, Snowflake stops the app. To change the idle period, see
+   default, Snowflake suspends the app. To change the idle period, see
    [Set the idle timeout for a serverless app](/developer-guide/snowflake-app-runtime/scale-and-suspend#label-snowflake-app-runtime-scale-idle-timeout).
-4. The next request starts the app again.
+4. The next request resumes the app.
 
 The Application Service, its deployed package, its configuration, and its URL
-persist across these cycles. Only the running container stops and starts.
+persist across these cycles. Only the running container suspends and resumes.
 
 Requests arrive over HTTPS on the account’s `snowflake.app` domain. Snowflake
 terminates TLS and authenticates the user before it forwards the request to the
@@ -170,7 +170,7 @@ state. See [Design for ephemeral compute](#label-snowflake-app-runtime-serverles
 ## Design for ephemeral compute
 
 Design your app so it can serve requests after starting with an empty cache.
-When a serverless app stops, in-process caches and files written to its local
+When a serverless app suspends, in-process caches and files written to its local
 filesystem don’t persist. The next request starts a new runtime.
 
 Check for data held in module-level variables, in-memory caches, or local
@@ -211,8 +211,8 @@ it later.
 | Feature | Serverless compute | Managed compute |
 | --- | --- | --- |
 | Status | Public Preview, opt in with `compute_resource: SERVERLESS` | Generally available, the default |
-| Start and stop | Starts on the first request and stops after an idle period | Always on until you suspend the app |
-| Requests while stopped | The request waits while the app starts, then gets its response | Requests fail with an error until the app finishes resuming |
+| Start and suspend | Starts on the first request and suspends after an idle period | Always on until you suspend the app |
+| Requests while suspended | The request waits while the app resumes, then gets its response | Requests fail with an error until the app finishes resuming |
 | URL | `<url_prefix>-apps.<org>-<account>.<region>.<cloud>.snowflake.app` | `<id>-<org>-<account>-<region>.snowflakecomputing.app` |
 | Cost attribution | Each app has its own [credit usage](/developer-guide/snowflake-app-runtime/cost#label-snowflake-app-runtime-cost-per-app) | Credits are reported for the account’s compute, not for each app |
 | Observability | Event-table logs only | Event-table logs, metrics, and lifecycle events |
@@ -223,5 +223,5 @@ Show lessSee more
 
 ## Next steps
 
-- Change how long a serverless app stays idle before it stops: [Set the idle timeout](/developer-guide/snowflake-app-runtime/scale-and-suspend#label-snowflake-app-runtime-scale-idle-timeout).
+- Change how long a serverless app stays idle before it suspends: [Set the idle timeout](/developer-guide/snowflake-app-runtime/scale-and-suspend#label-snowflake-app-runtime-scale-idle-timeout).
 - Build a Python app, which runs on serverless compute: [Build a Python app for Snowflake App Runtime](/developer-guide/snowflake-app-runtime/build-python-app).

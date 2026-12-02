@@ -556,6 +556,8 @@ api_url = os.environ["API_URL"]
 env = os.environ["ENV"]
 ```
 
+Variable names that start with `SNOWFLAKE_` are reserved and rejected. Don’t put secret values in `env_vars` or `ARGUMENTS`: they appear in query text and query history. Use [secrets](#attaching-secrets-and-external-access) instead.
+
 ### Mounting stages
 
 You can mount Snowflake stages as local file system paths. On compute pools, mounted stages are readable and writable. On warehouses, mounted stages are read-only.
@@ -690,6 +692,10 @@ Which JAR files are on the classpath depends on how you run the code:
 
 Avoid including the same class in more than one JAR file; this can cause unexpected behavior.
 
+Compile your classes for a Java version no newer than the `runtime_version`. For example, compile with `--release 11` (or `--release 17`) so the class files load on the matching runtime. A JAR built for a newer Java version fails with `Class files were compiled with an unsupported version of the JDK`. Rebuild with a lower `--release` value, or raise `runtime_version`.
+
+Upload JAR files with `AUTO_COMPRESS = FALSE`. Without it, `PUT` gzips the file to `app.jar.gz`, which Code Bundles can’t load. A run that references the gzipped file fails with `must reference the main JAR file ... not a directory`.
+
 A Java or Scala execution returns NULL in `RETURN_VALUE`. If `main` throws an exception, the statement fails with that error.
 
 For example, run a Java application from a JAR file without creating a Code Bundle:
@@ -731,6 +737,74 @@ ENTRYPOINT = 'main.py';
 
 ALTER TASK my_daily_job RESUME;
 ```
+
+The task needs a warehouse (or must be serverless) even when the bundle uses `compute_type: compute_pool`. The task runs the `EXECUTE CODE BUNDLE` statement on the warehouse, and the bundle runs on its compute pool.
+
+`EXECUTE TASK` starts a run asynchronously. To check the result, query [TASK\_HISTORY](/sql-reference/functions/task_history) or [CODE\_BUNDLE\_HISTORY](/sql-reference/functions/code_bundle_history), which reports the task in its `TASK_NAME` column.
+
+For passing a run’s return value to successor tasks, and for submitting task definitions from clients such as `snow sql`, see [EXECUTE CODE BUNDLE](/sql-reference/sql/execute-code-bundle#label-execute-code-bundle-return-value).
+
+### Run a Code Bundle with the Python API
+
+The [Snowflake Python API](/developer-guide/snowflake-python-api/snowflake-python-overview) runs Code Bundles through `snowflake.core.code_bundle`. Pass the entrypoint, optional arguments, and an optional execution name in an `ExecuteCodeBundleRequest`:
+
+Copy code
+
+```
+from snowflake.core import Root
+from snowflake.core.code_bundle import (
+    BundleSpec,
+    CodeBundleSpecification,
+    ExecuteCodeBundleRequest,
+)
+from snowflake.snowpark import Session
+
+session = Session.builder.config("connection_name", "my_connection").create()
+root = Root(session)
+bundles = root.databases["MY_DB"].schemas["MY_SCHEMA"].code_bundles
+
+# Synchronous run. A file.py:function entrypoint returns its value.
+resp = bundles["MY_BUNDLE"].execute(
+    ExecuteCodeBundleRequest(
+        entrypoint="jobs.py:load_sales",
+        arguments=["--days-back", "7"],
+        execution_name="nightly-load",
+    )
+)
+print(resp.return_value)
+
+# Asynchronous run. The response carries the job ID (the query ID).
+resp = bundles["MY_BUNDLE"].execute(
+    ExecuteCodeBundleRequest(entrypoint="jobs.py:load_sales"),
+    async_exec=True,
+)
+print(resp.job_id)
+
+# Override the stored specification for one run.
+spec = CodeBundleSpecification(
+    bundle=BundleSpec(
+        type="custom",
+        compute_type="warehouse",
+        language="python",
+        compute_options={"runtime_version": "3.12"},
+    )
+)
+bundles["MY_BUNDLE"].execute(
+    ExecuteCodeBundleRequest(entrypoint="jobs.py:load_sales", specification=spec)
+)
+```
+
+To cancel or check an asynchronous run, use the `snowflake.core.code_bundle_execution` module. For the full class list, see the [Code Bundle API reference](/developer-guide/snowflake-python-api/reference/latest/_autosummary/snowflake.core.code_bundle).
+
+### Orchestrate with Airflow or CI/CD
+
+External orchestrators can run Code Bundles over SQL or the REST API:
+
+- **Synchronous runs:** Use `SQLExecuteQueryOperator` (or any SQL operator) with an `EXECUTE CODE BUNDLE` statement. The task finishes when the run does.
+- **Long-running jobs:** Submit with the REST API and `asyncExec=true`, then poll the job ID with a sensor or an `HttpOperator` loop. See [Submit a job with the REST API](/developer-guide/snowpark-connect/snowpark-connect-submit-code-bundle#submit-with-rest). Each REST request starts a new session, so set the `X-Snowflake-Role`, `X-Snowflake-Warehouse`, `X-Snowflake-Database`, and `X-Snowflake-Schema` headers.
+- **Traceable retries:** Set a unique `EXECUTION_NAME` (SQL) or `requestId` (REST) for each run, so you can find a run in the run history and retries don’t start duplicates.
+
+For CI/CD, update the bundle with `snow bundle alter --add-version` (or `snow bundle create --overwrite`), then run `snow bundle execute`. Authenticate with key-pair authentication or a programmatic access token, not browser-based SSO.
 
 ### Local development
 
@@ -804,6 +878,10 @@ details, see [Observability and logging for Notebooks in Workspaces](/user-guide
 | An inline specification drops environment variables or secrets that are in `code_bundle.yml`. | Lists are replaced, not merged. Restate the full list in `WITH SPECIFICATION`. |
 | An anonymous run on a compute pool fails with error 099139. | The workspace changed while Snowflake read it. Run the statement again. |
 | A Java or Scala run can’t find the main class. | For an anonymous run, `FROM` must name the JAR file that contains the main class, and other JAR files must be listed in `properties.java_dependencies.jars`. |
+| A Java or Scala run fails with `Class files were compiled with an unsupported version of the JDK`. | The JAR targets a newer Java version than `runtime_version`. Rebuild with `--release 11` or `--release 17`, or raise `runtime_version`. |
+| A Java or Scala run fails with `must reference the main JAR file ... not a directory`. | The JAR was uploaded with `AUTO_COMPRESS = TRUE` (the default), so the stage holds `app.jar.gz`. Upload it again with `AUTO_COMPRESS = FALSE`. |
+| A run fails with `File '<path>' does not exist in the source file system`. | The `ENTRYPOINT` path isn’t in the Code Bundle version that ran. Paths are relative to the bundle root. Check the files with `LIST 'snow://code bundle/<db>.<schema>.<bundle>/versions/version$<N>/'`, where `<N>` comes from [DESCRIBE CODE BUNDLE](/sql-reference/sql/desc-code-bundle). |
+| `ALTER CODE BUNDLE ... ADD VERSION` fails with `Source ... location must match existing ... source`. | The new version must come from the same stage or workspace the bundle was created from. See [ALTER CODE BUNDLE](/sql-reference/sql/alter-code-bundle). |
 | `EXECUTE CODE BUNDLE` fails in an owner’s rights stored procedure or a notebook cell. | The command runs with caller’s rights. See [Supported invocation contexts](/sql-reference/sql/execute-code-bundle#label-execute-code-bundle-invocation-contexts). |
 
 Expand
@@ -861,6 +939,8 @@ Copy code
 uv tool install snowflake-cli
 ```
 
+For CI/CD pipelines, update the bundle with `snow bundle alter --add-version` (or `snow bundle create --overwrite`), then run it with `snow bundle execute`. Authenticate with [key-pair authentication](/user-guide/key-pair-auth) or a [programmatic access token](/user-guide/programmatic-access-tokens) rather than browser-based SSO.
+
 `WITH SPECIFICATION` isn’t available through the CLI. To run with an inline specification, use
 [EXECUTE CODE BUNDLE](/sql-reference/sql/execute-code-bundle), for example with `snow sql`.
 
@@ -911,6 +991,8 @@ Usage: snow bundle execute [OPTIONS] IDENTIFIER [-- ARGS...]
 Expand
 
 Show lessSee more
+
+`snow bundle execute` doesn’t print the job’s standard output. To get results back, write them to a table, return a value from a `file.py:function` entrypoint, or read the logs in the event table.
 
 **Examples:**
 
@@ -1027,7 +1109,7 @@ Usage: snow bundle history [OPTIONS]
 
 | Option | Description |
 | --- | --- |
-| `--bundle-name` | Return runs of the Code Bundle with this name. |
+| `--bundle-name` | Return runs of the Code Bundle with this name. Use the fully qualified name. A bare name resolves against the connection’s default database and schema and can fail with `does not exist or not authorized`. |
 | `--bundle-database`, `--bundle-schema` | Return runs of Code Bundles in this database or schema. |
 | `--entrypoint` | Return runs with this entrypoint. |
 | `--start-time-range-start`, `--start-time-range-end` | Return runs that started in this time range. |

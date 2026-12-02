@@ -42,6 +42,8 @@ into a typical development-to-production workflow, see
 
 You can get started with a DCM project in one of the following ways. Cortex Code can assist you with any of these paths:
 
+- **Try a plan without a project**: Run `PLAN` using [inline DCM](/user-guide/dcm-projects/dcm-projects-inline) syntax, which
+  doesn’t require a DCM Project object, a manifest file, or any other project files.
 - **Try the quickstart**: Clone a demo project from the Snowflake Labs repository and let a guided quickstart walk you through the
   steps.
 - **Start a new project**: Create a new, empty DCM project in a Snowsight Workspace.

@@ -70,6 +70,7 @@ For general information about roles and privilege grants for performing SQL acti
   writes to the base table. You can’t delete individual errors. To keep errors, copy them to another table before you
   truncate the error table. For an example, see [Copy errors and then truncate an error table](#label-truncate-table-error-table-example).
 - The `TABLE` keyword is optional if the table name is fully qualified or a database and schema are currently in use for the session.
+- TRUNCATE TABLE removes all rows and load metadata from a table immediately. A running warehouse is not required to execute this command.
 
 ## Examples
 

@@ -255,6 +255,16 @@ Where:
 > Copy code
 >
 > ```
+> privacyPolicyAction ::=
+>   {
+>       ADD PRIVACY POLICY <policy_name> [ ENTITY KEY ( <col_name> [ , ... ] ) ]
+>     | DROP PRIVACY POLICY <policy_name>
+>   }
+> ```
+>
+> Copy code
+>
+> ```
 > extTableColumnAction ::=
 >   {
 >      ADD [ COLUMN ] [ IF NOT EXISTS ] <col_name> <col_type> AS ( <expr> )
@@ -1024,6 +1034,15 @@ To simplify, the clauses just refer to “table.”
         If a masking policy is not currently set on the column, specifying this keyword has no effect.
 
         For details, see: [Replace a masking policy on a column](/user-guide/security-column-intro#label-security-column-intro-replace-policy) or [Replace a projection policy](/user-guide/projection-policies#label-projection-policy-replace).
+
+`ADD PRIVACY POLICY policy_name [ ENTITY KEY ( col_name [ , ... ] ) ]`
+:   Assigns a [privacy policy](/sql-reference/sql/create-privacy-policy) to the table to protect it with
+    [differential privacy](/user-guide/diff-privacy/differential-privacy-overview).
+
+    Use `ENTITY KEY` to specify the column or columns that uniquely identify the entity (for example, a person) whose privacy is protected.
+
+`DROP PRIVACY POLICY policy_name`
+:   Removes the privacy policy from the table.
 
 For [multi-value tags](/user-guide/object-tagging/multi-value-tags), use `ADD VALUE` and `DROP VALUE` to add or remove individual
 string values on a table or column. `SET TAG` replaces the entire value set with a single string.
@@ -1899,6 +1918,26 @@ results by checking the [information schema](/user-guide/security-row-intro#labe
 >   drop row access policy rap_t1_version_1,
 >   add row access policy rap_t1_version_2 on (empl_id);
 > ```
+
+### Adding and dropping privacy policies
+
+The following example assigns a privacy policy to a table and specifies the entity key:
+
+Copy code
+
+```
+ALTER TABLE dp_db.dp_schema.dp_tutorial_diabetes_survey
+  ADD PRIVACY POLICY policy_db.diff_priv_policies.patients_policy ENTITY KEY (patient_id);
+```
+
+The following example removes the privacy policy from the table:
+
+Copy code
+
+```
+ALTER TABLE dp_db.dp_schema.dp_tutorial_diabetes_survey
+  DROP PRIVACY POLICY policy_db.diff_priv_policies.patients_policy;
+```
 
 ### Schedule for a data metric function to run
 

@@ -245,7 +245,7 @@ Expand
 
 Show lessSee more
 
-The report is generated as a single self-contained HTML file. You can iterate on the wave plan interactively — for example, reprioritizing objects, adjusting wave sizes, or relocating specific objects — before locking it for deployment.
+The report is a set of HTML pages, one for each section, with a left navigation bar, plus a short PDF summary you can share. See [Output of Assessment](./assessment#label-output-of-ai-assessment). You can iterate on the wave plan interactively — for example, reprioritizing objects, adjusting wave sizes, or relocating specific objects — before locking it for deployment.
 
 ### Migration sub-skills (Stage 6)
 
@@ -331,6 +331,23 @@ Claim small batches. Objects you claim are hidden from your teammates until you 
 **Sharing a project**
 
 To share a project, everyone uses the same project and the same metadata database. Claims are kept there, not in Git. If no teammate has open claims on the project, the agent doesn’t mention teammates.
+
+When the project is in a Git repository that the team shares, some configuration files are committed and shared, and others stay on each person’s computer:
+
+| File in `.scai/config/` | Shared or per user | What it holds |
+| --- | --- | --- |
+| `project.yml` | Shared, committed | The project name, source language, and project ID. |
+| `plugin.yml` | Shared, committed | The metadata database, database prefix, run mode, main Git branch, sandbox profile, task settings, and data placement. |
+| `project.local.yml` | Per user, not committed | Your source and Snowflake connection names, role, and warehouse. |
+| `plugin.local.yml` | Per user, not committed | Machine state the agent writes, such as the installed schema version. |
+| `profiles.local.yaml` | Per user, not committed | Your named profiles. |
+| `dew_configuration.toml` | Per user, not committed | The configuration of your local data exchange Worker. |
+
+Expand
+
+Show lessSee more
+
+The metadata database is in the shared `plugin.yml` on purpose: every teammate must use the same one, or each person sees a different migration. Don’t change it for one person. Moving it is a team decision that you commit once. New projects add the per-user files to `.gitignore`. In an older project, the agent checks `.gitignore` and offers to add any per-user file that is missing.
 
 **Release and sessions**
 

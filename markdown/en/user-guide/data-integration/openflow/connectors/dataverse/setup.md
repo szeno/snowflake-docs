@@ -115,15 +115,15 @@ The Openflow canvas appears with the connector process group added to it.
 ### Configure the connector
 
 1. Right-click on the imported process group and select **Parameters**.
-2. Populate the required parameter values as described in [Flow parameters](#flow-parameters).
+2. Populate the required parameter values as described in [Flow parameters](#label-dataverse-flow-parameters).
 
 ### Flow parameters
 
 This section describes the flow parameters that you can configure based on the following parameter contexts:
 
-- [Dataverse Source Parameters](#dataverse-source-parameters): Used to establish connection with Dataverse.
-- [Dataverse Destination Parameters](#dataverse-destination-parameters): Used to establish connection with Snowflake.
-- [Dataverse Ingestion Parameters](#dataverse-ingestion-parameters): Used to define the configuration of data downloaded from Dataverse.
+- [Dataverse Source Parameters](#label-dataverse-source-parameters): Used to establish connection with Dataverse.
+- [Dataverse Destination Parameters](#label-dataverse-destination-parameters): Used to establish connection with Snowflake.
+- [Dataverse Ingestion Parameters](#label-dataverse-ingestion-parameters): Used to define the configuration of data downloaded from Dataverse.
 
 #### Dataverse Source Parameters
 
@@ -164,7 +164,7 @@ Show lessSee more
 | Ingestion Schedule Interval | Interval used as the triggering interval for the processor that fetches the list of tables and initializes ingestion. The default is `300 s`. |
 | Source Tables Filter Strategy | Strategy for filtering tables to be ingested. Can be one of REGEXP and LIST. |
 | Source Tables Filter Value | Value of the tables filter. When Source Tables Filter Strategy is set to REGEXP, this is the regular expression that matches entity set names. When LIST is provided, this is a comma-separated list of entity set names. Use the entity set name, not the table name shown in Microsoft Dataverse. For how to find each name, see the note after this table. |
-| Column Filter JSON | Optional. A JSON array specifying per-table column filters. Columns can be included or excluded by name (`included`, `excluded`) or by regular expression pattern (`includedPattern`, `excludedPattern`). The `table` value must be the **singular logical entity name** (for example, `annotation`), not the entity set name used in `Source Tables Filter Value` (for example, `annotations`). For example: `[ {"table": "mytable", "excluded": ["binarycolumn", "binarycolumn_binary"]} ]` excludes large binary columns from `mytable`. See [Replicate a subset of columns in a table](#replicate-a-subset-of-columns-in-a-table) for full details. |
+| Column Filter JSON | Optional. A JSON array specifying per-table column filters. Columns can be included or excluded by name (`included`, `excluded`) or by regular expression pattern (`includedPattern`, `excludedPattern`). The `table` value must be the **singular logical entity name** (for example, `annotation`), not the entity set name used in `Source Tables Filter Value` (for example, `annotations`). For example: `[ {"table": "mytable", "excluded": ["binarycolumn", "binarycolumn_binary"]} ]` excludes large binary columns from `mytable`. See [Replicate a subset of columns in a table](#label-dataverse-replicate-column-subset) for full details. |
 | Max Page Size | Number of records fetched from a Dataverse table in a single request. It can’t be larger than 5000. A higher value can increase ingestion speed, but it can also cause timeouts. The default is `1000`. |
 | Merge Task Schedule CRON | CRON expression that defines when data is merged from the journal table into the destination table. The default is `* * * * * ?`, which merges continuously. Use a narrower schedule to reduce how long the warehouse runs. For example, `* 0 * * * ?` merges for one minute at the top of every hour. |
 | Include Formatted Values | Optional. Whether the connector also fetches Dataverse formatted values and writes them to the `_DATAVERSE_FORMATTED_VALUES` column of the destination table. The default is `false`. See [Include formatted values](#label-include-formatted-values). |
@@ -187,7 +187,7 @@ select **Tables**, find your table, then select **Advanced** » **Tools**
 `Column Filter JSON` uses a different name: the singular logical entity name
 (for example, `annotation` for the `annotations` entity set). Copy it from the
 same table menu with **Advanced** » **Tools** » **Copy logical name**.
-For more information, see [Replicate a subset of columns in a table](#replicate-a-subset-of-columns-in-a-table).
+For more information, see [Replicate a subset of columns in a table](#label-dataverse-replicate-column-subset).
 
 ## Run the flow
 
@@ -331,14 +331,80 @@ The state is a set of key/value pairs where the key is the table entity set name
 accounts -> DONE;!AAAAAjE...;;
 ```
 
+The last field is `STALE` when the connector marked the table as stale, and empty otherwise.
+
 The `STATUS` can be one of the following:
 
-- `FETCHING` — the connector is actively fetching records for this table.
-- `PROCESSING` — the table is queued for ingestion but not currently being fetched.
-- `DONE` — all available data was fetched successfully. The connector will check for new data on the next scheduled run according to the **Ingestion Schedule Interval** parameter.
-- `FAILED` — an unrecoverable error occurred. Review the connector logs for details. If the logs indicate a configuration issue or a [known limitation](/user-guide/data-integration/openflow/connectors/dataverse/about#limitations), resolve it and restart ingestion for the affected table. If no known cause is found, this may indicate a bug or an unsupported scenario; contact Snowflake Support.
+- `FETCHING`: the connector is actively fetching records for this table.
+- `PROCESSING`: the table is queued for ingestion but not currently being fetched.
+- `DONE`: all available data was fetched successfully. The connector will check for new data on the next scheduled run according to the **Ingestion Schedule Interval** parameter.
+- `SUSPENDED`: the connector stopped replicating this table because of an error specific to the table, for example a request that Dataverse rejected. No changes were lost. The connector suspends a table immediately after a permanent error, or after about an hour of unsuccessful retries following a temporary error, such as a server error, a timeout, or throttling. The connector skips the table and keeps replicating the other tables. After you resolve the cause, [resume the table](#label-dataverse-resume-suspended-table) promptly. If the saved delta token has expired, attempting to resume marks the table `FAILED`.
+- `FAILED`: an unrecoverable error occurred, and the connector can’t safely continue from the saved delta token, for example because some changes might not have been replicated or because the saved delta token expired and the table needs a full re-ingestion. Review the connector logs for details. If the logs indicate a configuration issue or a [known limitation](/user-guide/data-integration/openflow/connectors/dataverse/about#limitations), resolve it and [restart ingestion for the affected table](#label-dataverse-restart-single-table-ingestion). If no known cause is found, this might indicate a bug or an unsupported scenario; contact Snowflake Support.
+
+#### Resume a suspended table
+
+Use this procedure when a table is in the `SUSPENDED` status. The **List Dataverse Tables** processor
+reports suspended tables in a bulletin that starts with
+`Following tables are suspended after a table-specific error`. Resuming a suspended table continues from
+its saved delta token. The connector doesn’t re-ingest the table.
+
+This procedure doesn’t resume a table in the `FAILED` status. If the saved delta token expired while the
+table was suspended, the connector marks the table `FAILED` when you resume it. To recover a `FAILED` table,
+[restart ingestion for it](#label-dataverse-restart-single-table-ingestion).
+
+To resume a suspended table:
+
+1. Find the suspended table in the connector state, as described in
+   [View connector state](#label-dataverse-view-connector-state). Review the connector logs and the
+   **Dataverse Errors** processor for the error that suspended the table, and resolve its cause. For known
+   causes, see [Limitations](/user-guide/data-integration/openflow/connectors/dataverse/about#limitations).
+
+   Check the last field of the table’s state entry. If it is `STALE`, an earlier attempt already marked
+   the table as stale. Make sure the **List Dataverse Tables** processor is stopped and skip to step 6.
+   Don’t run the processor again before you restore the filter, because the next run removes the table’s
+   state.
+2. Right-click the **List Dataverse Tables** processor and select **Stop**.
+3. Wait until the connection between **List Dataverse Tables** and **Fetch Dataverse Table**, and all
+   connections downstream of **Fetch Dataverse Table**, show `0` in the **Queued** field. Leave the other processors running so
+   that the queues can drain. **Run Once** has no effect while a FlowFile is still queued between
+   **List Dataverse Tables** and **Fetch Dataverse Table**.
+4. Right-click the canvas, select **Parameters**, and remove the table’s entity set name from the
+   **Source Tables Filter Value** parameter. If **Source Tables Filter Strategy** is `REGEXP`, copy the
+   current regular expression, so that you can restore it later, and then change it so that it no longer
+   matches the table.
+5. Run the **List Dataverse Tables** processor once.
+
+   Warning
+
+   Run the processor only once. A second run removes the table’s state, and the connector then performs a
+   full re-ingestion of the table. If you’re interrupted after this step, don’t start over: the table is
+   already marked as stale, so continue with step 6.
+
+   Right-click the processor and select **Run Once**. Then view the state of
+   **Dataverse Table State Service** and verify that the last field of the table’s entry is `STALE`.
+
+   The processor also shows the following warning, which you can see by hovering over its yellow warning
+   icon. The warning appears before the connector saves the state, so don’t use it to confirm that the
+   table is marked as stale:
+
+   ```
+   Table <entity_set_name> has been marked as stale. Table state will be removed on the next cycle if not restored
+   ```
+6. Add the table’s entity set name back to **Source Tables Filter Value**, or restore the original regular
+   expression.
+7. Right-click the **List Dataverse Tables** processor and select **Start**. On its first run, the processor
+   restores the table’s state and changes its status from `SUSPENDED` to `PROCESSING`, keeping the saved
+   delta token.
+8. View the state of **Dataverse Table State Service** and verify that the table’s status is no longer
+   `SUSPENDED`. If the status changes to `FAILED`, review the connector logs and
+   [restart ingestion for the table](#label-dataverse-restart-single-table-ingestion). The saved delta token might
+   have expired, or an unrecoverable ingestion error might have occurred.
 
 #### Restart ingestion for a single table
+
+Use this procedure to recover a table in the `FAILED` status, or to force a full re-ingestion of any
+table. To continue a `SUSPENDED` table from its saved delta token, [resume it](#label-dataverse-resume-suspended-table)
+instead.
 
 Removing a table from the filter and re-adding it causes the connector to perform a full
 re-ingestion of that table. All currently available records are fetched again and merged
@@ -350,7 +416,9 @@ To restart ingestion for a specific table:
 
 1. Make sure the connector is running and open the connector process group.
 2. Right-click on the canvas, select **Parameters** and remove the target table’s entity
-   set name from the **Source Tables Filter Value** parameter.
+   set name from the **Source Tables Filter Value** parameter. If **Source Tables Filter Strategy** is
+   `REGEXP`, copy the current regular expression, so that you can restore it later, and then change it
+   so that it no longer matches the table.
 3. Let the **List Dataverse Tables** processor complete two run cycles to remove the table state.
    Each cycle runs once per **Ingestion Schedule Interval** parameter value. The first cycle marks
    the table as stale, and the second cycle removes its state. Step 4 shows how to confirm that the
@@ -377,7 +445,9 @@ To restart ingestion for a specific table:
    Note
 
    If you re-add the table before its state is removed, the connector restores the table’s previous
-   state and doesn’t restart ingestion.
+   state and doesn’t restart ingestion. A `SUSPENDED` table resumes, and a `FAILED` table stays `FAILED`.
+   To force a full re-ingestion of a `SUSPENDED` table, wait until its state is removed before you
+   re-add it.
 5. Stop the **List Dataverse Tables** processor and wait until all queues are empty.
 6. (Optional) DROP the destination objects in Snowflake and let the connector recreate them.
 
@@ -399,15 +469,21 @@ To restart ingestion for a specific table:
    DROP TABLE IF EXISTS <destination_database>.<destination_schema>.<TABLE>__JOURNAL;
    DROP TABLE IF EXISTS <destination_database>.<destination_schema>.<TABLE>;
    ```
-7. Re-add the table’s entity set name to **Source Tables Filter Value** and start the
-   **List Dataverse Tables** processor again.
+7. Re-add the table’s entity set name to **Source Tables Filter Value**, or restore the original regular
+   expression, and start the **List Dataverse Tables** processor again.
 8. Verify that an entry for the table is present in **Dataverse Table State Service** state again.
 
 Note
 
 To restart ingestion for all replicated tables, repeat this procedure for each table, or remove all
-entity set names from the **Source Tables Filter Value** parameter, wait until none of them appear
+entity set names from the **Source Tables Filter Value** parameter (or change the `REGEXP` expression
+so that it matches no tables), wait until none of them appear
 in the **Dataverse Table State Service** state (see step 4), and then re-add them.
+
+While no tables are configured or matched, the **List Dataverse Tables** processor logs an error on every
+run. For example, `No tables are configured for replication because the table filter value is not set`
+or `No Dataverse tables with change tracking enabled match the configured table filter regular expression`.
+This is expected during the restart and doesn’t stop the processor from removing the table state.
 
 Do not delete FlowFiles manually while the connector is running. Doing so can leave a table in the
 `FETCHING` status indefinitely. If this occurs, restart ingestion for that table as described above.

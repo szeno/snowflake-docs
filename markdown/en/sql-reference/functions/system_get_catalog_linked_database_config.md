@@ -30,7 +30,7 @@ The function returns a string that contains a JSON object with the database’s 
 | `catalog_name` | Name of the catalog namespace in the external catalog. Returns `null` if not specified. |
 | `external_volume` | Name of the external volume used for table storage. |
 | `sync_interval_seconds` | Interval (in seconds) that Snowflake polls the remote catalog to detect changes. |
-| `namespace_mode` | Mode for handling namespaces. Possible values: `FLATTEN_NESTED_NAMESPACE`, `HIERARCHICAL`. |
+| `namespace_mode` | Mode for handling namespaces. Possible values: `FLATTEN_NESTED_NAMESPACE`, `IGNORE_NESTED_NAMESPACE`. |
 | `namespace_flatten_delimiter` | Delimiter used when flattening nested namespaces. Only applicable when `namespace_mode` is `FLATTEN_NESTED_NAMESPACE`. |
 | `allowed_write_operations` | Types of write operations allowed on the catalog-linked database. Possible values: `NONE`, `ALL`. |
 | `catalog_case_sensitivity` | Case sensitivity setting for the catalog. Possible values: `CASE_SENSITIVE`, `CASE_INSENSITIVE`. |
@@ -46,7 +46,7 @@ For a sample output, see [Examples](#label-functions-get-catalog-linked-database
 
 ## Access control requirements
 
-A role used to execute this operation must have the MONITOR, USAGE, OWNERSHIP, or ALL privilege.
+A role used to execute this operation must have the MONITOR or OWNERSHIP privilege on the catalog-linked database.
 
 For instructions on creating a custom role with a specified set of privileges, see [Creating custom roles](/user-guide/security-access-control-configure#label-security-custom-role).
 

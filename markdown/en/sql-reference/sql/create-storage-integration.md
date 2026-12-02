@@ -27,6 +27,11 @@ Note
   In these cases, use the CREDENTIALS parameter in the [CREATE STAGE](/sql-reference/sql/create-stage) command (rather than using a storage
   integration) to provide the credentials for authentication.
 
+This command supports the following variants:
+
+- [CREATE OR ALTER STORAGE INTEGRATION](#label-create-or-alter-storage-integration-syntax): Creates a storage integration if it doesn’t exist or alters an existing storage integration. (Public Preview)
+- [DEFINE STORAGE INTEGRATION](#label-define-storage-integration-syntax): Declarative definition of a storage integration’s target state inside a DCM project. (Public Preview)
+
 See also:
 :   [ALTER STORAGE INTEGRATION](/sql-reference/sql/alter-storage-integration) , [DROP INTEGRATION](/sql-reference/sql/drop-integration) , [SHOW INTEGRATIONS](/sql-reference/sql/show-integrations)
 
@@ -73,6 +78,41 @@ Where:
 >   AZURE_TENANT_ID = '<tenant_id>'
 >   [ USE_PRIVATELINK_ENDPOINT = { TRUE | FALSE } ]
 > ```
+
+## Variant syntax
+
+### CREATE OR ALTER STORAGE INTEGRATION
+
+[![Snowflake logo in black (no text)](/static/images/logo-snowflake-black.png)](/static/images/logo-snowflake-black.png) [Preview Feature](/release-notes/preview-features) — Open
+
+Available to all accounts.
+
+Creates a new storage integration if it doesn’t already exist, or transforms an existing storage integration into the storage
+integration defined in the statement. A CREATE OR ALTER STORAGE INTEGRATION statement follows the syntax rules of a
+CREATE STORAGE INTEGRATION statement and has the same limitations as an [ALTER STORAGE INTEGRATION](/sql-reference/sql/alter-storage-integration)
+statement.
+
+CREATE OR ALTER STORAGE INTEGRATION supports the same storage providers and properties as CREATE STORAGE INTEGRATION. For the
+properties of each storage provider, see [Syntax](#label-create-storage-integration-syntax). Write
+`CREATE OR ALTER STORAGE INTEGRATION <name>` in place of `CREATE [ OR REPLACE ] STORAGE INTEGRATION [ IF NOT EXISTS ] <name>`.
+
+For more information, see [CREATE OR ALTER STORAGE INTEGRATION usage notes](#label-create-or-alter-storage-integration-usage-notes) and [CREATE OR ALTER <object>](/sql-reference/sql/create-or-alter).
+
+### DEFINE STORAGE INTEGRATION
+
+[![Snowflake logo in black (no text)](/static/images/logo-snowflake-black.png)](/static/images/logo-snowflake-black.png) [Preview Feature](/release-notes/preview-features) — Open
+
+Available to all accounts.
+
+DCM Projects uses `DEFINE STORAGE INTEGRATION` statements to create and manage storage integrations declaratively inside a
+DCM project. A `DEFINE STORAGE INTEGRATION` statement uses the same syntax as
+[CREATE OR ALTER STORAGE INTEGRATION](#label-create-or-alter-storage-integration-syntax), with the keyword `DEFINE` in place of
+`CREATE OR ALTER`.
+A `DEFINE STORAGE INTEGRATION` statement has the same limitations as a CREATE OR ALTER STORAGE INTEGRATION statement. For more
+information, see [CREATE OR ALTER STORAGE INTEGRATION usage notes](#label-create-or-alter-storage-integration-usage-notes).
+You can use `DEFINE STORAGE INTEGRATION` only inside DCM project definition files, not as standalone SQL.
+To learn more about DCM Projects, see
+[Storage integration](/user-guide/dcm-projects/dcm-projects-supported-entities#label-dcm-projects-object-type-storage-integration).
 
 ## Required parameters
 
@@ -296,6 +336,7 @@ A [role](/user-guide/security-access-control-overview#label-access-control-overv
 | --- | --- | --- |
 | CREATE INTEGRATION | Account | Only the ACCOUNTADMIN role has this privilege by default. The privilege can be granted to additional roles as needed. |
 | CREATE STORAGE INTEGRATION | Account | Grants the ability to create storage integrations. This privilege does not grant the ability to create other types of integrations. |
+| OWNERSHIP | Storage integration | Required only when executing a [CREATE OR ALTER STORAGE INTEGRATION](#label-create-or-alter-storage-integration-syntax) statement for an existing storage integration. |
 
 Expand
 
@@ -329,6 +370,11 @@ each stage and the storage integration by executing [ALTER STAGE](/sql-reference
 
 - The OR REPLACE and IF NOT EXISTS clauses are mutually exclusive. They can’t both be used in the same statement.
 - CREATE OR REPLACE *<object>* statements are atomic. That is, when an object is replaced, the old object is deleted and the new object is created in a single transaction.
+
+## CREATE OR ALTER STORAGE INTEGRATION usage notes
+
+- The `TYPE` property can’t be changed after the storage integration is created.
+- All other limitations of the [ALTER STORAGE INTEGRATION](/sql-reference/sql/alter-storage-integration) command apply.
 
 ## Examples
 
@@ -422,3 +468,32 @@ path in your account except for those that are explicitly blocked:
 >   STORAGE_ALLOWED_LOCATIONS = ('*')
 >   STORAGE_BLOCKED_LOCATIONS = ('azure://myaccount.blob.core.windows.net/mycontainer/path3/', 'azure://myaccount.blob.core.windows.net/mycontainer/path4/');
 > ```
+
+### Create and alter a storage integration using the CREATE OR ALTER STORAGE INTEGRATION command
+
+Create a storage integration `s3_int` for Amazon S3:
+
+Copy code
+
+```
+CREATE OR ALTER STORAGE INTEGRATION s3_int
+  TYPE = EXTERNAL_STAGE
+  STORAGE_PROVIDER = 'S3'
+  STORAGE_AWS_ROLE_ARN = 'arn:aws:iam::001234567890:role/myrole'
+  ENABLED = TRUE
+  STORAGE_ALLOWED_LOCATIONS = ('s3://mybucket1/path1/');
+```
+
+Alter the storage integration `s3_int` to allow an additional location and add a comment:
+
+Copy code
+
+```
+CREATE OR ALTER STORAGE INTEGRATION s3_int
+  TYPE = EXTERNAL_STAGE
+  STORAGE_PROVIDER = 'S3'
+  STORAGE_AWS_ROLE_ARN = 'arn:aws:iam::001234567890:role/myrole'
+  ENABLED = TRUE
+  STORAGE_ALLOWED_LOCATIONS = ('s3://mybucket1/path1/', 's3://mybucket2/path2/')
+  COMMENT = 'Storage integration for the raw data buckets';
+```

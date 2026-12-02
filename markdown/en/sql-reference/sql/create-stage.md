@@ -72,7 +72,7 @@ Copy code
 
 ```
 externalStageParams (for Amazon S3) ::=
-  URL = '<protocol>://<bucket>[/<path>/]'
+  { URL = '<protocol>://<bucket>[/<path>/]' | RELATIVE_URL = '<string>' }
   [ AWS_ACCESS_POINT_ARN = '<string>' ]
   [ { STORAGE_INTEGRATION = <integration_name> } | { CREDENTIALS = ( {  { AWS_KEY_ID = '<string>' AWS_SECRET_KEY = '<string>' [ AWS_TOKEN = '<string>' ] } | AWS_ROLE = '<string>'  } ) } ]
   [ ENCRYPTION = ( [ TYPE = 'AWS_CSE' ] MASTER_KEY = '<string>'
@@ -86,7 +86,7 @@ Copy code
 
 ```
 externalStageParams (for Google Cloud Storage) ::=
-  URL = 'gcs://<bucket>[/<path>/]'
+  { URL = 'gcs://<bucket>[/<path>/]' | RELATIVE_URL = '<string>' }
   [ STORAGE_INTEGRATION = <integration_name> ]
   [ ENCRYPTION = (   TYPE = 'GCS_SSE_KMS' [ KMS_KEY_ID = '<string>' ]
                    | TYPE = 'NONE' ) ]
@@ -97,7 +97,7 @@ Copy code
 
 ```
 externalStageParams (for Microsoft Azure) ::=
-  URL = 'azure://<account>.blob.core.windows.net/<container>[/<path>/]'
+  { URL = 'azure://<account>.blob.core.windows.net/<container>[/<path>/]' | RELATIVE_URL = '<string>' }
   [ { STORAGE_INTEGRATION = <integration_name> } | { CREDENTIALS = ( [ AZURE_SAS_TOKEN = '<string>' ] ) } ]
   [ ENCRYPTION = (   TYPE = 'AZURE_CSE' MASTER_KEY = '<string>'
                    | TYPE = 'NONE' ) ]
@@ -108,7 +108,7 @@ Copy code
 
 ```
 externalStageParams (for Microsoft Fabric OneLake) ::=
-  URL = 'azure://onelake.blob.fabric.microsoft.com/<workspace_id>/<item_id>/Files[/<path>/]'
+  { URL = 'azure://onelake.blob.fabric.microsoft.com/<workspace_id>/<item_id>/Files[/<path>/]' | RELATIVE_URL = '<string>' }
   [ { STORAGE_INTEGRATION = <integration_name> } | { CREDENTIALS = ( [ AZURE_SAS_TOKEN = '<string>' ] ) } ]
   [ ENCRYPTION = (   TYPE = 'AZURE_CSE' MASTER_KEY = '<string>'
                    | TYPE = 'NONE' ) ]
@@ -405,6 +405,20 @@ Note
       folders starting with the prefix for the specified path are included.
 
       Note that the forward slash is required to access and retrieve unstructured data files in the stage.
+
+    `RELATIVE_URL = 'string'`
+    :   Specifies the path of the stage location relative to the active `STORAGE_BASE_URL` of a multi-location storage integration (MLSI).
+        A stage that uses an MLSI requires `RELATIVE_URL` instead of `URL`, and `RELATIVE_URL` is allowed only with an MLSI. Also set
+        `STORAGE_INTEGRATION` to the name of the MLSI.
+
+        - The value must be a literal path. Patterns and wildcards aren’t supported.
+        - To allow access to all locations under the `STORAGE_BASE_URL`, specify an empty string (`RELATIVE_URL = ''`). An empty string
+          requires `STORAGE_ALLOWED_LOCATIONS = ('*')` and no `STORAGE_BLOCKED_LOCATIONS` on the MLSI.
+        - A leading slash is optional. If you set `STORAGE_ALLOWED_LOCATIONS` to specific paths or set `STORAGE_BLOCKED_LOCATIONS`, use the
+          same style as those paths.
+        - The path must resolve in both storage locations.
+
+        For more information, see [Associate the MLSI with your external stages](/user-guide/multi-location-resilience-data-pipelines-setup-storage#label-mlsi-stage-setup).
 
     **Amazon S3**
 
@@ -896,10 +910,10 @@ Depending on the file format type specified (`FILE_FORMAT = ( TYPE = ... )`), yo
     :   One or more singlebyte or multibyte characters that separate fields in an input file (data loading) or unloaded file (data unloading). Accepts common escape sequences or the following singlebyte or multibyte characters:
 
         Singlebyte characters:
-        :   Octal values (prefixed by `\\`) or hex values (prefixed by `0x` or `\x`). For example, for records delimited by the circumflex accent (`^`) character, specify the octal (`\\136`) or hex (`0x5e`) value.
+        :   Octal values (prefixed by `\\`) or hex values (prefixed by `0x` or `\x`). For example, for fields delimited by the circumflex accent (`^`) character, specify the octal (`\\136`) or hex (`0x5e`) value.
 
         Multibyte characters:
-        :   Hex values (prefixed by `\x`). For example, for records delimited by the cent (`¢`) character, specify the hex (`\xC2\xA2`) value.
+        :   Hex values (prefixed by `\x`). For example, for fields delimited by the cent (`¢`) character, specify the hex (`\xC2\xA2`) value.
 
             The delimiter for RECORD\_DELIMITER or FIELD\_DELIMITER cannot be a substring of the delimiter for the other file format option (For example, `FIELD_DELIMITER = 'aa' RECORD_DELIMITER = 'aabb'`).
 

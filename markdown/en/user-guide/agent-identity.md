@@ -43,7 +43,7 @@ The following table lists the supported entry points:
 
 | Entry point | Condition |
 | --- | --- |
-| Snowflake-native agents | A user acts through a Snowflake agent such as a [Cortex Agent](/user-guide/snowflake-cortex/cortex-agents) or a [Cortex lite agent](/developer-guide/snowflake-rest-api/cortex-lite-agent/cortex-lite-agent-introduction), including CoCo clients and Snowflake CoWork |
+| Snowflake-native agents | A user acts through a Snowflake agent such as a [Cortex Agent](/user-guide/snowflake-cortex/cortex-agents) or a [Cortex lite agent](/user-guide/snowflake-cortex/cortex-agents-run#label-snowflake-lite-agents-run-rest-api), including CoCo clients and Snowflake CoWork |
 | Snowflake-managed MCP server | Sessions through a [Snowflake-managed MCP server](/user-guide/snowflake-cortex/cortex-agents-mcp) are marked agentic automatically |
 | Snowflake OAuth | A custom OAuth [security integration](/user-guide/oauth-custom#configuring-agent-sessions) is configured with `IS_AGENTIC = TRUE` |
 | External OAuth | An External OAuth [security integration](/user-guide/oauth-ext-custom#configuring-agent-sessions) is configured with `IS_AGENTIC = TRUE` |

@@ -23,6 +23,12 @@ writing to Snowflake. Use **Start** from the connector’s menu on the **Install
 Use **Stop** when you need to pause ingestion, for example before maintenance, upgrades described in your
 connector’s documentation, or before removal. Stopping leaves the connector installed but idle.
 
+Note
+
+When a gen 2 CDC database connector starts, it discards FlowFiles that are still queued for tables that are no longer being replicated. These are tables that you removed from the connector’s table selection, tables whose replication is in a FAILED state, and FlowFiles that belong to an earlier snapshot of a table that you removed and added again. The connector discards FlowFiles only when you start it after stopping it, never while it runs. If the discard fails, the connector logs a warning and starts anyway. The connector logs the number of discarded FlowFiles for each table.
+
+This behavior is available for the PostgreSQL and MySQL connectors with Runtime Extensions version `2026.11.19.8` or later.
+
 Tip
 
 Some connectors retain external resources while stopped (for example, database replication slots).

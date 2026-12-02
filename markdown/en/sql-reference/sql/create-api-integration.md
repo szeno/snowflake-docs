@@ -18,6 +18,11 @@ An API integration object stores information about a service reached via HTTPS A
 >   of the cloud platform’s native HTTPS proxy service, for example, an instance of an Amazon API Gateway.
 > - An API integration object also specifies allowed (and optionally blocked) endpoints and resources on those services.
 
+This command supports the following variants:
+
+- [CREATE OR ALTER API INTEGRATION](#label-create-or-alter-api-integration-syntax): Creates an API integration if it doesn’t exist or alters an existing API integration. (Public Preview)
+- [DEFINE API INTEGRATION](#label-define-api-integration-syntax): Declarative definition of an API integration’s target state inside a DCM project. (Public Preview)
+
 See also:
 :   [ALTER API INTEGRATION](/sql-reference/sql/alter-api-integration) , [DROP INTEGRATION](/sql-reference/sql/drop-integration) ,
     [SHOW INTEGRATIONS](/sql-reference/sql/show-integrations) , [Writing external functions](/sql-reference/external-functions) ,
@@ -218,6 +223,40 @@ CREATE [ OR REPLACE ] API INTEGRATION [ IF NOT EXISTS ] <integration_name>
 ```
 
 Note that `external_mcp` should not be in quotation marks.
+
+## Variant syntax
+
+### CREATE OR ALTER API INTEGRATION
+
+[Preview Feature](/release-notes/preview-features) — Open
+
+Available to all accounts.
+
+Creates a new API integration if it doesn’t already exist, or transforms an existing API integration into the API integration
+defined in the statement. A CREATE OR ALTER API INTEGRATION statement follows the syntax rules of a CREATE API INTEGRATION
+statement and has the same limitations as an [ALTER API INTEGRATION](/sql-reference/sql/alter-api-integration) statement.
+
+CREATE OR ALTER API INTEGRATION supports the same API providers and properties as CREATE API INTEGRATION. For the properties of
+each API provider, see [Syntax](#label-create-api-integration-syntax). Write `CREATE OR ALTER API INTEGRATION <integration_name>`
+in place of `CREATE [ OR REPLACE ] API INTEGRATION [ IF NOT EXISTS ] <integration_name>`.
+
+For more information, see [CREATE OR ALTER API INTEGRATION usage notes](#label-create-or-alter-api-integration-usage-notes) and [CREATE OR ALTER <object>](/sql-reference/sql/create-or-alter).
+
+### DEFINE API INTEGRATION
+
+[Preview Feature](/release-notes/preview-features) — Open
+
+Available to all accounts.
+
+DCM Projects uses `DEFINE API INTEGRATION` statements to create and manage API integrations declaratively inside a DCM project.
+A `DEFINE API INTEGRATION` statement uses the same syntax as
+[CREATE OR ALTER API INTEGRATION](#label-create-or-alter-api-integration-syntax), with the keyword `DEFINE` in place of
+`CREATE OR ALTER`.
+A `DEFINE API INTEGRATION` statement has the same limitations as a CREATE OR ALTER API INTEGRATION statement. For more
+information, see [CREATE OR ALTER API INTEGRATION usage notes](#label-create-or-alter-api-integration-usage-notes).
+You can use `DEFINE API INTEGRATION` only inside DCM project definition files, not as standalone SQL.
+To learn more about DCM Projects, see
+[API integration](/user-guide/dcm-projects/dcm-projects-supported-entities#label-dcm-projects-object-type-api-integration).
 
 ## Required parameters
 
@@ -666,6 +705,7 @@ A [role](/user-guide/security-access-control-overview#label-access-control-overv
 | Privilege | Object | Notes |
 | --- | --- | --- |
 | CREATE INTEGRATION | Account | Only the ACCOUNTADMIN role has this privilege by default. The privilege can be granted to additional roles as needed. |
+| OWNERSHIP | API integration | Required only when executing a [CREATE OR ALTER API INTEGRATION](#label-create-or-alter-api-integration-syntax) statement for an existing API integration. |
 
 Expand
 
@@ -693,6 +733,13 @@ For general information about roles and privilege grants for performing SQL acti
 
 - The OR REPLACE and IF NOT EXISTS clauses are mutually exclusive. They can’t both be used in the same statement.
 - CREATE OR REPLACE *<object>* statements are atomic. That is, when an object is replaced, the old object is deleted and the new object is created in a single transaction.
+
+## CREATE OR ALTER API INTEGRATION usage notes
+
+- The `API_PROVIDER` property can’t be changed after the API integration is created.
+- The `API_USER_AUTHENTICATION` settings, including secrets inside them such as `OAUTH_CLIENT_SECRET`, can’t be changed after the
+  API integration is created. To change the OAuth settings, run CREATE OR REPLACE API INTEGRATION.
+- All other limitations of the [ALTER API INTEGRATION](/sql-reference/sql/alter-api-integration) command apply.
 
 ## Examples
 
@@ -787,3 +834,31 @@ CREATE API INTEGRATION custom_mcp_integration
 
 For provider-specific setup steps and additional connectors (GitHub, Glean, Linear,
 Salesforce), see [MCP Connectors](/user-guide/snowflake-cortex/cortex-agents-mcp-connectors).
+
+### Create and alter an API integration using the CREATE OR ALTER API INTEGRATION command
+
+Create an API integration `my_api_integration` for Amazon API Gateway:
+
+Copy code
+
+```
+CREATE OR ALTER API INTEGRATION my_api_integration
+  API_PROVIDER = aws_api_gateway
+  API_AWS_ROLE_ARN = 'arn:aws:iam::123456789012:role/my_cloud_account_role'
+  API_ALLOWED_PREFIXES = ('https://xyz.execute-api.us-west-2.amazonaws.com/production')
+  ENABLED = TRUE;
+```
+
+Alter the API integration `my_api_integration` to allow an additional prefix and add a comment:
+
+Copy code
+
+```
+CREATE OR ALTER API INTEGRATION my_api_integration
+  API_PROVIDER = aws_api_gateway
+  API_AWS_ROLE_ARN = 'arn:aws:iam::123456789012:role/my_cloud_account_role'
+  API_ALLOWED_PREFIXES = ('https://xyz.execute-api.us-west-2.amazonaws.com/production',
+                          'https://xyz.execute-api.us-west-2.amazonaws.com/staging')
+  ENABLED = TRUE
+  COMMENT = 'Amazon API Gateway integration for external functions';
+```

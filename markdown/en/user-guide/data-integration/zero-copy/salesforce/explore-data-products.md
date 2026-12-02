@@ -119,14 +119,15 @@ CREATE DATABASE my_sfdc_db
 ```
 
 `LEGACY_SALESFORCE_SCHEMA_ALIAS` and `SALESFORCE_USER_FRIENDLY_NAME` apply only
-to a Salesforce connector, and you can set them only when you create the
-database.
+to a Salesforce connector. You can set them when you create the database and
+change them afterwards. For more information, see
+[Change the view-shape options](#label-salesforce-change-view-shape-options).
 
 The following properties are all optional:
 
 | Property | Default | Description |
 | --- | --- | --- |
-| `SYNC_INTERVAL_SECONDS` | `300` (5 minutes) for a Salesforce connector | How often automatic table discovery looks for structural changes in the Salesforce catalog, such as a new data share. The value can range from 30 to 86400 seconds (1 day). Unlike the other two properties, you can change this one after creation with `ALTER DATABASE <cld_name> UPDATE LINKED_ZEROCOPY_CONNECTOR SET SYNC_INTERVAL_SECONDS = <seconds>`. |
+| `SYNC_INTERVAL_SECONDS` | `300` (5 minutes) for a Salesforce connector | How often automatic table discovery looks for structural changes in the Salesforce catalog, such as a new data share. The value can range from 30 to 86400 seconds (1 day). You can change it after creation with `ALTER DATABASE <cld_name> UPDATE LINKED_ZEROCOPY_CONNECTOR SET SYNC_INTERVAL_SECONDS = <seconds>`. |
 | `LEGACY_SALESFORCE_SCHEMA_ALIAS` | `FALSE` | If `TRUE`, also exposes each mounted share under its Data Cloud V1 schema name, `schema_<share_name>`, so that a three-part reference written against the database created from the legacy target still resolves after you swap in the catalog-linked database. For more information, see [Migrate from the legacy Snowflake data share target](/user-guide/data-integration/zero-copy/salesforce/migrate-legacy-share). |
 | `SALESFORCE_USER_FRIENDLY_NAME` | `TRUE` | If `TRUE`, also exposes a short-named view for each object, with the object-type suffix (`__dll`, `__dlm`, or `__cio`) removed from the view name and the `__c` suffix removed from the column names. For example, `Case_Home__dll` is also available as `Case_Home`, and its `AccountId__c` column as `AccountId`. |
 
@@ -140,6 +141,35 @@ Copy code
 
 ```
 SHOW DATABASES LIKE 'MY_SFDC_DB%';
+```
+
+### Change the view-shape options
+
+You can change `LEGACY_SALESFORCE_SCHEMA_ALIAS` and `SALESFORCE_USER_FRIENDLY_NAME` after you create
+the database, using the same `ALTER DATABASE` statement that changes the sync interval. You can set
+one option or several in a single statement:
+
+Copy code
+
+```
+-- Start exposing the Data Cloud V1 alias schemas
+ALTER DATABASE my_sfdc_db UPDATE LINKED_ZEROCOPY_CONNECTOR
+  SET LEGACY_SALESFORCE_SCHEMA_ALIAS = TRUE;
+
+-- Stop exposing the short-named views
+ALTER DATABASE my_sfdc_db UPDATE LINKED_ZEROCOPY_CONNECTOR
+  SET SALESFORCE_USER_FRIENDLY_NAME = FALSE;
+```
+
+The views are added or removed shortly after the statement runs, not immediately.
+
+To see the values currently in effect, call
+[SYSTEM$GET\_ZEROCOPY\_CONNECTOR\_LINKED\_DATABASE\_CONFIG](/sql-reference/functions/system_get_zerocopy_connector_linked_database_config):
+
+Copy code
+
+```
+SELECT SYSTEM$GET_ZEROCOPY_CONNECTOR_LINKED_DATABASE_CONFIG('my_sfdc_db');
 ```
 
 ## Explore the data

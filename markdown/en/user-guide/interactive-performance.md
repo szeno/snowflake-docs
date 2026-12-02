@@ -280,7 +280,7 @@ ORDER BY N_NAME NULLS LAST;
 I want to understand how it can benefit from interactive analytics. The query
 is used in a dashboard along with other queries. The query must answer in less
 than a second. The database with the tables used by the query is
-DM_TESTTPCH_BENCH_DB and the schema is TPCH_SF100. The filter on order date
+SNOWFLAKE_SAMPLE_DATA and the schema is TPCH_SF100. The filter on order date
 will be different, and users might also filter data for a specific nation,
 region, or market. How can I make sure that I can obtain the performance I need?
 ```
