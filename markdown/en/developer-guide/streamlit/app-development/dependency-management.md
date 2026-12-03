@@ -263,7 +263,7 @@ it to your Streamlit object. You can do this in Snowsight or with SQL:
 SnowsightSQL
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Projects** » **Streamlit**, and then select your app.
+2. In the navigation menu, select **Workspaces** » **Streamlit**, and then select your app.
 3. In the upper-right corner, select [![Three vertical dots indicating more options](/static/images/icons/vertical-more-icon.png)](/static/images/icons/vertical-more-icon.png) (more options) » **App settings**.
 4. In the **App settings** dialog, select the **External networks** tab.
 5. From the list of available EAIs, select the EAI for PyPI.
@@ -559,7 +559,7 @@ version of your app. Some system libraries that are independent of Python versio
 be shown in the package picker and must be added manually to `environment.yml`.
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Projects** » **Streamlit**, and then select your Streamlit app.
+2. In the navigation menu, select **Workspaces** » **Streamlit**, and then select your Streamlit app.
 3. In the upper-right corner, select **Edit**.
 4. In the upper-left corner of the editor pane, select **Packages**.
 

@@ -7,7 +7,7 @@ across multiple dimensions, such as performance, drift, and volume. Additionally
 across different segments of your data using string categorical columns.
 
 The model monitor supports regression, binary classification, and multi-class classification models.
-This page describes model version monitors, which track models deployed from the Model Registry using stored inference data. Snowflake also supports gateway model monitors for real-time inference behind a Snowflake Gateway, including A/B testing. For that workflow, see [Gateway Monitoring & A/B Testing](/developer-guide/snowflake-ml/inference/gateway-monitor-and-ab-testing).
+This page describes model version monitors, which track models deployed from the Model Registry using stored inference data. You can point a monitor at a table or view you maintain, or omit `SOURCE` so the monitor reads the model’s [inference table](/developer-guide/snowflake-ml/inference/auto-capture-inference-logs). Snowflake also supports gateway model monitors for real-time inference behind a Snowflake Gateway, including A/B testing. For that workflow, see [Gateway Monitoring & A/B Testing](/developer-guide/snowflake-ml/inference/gateway-monitor-and-ab-testing).
 
 Note
 
@@ -25,7 +25,9 @@ working on the stored inference data. The typical workflow is shown below.
 
 The monitoring logs store the inference data and the predictions so that the ML Observability feature can observe
 changes in predictions over time. The monitoring logs are stored in a table that contains an ID, a timestamp, features,
-predictions, and a ground truth label, which indicates whether a given row is a prediction or observed data. The basic
+predictions, and a ground truth label, which indicates whether a given row is a prediction or observed data. You can supply the monitoring logs in a table or
+view that you maintain, or have Snowflake capture them automatically with the
+[inference table](/developer-guide/snowflake-ml/inference/auto-capture-inference-logs) feature. The basic
 structure is shown below.
 
 ![ML Observability in action](/static/images/snowflake-ml/ml-observability-monitoring.png)
@@ -38,9 +40,10 @@ logs.
 Each model version monitor encapsulates the following information:
 
 - The model version to monitor.
-- The table in which the monitor logs are stored.
+- The table in which the monitor logs are stored: either a table or view you specify, or the model’s auto-captured inference table.
 - The minimum time granularity at which data is stored (aggregation window), currently 1 day minimum.
 - An optional baseline table for comparative metric operations such as drift.
+- An optional ground truth table and ID columns when the source is the auto-captured inference table, so Snowflake can join labels to the logs.
 
 ## Prerequisites
 
@@ -54,6 +57,8 @@ Before you begin, make sure you have the following:
 
 Create a model version monitor using the CREATE MODEL MONITOR command. You must have the CREATE MODEL MONITOR privilege on the schema where the monitor is
 created. You can create a maximum of 250 model monitors per account.
+
+To monitor auto-captured inference logs instead of a table you maintain, create a service with autocapture enabled, then create the model monitor and omit `SOURCE`. Optionally, provide a ground truth table with ID columns to compute performance metrics.
 
 See [CREATE MODEL MONITOR](/sql-reference/sql/create-model-monitor) for more details on the CREATE MODEL MONITOR command.
 
@@ -84,7 +89,7 @@ Segments are used to group the data into logical units, such as different region
 
 ### Creating monitors with segments
 
-When creating a model version monitor, you can specify segment columns using the SEGMENT\_COLUMNS parameter. Segment columns must be string columns in your source data.
+When creating a model version monitor, you can specify segment columns using the SEGMENT\_COLUMNS parameter. Segment columns must be string columns in your source data, or string input features if you use the auto-captured inference table.
 
 Important
 
@@ -180,7 +185,7 @@ You must have the following privileges to work with model version monitor object
 
 | Command | Required privileges |
 | --- | --- |
-| CREATE MODEL MONITOR | - CREATE MODEL MONITOR privilege on the schema where you want to create the model - SELECT on data source (table or view) - USAGE on database, schema, warehouse, and model |
+| CREATE MODEL MONITOR | - CREATE MODEL MONITOR privilege on the schema where you want to create the monitor - For a user-provided source: SELECT on the source table or view, and USAGE on the model - For an auto-captured inference table source: OWNERSHIP on the model, and SELECT on the ground truth table or view - SELECT on the baseline table or view - USAGE on database, schema, and warehouse |
 | SHOW MODEL MONITORS | Any privilege on the model monitor |
 | DESCRIBE MODEL MONITOR | Any privilege on the model monitor |
 | ALTER MODEL MONITOR | MODIFY on the model monitor |
@@ -290,8 +295,11 @@ You can set up alerts and notifications for your monitoring metrics. For more in
 The following limitations apply to model version monitors:
 
 - Only single-output regression, binary classification, and multi-class classification models are supported.
-- At least one prediction column (class or score) is required; actual columns are optional but needed for accuracy metrics.
-- Drift calculation requires baseline data; without it, to add baseline data, you must drop the monitor and create it again.
+- For a user-provided source, at least one prediction column (class or score) is required. For an auto-captured inference table source, Snowflake infers prediction columns on a single-output function. Actual columns are optional but needed for accuracy metrics.
+- For an auto-captured inference table source, data older than 14 days before you create the monitor isn’t monitored.
+- If you provide a ground truth table, you can’t replace or alter it. To use a different ground truth table, create a new model version monitor.
+- Drift calculation requires baseline data. You can set or replace the baseline later with the [ALTER MODEL MONITOR](/sql-reference/sql/alter-model-monitor) command.
+- Feature columns must be numeric, string, or Boolean. The monitor skips other types, such as `VARIANT`, `ARRAY`, and `OBJECT`, without an error. To see which columns it monitors, check [DESCRIBE MODEL MONITOR](/sql-reference/sql/desc-model-monitor).
 - Each column can only be used once in the monitor. For example, you can’t use the same column as the ID column and the prediction column.
 - Data can’t contain invalid values (nulls, NaNs, +/-Inf, or probability scores outside 0-1) to avoid monitor failure and suspension.
 - Timestamp columns must be of type `TIMESTAMP_NTZ`; prediction and actual columns must be `NUMBER`.

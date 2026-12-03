@@ -120,7 +120,7 @@ To check that notifications reach a pipe, call [SYSTEM$PIPE\_STATUS](/sql-refere
 
 To use these fields to find out why a pipe doesn’t load files, see [Files don’t load with automated loading](/user-guide/data-load-snowpipe-ts#label-snowpipe-ts-auto-ingest).
 
-To find out about problems without checking each pipe, set up [error notifications](/user-guide/data-load-snowpipe-errors) for failed loads, and [alerts](/user-guide/data-load-snowpipe-monitor-events#label-snowpipe-events-alerts) for pipes that stop loading or can’t read their queue.
+To find out about problems without checking each pipe, set up [error notifications](/user-guide/data-load-snowpipe-errors) for failed loads, and [alerts](/user-guide/data-load-snowpipe-alerts) for pipes that stop loading or notification channels that Snowflake can’t read.
 
 ## What’s next
 

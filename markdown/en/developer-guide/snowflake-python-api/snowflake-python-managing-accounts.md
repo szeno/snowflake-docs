@@ -108,7 +108,7 @@ my_account_res.undrop()
 ## Managing managed accounts
 
 You can manage Snowflake managed accounts, which are currently used by data providers to create reader accounts for their consumers. For
-more information, see [Manage reader accounts](/user-guide/data-sharing-reader-create).
+more information, see [Create and manage reader accounts](/user-guide/data-sharing-reader-create).
 
 The Snowflake Python APIs represents managed accounts with two separate types:
 

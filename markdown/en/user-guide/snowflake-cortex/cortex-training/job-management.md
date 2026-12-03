@@ -2,7 +2,7 @@
 
 [Preview Feature — Open](/release-notes/preview-features)
 
-Available in all commercial Amazon Web Services (AWS) regions. Requires enablement.
+Available in all commercial Amazon Web Services (AWS) regions.
 
 After you [create a job](/user-guide/snowflake-cortex/cortex-training/get-started),
 use the `cortex-training` command-line interface (CLI) or
@@ -12,9 +12,10 @@ cancel or resume work.
 ## Quick start
 
 Replace `JOB_ID` or `job_id` with the identifier returned when you created the
-job. Before running CLI commands, authenticate once with
-`cortex-training login --config config.json`. Python examples reuse the
-`CortexTrainingClient` from the getting-started guide.
+job. Before running CLI commands, set up a connection once with `cortex-training login`, as
+described in
+[Connect to your account](/user-guide/snowflake-cortex/cortex-training/get-started#label-cortex-training-connect).
+Python examples reuse the `CortexTrainingClient` from the getting-started guide.
 
 CLIPython
 

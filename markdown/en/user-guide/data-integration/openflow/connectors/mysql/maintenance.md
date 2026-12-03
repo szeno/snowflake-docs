@@ -151,7 +151,7 @@ You must stop replication for the affected table before altering its journal or 
 
 To migrate a table:
 
-1. Stop replication for the affected table by stopping the topmost processors of the **Snapshot Load** and **Incremental Load** groups until all queues are empty. For the equivalent stop procedure, see the substeps of [Reclaim journal table storage](#label-mysql-reinstall-connector).
+1. Stop replication for the affected table by stopping the topmost processors of the **Snapshot Load** and **Incremental Load** groups until all queues are empty. For the equivalent stop procedure, see the substeps of [Reinstall the connector](#label-mysql-reinstall-connector).
 2. Widen the column on both the journal table and the destination table, according to the column type:
    1. **VARCHAR columns**: a single `ALTER TABLE ... ALTER COLUMN ... SET DATA TYPE VARCHAR(134217728)` is sufficient on both the journal and destination tables.
    2. **BINARY columns**: Snowflake doesn’t allow widening `BINARY` in place. You must:
@@ -488,13 +488,3 @@ To determine whether the connector finished re-reading the CDC stream:
 - If the connector is still migrating from binary log positions to GTIDs, it ignores a request to
   read from the earliest position and logs a warning. Keep `Starting Binlog Position` set to
   `Earliest` and the connector will automatically start the re-read once the GTID migration is complete.
-
-## Troubleshooting
-
-### Every column is dropped and re-added after a schema change
-
-On runtimes earlier than [Runtime Extensions 2026.11.10.8](/user-guide/data-integration/openflow/version-history#label-runtime-extensions-2026-11-10-8), when Object Identifier Resolution is case-sensitive and the `QUOTED_IDENTIFIERS_IGNORE_CASE` parameter is `TRUE` for the connector’s session, the connector can’t match the uppercase column names that Snowflake reports. It treats every source column as missing and every stored column as removed, and runs a rename-and-re-add cycle on the destination table.
-
-**Solution**
-
-Upgrade the runtime to Runtime Extensions 2026.11.10.8 or later. For more information, see [Manage Openflow](/user-guide/data-integration/openflow/manage).

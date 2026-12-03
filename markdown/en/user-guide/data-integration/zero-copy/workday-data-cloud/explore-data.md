@@ -2,11 +2,11 @@
 
 This topic describes how to mount the Workday Data Cloud catalog as a catalog-linked database, discover the Workday tables, and query them in Snowflake.
 
-The Zerocopy Connector must be in `CONNECTED` state before performing any of the steps in this topic. See [Set up the Workday Data Cloud Zerocopy Connector](/user-guide/data-integration/zero-copy/workday-data-cloud/setup).
+The Zero-Copy connector must be in the `CONNECTED` state before performing any of the steps in this topic. See [Set up the Workday Data Cloud Zero-Copy connector](/user-guide/data-integration/zero-copy/workday-data-cloud/setup).
 
-## List available shares
+## List available namespaces
 
-To see what the connector makes available to mount, call `SYSTEM$ZEROCOPY_CONNECTOR_LIST_SHARES`:
+To see what the connector makes available to mount, call [SYSTEM$ZEROCOPY\_CONNECTOR\_LIST\_SHARES](/sql-reference/functions/system_zerocopy_connector_list_shares). Any privilege on the connector is sufficient:
 
 Copy code
 
@@ -14,11 +14,11 @@ Copy code
 SELECT SYSTEM$ZEROCOPY_CONNECTOR_LIST_SHARES('my_db.my_schema.my_workday_connector');
 ```
 
-The function returns a JSON array of the namespaces that the Workday catalog exposes. Snowsight calls the same function to populate the connector page.
+The function returns a JSON array with one element per namespace. Each namespace becomes a schema when you mount the catalog. The connector must be in the `CONNECTED` state.
 
 ## Create a catalog-linked database
 
-Snowflake mounts the whole Workday catalog, so you name only the connector.
+Snowflake mounts the whole Workday catalog: every namespace becomes a schema, and every table in a namespace becomes a table in that schema. Selecting individual namespaces isn’t supported, so you name only the connector.
 
 You can mount using the Snowsight UI or SQL.
 
@@ -32,7 +32,7 @@ The catalog-linked database and its schemas are listed on the connector page.
 
 ### Using SQL
 
-Create the catalog-linked database using the `LINKED_ZEROCOPY_CONNECTOR` clause. The role requires `CREATE DATABASE` on the account and `USAGE` on the connector. The owner of the catalog-linked database can be different from the owner of the connector.
+Create the catalog-linked database with [CREATE DATABASE … LINKED\_ZEROCOPY\_CONNECTOR](/sql-reference/sql/create-database-zerocopy-linked). The primary role of the session requires `CREATE DATABASE` on the account and `USAGE` on the connector. The owner of the catalog-linked database can be different from the owner of the connector.
 
 Copy code
 
@@ -44,7 +44,15 @@ CREATE DATABASE my_workday_db
   );
 ```
 
-The database is created immediately and populated in the background, so the schemas and tables might not all be visible in the first few moments after the statement returns.
+Only `CONNECTOR_NAME` is required, and the whole Workday catalog is mounted. `SYNC_INTERVAL_SECONDS` is optional; see [Discovery of schemas and tables](#label-workday-sync-interval). The share-selection options that other partners use don’t apply to Workday.
+
+The database is created immediately and populated in the background, so the schemas and tables can take a few minutes to appear. To check progress, use [SYSTEM$CATALOG\_LINK\_STATUS](/sql-reference/functions/system_catalog_link_status):
+
+Copy code
+
+```
+SELECT SYSTEM$CATALOG_LINK_STATUS('my_workday_db');
+```
 
 To confirm the database was created, use [SHOW DATABASES](/sql-reference/sql/show-databases):
 
@@ -53,25 +61,6 @@ Copy code
 ```
 SHOW DATABASES LIKE 'MY_WORKDAY_DB%';
 ```
-
-### Sync interval
-
-`SYNC_INTERVAL_SECONDS` is optional. Use it to control how often Snowflake discovers structural changes in the Workday catalog, such as a new namespace or table. The value can range from 30 to 86400 seconds (1 day).
-
-For Workday Data Cloud, Snowflake recommends 86400 seconds (1 day). The structure of the Workday catalog changes far less often than the data inside it, so a long discovery interval avoids polling that rarely finds anything new. The interval doesn’t affect the freshness of your query results, because Snowflake contacts Workday on each `SELECT`. For details, see [Refresh intervals](/user-guide/data-integration/zero-copy/workday-data-cloud/setup#label-workday-refresh-intervals).
-
-To change the interval on an existing catalog-linked database, use `ALTER DATABASE ... UPDATE LINKED_ZEROCOPY_CONNECTOR`:
-
-Copy code
-
-```
-ALTER DATABASE my_workday_db
-  UPDATE LINKED_ZEROCOPY_CONNECTOR SET SYNC_INTERVAL_SECONDS = 86400;
-```
-
-Note
-
-`UPDATE LINKED_ZEROCOPY_CONNECTOR` applies only to catalog-linked databases created from a Zerocopy Connector. Catalog-linked databases created from a catalog integration use `UPDATE LINKED_CATALOG` instead. The two forms are mutually exclusive.
 
 ## Explore the data
 
@@ -107,7 +96,7 @@ SHOW COLUMNS IN TABLE my_workday_db.my_schema.my_table;
 
 ## Query the data
 
-Query the tables exactly as you would any other Snowflake table. Snowflake contacts Workday on each `SELECT`, so every query is served fresh data from your Workday tenant rather than a cached copy.
+Query the tables exactly as you would any other Snowflake table. Before a query reads a mounted table, Snowflake checks the Workday catalog for the table’s current metadata, so the query reads the data that Workday has committed at that moment. For details, see [Data freshness and refresh](#label-workday-refresh-intervals).
 
 Copy code
 
@@ -117,7 +106,7 @@ SELECT * FROM my_workday_db.my_schema.my_table LIMIT 10;
 SELECT COUNT(*) FROM my_workday_db.my_schema.my_table;
 ```
 
-Joins, views, and any other read query work normally, including joining Workday data to your own Snowflake tables:
+Joins and any other read query work normally, including joining Workday data to your own Snowflake tables:
 
 Copy code
 
@@ -131,11 +120,88 @@ JOIN my_planning_db.my_schema.headcount_plan h
   ON w.cost_center = h.cost_center;
 ```
 
-Replace `my_workday_db`, the schema, and the table and column names with the actual values returned by `SHOW SCHEMAS` and `SHOW TABLES` in your environment.
+Replace `my_workday_db`, the schema, and the table and column names with the actual values returned by `SHOW SCHEMAS` and `SHOW TABLES` in your environment. Catalog-linked databases created from a Zero-Copy connector are case-insensitive, so you can use these names without double quotes.
 
 Note
 
-Catalog-linked databases are read-only. `INSERT`, `UPDATE`, `DELETE`, and DDL statements against these tables are rejected. Workday remains the system of record.
+Catalog-linked databases are read-only. `INSERT`, `UPDATE`, `DELETE`, and DDL statements against these tables are rejected, and creating objects such as views inside the catalog-linked database isn’t supported. Workday remains the system of record.
+
+## Data freshness and refresh
+
+Snowflake doesn’t copy Workday data. Three mechanisms keep what you query current:
+
+- **Each query.** Before a query reads a mounted table, Snowflake checks the Workday catalog for the table’s current
+  metadata, so the query reads the data that Workday has committed at that moment. This adds some time to each query.
+  If Snowflake can’t reach Workday, the query fails instead of returning older data.
+- **Table metadata refresh.** Snowflake also refreshes the table metadata of the mounted tables in the background,
+  every 4 hours by default. The interval is set per connector and applies to every catalog-linked database created
+  from it.
+- **Discovery of schemas and tables.** Snowflake adds and removes schemas and tables to match the Workday catalog every
+  24 hours by default. A table that is new in Workday appears in the catalog-linked database only after discovery runs.
+  Discovery doesn’t refresh table metadata.
+
+### Table metadata refresh
+
+To see the table metadata refresh interval of a connector, call
+[SYSTEM$GET\_ZEROCOPY\_METADATA\_AUTO\_REFRESH\_INTERVAL](/sql-reference/functions/system_get_zerocopy_metadata_auto_refresh_interval). To change it, call
+[SYSTEM$SET\_ZEROCOPY\_METADATA\_AUTO\_REFRESH\_INTERVAL](/sql-reference/functions/system_set_zerocopy_metadata_auto_refresh_interval), which requires the `MODIFY` privilege
+on the connector. The value must be between 30 seconds and 1 day:
+
+Copy code
+
+```
+SELECT SYSTEM$GET_ZEROCOPY_METADATA_AUTO_REFRESH_INTERVAL('my_db.my_schema.my_workday_connector');
+
+SELECT SYSTEM$SET_ZEROCOPY_METADATA_AUTO_REFRESH_INTERVAL('my_db.my_schema.my_workday_connector', '1h');
+```
+
+If you disconnect and reconnect the connector, the interval returns to the default of 4 hours.
+
+### Discovery of schemas and tables
+
+`SYNC_INTERVAL_SECONDS` controls how often Snowflake discovers new or removed namespaces and tables in the Workday
+catalog. The value can range from 30 to 86400 seconds (1 day). The default is 86400 seconds (24 hours). The structure of
+the Workday catalog changes far less often than the data inside it, so Snowflake recommends keeping the default.
+
+To read the current value, call [SYSTEM$GET\_CATALOG\_LINKED\_DATABASE\_CONFIG](/sql-reference/functions/system_get_catalog_linked_database_config) and check the
+`sync_interval_seconds` field. To change it, use
+[ALTER DATABASE … UPDATE LINKED\_ZEROCOPY\_CONNECTOR](/sql-reference/sql/alter-database-zerocopy-linked):
+
+Copy code
+
+```
+ALTER DATABASE my_workday_db
+  UPDATE LINKED_ZEROCOPY_CONNECTOR SET SYNC_INTERVAL_SECONDS = 43200;
+```
+
+To pick up a new or removed namespace or table without waiting for the next scheduled run, call
+[SYSTEM$SYNC\_ZEROCOPY\_OBJECTS](/sql-reference/functions/system_sync_zerocopy_objects). The function starts one discovery run and returns right away:
+
+Copy code
+
+```
+SELECT SYSTEM$SYNC_ZEROCOPY_OBJECTS('my_workday_db');
+```
+
+Both operations require the `MODIFY` or `OWNERSHIP` privilege on the catalog-linked database. To pause and resume
+scheduled discovery, use [ALTER DATABASE … SUSPEND DISCOVERY and RESUME DISCOVERY](/sql-reference/sql/alter-database-zerocopy-linked), which require
+the `OWNERSHIP` privilege on the database.
+
+### Check status
+
+The functions that work on any catalog-linked database also work on catalog-linked databases created from a Zero-Copy
+connector:
+
+- [SYSTEM$CATALOG\_LINK\_STATUS](/sql-reference/functions/system_catalog_link_status) returns the discovery status of the database, including tables that failed to load.
+- [SYSTEM$GET\_CATALOG\_LINKED\_DATABASE\_CONFIG](/sql-reference/functions/system_get_catalog_linked_database_config) returns the settings of the database, such as `sync_interval_seconds` and whether discovery is suspended.
+- [SYSTEM$AUTO\_REFRESH\_STATUS](/sql-reference/functions/system_auto_refresh_status) returns the table metadata refresh status of a table.
+
+Copy code
+
+```
+SELECT SYSTEM$CATALOG_LINK_STATUS('my_workday_db');
+SELECT SYSTEM$AUTO_REFRESH_STATUS('my_workday_db.my_schema.my_table');
+```
 
 ## Create table as select (CTAS)
 
@@ -159,7 +225,7 @@ Unlike the mounted tables, a table created this way is a copy. It doesn’t refl
 
 ## Drop a catalog-linked database
 
-The catalog-linked database must be dropped before you can disconnect or drop the connector. Catalog-linked databases don’t support `UNDROP`.
+The catalog-linked database must be dropped before you can disconnect or drop the connector. Catalog-linked databases don’t support `UNDROP`. Dropping the database also drops the grants on it.
 
 Copy code
 
@@ -167,4 +233,4 @@ Copy code
 DROP DATABASE my_workday_db;
 ```
 
-For the full teardown sequence, see [Remove the integration](/user-guide/data-integration/zero-copy/workday-data-cloud/setup#label-workday-remove-integration).
+For the full teardown sequence, see [Remove the integration](/user-guide/data-integration/zero-copy/workday-data-cloud/setup#label-workday-remove-integration). For common problems, see [Troubleshoot the Workday Data Cloud Zero-Copy connector](/user-guide/data-integration/zero-copy/workday-data-cloud/troubleshooting).

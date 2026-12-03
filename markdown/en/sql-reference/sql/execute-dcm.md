@@ -26,14 +26,15 @@ EXECUTE DCM { PLAN | DEPLOY } FROM
 ```
 
 Where `<definitions>` contains `DEFINE`, `GRANT`, and `ATTACH` statements. You can define the object types, grants, and
-attachments listed in [Supported entities](/user-guide/dcm-projects/dcm-projects-supported-entities), except definitions
-that require a [project asset](/user-guide/dcm-projects/dcm-projects-supported-entities#label-dcm-project-assets), such
-as `DEFINE CODE BUNDLE` or `DEFINE STREAMLIT`. For details, see
+attachments listed in [Supported entities](/user-guide/dcm-projects/dcm-projects-supported-entities), except
+`DEFINE SECRET` and definitions that require a
+[project asset](/user-guide/dcm-projects/dcm-projects-supported-entities#label-dcm-project-assets), such as
+`DEFINE CODE BUNDLE` or `DEFINE STREAMLIT`. For details, see
 [Supported definitions](/user-guide/dcm-projects/dcm-projects-inline#label-inline-dcm-supported-definitions).
 
 Note
 
-During the preview, the list of supported definitions is subject to change.
+During the preview, the statement types and object types that inline DCM supports are subject to change.
 
 Snowflake compiles the statements, sorts them by their dependencies, and then executes them. You can write the
 statements inside the `BEGIN ... END` block in any order.

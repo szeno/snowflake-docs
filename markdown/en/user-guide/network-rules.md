@@ -112,6 +112,9 @@ network rule with the following mode:
     Currently used with [external network access](/developer-guide/external-network-access/external-network-access-overview), which
     allows a UDF or procedure to send requests to an external network location.
 
+    A network rule allows every method and path on the hosts it names. To allow only certain methods and paths from Cortex Code cloud
+    sandboxes, use [HTTP rules](/user-guide/http-rules).
+
 ## Creating a network rule
 
 You need the CREATE NETWORK RULE privilege on the schema to create a network rule. By default, only the ACCOUNTADMIN and SECURITYADMIN

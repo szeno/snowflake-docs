@@ -157,6 +157,8 @@ A handful of tools are intentionally exempt from auto-approval and **always prom
 - **Clipboard reads** (`browser_read_clipboard`): the system clipboard may contain passwords or tokens.
 - **Subagents** and certain other destructive tools that opt out of auto-approval.
 
+Creating, changing, or running an [automation](/user-guide/cortex-code/cortex-code-desktop/automations) always prompts in Default Approvals and Bypass Approvals, because an automation keeps running after the chat ends. In Auto mode, CoCo can approve these actions when they match your intent, and asks you when they don’t.
+
 ## Agent terminal sandbox
 
 For an extra layer of protection around agentic terminal use, you can have CoCo wrap the commands the agent runs in a sandbox. When the sandbox is enabled, terminal commands issued by the chat agent run inside a restricted environment rather than directly on your machine.

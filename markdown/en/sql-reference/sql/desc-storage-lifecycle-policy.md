@@ -1,11 +1,11 @@
 # DESCRIBE STORAGE LIFECYCLE POLICY
 
-Describes the properties of a [storage lifecycle policy](/user-guide/storage-management/storage-lifecycle-policies).
+Describes the properties of a [storage lifecycle policy](/user-guide/storage-management/storage-lifecycle-policies), such as the expression that determines which rows to expire and the policy’s archive settings.
 
 DESCRIBE can be abbreviated to DESC.
 
 See also:
-:   [CREATE STORAGE LIFECYCLE POLICY](/sql-reference/sql/create-storage-lifecycle-policy) , [ALTER STORAGE LIFECYCLE POLICY](/sql-reference/sql/alter-storage-lifecycle-policy) , [DROP STORAGE LIFECYCLE POLICY](/sql-reference/sql/drop-storage-lifecycle-policy) , [SHOW STORAGE LIFECYCLE POLICIES](/sql-reference/sql/show-storage-lifecycle-policies)
+:   [CREATE STORAGE LIFECYCLE POLICY](/sql-reference/sql/create-storage-lifecycle-policy), [ALTER STORAGE LIFECYCLE POLICY](/sql-reference/sql/alter-storage-lifecycle-policy), [DROP STORAGE LIFECYCLE POLICY](/sql-reference/sql/drop-storage-lifecycle-policy), [SHOW STORAGE LIFECYCLE POLICIES](/sql-reference/sql/show-storage-lifecycle-policies)
 
 ## Syntax
 
@@ -33,10 +33,10 @@ The output of the command includes the following columns, which describe the pro
 | --- | --- |
 | `name` | The name of the policy. |
 | `signature` | The columns the policy uses to evaluate rows for expiration. |
-| `return_type` | A VARCHAR value that contains the data type of the return value. For example BOOLEAN, NUMBER, ARRAY, and OBJECT. |
+| `return_type` | A `VARCHAR` value with the data type of the return value. For example, `BOOLEAN`, `NUMBER`, `ARRAY`, and `OBJECT`. |
 | `body` | The function body that evaluates whether a row should be expired. |
-| `archive_tier` | The archive storage tier; COOL or COLD. |
-| `archive_for_days` | The (optional) number of days to archive table rows before expiration. If this property isn’t set, the value is NULL. |
+| `archive_for_days` | The number of days to archive table rows before expiration. This property is optional; if it isn’t set, the value is `NULL`. |
+| `archive_tier` | The archive storage tier: `COOL` or `COLD`. |
 
 Expand
 
@@ -49,9 +49,9 @@ A [role](/user-guide/security-access-control-overview#label-access-control-overv
 
 | Privilege | Object | Notes |
 | --- | --- | --- |
-| APPLY STORAGE LIFECYCLE POLICY | Account | Allows DESC on all storage lifecycle policies in the account. |
-| APPLY | Storage lifecycle policy | Allows DESC on the storage lifecycle policy. |
-| OWNERSHIP | Storage lifecycle policy | OWNERSHIP is a special privilege on an object that is automatically granted to the role that created the object, but can also be transferred using the [GRANT OWNERSHIP](/sql-reference/sql/grant-ownership) command to a different role by the owning role (or any role with the MANAGE GRANTS privilege). |
+| `APPLY STORAGE LIFECYCLE POLICY` | Account | Allows `DESC` on all storage lifecycle policies in the account. |
+| `APPLY` | Storage lifecycle policy | Allows `DESC` on the storage lifecycle policy. |
+| `OWNERSHIP` | Storage lifecycle policy | OWNERSHIP is a special privilege on an object that is automatically granted to the role that created the object, but can also be transferred using the [GRANT OWNERSHIP](/sql-reference/sql/grant-ownership) command to a different role by the owning role (or any role with the MANAGE GRANTS privilege). |
 
 Expand
 
@@ -80,27 +80,55 @@ For general information about roles and privilege grants for performing SQL acti
   The double quotes ensure that the column names in the SELECT list or WHERE clause match the column names
   in the SHOW command output that was scanned.
 
+- `DESCRIBE STORAGE LIFECYCLE POLICY` inspects a policy without changing it. Review the `body` to see the
+  expression that decides which rows to expire, the `signature` to see the arguments that the expression
+  evaluates, the `return_type` to confirm that the expression returns `BOOLEAN`, and `archive_tier` and `archive_for_days` to see how the policy archives rows before
+  expiration. Use this information to verify a policy before you attach it to a table with
+  [ALTER TABLE](/sql-reference/sql/alter-table), to audit or troubleshoot a policy that’s already attached, or to decide
+  what to change with [ALTER STORAGE LIFECYCLE POLICY](/sql-reference/sql/alter-storage-lifecycle-policy).
 - If you’ve ever enabled archive storage for a policy, the `archive_tier` property in the command output
-  shows the archive tier (COOL or COLD) that was set. This is true even
-  if you transition the archival policy into an expiration policy by using ALTER STORAGE LIFECYCLE POLICY to unset the ARCHIVE\_FOR\_DAYS parameter.
+  shows the archive tier (`COOL` or `COLD`) that was set. This is true even
+  if you transition the archival policy into an expiration policy by using `ALTER STORAGE LIFECYCLE POLICY` to unset the `ARCHIVE_FOR_DAYS` parameter.
   You can’t change the archive tier after setting it.
 
 ## Examples
 
-The following example describes the storage lifecycle policy named `my_storage_lifecycle_policy`:
+### Describe a policy that archives rows before expiring them
+
+The following example describes `my_archival_policy`, a policy that moves rows whose `event_ts` value is more than 60 days old into archive storage. Because the policy sets an archive tier and period, `archive_for_days` and `archive_tier` both have values. The policy keeps archived rows for 365 days before expiring them:
 
 Copy code
 
 ```
-DESCRIBE STORAGE LIFECYCLE POLICY example_slp;
+DESCRIBE STORAGE LIFECYCLE POLICY my_archival_policy;
 ```
 
 Output:
 
 ```
-+-----------------------------+----------------+-------------+------+------------------+
-| name                        | signature      | return_type | body | archive_for_days |
-|-----------------------------+----------------+-------------+------+------------------|
-| MY_STORAGE_LIFECYCLE_POLICY | (ARG1 BOOLEAN) | BOOLEAN     | arg1 |              365 |
-+-----------------------------+----------------+-------------+------+------------------+
++--------------------+--------------------------+-------------+---------------------------------------------------+------------------+--------------+
+| name               | signature                | return_type | body                                              | archive_for_days | archive_tier |
+|--------------------+--------------------------+-------------+---------------------------------------------------+------------------+--------------|
+| MY_ARCHIVAL_POLICY | (EVENT_TS TIMESTAMP_NTZ) | BOOLEAN     | event_ts < DATEADD(day, -60, CURRENT_TIMESTAMP()) | 365              | COLD         |
++--------------------+--------------------------+-------------+---------------------------------------------------+------------------+--------------+
+```
+
+### Describe an expiration-only policy
+
+This example describes a policy with the same `signature` and `body` as the previous example. The policy expires rows whose `event_ts` value is more than 60 days old. Because the policy doesn’t archive rows before expiring them, `archive_for_days` and `archive_tier` are both `NULL`:
+
+Copy code
+
+```
+DESCRIBE STORAGE LIFECYCLE POLICY my_expiration_policy;
+```
+
+Output:
+
+```
++----------------------+--------------------------+-------------+---------------------------------------------------+------------------+--------------+
+| name                 | signature                | return_type | body                                              | archive_for_days | archive_tier |
+|----------------------+--------------------------+-------------+---------------------------------------------------+------------------+--------------|
+| MY_EXPIRATION_POLICY | (EVENT_TS TIMESTAMP_NTZ) | BOOLEAN     | event_ts < DATEADD(day, -60, CURRENT_TIMESTAMP()) | NULL             | NULL         |
++----------------------+--------------------------+-------------+---------------------------------------------------+------------------+--------------+
 ```

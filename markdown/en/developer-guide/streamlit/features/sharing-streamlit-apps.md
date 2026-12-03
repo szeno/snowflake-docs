@@ -66,7 +66,7 @@ All roles and users with USAGE on the app can access the app-viewer URL, regardl
 To share a Streamlit app, do the following steps:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Projects** » **Streamlit**.
+2. In the navigation menu, select **Workspaces** » **Streamlit**.
 3. Select the Streamlit app you want to share.
 4. Select **Share**.
 

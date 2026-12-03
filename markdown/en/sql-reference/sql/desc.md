@@ -56,6 +56,7 @@ For specific syntax, usage notes, and examples, see:
 > - [DESCRIBE FUNCTION](/sql-reference/sql/desc-function)
 > - [DESCRIBE GATEWAY](/sql-reference/sql/desc-gateway)
 > - [DESCRIBE GIT REPOSITORY](/sql-reference/sql/desc-git-repository)
+> - [DESCRIBE HTTP RULE](/sql-reference/sql/desc-http-rule)
 > - [DESCRIBE ICEBERG TABLE](/sql-reference/sql/desc-iceberg-table)
 > - [DESCRIBE INGRESS POLICY](/sql-reference/sql/desc-ingress-policy)
 > - [DESCRIBE JOIN POLICY](/sql-reference/sql/desc-join-policy)

@@ -229,7 +229,7 @@ For organization-wide usage and security monitoring, you can use:
 | Topic | Reader accounts | Publisher–subscriber (third-party) accounts (this feature) |
 | --- | --- | --- |
 | Typical use | Consumption-focused access with provider-controlled limits | Full-account workloads where the third party loads and combines their own data |
-| Documentation | [Configure a reader account](/user-guide/data-sharing-reader-config), [Manage reader accounts](/user-guide/data-sharing-reader-create) | This topic (tenant type and allowed domains) |
+| Documentation | [Configure a reader account](/user-guide/data-sharing-reader-config), [Create and manage reader accounts](/user-guide/data-sharing-reader-create) | This topic (tenant type and allowed domains) |
 | Contractual or legal | Requires acceptance of the [Snowflake Customer-Controlled Data Sharing Functionality Terms](https://www.snowflake.com/en/legal/optional-offerings/offering-specific-terms/data-sharing-terms/) | Requires acceptance of the [Snowflake Customer-Controlled Data Sharing Functionality Terms](https://www.snowflake.com/en/legal/optional-offerings/offering-specific-terms/data-sharing-terms/) |
 
 Expand

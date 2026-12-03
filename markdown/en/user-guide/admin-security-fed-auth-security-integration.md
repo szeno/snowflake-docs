@@ -387,9 +387,10 @@ Snowflake supports defining a custom endpoint URL to redirect users to after log
 Once enabled for users who access Snowflake through SAML SSO, clicking the **Log Out** button in Snowsight results in
 Snowflake terminating the Snowflake session and redirecting users to the specified endpoint.
 
-Important
+Note
 
-This behavior does not apply to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
+The redirect happens only when a user clicks **Log Out**. When a session ends because it times out or expires, for example because of
+a [session policy](/user-guide/session-policies), Snowflake doesn’t redirect the user to the custom logout endpoint.
 
 Defining a logout endpoint provides administrators the option to control where users are redirected after logging out of Snowflake. For
 example, a custom endpoint could trigger a script to simultaneously terminate the IdP session. The advantage of this implementation is that

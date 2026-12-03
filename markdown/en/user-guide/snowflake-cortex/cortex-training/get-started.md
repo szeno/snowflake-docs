@@ -2,15 +2,14 @@
 
 [Preview Feature — Open](/release-notes/preview-features)
 
-Available in all commercial Amazon Web Services (AWS) regions. Requires enablement.
+Available in all commercial Amazon Web Services (AWS) regions.
 
 This guide walks you through installing the client, connecting to your account, running
 a short fine-tuning loop end to end, and streaming responses from your fine-tuned model.
 
 ## Prerequisites
 
-- A Snowflake account on Amazon Web Services (AWS) with Cortex Training enabled. To enable
-  Cortex Training, contact your account team.
+- A Snowflake account in a commercial Amazon Web Services (AWS) region.
 - A [programmatic access token (PAT)](/user-guide/programmatic-access-tokens) for
   authentication.
 - A role with the USE CORTEX TRAINING privilege on the account, and the privileges described in
@@ -20,14 +19,14 @@ a short fine-tuning loop end to end, and streaming responses from your fine-tune
 ## Step 1: Install the client
 
 Install the
-[Cortex Training client](https://github.com/snowflakedb/cortex-training). The
-package includes the `cortex-training` CLI and the `cortex_training` Python
-namespace:
+[Cortex Training client](https://github.com/snowflakedb/cortex-training) from
+[PyPI](https://pypi.org/project/cortex-training/). The package includes the
+`cortex-training` CLI and the `cortex_training` Python namespace:
 
 Copy code
 
 ```
-uv pip install git+https://github.com/snowflakedb/cortex-training.git
+uv pip install cortex-training
 ```
 
 You can use `pip` instead of `uv pip`.
@@ -43,22 +42,58 @@ cortex-training tui --help
 
 ## Step 2: Connect to your account
 
-Create a client with your account host and PAT. The `database` and `schema` scope where your
-jobs and checkpoints live.
+The client signs in with a Snowflake connection, the same kind that the Snowflake CLI and the
+Snowflake Connector for Python use. To set one up, run:
+
+Copy code
+
+```
+cortex-training login
+```
+
+The command creates or picks a connection, checks that it can reach Cortex Training, and saves
+it as the connection to use.
+
+To write the connection yourself instead, add it to `~/.snowflake/connections.toml`. Set
+`token` to your [programmatic access token](/user-guide/programmatic-access-tokens), and keep
+the file out of source control:
+
+Copy code
+
+```
+[cortex-training]
+account = "myaccount"
+host = "myaccount.snowflakecomputing.com"
+user = "MY_USER"
+role = "MY_ROLE"
+authenticator = "PROGRAMMATIC_ACCESS_TOKEN"
+token = "YOUR_PROGRAMMATIC_ACCESS_TOKEN"
+database = "MY_DB"
+schema = "PUBLIC"
+```
+
+Then make the file readable only by you:
+
+Copy code
+
+```
+chmod 600 ~/.snowflake/connections.toml
+```
+
+Create a client. The connection’s `database` and `schema` scope where your jobs and
+checkpoints live.
 
 Copy code
 
 ```
 from cortex_training import CortexTrainingClient
 
-client = CortexTrainingClient.from_pat(
-    host="myaccount.snowflakecomputing.com",
-    pat="YOUR_PROGRAMMATIC_ACCESS_TOKEN",
-    database="MY_DB",
-    schema="PUBLIC",
-    endpoint="cortex-training",
-)
+client = CortexTrainingClient.from_configs()
 ```
+
+To use a connection other than the saved one, pass its name, for example
+`CortexTrainingClient.from_configs(connection="cortex-training")`. For all the options, see the
+[API reference](/user-guide/snowflake-cortex/cortex-training/api-reference).
 
 ## Step 3: Create a training job
 

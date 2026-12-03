@@ -12,6 +12,9 @@ For information about machine learning models and Snowpark Python, see [Training
 You can write stored procedures for Python [using a Python worksheet](/developer-guide/snowpark/python/python-worksheets),
 or using a local development environment.
 
+You can also run Python stored procedures and UDFs on the free-threaded Python 3.14t runtime (Preview). For more
+information, see [Free-threaded Python for UDFs and procedures](/developer-guide/udf/python/udf-python-free-threading#label-udf-python-free-threading). For UDFs, see [Introduction to Python UDFs](/developer-guide/udf/python/udf-python-introduction).
+
 You can capture log and trace data as your handler code executes. For more information, refer to
 [Logging, tracing, and metrics](/developer-guide/logging-tracing/logging-tracing-overview).
 
@@ -26,6 +29,8 @@ To write Python stored procedures in your local development environment, meet th
 
 - You must use version 0.4.0 or a more recent version of the Snowpark library.
 - Enable Anaconda Packages so that Snowpark Python can load the required third-party dependencies. Refer to [Using third-party packages from Anaconda](#label-stored-proc-python-anaconda).
+  This doesn’t apply to free-threaded runtimes, which use packages from the shared PyPI repository or a
+  customer-hosted repository. See [Packages](/developer-guide/udf/python/udf-python-free-threading#label-udf-python-free-threading-packages).
 - The supported versions of Python are:
 
   Generally available versions:
@@ -36,6 +41,11 @@ To write Python stored procedures in your local development environment, meet th
   - 3.12
   - 3.13
   - 3.14
+
+  Preview versions:
+
+  - 3.14t (free-threaded). To use it, specify `RUNTIME_VERSION = '3.14t'`. For more information, see
+    [Free-threaded Python for UDFs and procedures](/developer-guide/udf/python/udf-python-free-threading#label-udf-python-free-threading).
 
 Be sure to set up your development environment to use the Snowpark library.
 Refer to [Setting Up Your Development Environment for Snowpark](/developer-guide/snowpark/python/setup#label-snowpark-python-prereqs).

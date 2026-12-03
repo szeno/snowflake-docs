@@ -1,6 +1,6 @@
-# Set up the Salesforce Data Cloud Zerocopy Connector
+# Set up the Salesforce Data Cloud Zero-Copy connector
 
-This topic describes how to create the Zerocopy Connector for Salesforce Data Cloud on the Snowflake side and retrieve the Enrollment ID needed to authorize the connection.
+This topic describes how to create the Zero-Copy connector for Salesforce Data Cloud on the Snowflake side and retrieve the Enrollment ID needed to authorize the connection.
 
 Complete these steps first. Once you have the Enrollment ID, provide it to your Salesforce administrator to complete the Salesforce-side setup. See [Set up Salesforce Data Cloud for Zero-Copy](/user-guide/data-integration/zero-copy/salesforce/setup-salesforce).
 
@@ -12,7 +12,7 @@ The role used to create the connector must have `CREATE ZEROCOPY CONNECTOR` on t
 
 ## Create a database and schema
 
-A Zerocopy Connector is a schema-level object. Before creating one, ensure
+A Zero-Copy connector is a schema-level object. Before creating one, ensure
 you have a target database and schema, or create new ones. For reference, see
 [CREATE DATABASE](/sql-reference/sql/create-database) and [CREATE SCHEMA](/sql-reference/sql/create-schema).
 
@@ -24,7 +24,7 @@ CREATE DATABASE IF NOT EXISTS my_db;
 CREATE SCHEMA IF NOT EXISTS my_db.my_schema;
 ```
 
-## Create a Zerocopy Connector
+## Create a Zero-Copy connector
 
 You can create the connector using the Snowsight UI or SQL.
 
@@ -42,6 +42,8 @@ After creation, Snowsight displays an **Enrollment ID** in the **Establish conne
 
 ### Using SQL
 
+Create the connector with [CREATE ZEROCOPY CONNECTOR](/sql-reference/sql/create-zerocopy-connector):
+
 Copy code
 
 ```
@@ -49,7 +51,9 @@ CREATE ZEROCOPY CONNECTOR IF NOT EXISTS my_db.my_schema.my_sfdc_connector
   PARTNER = SALESFORCE;
 ```
 
-After creation, the connector is in `NEW` state. Retrieve the Enrollment ID using:
+After creation, the connector is in the `NEW` state. Retrieve the Enrollment ID with
+[SYSTEM$GET\_ZEROCOPY\_CONNECTOR\_CONFIG](/sql-reference/functions/system_get_zerocopy_connector_config). The role that calls it needs the
+`OPERATE` privilege on the connector.
 
 Copy code
 
@@ -57,15 +61,19 @@ Copy code
 SELECT SYSTEM$GET_ZEROCOPY_CONNECTOR_CONFIG('my_db.my_schema.my_sfdc_connector');
 ```
 
-The output includes an `enrollment_code` value. Copy it and provide it to your Salesforce administrator.
+The output includes an `enrollment_code` value. Copy it and provide it to your Salesforce
+administrator. Treat the Enrollment ID like a credential: anyone who has it can connect a Salesforce
+Data Cloud org to the connector while the connector is waiting for a connection.
 
 ## Provide the Enrollment ID to Salesforce
 
 Share the Enrollment ID with your Salesforce administrator. They use it to create a **Data Share Target** in Salesforce Data Cloud, which establishes the authorized connection back to your Snowflake account. See [Set up Salesforce Data Cloud for Zero-Copy](/user-guide/data-integration/zero-copy/salesforce/setup-salesforce) for the Salesforce-side steps.
 
-After the Salesforce administrator creates the Data Share Target using the Enrollment ID, the connector transitions from `NEW` to `CONNECTING` and then to `CONNECTED` automatically. No additional action is required on the Snowflake side to establish the connection.
+After the Salesforce administrator creates the Data Share Target using the Enrollment ID, Salesforce
+starts the connection, and the connector moves from `NEW` to `CONNECTING`. You don’t run any
+statement in Snowflake to connect.
 
-Use `DESC ZEROCOPY CONNECTOR` to monitor progress while waiting:
+Use [DESCRIBE ZEROCOPY CONNECTOR](/sql-reference/sql/desc-zerocopy-connector) to monitor progress while waiting:
 
 Copy code
 
@@ -75,9 +83,17 @@ DESC ZEROCOPY CONNECTOR my_db.my_schema.my_sfdc_connector; -- check state
 
 The connector is ready when `status` shows `CONNECTED`.
 
+If Salesforce Data Cloud isn’t ready to accept the connection yet, Snowflake retries for a while, and
+you don’t need to do anything. Salesforce can show the Data Share Target as connected even when the
+connection failed in Snowflake, so always check the status in Snowflake. If the connector still
+doesn’t reach `CONNECTED`, see
+[Troubleshoot the Salesforce Data Cloud Zero-Copy connector](/user-guide/data-integration/zero-copy/salesforce/troubleshooting).
+
 ## Verify connector state
 
-Use `DESCRIBE` to check the full details of a connector:
+To check the full details of a connector, use [DESCRIBE ZEROCOPY CONNECTOR](/sql-reference/sql/desc-zerocopy-connector). After the connector
+connects, the `config` column shows the Salesforce Data Cloud tenant (`salesforce_tenant_endpoint` and
+`salesforce_tenant_id`). For a description of all output columns, see [DESCRIBE ZEROCOPY CONNECTOR](/sql-reference/sql/desc-zerocopy-connector).
 
 Copy code
 
@@ -85,43 +101,17 @@ Copy code
 DESC ZEROCOPY CONNECTOR my_db.my_schema.my_sfdc_connector;
 ```
 
-### Output
-
-| Column | Description |
-| --- | --- |
-| `name` | Name of the Zerocopy Connector. |
-| `partner` | The data partner (`SALESFORCE`). |
-| `config` | Configuration for the connector, including the Salesforce tenant endpoint and tenant ID. |
-| `status` | Current connector state. See [Salesforce Data Cloud Zerocopy Connector: Security and privileges](/user-guide/data-integration/zero-copy/salesforce/security) for the full state machine. |
-| `connection_error` | Error message if the connector is in `CONNECT_ERROR` or `DISCONNECT_ERROR` state; otherwise empty. |
-| `catalog_linked_databases` | Mounted catalog-linked databases visible to the current role. |
-| `database_name` | Database in which the connector resides. |
-| `schema_name` | Schema in which the connector resides. |
-| `owner` | Role that owns the connector. |
-| `owner_role_type` | Type of the owner role. |
-| `comment` | Optional comment set on the connector. |
-| `created_on` | Timestamp when the connector was created. |
-| `updated_on` | Timestamp when the connector was last updated. |
-
-Expand
-
-Show lessSee more
-
-To list all connectors visible to the current role:
+To list the connectors that the current role can see, use [SHOW ZEROCOPY CONNECTORS](/sql-reference/sql/show-zerocopy-connectors):
 
 Copy code
 
 ```
 SHOW ZEROCOPY CONNECTORS IN SCHEMA my_db.my_schema;
-
-SHOW ZEROCOPY CONNECTORS IN DATABASE my_db;
-
-SHOW ZEROCOPY CONNECTORS IN ACCOUNT;
 ```
 
 ## Set properties
 
-You can set optional properties on a connector using `ALTER ... SET`:
+To set a comment on a connector, use [ALTER ZEROCOPY CONNECTOR … SET](/sql-reference/sql/alter-zerocopy-connector):
 
 Copy code
 
@@ -130,7 +120,7 @@ ALTER ZEROCOPY CONNECTOR IF EXISTS my_db.my_schema.my_sfdc_connector
   SET COMMENT = 'Salesforce Data Cloud connector for CRM data products';
 ```
 
-To unset a property and restore its default value:
+To remove the comment:
 
 Copy code
 
@@ -144,7 +134,7 @@ ALTER ZEROCOPY CONNECTOR IF EXISTS my_db.my_schema.my_sfdc_connector
 Note
 
 All catalog-linked databases created from the connector must be
-dropped before disconnecting. The connector must be in `CONNECTED` or
+dropped before disconnecting. The connector must be in the `CONNECTED` or
 `DISCONNECT_ERROR` state.
 
 Copy code
@@ -156,11 +146,15 @@ ALTER ZEROCOPY CONNECTOR IF EXISTS my_db.my_schema.my_sfdc_connector
 
 The connector immediately enters `DISCONNECTING` state while the connection
 is dropped asynchronously. When successful, it transitions to `DISCONNECTED`.
+The Enrollment ID doesn’t change. To connect the connector again, your Salesforce administrator
+starts the connection from Salesforce Data Cloud again with the same Enrollment ID.
 
 ## Drop the connector
 
-You can only drop a connector that is in `NEW`, `CONNECT_ERROR`,
-`DISCONNECT_ERROR`, or `DISCONNECTED` state. Zerocopy Connectors do not support `UNDROP`.
+To drop a connector, use [DROP ZEROCOPY CONNECTOR](/sql-reference/sql/drop-zerocopy-connector). You can only drop a connector that is in the
+`NEW`, `CONNECT_ERROR`, `DISCONNECT_ERROR`, or `DISCONNECTED` state. To
+drop a `CONNECTED` connector, drop its catalog-linked databases and disconnect it first. Zero-Copy
+connectors do not support `UNDROP`.
 
 Copy code
 
@@ -170,4 +164,4 @@ DROP ZEROCOPY CONNECTOR IF EXISTS my_db.my_schema.my_sfdc_connector;
 
 ## Next steps
 
-Once the connector is in `CONNECTED` state, your Salesforce administrator can share data products. See [Set up Salesforce Data Cloud for Zero-Copy](/user-guide/data-integration/zero-copy/salesforce/setup-salesforce) to complete the Salesforce-side setup, then [Explore data products from Salesforce Data Cloud](/user-guide/data-integration/zero-copy/salesforce/explore-data-products) to list and query the shared data.
+Once the connector is in the `CONNECTED` state, your Salesforce administrator can share data products. See [Set up Salesforce Data Cloud for Zero-Copy](/user-guide/data-integration/zero-copy/salesforce/setup-salesforce) to complete the Salesforce-side setup, then [Explore data products from Salesforce Data Cloud](/user-guide/data-integration/zero-copy/salesforce/explore-data-products) to list and query the shared data.

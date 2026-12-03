@@ -93,7 +93,7 @@ For more information, see [Manage dependencies for your Streamlit app](/develope
 SnowsightSQLSnowflake CLI
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Projects** » **Streamlit**.
+2. In the navigation menu, select **Workspaces** » **Streamlit**.
 3. Select **+ Streamlit App**.
 4. Enter `feedback_app` as the app name.
 5. Select a database and schema.
@@ -126,7 +126,7 @@ SnowsightSQLSnowflake CLI
 
    ALTER STREAMLIT crud_demo.public.feedback_app ADD LIVE VERSION FROM LAST;
    ```
-3. To view your app, sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in), then In the navigation menu, select **Projects** » **Streamlit**, and select your app.
+3. To view your app, sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in), then In the navigation menu, select **Workspaces** » **Streamlit**, and select your app.
 
 Note
 

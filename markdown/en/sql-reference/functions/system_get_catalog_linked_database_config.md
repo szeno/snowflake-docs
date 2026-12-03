@@ -53,6 +53,11 @@ For instructions on creating a custom role with a specified set of privileges, s
 For general information about roles and privilege grants for performing SQL actions on
 [securable objects](/user-guide/security-access-control-overview#label-access-control-securable-objects), see [Overview of Access Control](/user-guide/security-access-control-overview).
 
+## Usage notes
+
+- The function also applies to [catalog-linked databases created from a Zero-Copy connector](/sql-reference/sql/create-database-zerocopy-linked). To read the Zero-Copy connector settings of such a database, use
+  [SYSTEM$GET\_ZEROCOPY\_CONNECTOR\_LINKED\_DATABASE\_CONFIG](/sql-reference/functions/system_get_zerocopy_connector_linked_database_config).
+
 ## Examples
 
 Get the configuration for a catalog-linked database named `my_db`:

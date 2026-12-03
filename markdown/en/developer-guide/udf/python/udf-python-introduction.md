@@ -19,6 +19,15 @@ Generally available versions:
 - 3.13
 - 3.14
 
+Preview versions:
+
+- 3.14t (free-threaded). To use it, specify `RUNTIME_VERSION = '3.14t'`. For more information, see
+  [Free-threaded Python for UDFs and procedures](/developer-guide/udf/python/udf-python-free-threading#label-udf-python-free-threading).
+
+You can also run Python UDFs and stored procedures on the free-threaded Python 3.14t runtime (Preview). For more
+information, see [Free-threaded Python for UDFs and procedures](/developer-guide/udf/python/udf-python-free-threading#label-udf-python-free-threading). For stored procedures, see
+[Writing stored procedures with SQL and Python](/developer-guide/stored-procedure/python/procedure-python-overview).
+
 Note
 
 For limitations related to Python UDF handlers, refer to [Python UDF limitations](/developer-guide/udf/python/udf-python-limitations).

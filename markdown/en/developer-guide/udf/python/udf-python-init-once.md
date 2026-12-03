@@ -11,6 +11,9 @@ memory use and startup time for large-model inference workloads on Snowflake war
 Snowflake Model Registry uses the same mechanism for models deployed to a warehouse. For more information, see
 [Using with Snowflake Model Registry](#label-udf-python-init-once-model-registry).
 
+On free-threaded Python runtimes, the decorator has no effect, because the whole query already runs in one
+Python process. For more information, see [Free-threaded Python for UDFs and procedures](/developer-guide/udf/python/udf-python-free-threading#label-udf-python-free-threading).
+
 ## What is @udf\_init\_once?
 
 `@udf_init_once` is a decorator that allows you to define initialization logic that executes exactly once per

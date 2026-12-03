@@ -97,6 +97,7 @@ statistics about each query operator in the query. For more information, see the
   ```
   SELECT * FROM TABLE(GET_QUERY_OPERATOR_STATS(last_query_id()));
   ```
+- The `bytes_scanned` value for a query (shown as **Bytes scanned** in Query Profile) might differ between sources, such as the `QUERY_HISTORY` views, the `QUERY_HISTORY` table functions, the per-operator statistics returned by `GET_QUERY_OPERATOR_STATS`, and Query Profile in Snowsight, because each source accounts for scanned data differently. When comparing queries or tracking trends over time, use the same source consistently.
 
 - For each individual execution of a specific query (i.e. a specific UUID), this function is deterministic; it returns the same
   values each time.

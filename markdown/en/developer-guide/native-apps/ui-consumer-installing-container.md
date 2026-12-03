@@ -44,7 +44,7 @@ that you have access to, signing in to that account, and following these steps t
 To install an app with containers from a private listing:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. In **Recently shared with you**, select the tile for the listing.
 4. Select **Get**, or for a monetized app, select **Buy**.
 5. Select **Options**, then enter a name for the app.
@@ -112,7 +112,7 @@ see [Manage apps](/developer-guide/native-apps/ui-consumer-managing-applications
 To view the compute pools used by an app:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Select the app whose compute pools you want to view.
 4. Select the **Compute** tab.
 

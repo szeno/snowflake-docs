@@ -72,6 +72,10 @@ When you create a Python UDF or stored procedure without specifying `ARTIFACT_RE
 
 An account administrator can unset `DEFAULT_PYTHON_ARTIFACT_REPOSITORY` at any level.
 
+Free-threaded Python runtimes, such as `3.14t`, support packages from the shared PyPI repository or a customer-hosted
+repository. Packages from Anaconda aren’t available, and packages with native extensions must declare free-threading
+support. For more information, see [Packages](/developer-guide/udf/python/udf-python-free-threading#label-udf-python-free-threading-packages).
+
 The valid values for `DEFAULT_PYTHON_ARTIFACT_REPOSITORY` are `snowflake.snowpark.pypi_shared_repository`, `snowflake.snowpark.anaconda_shared_repository`, or the fully qualified name of a [customer-hosted artifact repository](/developer-guide/udf/python/customer-hosted-python-artifact-repositories).
 
 Set the default package source at the account, database, or schema level:

@@ -61,17 +61,13 @@ plan, the same way `EXECUTE DCM PROJECT ... DEPLOY` does, and then applies the c
 ## Supported definitions
 
 Inline DCM supports the object types, grants, and attachments listed in
-[Supported entities in DCM Projects](/user-guide/dcm-projects/dcm-projects-supported-entities), except definitions that require a
+[Supported entities in DCM Projects](/user-guide/dcm-projects/dcm-projects-supported-entities), except `DEFINE SECRET` and definitions that require a
 [project asset](/user-guide/dcm-projects/dcm-projects-supported-entities#label-dcm-project-assets), such as
 `DEFINE CODE BUNDLE` or `DEFINE STREAMLIT`.
 
 Note
 
-During the preview, the list of supported definitions is subject to change.
-
-An inline body can define a [secret](/user-guide/dcm-projects/dcm-projects-supported-entities#label-dcm-projects-object-type-secret).
-The secret value is masked in query history, the same way as for a standalone `CREATE SECRET` statement, and the deployed
-secret keeps the value.
+During the preview, the statement types and object types that inline DCM supports are subject to change.
 
 Definitions must use fully qualified names. An unqualified name fails with an `Unqualified name` error.
 

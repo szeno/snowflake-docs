@@ -11,6 +11,9 @@ Using the profiler, you can generate reports that focus on one of the following 
 The profiler saves the generated report to an internal [event table](/developer-guide/logging-tracing/event-table-columns). You can
 retrieve the results by using a function designed to access the table.
 
+The profiler isn’t supported on free-threaded Python runtimes. For more information, see
+[Limitations](/developer-guide/udf/python/udf-python-free-threading#label-udf-python-free-threading-limitations).
+
 Note
 
 Profiling introduces performance overhead to Python execution and can affect the performance of the query.

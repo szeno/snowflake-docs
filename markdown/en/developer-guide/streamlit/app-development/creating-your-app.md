@@ -20,7 +20,7 @@ of the following methods to create a STREAMLIT object from your source files.
 SnowsightSQLSnowflake CLI
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Projects** » **Streamlit**.
+2. In the navigation menu, select **Workspaces** » **Streamlit**.
 3. Select **+ Streamlit App**.
 4. Enter a name for your app.
 5. In the **App location** dropdown, select the database and schema for your app.
@@ -166,7 +166,7 @@ For information about the privileges required to view a Streamlit app, see
 SnowsightSQLSnowflake CLI
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Projects** » **Streamlit**.
+2. In the navigation menu, select **Workspaces** » **Streamlit**.
 3. Select the Streamlit app you want to view.
 
 If you are viewing a multipage Streamlit app, select a tab to view additional pages.
@@ -179,7 +179,7 @@ Copy code
 DESC STREAMLIT my_app;
 ```
 
-To view the app in a browser, sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in), then In the navigation menu, select **Projects** » **Streamlit**,
+To view the app in a browser, sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in), then In the navigation menu, select **Workspaces** » **Streamlit**,
 and select the app.
 
 To get the URL for your deployed app:

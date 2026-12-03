@@ -16,7 +16,7 @@ CoCo Desktop v2.0.0 includes an updated Agentic Browser as part of the redesigne
 - **A home page on new tabs**: In the Agent Window, a new browser tab opens a CoCo home page with example prompts that you can run to watch the agent use the browser. To open Google on new tabs instead, disable the `agentBrowser.homePage.enabled` setting.
 - **Find in page**: Press **⌘F** (**Ctrl+F** on Windows) while the browser has focus to search the page.
 - **More browser commands**: The Command Palette includes **New Browser Tab**, **Find in Page**, **Zoom In**, **Zoom Out**, **Reset Zoom**, **Clear Cookies and Cache**, **Open Browser in New Window**, and **Open Browser Settings**.
-- **A switch to turn the browser off**: To turn off the Agentic Browser, disable the `agentBrowser.enabled` setting. When it’s off, browser tabs and the browser panel don’t load pages, links in chat open in your external browser, and the agent’s browser tools are unavailable. To turn it back on, select **Open Browser Settings**.
+- **A switch to turn the browser off**: To turn off the Agentic Browser, disable the `agentBrowser.enabled` setting. When it’s off, browser tabs and the browser panel don’t load pages, links in chat open in your external browser, and the agent’s browser tools are unavailable. To turn it back on, select **Open Browser Settings**. Administrators can turn it off for every user with the `settings.disableAgentBrowser` [managed setting](/user-guide/cortex-code/cortex-code-desktop/managed-settings).
 
 These features are part of the redesigned interface. If you disable the `snowflake.consumerGradeUI.enabled` setting to return to the previous interface, the Agentic Browser has the features that it had in v1.25.4.
 

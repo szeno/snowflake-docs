@@ -103,7 +103,7 @@ SnowsightSQL
 To view the configuration requests and details of a configuration definition using Snowsight, do the following:
 
 1. Sign in to Snowsight.
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Select the app.
 4. Open the **Configurations** tab. The **Configurations** section displays the string configurations in the **Other configurations** section. Each string configuration shows the following:
    - The label of the configuration.

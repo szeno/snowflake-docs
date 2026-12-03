@@ -7,4 +7,4 @@ exactly how to generate SQL queries from within your semantic model YAML file. F
 to tell Cortex Analyst what you mean by *performance* or *financial year*. In this way, you can improve the accuracy of the generated SQL
 by incorporating custom logic or additional elements.
 
-For more information, see .
+For more information, see [Custom instructions in Cortex Analyst](/user-guide/views-semantic/custom-instructions).

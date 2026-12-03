@@ -2,6 +2,8 @@
 
 This topic describes the limitations in place for handlers written in Python.
 
+For limitations specific to free-threaded Python runtimes, see [Limitations](/developer-guide/udf/python/udf-python-free-threading#label-udf-python-free-threading-limitations).
+
 ## General limitations
 
 - Although your Python function can use modules and functions in the standard Python packages, Snowflake security

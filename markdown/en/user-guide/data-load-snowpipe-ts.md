@@ -24,7 +24,7 @@ Expand
 
 Show lessSee more
 
-To find out about problems as they happen, rather than after you notice missing data, set up [error notifications](/user-guide/data-load-snowpipe-errors), or record [Snowpipe events](/user-guide/data-load-snowpipe-monitor-events) and [create an alert on them](/user-guide/data-load-snowpipe-monitor-events#label-snowpipe-events-alerts). To find out when a pipe stops loading files for any reason, including when event notifications stop arriving, see [Get alerted when a pipe stops loading files](/user-guide/data-load-snowpipe-monitor-events#label-snowpipe-events-alerts-idle).
+To find out about problems as they happen, rather than after you notice missing data, set up [error notifications](/user-guide/data-load-snowpipe-errors), or record [Snowpipe events](/user-guide/data-load-snowpipe-monitor-events) and [create an alert on them](/user-guide/data-load-snowpipe-alerts). To find out when a pipe stops loading files for any reason, including when event notifications stop arriving, see [Create an alert on pipes that haven’t loaded files recently](/user-guide/data-load-snowpipe-alerts#label-snowpipe-alerts-custom-idle).
 
 ## Diagnose a problem
 

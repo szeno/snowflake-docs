@@ -202,7 +202,7 @@ in the app, event sharing and the required event definitions are enabled during 
 cannot be disabled later.
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Select the app.
 4. Select the **Settings** icon in the toolbar.
 5. Select the **Events and logs** tab.
@@ -331,7 +331,7 @@ trace events emitted by the app.
 ### View the event log messages and trace events by using Snowsight
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Select the app.
 4. In the toolbar, select **Settings**.
 5. Select the **App events** tab.

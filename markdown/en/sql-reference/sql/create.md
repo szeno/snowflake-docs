@@ -62,6 +62,7 @@ For specific syntax, usage notes, and examples, see:
 > - [CREATE FUNCTION](/sql-reference/sql/create-function)
 > - [CREATE GATEWAY](/sql-reference/sql/create-gateway)
 > - [CREATE GIT REPOSITORY](/sql-reference/sql/create-git-repository)
+> - [CREATE HTTP RULE](/sql-reference/sql/create-http-rule)
 > - [CREATE HYBRID TABLE](/sql-reference/sql/create-hybrid-table)
 > - [CREATE ICEBERG TABLE](/sql-reference/sql/create-iceberg-table)
 > - [CREATE INTERACTIVE TABLE](/sql-reference/sql/create-interactive-table)

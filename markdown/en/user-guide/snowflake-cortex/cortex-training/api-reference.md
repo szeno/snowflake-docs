@@ -2,7 +2,7 @@
 
 [Preview Feature — Open](/release-notes/preview-features)
 
-Available in all commercial Amazon Web Services (AWS) regions. Requires enablement.
+Available in all commercial Amazon Web Services (AWS) regions.
 
 This reference covers `CortexTrainingClient` in the customer-facing
 `cortex_training` Python namespace. Install the package, then import the client:

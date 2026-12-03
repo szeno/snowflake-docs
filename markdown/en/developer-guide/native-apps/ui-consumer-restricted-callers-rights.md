@@ -112,7 +112,7 @@ To perform other tasks, including revoking caller grants from an app, granting c
 specific table, or granting account-level caller’s rights, you must use the appropriate SQL commands.
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Select an app.
 4. Click the **Settings** icon in the toolbar, then select the
    **Privileges** tab.

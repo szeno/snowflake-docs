@@ -76,8 +76,8 @@ You can install multiple instances of the same connector application on your Sno
 
 To install an additional application instance, do the following:
 
-1. sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. in the navigation menu, select **Marketplace** » **Snowflake Marketplace**.
+1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
+2. In the navigation menu, select **Marketplace** » **Snowflake Marketplace**.
 3. Select the application for which you want to install another instance. The application details page appears.
 4. Click **Add instance**. The installation dialog appears.
 5. Provide the instance name and select the warehouse to be used during the installation.
@@ -92,14 +92,14 @@ different from all other native applications.
 
 To access your installed connector application instances, do the following:
 
-1. sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. in the navigation menu, select **Catalog** » **Apps**.
+1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
+2. In the navigation menu, select **Apps**.
 3. Select your application instance to access it.
 
 ## Configuring the Snowflake Connector for MySQL
 
-1. sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in) as a user with the ACCOUNTADMIN role.
-2. in the navigation menu, select **Catalog** » **Apps**.
+1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in) as a user with the ACCOUNTADMIN role.
+2. In the navigation menu, select **Apps**.
 3. Search for the Snowflake Connector for MySQL, then select it. You will be now moved to the installation wizard page, that will take you through the configuration process.
 
 Configure the application as follows:

@@ -42,7 +42,7 @@ you can set a custom sleep timer for a Streamlit app to auto-suspend. If your ap
 created with the ROOT\_LOCATION parameter, you must use the PUT command instead of Snowsight.
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Projects** » **Streamlit**, and then select your Streamlit app.
+2. In the navigation menu, select **Workspaces** » **Streamlit**, and then select your Streamlit app.
 3. In the upper-right corner, select **Edit**.
 4. If `.streamlit/config.toml` doesn’t exist, in the file explorer on the left,
    select [![Plus icon](/static/images/snowsight/icons/plus-icon-blue-bg.png)](/static/images/snowsight/icons/plus-icon-blue-bg.png) » **Create new file.** Enter `.streamlit/config.toml`, and select **Create**.

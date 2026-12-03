@@ -2,7 +2,7 @@
 
 [Preview Feature — Open](/release-notes/preview-features)
 
-Available in all commercial Amazon Web Services (AWS) regions. Requires enablement.
+Available in all commercial Amazon Web Services (AWS) regions.
 
 Cortex Training is a serverless LLM customization service within the Snowflake platform. It
 lets you customize open-weight foundation models to improve accuracy or reduce cost for

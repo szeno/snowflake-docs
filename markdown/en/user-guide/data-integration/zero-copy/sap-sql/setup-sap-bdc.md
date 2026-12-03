@@ -23,21 +23,23 @@ As an SAP® administrator, perform the following steps:
 4. In wizard step 6: Configure Parameters:
 
    - **External System Instance Identifier**: Enter your Snowflake account URL:
-     `https://orgName-accountName.snowflakecomputing.com`
+     `https://orgName-accountName.snowflakecomputing.com`.
+     After a connector exists, [SYSTEM$GET\_ZEROCOPY\_CONNECTOR\_CONFIG](/sql-reference/functions/system_get_zerocopy_connector_config) returns the value to
+     enter as `partner_software_instance_identifier`.
    - **Region**: Select the same region that you used for enabling SAP Business Data Cloud Core.
 5. Complete wizard steps 7 and 8.
 6. In step 9: Hover over the **View Tenant Notifications** button.
    A pop-up window opens with an **Invitation Link** that can be used to complete the configuration in Snowflake.
 7. Copy the Invitation Link
 8. Log in to your Snowflake account to complete the remainder of the configuration
-   to create a Zerocopy Connector as described in [Set Up SAP® BDC Connect for Snowflake Zerocopy Connector](/user-guide/data-integration/zero-copy/sap-sql/setup).
+   to create a Zero-Copy connector as described in [Set up the SAP® BDC Connect for Snowflake Zero-Copy connector](/user-guide/data-integration/zero-copy/sap-sql/setup).
 
 ## Next steps
 
-In your [SAP for Me](https://me.sap.com/) environment, choose the Customer Landscape tab and, under the Formations tab, choose Include Systems to add the SAP BDC Connect instance to an existing formation.
+In your [SAP for Me](https://me.sap.com/) environment, choose the Customer Landscape tab and, under the Formations tab, choose Include Systems to add the SAP® BDC Connect instance to an existing formation.
 
-Customers can create additional Zerocopy Connectors in the same Snowflake account and enroll them with the same or
-different SAP® Business Data Cloud tenant. Each Zerocopy Connector requires a
+Customers can create additional Zero-Copy connectors in the same Snowflake account and enroll them with the same or
+different SAP® Business Data Cloud tenant. Each Zero-Copy connector requires a
 new **Invitation Link** that can be obtained from [SAP for Me](https://me.sap.com/).
 Each **Invitation Link** can be enrolled only once with SAP® Business Data Cloud.
 

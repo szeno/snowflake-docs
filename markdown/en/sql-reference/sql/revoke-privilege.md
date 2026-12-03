@@ -138,7 +138,7 @@ schemaPrivileges ::=
   | CREATE {
        AGENT | ALERT | APPLICATION SERVICE | ARTIFACT REPOSITORY | CONTACT | CORTEX SEARCH SERVICE | DATA METRIC FUNCTION | DATASET
       | DBT PROJECT | DCM PROJECT | EVENT TABLE | EXPERIMENT | FILE FORMAT | FUNCTION
-      | GATEWAY | { GIT | IMAGE } REPOSITORY | MCP SERVER
+      | GATEWAY | { GIT | IMAGE } REPOSITORY | HTTP RULE | MCP SERVER
       | MODEL | NETWORK RULE | NOTEBOOK | OPENFLOW CONNECTOR | OPENFLOW RUNTIME
       | PIPE | PROCEDURE
       | { AGGREGATION | AUTHENTICATION | MAINTENANCE | MASKING | PACKAGES
@@ -153,7 +153,7 @@ schemaPrivileges ::=
          | SNOWFLAKE.ML.FORECAST | SNOWFLAKE.ML.TOP_INSIGHTS
       | SNOWFLAKE.ML.DOCUMENT_INTELLIGENCE
       | [ { DYNAMIC | EXTERNAL | HYBRID | ICEBERG | INTERACTIVE | ONLINE FEATURE } ] TABLE
-      | TAG | TASK | TYPE | WORKSPACE | [ { MATERIALIZED | SEMANTIC } ] VIEW
+      | TAG | TASK | TYPE | WORKSPACE | [ { MATERIALIZED | SEMANTIC } ] VIEW | ZEROCOPY CONNECTOR
       }
    | MODIFY | MONITOR | USAGE
    [ , ... ]
@@ -243,6 +243,8 @@ schemaObjectPrivileges ::=
      { REFERENCES | SELECT } [ , ... ]
   -- For WORKSPACE
      { READ | WRITE } [ , ... ]
+  -- For ZEROCOPY CONNECTOR
+     { MODIFY | MONITOR | OPERATE | USAGE } [ , ... ]
 ```
 
 For more details about the privileges supported for each object type, see [Access control privileges](/user-guide/security-access-control-privileges).
@@ -274,6 +276,7 @@ For more details about the privileges supported for each object type, see [Acces
     - `FUNCTION`
     - `GATEWAY`
     - `GIT REPOSITORY`
+    - `HTTP RULE`
     - `ICEBERG TABLE`
     - `IMAGE REPOSITORY`
     - `INTERACTIVE TABLE`
@@ -314,6 +317,7 @@ For more details about the privileges supported for each object type, see [Acces
     - `TYPE`
     - `VIEW`
     - `WORKSPACE`
+    - `ZEROCOPY CONNECTOR`
 
 `object_type_plural`
 :   Plural form of `object_type` (for example, `TABLES`, `VIEWS`).

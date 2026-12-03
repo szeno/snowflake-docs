@@ -24,6 +24,12 @@ With an external access integration, you can:
   For data sources that aren’t accessible through a cloud-provider private endpoint (on-premises, cross-cloud, or non-CSP-native
   sources), use [Data Connectivity Proxy](/user-guide/data-connectivity-proxy).
 
+Note
+
+If an external access integration also holds [HTTP rules](/user-guide/http-rules), this feature ignores them and uses only the
+integration’s network rules. HTTP rules allow requests by method and path, and only Cortex Code cloud sandboxes check the method and
+path of each request.
+
 ## Get started
 
 For an introduction to external network access, including code examples, refer to

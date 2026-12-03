@@ -18,6 +18,11 @@ In the following tutorials, you learn how to get started with the API for object
   - 3.12
   - 3.13
   - 3.14
+
+  Preview versions:
+
+  - 3.14t (free-threaded). To use it, specify `RUNTIME_VERSION = '3.14t'`. For more information, see
+    [Free-threaded Python for UDFs and procedures](/developer-guide/udf/python/udf-python-free-threading#label-udf-python-free-threading).
 - Familiarity with Jupyter notebooks
 - A code editor that supports Jupyter notebooks, or the ability to run notebooks in your browser using `jupyter notebook`
 

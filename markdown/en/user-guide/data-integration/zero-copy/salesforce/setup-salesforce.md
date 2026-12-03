@@ -2,14 +2,14 @@
 
 This topic describes the steps a Salesforce administrator must perform in Salesforce Data Cloud to authorize the connection to Snowflake and make data products available for querying.
 
-Complete these steps after the Snowflake administrator has created the Zerocopy Connector and provided the Enrollment ID. See [Set up the Salesforce Data Cloud Zerocopy Connector](/user-guide/data-integration/zero-copy/salesforce/setup).
+Complete these steps after the Snowflake administrator has created the Zero-Copy connector and provided the Enrollment ID. See [Set up the Salesforce Data Cloud Zero-Copy connector](/user-guide/data-integration/zero-copy/salesforce/setup).
 
 ## Prerequisites
 
 Before starting, ensure:
 
 - You have the **Data Cloud Architect** permission set in Salesforce.
-- You have the **Enrollment ID** from your Snowflake administrator. This value is generated when the Zerocopy Connector is created in Snowflake and is available in Snowsight or via `SYSTEM$GET_ZEROCOPY_CONNECTOR_CONFIG`.
+- You have the **Enrollment ID** from your Snowflake administrator. This value is generated when the Zero-Copy connector is created in Snowflake and is available in Snowsight or with [SYSTEM$GET\_ZEROCOPY\_CONNECTOR\_CONFIG](/sql-reference/functions/system_get_zerocopy_connector_config).
 
 Note
 
@@ -39,7 +39,7 @@ To comply with data policies and regulations, data sharing automatically include
 
 Note
 
-You can’t share an external data lake object (DLO) or a data model object (DMO) that is mapped to an external DLO.
+Sharing an external data lake object (DLO), or a data model object (DMO) that is mapped to an external DLO, isn’t supported. Snowflake can’t read a data share that contains one, so remove those objects from the data share.
 
 5. Click **Save**.
 
@@ -60,6 +60,8 @@ Required permission: **Data Cloud Architect** permission set.
    - **Description**: Optional.
 5. Click **Save**.
 
+Saving the target starts the connection to Snowflake. Ask your Snowflake administrator to confirm that the connector reaches `CONNECTED` state in Snowflake. If Salesforce Data Cloud isn’t ready yet, Snowflake retries for a while. The Data Share Target can show as connected in Salesforce before the connection is established in Snowflake, so the status in Snowflake is the one to rely on. See [Troubleshoot the Salesforce Data Cloud Zero-Copy connector](/user-guide/data-integration/zero-copy/salesforce/troubleshooting).
+
 ## Link the Data Share to the Data Share Target
 
 Linking makes the data share available to the connected Snowflake account. Until a data share is linked to a target, it doesn’t appear in Snowflake.
@@ -78,7 +80,7 @@ Important
 
 Don’t unlink a data share from a legacy Snowflake data share target before confirming the Snowflake V2 link is working. Downstream processes in Snowflake may still reference the database created from the legacy target.
 
-After linking, the data shares will appear in the Zerocopy Connector in Snowflake. To confirm, use `SYSTEM$ZEROCOPY_CONNECTOR_LIST_SHARES`. Linked data share targets are listed on the data share record home page.
+After linking, the data shares appear in the Zero-Copy connector in Snowflake. To confirm, use [SYSTEM$ZEROCOPY\_CONNECTOR\_LIST\_SHARES](/sql-reference/functions/system_zerocopy_connector_list_shares). Snowflake shows a view for each DLO that you added to the data share and for each DMO and calculated insight object in it; a DLO included only because a shared DMO is mapped to it doesn’t get its own view. Linked data share targets are listed on the data share record home page.
 
 ## Next steps
 

@@ -805,7 +805,9 @@ SELECT LAST_QUERY_ID();
 Tips:
 
 - Test packages **one at a time**. If `setuptools` is blocked upstream, every install will look broken.
-- Try a different `RUNTIME_VERSION` (`3.11`, `3.12`, `3.13`) — wheels often exist for one Python version but not another.
+- Try a different `RUNTIME_VERSION` — wheels often exist for one Python version but not another. For supported versions, see
+  the `RUNTIME_VERSION` parameter in [CREATE FUNCTION](/sql-reference/sql/create-function).
+  Free-threaded runtimes, such as `3.14t`, need free-threaded wheels (such as `cp314t`) for packages with native code.
 
 **If this did not resolve the issue,** include the failing UDF SQL, the `query_id` from `SELECT LAST_QUERY_ID();`, and the full untruncated error message when you contact Snowflake support.
 
@@ -813,7 +815,7 @@ Tips:
 
 - **Upstream-side blocks (quarantine, ACL).** Your repository can refuse to serve specific packages or versions — Nexus quarantine, Azure DevOps ACLs, JFrog repository rules. Snowflake surfaces these as HTTP 403 errors. Confirm with your repository administrator. Snowflake Package Policy does *not* apply to customer-hosted repositories — governance for those objects lives entirely in your upstream.
 - **Pinning around blocked transitive deps.** If an indirect dep (for example, `setuptools<82`) is blocked, pin around it: `PACKAGES = ('mypkg==1.2', 'setuptools<82')`.
-- **Python runtime mismatch.** Wheels exist for 3.10 but not 3.11 (or vice versa). Try the other runtime.
+- **Python runtime mismatch.** Wheels exist for one Python version but not another. Try a different runtime.
 - **Trailing slash on** `INDEX_URL`. `pip` cares about the trailing `/simple/`. Re-paste the URL from `DESCRIBE` and visually check it.
 - **Token rotated on your side.** Update the secret with `ALTER SECRET ... SET PASSWORD = '<new>'` (re-test with Repro #2 first).
 - **Embedded credentials in** `INDEX_URL`. Not allowed. Use a `SECRET`.

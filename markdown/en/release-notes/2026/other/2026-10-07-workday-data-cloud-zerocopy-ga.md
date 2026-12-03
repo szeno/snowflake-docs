@@ -12,6 +12,6 @@ the system of record.
 For more information, see:
 
 - [About Workday Data Cloud and Snowflake](/user-guide/data-integration/zero-copy/about-workday-datacloud)
-- [Set up the Workday Data Cloud Zerocopy Connector](/user-guide/data-integration/zero-copy/workday-data-cloud/setup)
-- [Workday Data Cloud Zerocopy Connector: Security and privileges](/user-guide/data-integration/zero-copy/workday-data-cloud/security)
+- [Set up the Workday Data Cloud Zero-Copy connector](/user-guide/data-integration/zero-copy/workday-data-cloud/setup)
+- [Workday Data Cloud Zero-Copy connector: Security and privileges](/user-guide/data-integration/zero-copy/workday-data-cloud/security)
 - [Explore and query Workday Data Cloud data](/user-guide/data-integration/zero-copy/workday-data-cloud/explore-data)

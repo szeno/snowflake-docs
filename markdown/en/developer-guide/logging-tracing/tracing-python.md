@@ -1,7 +1,10 @@
 # Emitting trace events in Python
 
 You can use the Snowflake `telemetry` package to emit trace events from a function or procedure handler written in Python.
-The package is available from [the Anaconda Snowflake channel](https://repo.anaconda.com/pkgs/snowflake).
+The package is available from [the Anaconda Snowflake channel](https://repo.anaconda.com/pkgs/snowflake) or from PyPI.
+
+On free-threaded Python runtimes, trace events emitted from threads that you create in your handler aren’t
+supported. For more information, see [Limitations](/developer-guide/udf/python/udf-python-free-threading#label-udf-python-free-threading-limitations).
 
 You can access stored trace event data by executing a SELECT command on the event table. For more information, see
 [Viewing trace data](/developer-guide/logging-tracing/tracing-accessing-events).
@@ -30,7 +33,7 @@ For guidelines to keep in mind when adding trace events, see [General guidelines
 
 To use telemetry package, you must make the open source
 [Snowflake telemetry package](https://github.com/snowflakedb/snowflake-telemetry-python), which is included with Snowflake, available
-to your handler code. The package is available from [the Anaconda Snowflake channel](https://repo.anaconda.com/pkgs/snowflake).
+to your handler code. The package is available from [the Anaconda Snowflake channel](https://repo.anaconda.com/pkgs/snowflake) or from PyPI.
 
 By default, the telemetry package is included when you create a Python handler for a stored procedure or function. However, if you
 specify a package policy to allow or disallow specific packages explicitly, Snowflake doesn’t automatically include the

@@ -9,7 +9,7 @@ app, ensure that you have saved your application code outside of Snowflake.
 SnowsightSQLSnowflake CLI
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Projects** » **Streamlit**.
+2. In the navigation menu, select **Workspaces** » **Streamlit**.
 3. Select the Streamlit app you want to delete.
 4. Select **Edit**.
 5. Select the name of the app in the upper-left corner.

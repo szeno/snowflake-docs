@@ -48,7 +48,7 @@ This table outlines the new location of items in the navigation based on where t
 | Data » Openflow | Ingestion » Openflow |
 | Data Products » Marketplace | Marketplace |
 | Data Products » Marketplace » Internal Marketplace | Catalog » Internal Marketplace |
-| Data Products » Apps | Catalog » Apps |
+| Data Products » Apps | Apps |
 | Data Products » Private Sharing | Data sharing » Private sharing |
 | Data Products » Provider Studio | Data sharing » Provider Studio |
 | Data Products » Partner Connect | Admin » Partner Connect |

@@ -98,6 +98,7 @@ For specific syntax, usage notes, and examples, see:
 > - [SHOW GIT REPOSITORIES](/sql-reference/sql/show-git-repositories)
 > - [SHOW GIT TAGS](/sql-reference/sql/show-git-tags)
 > - [SHOW GRANTS IN DCM PROJECT](/sql-reference/sql/show-grants-in-dcm-project)
+> - [SHOW HTTP RULES](/sql-reference/sql/show-http-rules)
 > - [SHOW HYBRID TABLES](/sql-reference/sql/show-hybrid-tables)
 > - [SHOW ICEBERG TABLES](/sql-reference/sql/show-iceberg-tables)
 > - [SHOW INDEXES](/sql-reference/sql/show-indexes)

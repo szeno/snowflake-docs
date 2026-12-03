@@ -6,7 +6,8 @@ Openflow Snowflake Deployments are available to all accounts in AWS, Azure, and 
 
 Openflow BYOC deployments are available to all accounts in AWS [Commercial regions](/user-guide/intro-regions#label-na-general-regions).
 
-This topic covers the following management tasks:
+This topic covers the following management tasks. For tasks that apply only to BYOC deployments, see
+[Manage Openflow BYOC deployments](/user-guide/data-integration/openflow/manage-byoc).
 
 - [Back up flow definitions and protect runtime state](#back-up-flow-definitions-and-protect-runtime-state)
 - [Effect of Snowflake account suspension on Openflow Snowflake Deployments](#effect-of-snowflake-account-suspension-on-openflow-snowflake-deployments)
@@ -49,11 +50,10 @@ while a new pod becomes ready. Plan your flows to tolerate short
 interruptions rather than assuming the runtime stays on the same host
 indefinitely.
 
-Snowflake doesn’t automatically upgrade BYOC runtimes. Upgrades happen
-only when a deployment owner initiates them through the Openflow UI or
-the deployment agent. Restarts you observe outside of an upgrade window
-are typically caused by cluster rebalancing or by host-level events on
-the underlying compute.
+Restarts you observe outside of an upgrade window are typically caused
+by cluster rebalancing or by host-level events on the underlying compute.
+For restart behavior specific to BYOC deployments, see
+[BYOC runtime restarts](/user-guide/data-integration/openflow/manage-byoc#label-openflow-byoc-runtime-restarts).
 
 For Openflow Snowflake deployments running on
 [Snowpark Container Services](/developer-guide/snowpark-container-services/overview)
@@ -70,18 +70,10 @@ Runtime or deployment upgrades
 
 Cluster rebalancing and autoscaling
 :   Openflow scales the underlying compute up and down based on demand.
-    See [Openflow BYOC cost and scaling considerations](/user-guide/data-integration/openflow/cost-byoc) for details on
-    how BYOC deployments scale the EC2 node group. During scale-in,
+    During scale-in,
     node-drain, or rebalancing events, the cluster can reschedule a runtime
     pod from one node to another so that the cluster continues to run
     efficiently.
-
-Cloud provider host events
-:   The virtual machines that host BYOC runtimes are subject to events
-    outside Snowflake’s control, including instance retirement, unexpected
-    reboots, and host-level maintenance performed by the cloud service
-    provider. When a host becomes unavailable, the cluster reschedules the
-    affected runtime onto a healthy node.
 
 ### What to expect during a restart
 
@@ -122,9 +114,12 @@ recover automatically:
 ## Delete a deployment
 
 Deleting a deployment removes its deployment-level configuration. For Snowflake deployments,
-deletion also removes the management compute pool. For BYOC deployments, you must first
-remove the deployment’s AWS infrastructure as described below. You must delete all runtimes
+deletion also removes the management compute pool. You must delete all runtimes
 first. Any data or objects already integrated into Snowflake aren’t affected.
+
+For BYOC deployments, first complete
+[Remove BYOC infrastructure in AWS](/user-guide/data-integration/openflow/manage-byoc#label-openflow-byoc-remove-infrastructure),
+then return here to remove the deployment from Openflow.
 
 Warning
 
@@ -133,41 +128,8 @@ Deleting a deployment can’t be undone. Before deleting runtimes, follow the gu
 Before deleting the deployment, make sure all runtimes have been removed and you no longer
 need the deployment configuration.
 
-### Remove BYOC infrastructure in AWS
-
-Complete these steps for **both gen 1 and gen 2 BYOC deployments** before removing the
-deployment from Openflow. SQL commands don’t replace these AWS cleanup steps.
-For Snowflake deployments, skip to [Remove the deployment from Openflow](#remove-the-deployment-from-openflow).
-
-1. In the AWS Console, navigate to EC2 Instances.
-2. Select the `openflow-agent-{deployment-key}` instance with your deployment key.
-3. Click **Connect** at the top of the page.
-4. Switch from **EC2 Instance Connect** to **Connect using EC2 Instance Connect Endpoint**. Leave the default EC2 Instance Connect Endpoint
-   in place.
-5. Click **Connect**. A new browser tab or window will appear with a
-   command-line interface.
-6. Run `./destroy.sh` from the shell.
-
-   - This may take 20-30 minutes. If your connection is interrupted, the process continues running in the background.
-   - You can log back in and view its status with the command: `journalctl -u docker -f -n 250`
-   - The `destroy` process is complete when you see output of `delete successful`. Wait for this output before continuing.
-7. Navigate to
-   [CloudFormation](https://us-east-1.console.aws.amazon.com/cloudformation/home)
-   in the AWS Console for your region.
-8. Delete the CloudFormation stack for your deployment and wait for stack deletion to complete.
-
-Important
-
-Running `destroy.sh` doesn’t complete BYOC teardown. You must also delete the CloudFormation
-stack and then remove the deployment from Openflow. Running `create.sh` after `destroy.sh`
-on the same deployment isn’t a supported reinstall workflow.
-
-To start over, complete all deletion steps, then [create a new BYOC deployment](/user-guide/data-integration/openflow/setup-openflow-byoc)
-and use the new deployment’s CloudFormation template. Don’t reuse the old deployment or its template.
-
 ### Remove the deployment from Openflow
 
-For BYOC deployments, complete the AWS cleanup above before proceeding.
 Gen 1 deployments must use the UI. Gen 2 deployments can use either the UI or SQL.
 
 #### From the UI
@@ -184,8 +146,7 @@ For either generation, start from Snowsight:
 
 #### Using SQL (gen 2 only)
 
-For a gen 2 deployment, you can use SQL instead of the UI steps above. For BYOC deployments,
-first complete [Remove BYOC infrastructure in AWS](#remove-byoc-infrastructure-in-aws).
+For a gen 2 deployment, you can use SQL instead of the UI steps above.
 
 1. Terminate the deployment:
 
@@ -207,145 +168,17 @@ first complete [Remove BYOC infrastructure in AWS](#remove-byoc-infrastructure-i
 ## Upgrade a deployment
 
 A deployment includes several components: the agent, deployment service, deployment UI,
-runtime gateway, and runtime operator. You can upgrade Snowflake deployments and eligible
-BYOC deployments directly from the UI: on the **Deployments** tab, an eligible deployment
-shows an **Upgrade** option in its More options ([![Three vertical dots indicating more options](/static/images/icons/vertical-more-icon.png)](/static/images/icons/vertical-more-icon.png)) menu. If a BYOC
-deployment isn’t eligible, that option doesn’t appear, so upgrade it using the deployment
-agent script instead. For details on what’s included in each release, see
+runtime gateway, and runtime operator. For details on what’s included in each release, see
 [Openflow version history](/user-guide/data-integration/openflow/version-history).
 
-Note
-
 **Snowflake deployments** are upgraded automatically by Snowflake on a rolling basis. If your
-deployment is on an older version, it will be upgraded to the latest version automatically;
-you do not need to initiate the upgrade yourself. Once a deployment has been upgraded to a
-recent version, it will continue to receive automatic upgrades going forward.
+deployment is on an older version, it’s upgraded to the latest version automatically;
+you don’t need to initiate the upgrade yourself. Once a deployment has been upgraded to a
+recent version, it continues to receive automatic upgrades going forward.
 
-**BYOC deployments** are not upgraded automatically. You determine upgrade timing and
-frequency using the [deployment agent script](#upgrade-via-the-deployment-agent-byoc) or the
-[UI](#upgrade-from-the-ui).
-
-### Upgrade from the UI
-
-The UI upgrade path applies to BYOC deployments. Snowflake deployments are upgraded
-automatically and do not require manual intervention.
-
-1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Ingestion** » **Openflow**.
-3. Select **Launch Openflow**.
-4. Select the **Deployments** tab.
-5. Look for the upgrade arrow to the left of the deployment name. This indicates an upgrade is available.
-   [![Deployments tab showing the upgrade arrow indicator next to a deployment name](/static/images/openflow/upgrade-available-deployment.png)](/static/images/openflow/upgrade-available-deployment.png)
-6. Select [![Three vertical dots indicating more options](/static/images/icons/vertical-more-icon.png)](/static/images/icons/vertical-more-icon.png) next to the deployment » **Upgrade**.
-
-### Upgrade via the deployment agent (BYOC)
-
-Use the deployment agent script for older BYOC deployments that cannot be upgraded via the UI, or when you prefer to upgrade manually. This upgrades the agent, deployment service, deployment UI, ingress controller, runtime operator, and all other component dependencies.
-
-#### Connect to the deployment agent
-
-1. Navigate to Openflow.
-2. Select the **Deployments** tab.
-3. View your deployment details and note the deployment key.
-4. In your AWS account, view the EC2 instances and filter using the deployment key.
-5. Locate the deployment agent EC2 instance named `openflow-agent-{deployment-key}`.
-6. Connect using EC2 Instance Connect Endpoint and accepting all defaults.
-7. Run the remaining commands from the new browser tab or window that appears with a command-line interface.
-
-#### Check for available upgrades
-
-Copy code
-
-```
-cat ~/.upgrade
-```
-
-The script will display the latest available version of the various deployment components.
-
-If no upgrades are available, you will see an output similar to this:
-
-```
-AGENT_IMAGE_VERSION_UPGRADE=
-OPERATOR_CHART_VERSION_UPGRADE=
-GATEWAY_IMAGE_VERSION_UPGRADE=
-DPS_CHART_VERSION_UPGRADE=
-DPUI_CHART_VERSION_UPGRADE=
-```
-
-Otherwise, you will see the version that upgraded components will use, such as:
-
-```
-AGENT_IMAGE_VERSION_UPGRADE=0.17.0
-OPERATOR_CHART_VERSION_UPGRADE=0.31.0
-GATEWAY_IMAGE_VERSION_UPGRADE=
-DPS_CHART_VERSION_UPGRADE=
-DPUI_CHART_VERSION_UPGRADE=
-```
-
-#### Upgrading the AMI for the Openflow BYOC deployment
-
-When you upgrade your Openflow BYOC deployment, Openflow will find and upgrade to the latest AMI for Amazon Linux 2023 recommended by
-[AWS Systems Manager](https://aws.amazon.com/systems-manager/).
-
-If a new AMI is found, it will restart all Openflow services in your deployment, and runtimes will be temporarily halted.
-Openflow runtimes and connectors maintain data integrity across restarts automatically.
-
-Snowflake does not automatically upgrade deployments. You determine upgrade timing and frequency.
-
-#### Initiate the upgrade
-
-If the output indicates that upgrades are available, run the following script to initiate the upgrade. Older Openflow deployments may use the script `upgrade-data-plane.sh` instead.
-
-Copy code
-
-```
-./upgrade.sh
-```
-
-You will see output similar to this:
-
-```
-openflow-data-plane-agent-aws is set to version 0.16.0
-   Upgrade set to version 0.17.0
-openflow-dataplane-service-chart is set to version 0.47.0
-   No upgrade is available
-openflow-dataplane-ui-chart is set to version 0.5.0
-   No upgrade is available
-openflow-runtime-gateway is set to version 2025.6.8.2
-   No upgrade is available
-runtime-operator-chart is set to version 0.30.0
-   Upgrade set to version 0.31.0
-```
-
-Then, you have two options:
-
-- Wait for an automatic upgrade: The system will automatically initiate the upgrade process within approximately 10 minutes.
-- Manual upgrade: To start the upgrade immediately, run the following command:
-
-Copy code
-
-```
-./create.sh
-```
-
-#### Monitor the upgrade process
-
-To track the progress of the upgrade, use the `journalctl` command:
-
-Copy code
-
-```
-journalctl -u openflow-apply-infrastructure -f -n 250
-```
-
-#### Verify a successful upgrade
-
-A successful upgrade will typically show output similar to this:
-
-```
-All resources applied successfully and log uploaded to s3
-openflow-apply-infrastructure.service: Deactivated successfully
-```
+**BYOC deployments** aren’t upgraded automatically. You determine upgrade timing and
+frequency. For the steps, see
+[Upgrade a BYOC deployment](/user-guide/data-integration/openflow/manage-byoc#label-openflow-byoc-upgrade-deployment).
 
 ## Upgrade a runtime
 

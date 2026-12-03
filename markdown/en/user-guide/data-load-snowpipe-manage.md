@@ -5,6 +5,7 @@ After you create a pipe, you operate it with SQL or in [Snowsight](/user-guide/d
 | Task | Command or function |
 | --- | --- |
 | [Check whether a pipe is running](#label-snowpipe-manage-check-status) | `SYSTEM$PIPE_STATUS` |
+| [Get alerted about pipe problems](/user-guide/data-load-snowpipe-alerts) | `CREATE ALERT ... FROM TEMPLATE` or `CREATE ALERT` |
 | [Pause or resume a pipe](#label-snowpipe-manage-pause-resume) | `ALTER PIPE ... SET PIPE_EXECUTION_PAUSED` |
 | [Resume a pipe that was paused for more than 14 days](#label-snowpipe-resume-stale-pipe) | `SYSTEM$PIPE_FORCE_RESUME` |
 | [Change error notifications, the event level, a comment, or tags](#label-snowpipe-management-recreate-pipes) | `ALTER PIPE ... SET` or `ALTER PIPE ... UNSET` |

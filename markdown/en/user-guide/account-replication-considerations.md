@@ -402,7 +402,6 @@ database.
 Consider the following points when you use replication for Iceberg tables:
 
 - Snowflake currently supports replication of Snowflake-managed tables only.
-- Replicating converted Iceberg tables isn’t supported. Snowflake skips converted tables during refresh operations.
 - For replicated tables, you must configure access to a storage location in the *same region* as the target account.
 - If you drop or alter a storage location that is used for replication on the primary external volume, refresh operations might fail.
 - Secondary tables in the target account are read-only until you promote the target account to serve as the source account.

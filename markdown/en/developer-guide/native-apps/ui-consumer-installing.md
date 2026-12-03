@@ -48,7 +48,7 @@ that you have access to, signing in to that account, and following these steps t
 To install an app from a private listing:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. In **Recently shared with you**, select the tile for the listing.
 4. Select **Security** to view the privileges and logging requests for the app, including:
 
@@ -114,7 +114,7 @@ Default:
 :   This is the production version of an app. Default versions have passed the Snowflake and functional review.
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. In **Recently shared with you**, select the tile for the listing.
 4. Select **Security** to view the privileges and logging requests for the app, including:
 
@@ -149,7 +149,7 @@ If multiple instances are enabled for an app, you can install a maximum of 30 in
 To install a new instance of an app, perform the following tasks:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Select the app of which you want to install another instance.
 
    If multiple instances of the app are already installed, Snowsight displays

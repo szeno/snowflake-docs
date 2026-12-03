@@ -117,7 +117,7 @@ depends on the path the agent uses:
 | `dcp.<org>-<account>.<region>.<cloud>.snowflake.com` (control plane) | Yes | Control plane messages. This includes the bootstrap token whenever the agent bootstraps, including certificate rotation, a short-lived token on later requests, and routing and policy updates. |
 | `dcp-proxy-fallback.<org>-<account>.<region>.<cloud>.snowflake.com` (relay) | Yes | The `Host` and `x-snowflake-session` relay-routing headers of each `CONNECT` request. The private destination and tunnel contents stay encrypted (see [Data path security](#label-dcp-data-path-security)). |
 | Relay public IP addresses (direct path) | No | The corporate proxy sees the relay public IP address in the `CONNECT` request, but can’t decrypt the relay control session or data tunnels. The control session uses mTLS, which a TLS-inspecting proxy can’t forward. Use `fallback-only` on networks that inspect this path. |
-| `<org>-<account>.telemetry.<locator>.snowflakecomputing.com` (telemetry) | Yes | Agent metrics, logs, and traces, and the bearer token that authenticates them. |
+| `<org>-<account>.telemetry.<deployment>.snowflakecomputing.com` (telemetry) | Yes | Agent metrics, logs, and traces, and the bearer token that authenticates them. |
 
 Expand
 

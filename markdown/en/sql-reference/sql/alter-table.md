@@ -153,6 +153,7 @@ Where:
 >       [ EXECUTE AS ROLE <role_name> ]
 >       [ ANOMALY_DETECTION = { TRUE | FALSE } ]
 >       [ SENSITIVITY = { 'LOW' | 'MEDIUM' | 'HIGH' } ]
+>       [ ON_VIOLATION_ACTION = { ( TYPE = '<action_type>' [ , TARGET = <target_name> ] ) | ( ( TYPE = '<action_type>' [ , TARGET = <target_name> ] ) [ , ... ] ) } ]
 >       [ , <metric_name_2> ON ( <col_name> [ , ... ] [ , TABLE <table_name>( <col_name> [ , ... ] ) ] ) ]
 >         [ WITHIN GROUP ( <group_col1> [ , <group_col2> ... ] )
 >           [ GROUP LIMIT <integer> ] ]
@@ -162,6 +163,7 @@ Where:
 >         [ EXECUTE AS ROLE <role_name> ]
 >         [ ANOMALY_DETECTION = { TRUE | FALSE } ]
 >         [ SENSITIVITY = { 'LOW' | 'MEDIUM' | 'HIGH' } ]
+>         [ ON_VIOLATION_ACTION = { ( TYPE = '<action_type>' [ , TARGET = <target_name> ] ) | ( ( TYPE = '<action_type>' [ , TARGET = <target_name> ] ) [ , ... ] ) } ]
 >
 >   | DROP DATA METRIC FUNCTION <metric_name>
 >       ON ( <col_name> [ , ... ] [ , TABLE <table_name>( <col_name> [ , ... ] ) ] )
@@ -767,6 +769,27 @@ For more information about clustering keys and reclustering, see [Understanding 
     >
     > Default: `'MEDIUM'`
 
+    `ON_VIOLATION_ACTION = { ( TYPE = 'action_type' [ , TARGET = target_name ] ) | ( ( TYPE = 'action_type' [ , TARGET = target_name ] ) [ , ... ] ) }`
+
+    > [![Snowflake logo in black (no text)](/static/images/logo-snowflake-black.png)](/static/images/logo-snowflake-black.png) [Preview Feature](/release-notes/preview-features) — Open
+    >
+    > Available to all accounts that are Enterprise Edition (or higher).
+    >
+    > To inquire about upgrading, please contact [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support).
+    >
+    > Specifies one or more [violation actions](/user-guide/data-quality-actions) that run automatically when the DMF detects a data quality
+    > issue. To specify more than one action, use a parenthesized list of property blocks; you can specify up to eight actions, and each
+    > combination of `TYPE` and `TARGET` must be unique. For more information, see [Set multiple violation actions](/user-guide/data-quality-actions#label-data-quality-actions-multiple).
+    >
+    > `TYPE` is one of the following:
+    >
+    > - `'EXECUTE_TASK'`: Runs a task. Set `TARGET` to the task. For more information, see
+    >   [Run a task when a data quality check fails](/user-guide/data-quality-actions-run-task).
+    > - `'SKIP_DOWNSTREAM_DYNAMIC_TABLE_REFRESH'`: Skips refreshes of downstream dynamic tables. Takes no `TARGET`. For more information,
+    >   see [Skip downstream dynamic table refreshes when a data quality check fails](/user-guide/data-quality-skip-downstream-refresh).
+    >
+    > Default: No violation action.
+
     `EXECUTE AS ROLE role_name`
     :   Specifies which role the DMF runs with. The role must have the SELECT privilege on the table or view.
 
@@ -845,6 +868,18 @@ For more information about clustering keys and reclustering, see [Understanding 
         > For more information about configuring notifications, see [Sending notifications for data quality issues](/user-guide/data-quality-notifications).
         >
         > Default: `TRUE`
+
+        `ON_VIOLATION_ACTION = { ( TYPE = 'action_type' [ , TARGET = target_name ] ) | ( ( TYPE = 'action_type' [ , TARGET = target_name ] ) [ , ... ] ) | () }`
+
+        > [![Snowflake logo in black (no text)](/static/images/logo-snowflake-black.png)](/static/images/logo-snowflake-black.png) [Preview Feature](/release-notes/preview-features) — Open
+        >
+        > Available to all accounts that are Enterprise Edition (or higher).
+        >
+        > To inquire about upgrading, please contact [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support).
+        >
+        > Sets, replaces, or removes the [violation actions](/user-guide/data-quality-actions) for the association. The new value replaces all
+        > existing actions. Specify a single property block or a parenthesized list of up to eight property blocks. For the supported action
+        > types, see [Violation action types](/user-guide/data-quality-actions#label-data-quality-actions-types). To remove all actions, specify an empty property block: `ON_VIOLATION_ACTION = ()`.
 
 ## External table column actions (`extTableColumnAction`)
 

@@ -102,6 +102,7 @@ Where:
 - For Delta-based tables, note the following:
   - In the context of this function and automated refresh in Snowflake, the term “snapshot” refers to a Delta commit.
   - The function doesn’t return a value for `lastSnapshotTime`.
+- The function also applies to tables in [catalog-linked databases created from a Zero-Copy connector](/sql-reference/sql/create-database-zerocopy-linked). For a Zero-Copy connector that exposes views instead of tables, such as Salesforce, use [SYSTEM$CATALOG\_LINK\_STATUS](/sql-reference/functions/system_catalog_link_status) to check the status of the database.
 
 ## Examples
 

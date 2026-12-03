@@ -7,7 +7,7 @@ This topic describes how to view, rename, and modify properties of a deployed St
 SnowsightSQLSnowflake CLI
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Projects** » **Streamlit**.
+2. In the navigation menu, select **Workspaces** » **Streamlit**.
 3. Select the Streamlit app you want to rename.
 4. Select **Edit**.
 5. Select the name of the app in the upper-left corner.
@@ -33,7 +33,7 @@ your app.
 SnowsightSQLSnowflake CLI
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Projects** » **Streamlit**.
+2. In the navigation menu, select **Workspaces** » **Streamlit**.
 3. Select the Streamlit app whose warehouse you want to change.
 4. Select the name of the app in the upper-left corner.
 5. Select the new warehouse from the dropdown list.
@@ -63,7 +63,7 @@ This has no effect on warehouse-runtime apps.
 SnowsightSQL
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Projects** » **Streamlit**.
+2. In the navigation menu, select **Workspaces** » **Streamlit**.
 3. Select the Streamlit app whose compute pool you want to change.
 4. Select the three-dots button in the upper-right corner, then select **App Settings**.
 5. Select a new compute pool from the dropdown.
@@ -116,7 +116,7 @@ snow streamlit deploy --replace
 SnowsightSQLSnowflake CLI
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Projects** » **Streamlit**.
+2. In the navigation menu, select **Workspaces** » **Streamlit**.
 
 Snowsight displays all Streamlit apps available to your current role.
 
@@ -141,7 +141,7 @@ snow streamlit list
 SnowsightSQLSnowflake CLI
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Projects** » **Streamlit**.
+2. In the navigation menu, select **Workspaces** » **Streamlit**.
 3. Select the Streamlit app.
 
 The app details panel shows the app’s database, schema, warehouse, and other properties.
@@ -171,7 +171,7 @@ to a role or directly to a user. For more information about sharing options, see
 SnowsightSQLSnowflake CLI
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Projects** » **Streamlit**.
+2. In the navigation menu, select **Workspaces** » **Streamlit**.
 3. Select the Streamlit app you want to share.
 4. Select **Share**.
 5. Begin typing a role name or a username, and then select it.

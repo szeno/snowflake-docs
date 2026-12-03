@@ -154,7 +154,7 @@ The following steps only apply to container-runtime apps. Warehouse runtime apps
 don’t have a logs pane.
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Projects** » **Streamlit**, and then select your app.
+2. In the navigation menu, select **Workspaces** » **Streamlit**, and then select your app.
 3. In the upper-right corner of the page, select **Edit**.
 4. In the upper-right corner of the logs pane, select the three-dot menu (**Other actions**) » **Historical logs**.
 

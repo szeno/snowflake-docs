@@ -186,6 +186,41 @@ By default, only users granted the GLOBALORGADMIN role can access ORGANIZATION\_
 
 To grant access to other users, the organization administrator can grant the appropriate *application role* to an account role or user.
 
+Note
+
+The application roles in this section exist only when [premium views](/user-guide/organization-accounts-premium-views)
+are enabled in the organization account. By default, premium views aren’t enabled in trial accounts or in organizations
+without a capacity contract.
+
+Without premium views, the ORGANIZATION\_USAGE schema of the organization account contains only the views that SNOWFLAKE
+database roles grant access to. Premium views, such as QUERY\_HISTORY and LOGIN\_HISTORY, aren’t available. In that case,
+the organization administrator can grant a SNOWFLAKE *database role* instead of an application role. For example:
+
+Copy code
+
+```
+USE ROLE GLOBALORGADMIN;
+
+GRANT DATABASE ROLE SNOWFLAKE.ORGANIZATION_USAGE_VIEWER TO ROLE custom_role;
+```
+
+For the views that each database role grants access to, see
+[SNOWFLAKE database roles for the ORGANIZATION\_USAGE schema](/sql-reference/snowflake-db-roles#label-db-roles-organization-usage-schema).
+
+To check whether premium views are enabled, run the following command:
+
+Copy code
+
+```
+SHOW APPLICATION ROLES LIKE 'ORG%' IN APPLICATION SNOWFLAKE;
+```
+
+If the output includes `ORG_USAGE_ADMIN`, premium views are enabled and you can grant the application roles in this
+section. Otherwise, grant database roles.
+
+If premium views are enabled later, switch to the application roles in this section. Each database role has an
+application role with the same name.
+
 Users who have been granted the SNOWFLAKE.ORG\_USAGE\_ADMIN application role can access all views in the ORGANIZATION\_USAGE schema of the
 organization account. The following example lets user `joe` access all views in the schema:
 

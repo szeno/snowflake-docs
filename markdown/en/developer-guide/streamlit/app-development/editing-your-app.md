@@ -24,7 +24,7 @@ files using SQL commands.
 SnowsightSQLSnowflake CLI
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Projects** » **Streamlit**, and then select your Streamlit app.
+2. In the navigation menu, select **Workspaces** » **Streamlit**, and then select your Streamlit app.
 3. In the upper-right corner, select **Edit**.
 4. In the file explorer, select or create a new file to edit:
 

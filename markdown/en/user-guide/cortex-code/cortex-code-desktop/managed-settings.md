@@ -22,6 +22,7 @@ Today the file supports these keys:
 - `permissions.defaultMode` (string): fallback when no pattern matches, `"allow"` (default) or `"deny"`. Use `"deny"` for a strict allowlist posture.
 - `permissions.dangerouslyAllowAll` (boolean): when `false`, administrators block Bypass Approvals. The mode picker shows Bypass Approvals disabled with a “Blocked by your organization” message, and any user who previously enabled it is reset to Default Approvals.
 - `settings.forceNoHistoryMode` (boolean): when `true`, conversations aren’t persisted.
+- `settings.disableAgentBrowser` (boolean): when `true`, the [Agentic Browser](/user-guide/cortex-code/cortex-code-desktop/agentic-browser) is turned off for every user on the device, and users can’t turn it back on in Settings.
 - `ui.showManagedBanner` (boolean) and `ui.bannerText` (string): show a managed-by-organization banner with custom text.
 - `ui.hideDangerousOptions` (boolean): hide the dangerous-options UI.
 

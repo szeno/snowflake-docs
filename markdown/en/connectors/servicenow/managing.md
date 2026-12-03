@@ -116,7 +116,7 @@ To update the refresh token if the connector was [installed using Snowsight](/co
    you should be signed in to Snowsight via Private Link to refresh the token. Similarly, when redirect URL was
    configured with publicly accessible Snowsight URL, the refresh should be done by Snowsight accessible with public
    URL.
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Search for the **Snowflake Connector for ServiceNow**, then select the tile for the connector.
 4. In the top navigation menu select **Settings** » **Authentication** » **Reauthenticate**.
 
@@ -173,7 +173,7 @@ To update the password you need to find an existing secret and modify it using t
    1. To get a secret using Snowsight, do the following:
 
       1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in) as a user with the `ACCOUNTADMIN` role.
-      2. In the navigation menu, select **Catalog** » **Apps**.
+      2. In the navigation menu, select **Apps**.
       3. Search for the **Snowflake Connector for ServiceNow**, then select the tile for the connector.
       4. In the top navigation menu select **Settings** » **Authentication**.
 
@@ -314,7 +314,7 @@ the objects created by the connector, but which need to be intentionally removed
 ### Uninstalling the application using Snowsight
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in) as a user with the ACCOUNTADMIN role.
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Search for the **Snowflake Connector for ServiceNow**, then select the three-dot menu to open the contextual view and select **Uninstall**.
 4. If all the ingested data staying in the destination database should be preserved, choose **Transfer object ownership to another role**
    and choose the role which should be granted ownership on all the objects owned by the application. Otherwise, select
@@ -390,7 +390,7 @@ objects that were created during the installation performed using Snowsight.
 To see objects created during the installation, do the following:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in) as a user with the ACCOUNTADMIN role.
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Search for the **Snowflake Connector for ServiceNow**, then select it.
 4. In the top navigation menu select **Settings** » **Authentication**.
 

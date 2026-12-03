@@ -25,6 +25,31 @@ CREATE DATABASE SNOWFLAKE_SAMPLE_DATA FROM SHARE SFC_SAMPLES.SAMPLE_DATA;
 GRANT IMPORTED PRIVILEGES ON DATABASE SNOWFLAKE_SAMPLE_DATA TO ROLE PUBLIC;
 ```
 
+If a tool requires an organization-qualified share name, such as some versions of the Snowflake Terraform provider, find the
+name for your region. The account that shares the sample data can have a different name in different regions. Run the
+following command:
+
+Copy code
+
+```
+SHOW SHARES LIKE 'SAMPLE_DATA';
+```
+
+Combine the `owner_account` value with the share name `SAMPLE_DATA`. For example, if `owner_account` is
+`SFSALESSHARED.SFC_SAMPLES`, use `SFSALESSHARED.SFC_SAMPLES.SAMPLE_DATA`.
+
+## If you can’t see the sample database
+
+If SNOWFLAKE\_SAMPLE\_DATA doesn’t appear in your account, or you get an error when you query it, check the following:
+
+- **The database doesn’t exist in your account.** Ask a user with the ACCOUNTADMIN role to create it by using the
+  statements in the preceding section.
+- **Your role doesn’t have access to the database.** Ask an account administrator to grant IMPORTED PRIVILEGES on
+  SNOWFLAKE\_SAMPLE\_DATA to a role that you use, or to the PUBLIC role, as shown in the preceding section. Then switch to
+  that role with [USE ROLE](/sql-reference/sql/use-role).
+- **You don’t have a warehouse.** Queries on the sample database require a running, current warehouse. See the note in
+  [Query tables and views in the sample database](#label-sample-data-query).
+
 ## View the sample database
 
 You can view the sample database and its contents either in Snowsight or using SQL:

@@ -58,14 +58,26 @@ The SAP® BDC admin may provision as many SAP® Snowflake accounts as they need 
 Every SAP® Snowflake account will need to be activated as described in the note below.
 
 After activation, the SAP® Snowflake is ready for you to share data products from SAP® BDC to
-SAP® Snowflake. As part of the provisioning process, a Zerocopy Connector called
+SAP® Snowflake. As part of the provisioning process, a Zero-Copy connector called
 `DEFAULT_SAP_BDC_CONNECTOR` is automatically created under the `CONNECTORS.ZEROCOPY` schema
 and enrolled with SAP® Business Data Cloud in the SAP® Snowflake account. You are ready to share
 data products from SAP® BDC and consume them in SAP® Snowflake. For more information,
 see [Explore Data Products from SAP® BDC Connect for Snowflake](/user-guide/data-integration/zero-copy/sap-sql/explore-data-products).
 
-Customers can create additional Zerocopy Connectors in the same SAP® Snowflake account and enroll
-them with the same or different SAP® Business Data Cloud tenant. Each Zerocopy Connector requires a
+Before you create catalog-linked databases, check that the connector is in the `CONNECTED` state with
+[DESCRIBE ZEROCOPY CONNECTOR](/sql-reference/sql/desc-zerocopy-connector):
+
+Copy code
+
+```
+DESC ZEROCOPY CONNECTOR CONNECTORS.ZEROCOPY.DEFAULT_SAP_BDC_CONNECTOR;
+```
+
+If it isn’t, create a connector yourself and connect it with a new invitation link as described in
+[Set up the SAP® BDC Connect for Snowflake Zero-Copy connector](/user-guide/data-integration/zero-copy/sap-sql/setup), or contact [Snowflake Support](/user-guide/contacting-support).
+
+Customers can create additional Zero-Copy connectors in the same SAP® Snowflake account and enroll
+them with the same or different SAP® Business Data Cloud tenant. Each Zero-Copy connector requires a
 new Invitation Link that can be obtained from [SAP for Me](https://me.sap.com/). Each Invitation
 Link can be enrolled only once with SAP® Business Data Cloud.
 

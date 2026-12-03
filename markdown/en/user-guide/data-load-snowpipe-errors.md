@@ -1,6 +1,6 @@
 # Snowpipe error notifications
 
-Snowpipe can send a message to your cloud messaging service when a file fails to load, so you find out about failed loads without polling the copy history. Each message identifies the pipe, the target table, and the stage location, and lists the files that failed, with the first error in each file. You can subscribe any consumer to the topic that receives the messages: for example, a function that moves failed files aside, or a service that forwards the message to email, chat, or a ticketing system.
+Snowpipe can send a message to your cloud messaging service shortly after a file fails to load, so you find out about failed loads without polling the copy history. Each message identifies the pipe, the target table, and the stage location, and lists the files that failed, with the first error in each file. You can subscribe any consumer to the topic that receives the messages: for example, a function that moves failed files aside, or a service that forwards the message to email, chat, or a ticketing system.
 
 Error notifications report only the first error in each file. To keep a record of the rows that a pipe rejects, with the
 error and the source data, turn on [error logging](/user-guide/data-load-error-tables) for the target table. With the
@@ -12,6 +12,8 @@ compare the two settings, or to change the setting of an existing pipe, see
 [Choose an ON\_ERROR value for a pipe](/user-guide/data-load-error-tables#label-data-load-error-tables-pipe-on-error).
 
 To send error notifications, a pipe needs an *error integration*: a notification integration that points to a topic in the messaging service of the cloud platform that hosts your Snowflake account. One integration can serve many pipes.
+
+Error notifications report only files that fail to load, and they don’t need event logging or an alert. [Alerts](/user-guide/data-load-snowpipe-alerts) can send email, webhook, or in-app notifications. Alerts created from templates tell you when a pipe stops or Snowflake can’t read a notification channel, but not when a file fails to load. To get email or webhook notifications about files that fail to load, [write your own alert](/user-guide/data-load-snowpipe-alerts#label-snowpipe-alerts-custom-errors). You can use alerts instead of error notifications or in addition to them. For a comparison, see [Choose between alerts and error notifications](/user-guide/data-load-snowpipe-alerts#label-snowpipe-alerts-choose).
 
 ## Supported messaging services
 
@@ -41,12 +43,12 @@ Error notifications don’t report the following problems:
 
 - **Files that load partially.** If a pipe uses `ON_ERROR = CONTINUE`, Snowpipe loads the valid rows of a file that contains errors and sends a notification only if no rows from the file load. With `ON_ERROR` set to `SKIP_FILE_<num>` or `'SKIP_FILE_<num>%'`, Snowpipe sends a notification only for files that reach the error limit. To get a notification for every file that contains an error, use the default setting, `ON_ERROR = SKIP_FILE`.
 - **Files that fail because of repeated internal errors.** In rare cases, Snowpipe marks a file as `Load failed` after repeated internal failures and doesn’t send a notification for it. To find these files, check the copy history.
-- **Problems with the pipe itself.** Error notifications don’t tell you when a pipe stops or stalls, or when Snowflake can’t read the pipe’s notification channel. For those problems, record [Snowpipe events](/user-guide/data-load-snowpipe-monitor-events#label-snowpipe-events-enable) in an event table and create an [alert](/user-guide/data-load-snowpipe-monitor-events#label-snowpipe-events-alerts-errors) on them.
-- **Files that never reach Snowpipe.** If your cloud storage service stops sending event notifications, or your application stops calling the REST API, no file fails, so Snowpipe sends no error notification. To catch this problem, create a [scheduled alert](/user-guide/data-load-snowpipe-monitor-events#label-snowpipe-events-alerts-idle) that calls [SYSTEM$PIPE\_STATUS](/sql-reference/functions/system_pipe_status) and checks how long ago the pipe last loaded a file.
+- **Problems with the pipe itself.** Error notifications don’t tell you when a pipe stops or stalls, or when Snowflake can’t read the pipe’s notification channel. For those problems, [create an alert from a template](/user-guide/data-load-snowpipe-alerts#label-snowpipe-alerts-create).
+- **Files that never reach Snowpipe.** If your cloud storage service stops sending event notifications, or your application stops calling the REST API, no file fails, so Snowpipe sends no error notification. To catch this problem, create a [scheduled alert](/user-guide/data-load-snowpipe-alerts#label-snowpipe-alerts-custom-idle) that calls [SYSTEM$PIPE\_STATUS](/sql-reference/functions/system_pipe_status) and checks how long ago the pipe last loaded a file.
 
 Snowflake delivers each error notification at least once. It retries messages that fail because of temporary errors, so your consumer might receive the same message more than once. To ignore duplicates, use the `messageId` field.
 
-## Before you begin
+## Before you set up error notifications
 
 Make sure that you have the following:
 
@@ -251,7 +253,7 @@ If you expect an error notification but your topic doesn’t receive one, check 
 ## Limitations
 
 - The topic must be in the messaging service of the cloud platform that hosts your Snowflake account.
-- Error integrations must be outbound queue notification integrations for Amazon SNS, Google Cloud Pub/Sub, or Microsoft Azure Event Grid. Email and webhook notification integrations aren’t supported. To get email about failed loads, create an [alert on Snowpipe events](/user-guide/data-load-snowpipe-monitor-events#label-snowpipe-events-alerts-errors) instead.
+- Error integrations must be outbound queue notification integrations for Amazon SNS, Google Cloud Pub/Sub, or Microsoft Azure Event Grid. Email and webhook notification integrations aren’t supported. To get email or webhook notifications about failed loads, [write your own alert](/user-guide/data-load-snowpipe-alerts#label-snowpipe-alerts-custom-errors) instead.
 - Amazon SNS FIFO topics aren’t supported.
 - Files that load partially don’t trigger error notifications.
 - Files that fail because of repeated internal errors don’t trigger error notifications.

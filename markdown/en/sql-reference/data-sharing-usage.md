@@ -13,6 +13,25 @@ SNOWFLAKE.SHARING\_USAGE\_VIEWER database role. For more information, see [DATA\
 
 You can also grant privileges on the SNOWFLAKE database to other roles. For more details, see [Enabling other roles to use schemas in the SNOWFLAKE database](/sql-reference/account-usage#label-enabling-usage-for-other-roles).
 
+## Grant access to DATA\_SHARING\_USAGE views
+
+To let a role other than ACCOUNTADMIN query the DATA\_SHARING\_USAGE views, grant it the SHARING\_USAGE\_VIEWER
+[SNOWFLAKE database role](/sql-reference/snowflake-db-roles). This database role has the SELECT privilege on the
+DATA\_SHARING\_USAGE views.
+
+For example, grant the SHARING\_USAGE\_VIEWER database role to the `listing_analyst` role:
+
+Copy code
+
+```
+USE ROLE ACCOUNTADMIN;
+
+GRANT DATABASE ROLE SNOWFLAKE.SHARING_USAGE_VIEWER TO ROLE listing_analyst;
+```
+
+Alternatively, you can grant IMPORTED PRIVILEGES on the SNOWFLAKE database, which grants access to all of its schemas.
+For more information, see [Enabling other roles to use schemas in the SNOWFLAKE database](/sql-reference/account-usage#label-enabling-usage-for-other-roles).
+
 ## DATA\_SHARING\_USAGE views
 
 The DATA\_SHARING\_USAGE schema contains the following views:

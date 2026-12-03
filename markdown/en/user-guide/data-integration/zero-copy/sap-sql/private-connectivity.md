@@ -1,4 +1,4 @@
-# SAP® BDC Connect for Snowflake Zero-Copy Connector: Private connectivity
+# SAP® BDC Connect for Snowflake Zero-Copy connector: Private connectivity
 
 [Business Critical Feature](/user-guide/intro-editions)
 
@@ -6,7 +6,7 @@ This feature requires Business Critical (or higher).
 
 To inquire about upgrading, please contact [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support).
 
-When a SAP® Business Data Cloud tenant requires it, a Zero-Copy Connector reaches the tenant over AWS PrivateLink instead of the
+When a SAP® Business Data Cloud tenant requires it, a Zero-Copy connector reaches the tenant over AWS PrivateLink instead of the
 tenant’s public endpoints. This topic describes when private connectivity is used, what it requires, and how to check its status.
 
 Private connectivity applies to the connections that Snowflake makes to SAP® Business Data Cloud: reading data products, and
@@ -15,21 +15,27 @@ tenant.
 
 Note
 
-Private connectivity is supported only for connections that Snowflake initiates to SAP® Business Data Cloud to share and query
-SAP® Business Data Cloud data products in Snowflake, when the Snowflake account and the SAP® Business Data Cloud tenant are both
-in the same AWS region.
+Private connectivity is available only for Snowflake accounts hosted on AWS, when the Snowflake account and the SAP® Business
+Data Cloud tenant are in the same AWS region, and only for connections that Snowflake initiates to SAP® Business Data Cloud.
 
 ## How private connectivity works
 
 Whether a tenant requires private connectivity is set on the SAP® side by your SAP® Business Data Cloud administrator. You don’t
-set it in Snowflake.
+set it in Snowflake, and there is no SQL command or connector property to enable it.
 
-When you run `ALTER ZEROCOPY CONNECTOR ... CONNECT`, Snowflake checks whether the tenant requires private connectivity:
+When you run [ALTER ZEROCOPY CONNECTOR … CONNECT](/sql-reference/sql/alter-zerocopy-connector), Snowflake checks whether the tenant requires private connectivity:
 
 - If the tenant doesn’t require private connectivity, the connector connects through the tenant’s public endpoints, as it does
   without this feature. You don’t need to do anything.
 - If the tenant requires private connectivity, Snowflake creates the private endpoints the connector needs, and then connects the
   connector to the tenant through them.
+
+Your SAP® Business Data Cloud administrator must accept each new endpoint connection on the SAP® side. If the endpoint isn’t
+accepted, the connector goes to `CONNECT_ERROR` state; ask your SAP® Business Data Cloud administrator to accept the endpoint, and
+then run `CONNECT` again.
+
+Snowflake checks the requirement only during `CONNECT`. A connector that connected before the tenant required private connectivity
+keeps using the tenant’s public endpoints until you disconnect it and connect it again.
 
 Snowflake creates these endpoints in your account:
 
@@ -47,15 +53,14 @@ Storage endpoint
 For a connector to a tenant that requires private connectivity, your Snowflake account must meet these requirements:
 
 - The account is hosted on AWS.
-- The tenant is in the same AWS region as the account.
+- The tenant is in the same AWS region as the account. Confirm that the regions match before you connect.
 - The account is Business Critical Edition or higher.
 - The account isn’t a trial account.
 - Outbound private connectivity is available for the account. For more information, see
   [Private connectivity for outbound network traffic](/user-guide/private-connectivity-outbound).
 
-If the account doesn’t meet one of these requirements, the connection fails before Snowflake registers the connector with the
-tenant. The connector goes to `CONNECT_ERROR` state, and `DESC ZEROCOPY CONNECTOR` shows the error in the `connection_error`
-column. Fix the requirement, and then run `CONNECT` again.
+If the account doesn’t meet one of these requirements, the connector goes to the `CONNECT_ERROR` state, and
+[DESCRIBE ZEROCOPY CONNECTOR](/sql-reference/sql/desc-zerocopy-connector) shows the reason in the `connection_error` column. Fix the requirement, and then run `CONNECT` again.
 
 ## Costs and limits
 
@@ -78,9 +83,7 @@ A connector that uses private connectivity needs one control-plane endpoint for 
 account, which might already exist for external stages or external volumes. At the default limit of five endpoints, an account
 can connect at most four tenants, and fewer if other endpoints already use slots.
 
-If creating an endpoint would exceed the limit, the connection fails before Snowflake registers the connector with the tenant. A
-storage endpoint that Snowflake created during that attempt remains in your account. To raise the limit, contact
-[Snowflake Support](/user-guide/contacting-support).
+If creating an endpoint would exceed the limit, the connection fails. To raise the limit, contact [Snowflake Support](/user-guide/contacting-support).
 
 ## Check private connectivity status
 
@@ -113,11 +116,11 @@ Copy code
 }
 ```
 
-The `config` column of the `SHOW ZEROCOPY CONNECTORS` output includes the same object. The object has the following fields:
+The `config` column of the [SHOW ZEROCOPY CONNECTORS](/sql-reference/sql/show-zerocopy-connectors) output includes the same object. The object has the following fields:
 
 | Field | Description |
 | --- | --- |
-| `required` | Whether the tenant required private connectivity when the connector connected. Omitted if Snowflake has no record of it and no private endpoint is in use. |
+| `required` | Whether the tenant required private connectivity when the connector connected. Omitted when the status is `UNKNOWN`. |
 | `status` | The state of private connectivity. See [Status values](#label-sap-bdc-private-connectivity-status). |
 | `reason` | Why the status is `MISCONFIGURED`. Omitted for other statuses. See [Status values](#label-sap-bdc-private-connectivity-status). |
 | `control_plane_endpoint` | The endpoint for the connector’s requests to SAP® Business Data Cloud, with its `id` and `state`. The `state` is omitted if the endpoint no longer exists. The whole field is omitted if the connector has no endpoint. |
@@ -133,10 +136,10 @@ The `status` field has one of the following values:
 
 | Status | Description |
 | --- | --- |
-| `ENABLED` | The tenant requires private connectivity, and Snowflake’s records show that both endpoints are in the `CREATED` state. |
+| `ENABLED` | The tenant requires private connectivity, and both endpoints are in the `CREATED` state. |
 | `NOT_REQUIRED` | The tenant doesn’t require private connectivity. The connector uses the tenant’s public endpoints. |
 | `MISCONFIGURED` | The tenant requires private connectivity, but an endpoint is missing or can’t carry traffic. The `reason` field says which. |
-| `UNKNOWN` | Snowflake has no record of whether the tenant requires private connectivity, and no private endpoint is in use. This is the case for a connector that hasn’t connected, is disconnected, or connected before Snowflake started recording the requirement. If the connector is disconnected, no action is needed. If it’s connected and its tenant requires private connectivity, disconnect it and connect it again so that Snowflake records the requirement and creates the endpoints. Until you do, the connector continues to use the tenant’s public endpoints. |
+| `UNKNOWN` | It isn’t known whether the tenant requires private connectivity, and no private endpoint is in use, for example because the connector isn’t connected. If the connector is connected and its tenant requires private connectivity, disconnect it and connect it again so that Snowflake creates the endpoints. Until you do, the connector continues to use the tenant’s public endpoints. |
 
 Expand
 
@@ -159,7 +162,7 @@ Show lessSee more
 
 To check an endpoint’s state, see [Manage private connectivity endpoints: AWS](/user-guide/private-manage-endpoints-aws). To restore an endpoint that you removed in the
 last seven days, see [SYSTEM$RESTORE\_PRIVATELINK\_ENDPOINT](/sql-reference/functions/system_restore_privatelink_endpoint). Don’t remove an endpoint that a connector
-uses. If you didn’t remove an endpoint, or you can’t restore it, contact [Snowflake Support](/user-guide/contacting-support).
+uses. If you didn’t remove an endpoint, or restoring it fails, contact [Snowflake Support](/user-guide/contacting-support).
 
 ## Disconnect and reconnect
 
@@ -167,7 +170,7 @@ When you disconnect a connector, Snowflake removes the control-plane endpoint th
 connector in the account uses the endpoint. Snowflake doesn’t remove an endpoint that existed before the connector connected, and
 it doesn’t remove the storage endpoint, which other features in your account can use. Before you disconnect a connector, you must
 drop the catalog-linked databases created from it and disable share-back. For details, see
-[Set Up SAP® BDC Connect for Snowflake Zerocopy Connector](/user-guide/data-integration/zero-copy/sap-sql/setup).
+[Set up the SAP® BDC Connect for Snowflake Zero-Copy connector](/user-guide/data-integration/zero-copy/sap-sql/setup).
 
 A removed endpoint still counts toward the endpoint limit for seven days. If you reconnect to the same tenant within those seven
 days, the connection fails because the endpoint is still in the removed state, and the error message includes the command to

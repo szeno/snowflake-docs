@@ -281,5 +281,5 @@ The following sections describe practices that make your application efficient a
 - To call the REST API with the Snowflake Ingest SDK for Java or Python, see [the SDK examples](/user-guide/data-load-snowpipe-rest-load).
 - To call the REST API from an AWS Lambda function when files arrive in Amazon S3, see [Call the Snowpipe REST API from AWS Lambda](/user-guide/data-load-snowpipe-rest-lambda).
 - To read the details of each endpoint, see [Snowpipe REST API reference](/user-guide/data-load-snowpipe-rest-apis).
-- To get notified when files fail to load, see [Snowpipe error notifications](/user-guide/data-load-snowpipe-errors).
+- To get notified when files fail to load, see [Snowpipe error notifications](/user-guide/data-load-snowpipe-errors). To get notified when a pipe stops or is throttled, see [Monitor Snowpipe with alerts](/user-guide/data-load-snowpipe-alerts).
 - To pause, resume, or recreate a pipe, see [Manage Snowpipe](/user-guide/data-load-snowpipe-manage).

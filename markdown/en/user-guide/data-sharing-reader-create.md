@@ -1,4 +1,4 @@
-# Manage reader accounts
+# Create and manage reader accounts
 
 Provider sharing not enabled for all accounts
 
@@ -13,6 +13,8 @@ without requiring the consumers to become Snowflake customers.
 Note
 
 All tasks described in this topic must be performed using the ACCOUNTADMIN role or a role granted the CREATE ACCOUNT global privilege.
+In an account where the ORGADMIN role is enabled, ORGADMIN can also perform these tasks because it has the CREATE ACCOUNT
+privilege.
 
 ## Overview
 

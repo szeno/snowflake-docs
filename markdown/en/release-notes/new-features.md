@@ -45,14 +45,22 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 
 ## Recent feature updates
 
+- [Dec 8, 2026: HTTP rules for external access integrations (Preview)](/release-notes/2026/other/2026-12-08-http-rules-preview)
 - [Dec 4, 2026: Snowflake Postgres read replicas follow authentication changes on the leader](/release-notes/2026/other/2026-12-04-postgres-read-replica-authentication)
+- [Dec 2, 2026: CoCo Desktop v2.1.2](/release-notes/2026/other/2026-12-02-coco-desktop-v2-1-2)
+- [Dec 1, 2026: Migrate Tableau and Power BI dashboards from Horizon Catalog connectors on Azure (Preview)](/release-notes/2026/other/2026-12-01-dashboards-connected-bi-migration-azure-preview)
+- [Dec 1, 2026: Violation actions for data quality checks (Preview)](/release-notes/2026/other/2026-12-01-data-quality-violation-actions)
 - [Dec 01, 2026: CREATE OR ALTER and DCM Projects DEFINE for API, external access, and storage integrations (Preview)](/release-notes/2026/other/2026-12-01-dcm-define-integrations-preview)
 - [Dec 1, 2026: Z.ai GLM 5.4 model (Preview)](/release-notes/2026/other/2026-12-01-glm-5-4-preview)
+- [Dec 1, 2026: Semantic View Autopilot import from Horizon Catalog connectors on Azure (Preview)](/release-notes/2026/other/2026-12-01-semantic-view-autopilot-connected-bi-import-azure-preview)
 - [Dec 1, 2026: Temporary role grants to users (General availability)](/release-notes/2026/other/2026-12-01-temporary-role-grants-ga)
 - [JDBC Driver (v5.0.0)](/release-notes/clients-drivers/jdbc-2026)
 - [Snowpark Python (v1.59.0)](/release-notes/clients-drivers/snowpark-python-2026)
 - [Nov 30, 2026: Orphan file deletion for Snowflake-managed Apache Iceberg™ tables (Preview)](/release-notes/2026/other/2026-11-30-iceberg-orphan-file-deletion-preview)
+- [November 26, 2026: Map charts in Workspaces (Preview)](/release-notes/2026/other/2026-11-26-workspaces-map-charts-preview)
 - [Nov 25, 2026: Snowflake Native Apps support for FedRAMP on Azure for apps with containers (General availability)](/release-notes/2026/other/2026-11-25-native-apps-spcs-azure-gov-ga)
+- [Nov 24, 2026: CoCo Desktop v2.1.1](/release-notes/2026/other/2026-11-24-coco-desktop-v2-1-1)
+- [Nov 24, 2026: Migrate Tableau and Power BI dashboards from Horizon Catalog connectors (Preview)](/release-notes/2026/other/2026-11-24-dashboards-connected-bi-migration-preview)
 - [Nov 24, 2026: Inline DCM (Preview)](/release-notes/2026/other/2026-11-24-inline-dcm-public-preview)
 - [Nov 23, 2026: CoCo Desktop v2.1.0](/release-notes/2026/other/2026-11-23-coco-desktop-v2-1-0)
 - [Nov 23, 2026: Support for multiple tag-based row access policies (Preview)](/release-notes/2026/other/2026-11-23-multiple-tag-based-row-access-policies)
@@ -134,13 +142,5 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 - [Nov 03, 2026: Google Gemini 4 Argon model (General availability)](/release-notes/2026/other/2026-11-03-gemini-4-argon-ga)
 - [Nov 3, 2026: Access roles for Snowflake Postgres token authentication (Preview)](/release-notes/2026/other/2026-11-03-postgres-token-access-roles-preview)
 - [Nov 3, 2026: Streamlit in Snowflake container runtime in AWS government regions (General availability)](/release-notes/2026/other/2026-11-03-sis-container-runtime-gov-ga)
-- [Nov 02, 2026: AI\_EXTRACT updates](/release-notes/2026/other/2026-11-02-ai-extract)
-- [Nov 2, 2026: CoCo automations (General availability)](/release-notes/2026/other/2026-11-02-cortex-code-automations-ga)
-- [Nov 02, 2026: Open Data Sharing (General availability)](/release-notes/2026/other/2026-11-02-open-data-sharing-ga)
-- [Nov 2, 2026: SECRET object tagging](/release-notes/2026/other/2026-11-02-secret-object-tagging)
-- [Nov 02, 2026: Level of detail (LOD) expressions in semantic views (Preview)](/release-notes/2026/other/2026-11-02-semantic-views-lod-metrics-preview)
-- [JDBC Driver (v5.0.0-RC1)](/release-notes/clients-drivers/jdbc-2026)
-- [JDBC Driver (v4.4.1)](/release-notes/clients-drivers/jdbc-2026)
-- [Snowflake CLI (v3.32.1)](/release-notes/clients-drivers/snowflake-cli-2026)
 
 For earlier feature updates, see [Feature updates earlier in 2026](/release-notes/feature-releases-2026).

@@ -1,6 +1,6 @@
 # Model monitor functions
 
-Model monitors allow you to track the performance of your machine learning models in production. Snowflake supports two types of monitors. See [ML Observability](/developer-guide/snowflake-ml/model-registry/model-observability) for model version monitors and [Gateway Monitoring & A/B Testing](/developer-guide/snowflake-ml/inference/gateway-monitor-and-ab-testing) for gateway model monitors.
+Model monitors allow you to track the performance of your machine learning models in production. Snowflake supports two types of monitors. See [ML Observability](/developer-guide/snowflake-ml/model-registry/model-observability) for model version monitors, including monitors that read the model’s auto-captured inference table, and [Gateway Monitoring & A/B Testing](/developer-guide/snowflake-ml/inference/gateway-monitor-and-ab-testing) for gateway model monitors.
 
 You can use the following functions to retrieve metrics from the model monitors.
 

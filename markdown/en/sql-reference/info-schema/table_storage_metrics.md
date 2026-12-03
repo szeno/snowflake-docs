@@ -41,6 +41,14 @@ To query this view, you must use the ACCOUNTADMIN role. The view is visible to o
 | SCHEMA\_CREATED | TIMESTAMP\_LTZ | Date and time at which the schema containing the table was created. |
 | SCHEMA\_DROPPED | TIMESTAMP\_LTZ | Date and time at which the schema containing the table was dropped. |
 | COMMENT | VARCHAR | Comment for the table. |
+| ARCHIVE\_STORAGE\_COOL\_ACTIVE\_BYTES | NUMBER | Bytes in the cool archive tier, billed to this table, that are in the active state. |
+| ARCHIVE\_STORAGE\_COLD\_ACTIVE\_BYTES | NUMBER | Bytes in the cold archive tier, billed to this table, that are in the active state. |
+| ARCHIVE\_STORAGE\_COOL\_TIME\_TRAVEL\_BYTES | NUMBER | Bytes in the cool archive tier, billed to this table, that are in the Time Travel state. |
+| ARCHIVE\_STORAGE\_COLD\_TIME\_TRAVEL\_BYTES | NUMBER | Bytes in the cold archive tier, billed to this table, that are in the Time Travel state. |
+| ARCHIVE\_STORAGE\_COOL\_FAILSAFE\_BYTES | NUMBER | Bytes in the cool archive tier, billed to this table, that are in the Fail-safe state. |
+| ARCHIVE\_STORAGE\_COLD\_FAILSAFE\_BYTES | NUMBER | Bytes in the cold archive tier, billed to this table, that are in the Fail-safe state. |
+| ARCHIVE\_STORAGE\_COOL\_EARLY\_DELETION\_PENALTY\_BYTES | NUMBER | Bytes billed as an early-deletion penalty for data removed from the cool tier before its minimum storage duration. For more information, see [minimum storage duration charges](/user-guide/storage-management/storage-lifecycle-policies-billing#label-slp-billing-penalty-bytes). |
+| ARCHIVE\_STORAGE\_COLD\_EARLY\_DELETION\_PENALTY\_BYTES | NUMBER | Bytes billed as an early-deletion penalty for data removed from the cold tier before its minimum storage duration. For more information, see [minimum storage duration charges](/user-guide/storage-management/storage-lifecycle-policies-billing#label-slp-billing-penalty-bytes). |
 
 Expand
 
@@ -48,8 +56,16 @@ Show lessSee more
 
 ## Usage notes
 
-- There may be a 1-2 hour delay in updating storage related statistics for `active_bytes`, `time_travel_bytes`,
-  `failsafe_bytes`, and `retained_for_clone_bytes`.
+- There may be a 1-2 hour delay in updating storage related statistics for `ACTIVE_BYTES`, `TIME_TRAVEL_BYTES`,
+  `FAILSAFE_BYTES`,`RETAINED_FOR_CLONE_BYTES`and the `ARCHIVE_STORAGE_*` columns.
+- Archive storage:
+
+  - When a storage lifecycle policy archives data from a table, the `ARCHIVE_STORAGE_*` columns report that table’s
+    archived data by storage tier (cool or cold) and state (active, Time Travel, or Fail-safe). Archived data doesn’t
+    appear in queries against the table, but it still counts toward the table’s storage.
+  - `ACTIVE_BYTES`, `TIME_TRAVEL_BYTES`, `FAILSAFE_BYTES`, and `RETAINED_FOR_CLONE_BYTES` cover the table’s
+    non-archived data only. A table’s total storage is those columns plus the `ARCHIVE_STORAGE_*` columns.
+  - If a table has no archived data, all eight `ARCHIVE_STORAGE_*` columns are `0` (not NULL).
 - ID and CLONE\_GROUP\_ID:
 
   - ID does not change for a table throughout its lifecycle, including if the table is renamed or dropped.

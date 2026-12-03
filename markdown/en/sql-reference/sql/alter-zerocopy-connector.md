@@ -2,9 +2,9 @@
 
 Modifies the properties of an existing Zero-Copy connector. You can use this command to do the following:
 
-- Connect the connector to your SAP BDC or Workday tenant, or disconnect it.
+- Connect the connector to your SAP® BDC or Workday tenant, or disconnect it.
 - Set or unset the comment of the connector.
-- Enable or turn off share back, and associate shares with the connector, for SAP BDC connectors.
+- Enable or turn off share back, and associate shares with the connector, for SAP® BDC connectors.
 - Rename the connector.
 
 See also:
@@ -50,7 +50,7 @@ ALTER ZEROCOPY CONNECTOR [ IF EXISTS ] <name> REMOVE SHARE <share_name>
     For more information, see [Identifier requirements](/sql-reference/identifiers-syntax).
 
 `CONNECT WITH CONFIG = ( config_key = 'value' [ , ... ] )`
-:   Connects an SAP BDC or Workday connector to the partner by using the specified configuration. All keys for the partner are required.
+:   Connects an SAP® BDC or Workday connector to the partner by using the specified configuration. All keys for the partner are required.
     For the keys, see [Configuration keys for CONNECT](#label-alter-zerocopy-connector-config-keys).
 
     The connection completes in the background. For more information, see [Connect and disconnect usage notes](#label-alter-zerocopy-connector-connect-notes).
@@ -66,12 +66,12 @@ ALTER ZEROCOPY CONNECTOR [ IF EXISTS ] <name> REMOVE SHARE <share_name>
     :   Adds a comment or overwrites an existing comment for the connector.
 
     `SHARE_BACK = { TRUE | FALSE }`
-    :   SAP BDC only. Specifies whether share back is enabled for the connector. With share back, you publish Snowflake data as data products to SAP BDC.
+    :   SAP® BDC only. Specifies whether share back is enabled for the connector. With share back, you publish Snowflake data as data products to SAP® BDC.
         For more information, see [Publish Data from Snowflake to SAP® BDC Connect for Snowflake](/user-guide/data-integration/zero-copy/sap-sql/publish-data).
 
         - `TRUE`: Enables share back. The connector must be in the `CONNECTED` state.
         - `FALSE`: Turns off share back and removes all shares that are associated with the connector.
-          This doesn’t unpublish data products that you already published. Unpublishing a data product isn’t supported.
+          Unpublishing a data product isn’t supported. Removing shares from the connector doesn’t unpublish a data product that you published from them.
 
         Default: `FALSE`
 
@@ -79,7 +79,7 @@ ALTER ZEROCOPY CONNECTOR [ IF EXISTS ] <name> REMOVE SHARE <share_name>
 :   Removes the comment from the connector.
 
 `ADD SHARE share_name`
-:   Associates a [share](/user-guide/data-sharing-intro) with an SAP BDC connector so that you can publish the objects of the share to SAP BDC.
+:   Associates a [share](/user-guide/data-sharing-intro) with an SAP® BDC connector so that you can publish the objects of the share to SAP® BDC.
     Share back must be enabled for the connector. For the requirements for the share, see [Share back usage notes](#label-alter-zerocopy-connector-share-notes).
 
 `REMOVE SHARE share_name`
@@ -89,7 +89,7 @@ ALTER ZEROCOPY CONNECTOR [ IF EXISTS ] <name> REMOVE SHARE <share_name>
 
 The keys depend on the partner of the connector.
 
-### SAP BDC
+### SAP® BDC
 
 | Key | Description |
 | --- | --- |
@@ -122,20 +122,20 @@ queries on the connector’s catalog-linked databases fail.
 
 ### Salesforce
 
-You don’t connect a Salesforce connector with this command. Instead, you read the connector’s enrollment code with the
-`SYSTEM$GET_ZEROCOPY_CONNECTOR_CONFIG` function and give it to your Salesforce administrator, who completes the connection from Salesforce Data Cloud.
-See [Set up the Salesforce Data Cloud Zerocopy Connector](/user-guide/data-integration/zero-copy/salesforce/setup).
+You don’t connect a Salesforce connector with this command. Instead, you read the connector’s enrollment code with
+[SYSTEM$GET\_ZEROCOPY\_CONNECTOR\_CONFIG](/sql-reference/functions/system_get_zerocopy_connector_config) and give it to your Salesforce administrator, who completes the connection from Salesforce Data Cloud.
+See [Set up the Salesforce Data Cloud Zero-Copy connector](/user-guide/data-integration/zero-copy/salesforce/setup).
 
 ## Connect and disconnect usage notes
 
 - `CONNECT` and `DISCONNECT` return before the operation completes. To check the result, run [DESCRIBE ZEROCOPY CONNECTOR](/sql-reference/sql/desc-zerocopy-connector)
   until the `status` column is no longer `CONNECTING` or `DISCONNECTING`. If the operation fails, the `connection_error` column contains the reason.
-- If a `CONNECT` statement for SAP BDC or Workday fails, the connector moves to `CONNECT_ERROR`. Snowflake doesn’t retry it.
+- If a `CONNECT` statement for SAP® BDC or Workday fails, the connector moves to `CONNECT_ERROR`. Snowflake doesn’t retry it.
   Correct the cause, for example get a new invitation link from SAP for Me, and run the statement again. You don’t have to drop and re-create the connector.
 - If a Salesforce connection that your administrator started can’t be completed right away, Snowflake retries it for a while.
   If the connector still ends in `CONNECT_ERROR`, repeat the enrollment from Salesforce Data Cloud. Check the `status` column in Snowflake to confirm the connection.
 - Before you run `DISCONNECT`, drop all catalog-linked databases that were created from the connector. If share back is enabled, set `SHARE_BACK = FALSE` first.
-- If the SAP BDC tenant that a connector is connected to is no longer available, drop the connector’s catalog-linked databases, run `DISCONNECT`,
+- If the SAP® BDC tenant that a connector is connected to is no longer available, drop the connector’s catalog-linked databases, run `DISCONNECT`,
   and then connect the connector again with an invitation link for an active tenant.
 
 ## Connector states
@@ -158,7 +158,7 @@ Show lessSee more
 
 ## Share back usage notes
 
-Share back applies only to SAP BDC connectors. For the end-to-end procedure, see [Publish Data from Snowflake to SAP® BDC Connect for Snowflake](/user-guide/data-integration/zero-copy/sap-sql/publish-data).
+Share back applies only to SAP® BDC connectors. For the end-to-end procedure, see [Publish Data from Snowflake to SAP® BDC Connect for Snowflake](/user-guide/data-integration/zero-copy/sap-sql/publish-data).
 
 - A share that you add with `ADD SHARE` must meet the following requirements:
   - It has no consumer accounts and isn’t attached to a listing.
@@ -167,6 +167,8 @@ Share back applies only to SAP BDC connectors. For the end-to-end procedure, see
 - A connector can have up to 1000 associated shares, and a share can be associated with up to 200 connectors.
 - Dropping a share that is associated with a connector isn’t supported. Run `REMOVE SHARE` first.
 - To view the associated shares, use [DESCRIBE ZEROCOPY CONNECTOR](/sql-reference/sql/desc-zerocopy-connector).
+- To publish the tables of an associated share as a data product, call [SYSTEM$SAP\_PUBLISH\_DATA\_PRODUCT](/sql-reference/functions/system_sap_publish_data_product).
+  Unpublishing a data product isn’t supported. Removing a share from a published data product doesn’t unpublish it.
 
 ## Access control requirements
 
@@ -195,7 +197,7 @@ For general information about roles and privilege grants for performing SQL acti
 
 ## Examples
 
-Connect an SAP BDC connector with the invitation link from SAP for Me:
+Connect an SAP® BDC connector with the invitation link from SAP for Me:
 
 Copy code
 
@@ -261,7 +263,7 @@ ALTER ZEROCOPY CONNECTOR IF EXISTS my_db.my_schema.my_workday_connector
   DISCONNECT;
 ```
 
-Enable share back on an SAP BDC connector, associate a share, and later remove the association:
+Enable share back on an SAP® BDC connector, associate a share, and later remove the association:
 
 Copy code
 

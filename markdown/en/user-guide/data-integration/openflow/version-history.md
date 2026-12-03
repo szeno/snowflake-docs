@@ -6,6 +6,56 @@ To apply the latest updates to your deployment, runtimes, or connectors, see [Ma
 
 Show entries for:DeploymentRuntime / ConnectorControl Plane
 
+## December 1, 2026
+
+### Runtime Server 2026.12.1.10
+
+- Applied security patches and dependency upgrades.
+- Observability: Exported the Failed Merge Queries and merge retries metrics to customer event tables, so they can be used to alert on database merge failures.
+- Upgraded the Runtime UI to version 0.98.0.
+
+### Runtime Extensions 2026.12.1.14
+
+- **Behavior change:** Schema Evolution: Changed CDC schema updates to treat a destination `BINARY` column and an incoming `TEXT` or `VARCHAR` column as incompatible. With Alter Column Type Strategy set to Fail, schema evolution now fails before the merge instead of repeatedly retrying a merge that fails with “Can not convert parameter”. A table already in that state is not recovered by the upgrade alone: upgrade the runtime, then re-snapshot the affected table.
+- Observability: Changed merge reschedule, unknown-status, and deferred-poll log messages to show the configured Merge Query Retry Count as the retry limit, and reschedule and terminal failure messages to include the Snowflake error code. A failed merge whose FlowFile is routed to invalid is now logged as a warning with the error code and message.
+- CDC SQL Server / Oracle (GA): Enabled the multi-database merge processors to use the Adaptive placeholder merge strategy.
+- CDC SQL Server (GA): Fixed Verify failing the “CDC - jobs configured” step on Azure SQL Database. It now checks the database’s own CDC capture and cleanup job configuration.
+- **Behavior change:** CDC MySQL (GA): Changed the MySQL connector to choose between GTID and binlog position tracking on its own, and removed the Position Tracking Mode property from `CaptureChangeMySQL`. It tracks by GTID when the source is MySQL with `gtid_mode=ON` and `replica_preserve_commit_order=ON`, and by binlog position otherwise, and checks again at every reconnect.
+- CDC MySQL (GA): Switching position tracking in either direction starts a new schema generation for every table. After the upgrade, a connector on a qualifying source switches to GTID tracking soon after it reconnects, at the latest at the start of the next binary log file. Already processed changes are now recognized by GTID whenever GTIDs are available, so changes in a binary log file larger than 4 GB are no longer skipped, and a switch no longer repeats a finished re-read when Starting Binlog Position is left at Earliest.
+- CDC MySQL (GA): Added `MariaDBConnectionService`, with a bundled MariaDB JDBC driver, for connecting to MySQL servers with TLS. When SSL Mode is set to Disabled, it allows public key retrieval.
+- CDC Oracle (GA): Changed verification of the Oracle CDC processor to report when the XStream outbound server’s connect user does not match the user the processor connects as, or when the database is not in `ARCHIVELOG` mode. When a verification step cannot read a dictionary view (`ORA-00942`), the message now includes a hint on which grant to add.
+- Salesforce (GA): Changed the connector to report an exhausted org API request quota with a clear error message and to retry transient concurrency-limit errors instead of failing immediately. Rate-limit (429) and server (5xx) errors returned when checking a Bulk API job status are now routed to `comms.failure` instead of `failure`.
+- BigQuery (Public Preview): Changed the connector to retry a table when BigQuery returns a transient job backend error, or when reading a table’s primary keys is interrupted, instead of leaving the table unreplicated. Read session creation, primary key fetch, and stream progress are now logged for each table.
+- Meta Ads (Public Preview): Changed the connector to retry transient Meta API errors, such as “Application request limit reached”, with increasing delays instead of failing report creation on the first attempt. Report status checks that hit a transient error are retried instead of being routed to the error path.
+- Jira Cloud Core (GA): Changed Jira custom number fields to be created as `DECFLOAT` columns, so fractional values such as 0.5 are preserved instead of being rounded. Existing columns are not changed; tools that read the new columns need `DECFLOAT` support.
+- Jira Cloud Core (GA): Added two properties to `SearchJiraJQL`, Search Index Lag and Search Overlap, that let incremental searches by Min Updated and Max Updated tolerate Jira search indexing delays. Both default to 0, which keeps the current behavior.
+- Jira Cloud Core (GA): Added an Acquire If Available update strategy to `UpdateJiraIngestionState` that marks an ingestion `IN_PROGRESS` for the given Run ID only when no other run holds it, and reports the outcome in the `jira.ingestionState.updated` attribute.
+- Jira Cloud (GA): Changed the deprecated Jira Cloud connector with Forge app connection to retry an issue page when Jira intermittently rejects an email lookup, instead of dropping the page. Stopping a Jira or Confluence connector right after Atlassian rate-limits it no longer hangs for about 5 minutes.
+- Snowpipe Streaming: Corrected the batch status determined for multiple file fragments in Snowpipe Streaming 2, so row errors are preserved across batch polling.
+- Snowflake: Changed the Snowflake Workload Identity Token Provider so that a new secret or audience takes effect as soon as the service is re-enabled, instead of after the previously issued token expires.
+- CDC Oracle (Private Preview): Updated the Oracle CDC connector to ship with Oracle JDBC driver and Instant Client 23.26.4 (previously 23.8), picking up upstream Oracle driver fixes.
+
+#### Gen 2 Connectors
+
+- CDC Oracle (Private Preview): Added the gen 2 Oracle CDC connector, configured through connector properties, with Embedded License, Public Sector, and Independent License flavors.
+- CDC SQL Server (Private Preview): Fixed replication where an `UPDATE` that changed the value of a logical key, or of the unique key of a table without a primary key, left the old key’s row active in the destination.
+- CDC MySQL, CDC PostgreSQL (Public Preview): Fixed journal table creation parameters for Iceberg storage. Standard storage behavior is unchanged.
+- CDC PostgreSQL (Public Preview): Added Snapshot Fetch Strategy (default Adaptive) and Max Fetch Bytes (default 10 MB) to tuning. Adaptive grows the snapshot fetch size instead of always using 100 rows. New connectors, running connectors upgraded to this runtime, and gen 1 connectors migrated without an explicit Snapshot Fetch Strategy use Adaptive, even if a snapshot is in progress.
+- CDC PostgreSQL (Public Preview): Changed migration of a gen 1 connector to gen 2 to carry its Merge Strategy over to the Merge Strategy tuning step.
+
+#### Gen 1 Connectors
+
+- Oracle Embedded License 0.57.0, Oracle Embedded License Public Sector 0.57.0, Oracle Independent License 0.56.0 (GA): Fixed Oracle CDC and snapshot connections blocking indefinitely when the network path is silently dropped. Read Oracle CDC Stream now uses a 5 minute Read Timeout, and the snapshot connection pool uses TCP keepalive, so a dropped connection fails and reconnects.
+- Oracle Embedded License 0.57.0, Oracle Embedded License Public Sector 0.57.0, Oracle Independent License 0.56.0 (GA): Changed the Oracle connection pool to allow 5 seconds to open a session, so runtime upgrades no longer leave a Timeout waiting for idle object error bulletin.
+- Oracle Embedded License 0.57.0, Oracle Embedded License Public Sector 0.57.0, Oracle Independent License 0.56.0, CDC MySQL 0.66.0, CDC PostgreSQL 0.75.0, Salesforce 1.21.0 (GA): Fixed journal table creation parameters for Iceberg storage. Standard storage behavior is unchanged.
+- Oracle Embedded License 0.57.0, Oracle Embedded License Public Sector 0.57.0, Oracle Independent License 0.56.0, CDC MySQL 0.66.0, CDC PostgreSQL 0.75.0, CDC SQL Server 0.65.0, SQL Server CDC 0.59.0 (GA): Changed Snowflake streaming destinations to set Source Timestamp from the earliest committed source change timestamp, so end-to-end latency is measured from when the change was committed in the source database.
+- MongoDB 0.31.0 (Public Preview): Changed Snowflake streaming destinations to set Source Timestamp from the earliest committed source change timestamp, so end-to-end latency is measured from when the change was committed in the source database.
+- CDC PostgreSQL 0.75.0 (GA): Added a Snapshot Fetch Strategy parameter (default `ADAPTIVE`) and a Max Fetch Bytes parameter (default 10 MB) on the snapshot read. Adaptive grows the snapshot fetch size instead of always using a fixed Fetch Size, matching gen 2 connectors.
+- CDC MySQL 0.66.0 (GA): Changed the snapshot Fetch Size default from 100 to 1, keeping driver memory use to a single row without reducing snapshot throughput.
+- Salesforce 1.21.0 (GA): Added a Snowflake Connection Strategy parameter (`STANDARD` or `PRIVATE_CONNECTIVITY`, default `STANDARD`), so deployments can reach Snowflake over private connectivity.
+- Jira Core 0.18.0 (GA): Fixed an issue where two triggers for the same key could both start an ingestion run, causing the first run’s completion to be refused. Each run now starts only when it atomically acquires the ingestion state.
+- Dataverse 0.34.0 (GA): Separated overlapping connections on the connector flow canvas so its relationships are easier to read.
+
 ## November 20, 2026
 
 ### Runtime Server 2026.11.20.20

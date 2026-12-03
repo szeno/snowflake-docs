@@ -5,6 +5,9 @@ This topic describes limitations for accessing external network locations from u
 ## Limitations
 
 - Currently, handlers written only in Java, Python, or Scala may access network locations external to Snowflake.
+- If an external access integration also holds [HTTP rules](/user-guide/http-rules), this feature ignores them and uses only the
+  integration’s network rules. HTTP rules allow requests by method and path, and only Cortex Code cloud sandboxes check the method and
+  path of each request.
 - When using a wildcard in a VALUE\_LIST value in a [network rule](/sql-reference/sql/create-network-rule), the following are not
   valid wildcard uses:
 

@@ -934,7 +934,7 @@ specification before you open the app. See [Allow access to a package index](#la
 To test the Streamlit app, view the app in [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in) by doing the following:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Select the Streamlit app you want to view.
 
    The main Streamlit app opens in the Snowsight.

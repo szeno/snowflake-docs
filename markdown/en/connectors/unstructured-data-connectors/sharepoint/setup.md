@@ -85,7 +85,7 @@ After completing the [installation process](#label-install-sharepoint-connector)
 1. Ensure that all the prerequisites are completed. For more information see [Prerequisites](#label-sharepoint-connector-prereqs).
 2. If required, open the configuration wizard as follows:
    1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in) as a user with the ACCOUNTADMIN role.
-   2. In the navigation menu, select **Catalog** » **Apps**.
+   2. In the navigation menu, select **Apps**.
    3. Search for the Snowflake Connector for SharePoint and select it.
 
 ### Configure

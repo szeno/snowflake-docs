@@ -162,6 +162,7 @@ For more information about the privileges supported for each object type, see [A
     - `FUNCTION`
     - `GATEWAY`
     - `GIT REPOSITORY`
+    - `HTTP RULE`
     - `ICEBERG TABLE`
     - `IMAGE REPOSITORY`
     - `INTERACTIVE TABLE`
@@ -202,6 +203,7 @@ For more information about the privileges supported for each object type, see [A
     - `TYPE`
     - `VIEW`
     - `WORKSPACE`
+    - `ZEROCOPY CONNECTOR`
 
 `object_type_plural`
 :   Plural form of `object_type` (for example, `TABLES`, `VIEWS`).

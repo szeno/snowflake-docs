@@ -88,7 +88,7 @@ app specification. To approve a `SETTING` app specification, use SQL. Other
 app specification types can have type-specific Snowsight workflows.
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Select the app.
 4. Select the **Settings** icon in the toolbar.
 5. Select **Connections**.

@@ -99,7 +99,7 @@ If you are sure that your instance can support additional concurrency, you can i
 To set up data ingestion using Snowsight, do the following:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in) as a user with the ACCOUNTADMIN role.
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Search for the Snowflake Connector for ServiceNow® app, then select the tile for the connector.
 4. In the page for the **Snowflake Connector for ServiceNow®**, select **Data Sync** tab.
 
@@ -127,7 +127,7 @@ Refer to [Monitoring the Snowflake Connector for ServiceNow®](/connectors/servi
 To modify the ServiceNow® tables to be ingested or the synchronization schedule for the tables, do the following:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in) as a user with the ACCOUNTADMIN role.
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Search for the Snowflake Connector for ServiceNow® app, then select the tile for the connector.
 4. In the page for the **Snowflake Connector for ServiceNow®**, select **Data Sync**.
 5. Select **Edit tables** button to enter into the editing mode.

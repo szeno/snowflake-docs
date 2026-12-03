@@ -134,6 +134,7 @@ Show lessSee more
 - The `failureDetails` field returns information about DROP SCHEMA and DROP ICEBERG TABLE failures.
 - Returns results as long as you use a role with a privilege on the specified catalog-linked database.
   For more information, see [Database privileges](/user-guide/security-access-control-privileges#label-database-privileges).
+- The function also applies to [catalog-linked databases created from a Zero-Copy connector](/sql-reference/sql/create-database-zerocopy-linked).
 
 ## Examples
 

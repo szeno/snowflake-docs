@@ -15,4 +15,4 @@ dynamic tables. This release includes the following capabilities:
 To check whether a dynamic table has a derived primary key, run `SHOW UNIQUE KEYS IN <dt_name>`.
 
 For more information, see [Optimize input data for dynamic tables](/user-guide/dynamic-tables/input-data-optimization). To try this feature with a
-step-by-step example, see .
+step-by-step example, see [Create a dynamic table](/user-guide/dynamic-tables/create).

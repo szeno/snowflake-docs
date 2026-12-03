@@ -104,9 +104,11 @@ For general information about roles and privilege grants for performing SQL acti
 - When you change a Salesforce property, Snowflake adds or removes the corresponding views the next time it updates the views in the database.
 - `UPDATE LINKED_ZEROCOPY_CONNECTOR` applies only to databases that are linked to a Zero-Copy connector.
   `UPDATE LINKED_CATALOG` isn’t supported on these databases.
-- How often existing tables pick up the latest table metadata from the partner is set for each connector, not for each database. To read or change it, use the
-  `SYSTEM$GET_ZEROCOPY_METADATA_AUTO_REFRESH_INTERVAL` and `SYSTEM$SET_ZEROCOPY_METADATA_AUTO_REFRESH_INTERVAL` functions.
-- To read the connector name and the Salesforce properties of the database, call the `SYSTEM$GET_ZEROCOPY_CONNECTOR_LINKED_DATABASE_CONFIG` function.
+- How often existing tables pick up the latest table metadata from the partner is set for each connector, not for each database. To read or change it, use
+  [SYSTEM$GET\_ZEROCOPY\_METADATA\_AUTO\_REFRESH\_INTERVAL](/sql-reference/functions/system_get_zerocopy_metadata_auto_refresh_interval) and
+  [SYSTEM$SET\_ZEROCOPY\_METADATA\_AUTO\_REFRESH\_INTERVAL](/sql-reference/functions/system_set_zerocopy_metadata_auto_refresh_interval).
+- To run discovery once without waiting for the next interval, call [SYSTEM$SYNC\_ZEROCOPY\_OBJECTS](/sql-reference/functions/system_sync_zerocopy_objects).
+- To read the connector name and the Salesforce properties of the database, call [SYSTEM$GET\_ZEROCOPY\_CONNECTOR\_LINKED\_DATABASE\_CONFIG](/sql-reference/functions/system_get_zerocopy_connector_linked_database_config).
 
 ## Examples
 

@@ -51,7 +51,7 @@ The command returns one row with the following columns:
 | `status` | State of the connector: `NEW`, `CONNECTING`, `CONNECTED`, `CONNECT_ERROR`, `DISCONNECTING`, `DISCONNECTED`, or `DISCONNECT_ERROR`. For the operations that each state allows, see [ALTER ZEROCOPY CONNECTOR](/sql-reference/sql/alter-zerocopy-connector). |
 | `connection_error` | Message that describes why the last connect or disconnect operation failed. Empty when there is no error. |
 | `catalog_linked_databases` | Comma-separated list of the catalog-linked databases that were created from the connector. The list includes only the databases that your role can see. |
-| `share_back` | Whether share back is enabled (`true`) or not (`false`). Share back applies only to SAP BDC connectors. |
+| `share_back` | Whether share back is enabled (`true`) or not (`false`). Share back applies only to SAP® BDC connectors. |
 | `shares` | Comma-separated list of the shares that are associated with the connector for share back. The list includes only the shares that your role can see. |
 | `database_name` | Database in which the connector resides. |
 | `schema_name` | Schema in which the connector resides. |
@@ -72,8 +72,8 @@ Keys without a value are omitted.
 
 | Partner | Key | Description |
 | --- | --- | --- |
-| `SAP_BDC` | `sap_bdc_connector_endpoint` | SAP BDC connector endpoint that the invitation link identified. |
-| `SAP_BDC` | `private_connectivity` | Object that describes the private connectivity of the connector. Present only when the connector uses private connectivity. For more information, see [SAP® BDC Connect for Snowflake Zero-Copy Connector: Private connectivity](/user-guide/data-integration/zero-copy/sap-sql/private-connectivity). |
+| `SAP_BDC` | `sap_bdc_connector_endpoint` | SAP® BDC connector endpoint that the invitation link identified. |
+| `SAP_BDC` | `private_connectivity` | Object that describes the private connectivity of the connector. Present only when the connector uses private connectivity. For more information, see [SAP® BDC Connect for Snowflake Zero-Copy connector: Private connectivity](/user-guide/data-integration/zero-copy/sap-sql/private-connectivity). |
 | `SALESFORCE` | `salesforce_tenant_endpoint` | Data Cloud API endpoint of your Salesforce tenant. |
 | `SALESFORCE` | `salesforce_tenant_id` | Identifier of your Salesforce tenant. |
 | `WORKDAY` | `workday_tenant` | Workday tenant name. |
@@ -87,7 +87,7 @@ Show lessSee more
 
 For Workday connectors, the `config` column never contains the client secret or the refresh token.
 
-For Salesforce connectors, the enrollment code isn’t part of `config`. To retrieve it, call the `SYSTEM$GET_ZEROCOPY_CONNECTOR_CONFIG` function.
+For Salesforce connectors, the enrollment code isn’t part of `config`. To retrieve it, call [SYSTEM$GET\_ZEROCOPY\_CONNECTOR\_CONFIG](/sql-reference/functions/system_get_zerocopy_connector_config).
 
 ## Usage notes
 

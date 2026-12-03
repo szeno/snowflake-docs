@@ -2,7 +2,7 @@
 
 [Preview Feature — Open](/release-notes/preview-features)
 
-Available in all commercial Amazon Web Services (AWS) regions. Requires enablement.
+Available in all commercial Amazon Web Services (AWS) regions.
 
 Cortex Training supports a curated set of third-party, open models. Use the canonical model ID (for
 example, `Qwen/Qwen3-8B`) as the `model_name` when you create a job. Copy a model ID

@@ -1,4 +1,4 @@
-# Monitor events for Snowpipe
+# Event logging for Snowpipe
 
 Snowpipe can record events in your active event table as it processes files and as the state of a pipe changes. Use these events to do the following:
 
@@ -6,14 +6,8 @@ Snowpipe can record events in your active event table as it processes files and 
 - Find out when a Google Cloud Storage or Microsoft Azure notification channel can’t be read, which usually means a configuration problem such as missing permissions.
 - See when a pipe pauses, resumes, stops, or is throttled.
 - Measure how long Snowpipe takes to load each file.
-- Get alerted when a pipe or a file has an error.
+- [Get alerted](/user-guide/data-load-snowpipe-alerts) when a pipe or a file has an error.
 
-You can create alerts from [templates](/user-guide/alerts-ui) that read these Snowpipe events. Create them in Snowsight
-(**Monitoring** » **Alerts**) or with
-[CREATE ALERT … FROM TEMPLATE](/sql-reference/sql/create-alert#label-create-alert-from-template-syntax).
-The templates available in your account can change; choose a template in the UI or list them with
-[SYSTEM$LIST\_ALERT\_TEMPLATES](/sql-reference/functions/system_list_alert_templates).
-You still need to set `LOG_EVENT_LEVEL` as shown in this topic so the events the template reads are captured.
 Pipes that load Apache Iceberg™ tables record the same events as pipes that load standard tables.
 
 Note
@@ -144,88 +138,7 @@ To measure load times without recording `DEBUG` events, compare the `PIPE_RECEIV
 
 ## Get alerted about Snowpipe problems
 
-To get notified as soon as Snowpipe records an error, create an [alert on new data](/user-guide/alerts#label-alerts-create-streaming) that checks the event table. You can also get notified through [error notifications](/user-guide/data-load-snowpipe-errors), which don’t need an event table. The following table compares the two options:
-
-| Characteristic | Error notifications | Alert on Snowpipe events |
-| --- | --- | --- |
-| What it reports | Errors in files that fail to load | Errors in files, errors reading a Google Cloud Storage or Microsoft Azure notification channel, and pipes that stop or stall because of an error. If you also include `WARN` events in the alert’s condition, it reports throttled pipes and pipes that Snowflake stops. If you include `INFO` events, it also reports pipes that are paused or resumed. |
-| Where it sends notifications | The messaging service of the cloud platform that hosts your Snowflake account | Any destination that a notification integration supports, such as email |
-| Requirements | An error notification integration on the pipe. To report every file that contains an error, the pipe needs `ON_ERROR = SKIP_FILE`, which is the default. | `LOG_EVENT_LEVEL` set to `ERROR` or more verbose, change tracking on the event table, and a notification integration |
-| Cost | No event logging or alert compute | Event logging, and the compute that the alert uses |
-
-Expand
-
-Show lessSee more
-
-Use error notifications if you need to know only about files that fail to load, and you already consume messages from Amazon SNS, Google Cloud Pub/Sub, or Azure Event Grid. Use an alert on Snowpipe events in any of the following cases: you also want to know when a pipe stops or a notification channel fails, you want email notifications, or you want one alert to cover every pipe instead of setting an error notification integration on each pipe.
-
-If a pipe uses `ON_ERROR = CONTINUE`, neither option reports the rows that Snowpipe rejects: Snowpipe sends an error notification for a file only if no rows from it load, and it doesn’t record a `FAILED` event for a partially loaded file. With `LOG_EVENT_LEVEL` set to `DEBUG` or `TRACE`, it records an `INGESTED` event for the file instead. To find partially loaded files, query the copy history for the `Partially loaded` status. To run the query on a schedule, use a [scheduled alert](/user-guide/alerts#label-alerts-type-scheduled).
-
-To record each rejected row with its error and source data, turn on [error logging](/user-guide/data-load-error-tables) for the pipe’s target table, and get notified of new errors with an [alert on the error table](/user-guide/data-load-error-tables-query#label-data-load-error-tables-alert).
-
-Neither option tells you when event notifications stop arriving. For an alert that catches that problem, see [Get alerted when a pipe stops loading files](#label-snowpipe-events-alerts-idle).
-
-### Create an alert on Snowpipe errors
-
-Before you create the alert, complete the following steps:
-
-1. Make sure that change tracking is enabled on the event table that the alert queries. It’s already enabled on `SNOWFLAKE.TELEMETRY.EVENTS`. For an event table that you created, run `ALTER TABLE mydb.myschema.my_events SET CHANGE_TRACKING = TRUE;`.
-2. Set up an [email notification integration](/user-guide/notifications/email-notifications) that sets `DEFAULT_RECIPIENTS` to the addresses that should receive the alert. The example alert in this section doesn’t specify recipients, so it can’t send email unless the integration sets `DEFAULT_RECIPIENTS`.
-3. Use a role that has the privileges to create an alert and to query the event table, as described in [Before you begin](#label-snowpipe-events-before-you-begin). For more information, see [Granting the privileges to create alerts](/user-guide/alerts#label-alerts-privileges-granting) and [Roles for access to the default event table and EVENTS\_VIEW](/developer-guide/logging-tracing/event-table-setting-up#label-logging-event-table-default-roles).
-4. If the database that contains a pipe has its own event table, create an alert on that table too, because that pipe’s events don’t go to the account’s event table.
-
-The following example sends an email through the `my_email_integration` notification integration whenever Snowpipe records an `ERROR` event:
-
-Copy code
-
-```
-CREATE OR REPLACE ALERT mydb.myschema.snowpipe_error_alert
-  WAREHOUSE = my_warehouse
-  IF (EXISTS (
-    SELECT *
-      FROM SNOWFLAKE.TELEMETRY.EVENTS
-      WHERE record_type = 'EVENT'
-        AND record:"name" IN ('file_lifecycle', 'notification_channel_errored', 'pipe_lifecycle')
-        AND record:"severity_text" = 'ERROR'
-  ))
-  THEN
-    CALL SYSTEM$SEND_SNOWFLAKE_NOTIFICATION(
-      SNOWFLAKE.NOTIFICATION.TEXT_PLAIN('Snowpipe recorded an error. Check the event table for details.'),
-      '{"my_email_integration": {}}'
-    );
-
-ALTER ALERT mydb.myschema.snowpipe_error_alert RESUME;
-```
-
-Because the alert has no schedule, Snowflake evaluates its condition whenever new rows arrive in the event table, which can be often. An alert that uses a warehouse incurs at least one minute of warehouse cost each time it runs. To reduce that cost, omit `WAREHOUSE` to create a [serverless alert](/user-guide/alerts#label-alerts-serverless-compute), which requires the `EXECUTE MANAGED ALERT` privilege on the account.
-
-This alert catches only `ERROR` events. A pipe that Snowflake stops with `STOPPED_BY_SNOWFLAKE_ADMIN` or `STOPPED_FEATURE_DISABLED` records a `WARN` event, and so does a throttled pipe. To be alerted about them too, set `LOG_EVENT_LEVEL` to `WARN`, add `'pipe_throttled'` to the list of event names, and change the severity condition to `record:"severity_text" IN ('WARN', 'ERROR')`. With `WARN` events included, the alert can also fire when someone clones a database or schema that contains pipes, because each cloned pipe records a `pipe_lifecycle` event with the `STOPPED_CLONED` state.
-
-### Get alerted when a pipe stops loading files
-
-Error notifications and Snowpipe events report only problems that Snowflake detects. If event notifications stop arriving, for example after someone deletes the event notification on your bucket, Snowflake doesn’t record an error. To catch that problem, create a [scheduled alert](/user-guide/alerts) that calls [SYSTEM$PIPE\_STATUS](/sql-reference/functions/system_pipe_status) and checks whether `lastIngestedTimestamp` is older than the longest normal gap between your files. This alert doesn’t query the event table, so it works even if `LOG_EVENT_LEVEL` is `OFF`. The role that owns the alert needs the `MONITOR` or `OWNERSHIP` privilege on the pipe, or the `MONITOR EXECUTION` privilege on the account. For example, the following alert checks every hour and sends an email through the `my_email_integration` notification integration if `orders_pipe` hasn’t loaded a file in the last two hours:
-
-Copy code
-
-```
-CREATE OR REPLACE ALERT mydb.myschema.orders_pipe_idle_alert
-  WAREHOUSE = my_warehouse
-  SCHEDULE = '60 MINUTE'
-  IF (EXISTS (
-    SELECT 1
-      FROM (SELECT PARSE_JSON(SYSTEM$PIPE_STATUS('mydb.myschema.orders_pipe')) AS pipe_status)
-      WHERE pipe_status:lastIngestedTimestamp::TIMESTAMP_LTZ < DATEADD('hour', -2, CURRENT_TIMESTAMP())
-  ))
-  THEN
-    CALL SYSTEM$SEND_SNOWFLAKE_NOTIFICATION(
-      SNOWFLAKE.NOTIFICATION.TEXT_PLAIN('orders_pipe has not loaded a file in the last 2 hours.'),
-      '{"my_email_integration": {}}'
-    );
-
-ALTER ALERT mydb.myschema.orders_pipe_idle_alert RESUME;
-```
-
-If the pipe hasn’t loaded any files yet, for example right after you create or recreate it, `SYSTEM$PIPE_STATUS` doesn’t return `lastIngestedTimestamp`, and this alert doesn’t send an email. While the pipe stays idle, the alert sends an email every hour. To stop the emails while you investigate, run `ALTER ALERT mydb.myschema.orders_pipe_idle_alert SUSPEND;`.
+To be notified when Snowpipe records a problem, create an alert that checks Snowpipe events. You can create an alert from a template for common problems, such as pipes that stop, or write your own alert for other problems, such as files that fail to load. For both options, and for an alert that detects when event notifications stop arriving, see [Monitor Snowpipe with alerts](/user-guide/data-load-snowpipe-alerts).
 
 ## Snowpipe event types
 

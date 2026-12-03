@@ -42,3 +42,5 @@ The integration is not available in the following Snowflake deployments:
 - The People’s Republic of China
 
 On the SAP® side, SAP® Business Data Cloud and your Snowflake account don’t have to be on the same cloud or in the same region. The integration supports cross-cloud and cross-region connections, and the connection is bidirectional: you can consume SAP® data products in Snowflake and publish Snowflake data back to SAP® BDC.
+
+Private connectivity between Snowflake and SAP® Business Data Cloud is available only for Snowflake accounts on AWS, with the SAP® Business Data Cloud tenant in the same AWS region. For details, see [SAP® BDC Connect for Snowflake Zero-Copy connector: Private connectivity](/user-guide/data-integration/zero-copy/sap-sql/private-connectivity).

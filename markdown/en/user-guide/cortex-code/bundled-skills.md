@@ -368,6 +368,23 @@ Ways to use it:
 - Build a sales performance dashboard combining multiple charts and KPI summary cards
 - Create an executive summary view merging data from multiple Snowflake tables
 - Add a new chart widget to an existing dashboard without disturbing other tiles
+- Migrate a Tableau workbook or Power BI report to a Snowflake dashboard, from an exported file or, in preview, from a
+  [Horizon Catalog connector](/user-guide/snowflake-horizon/connectors) without exporting a file
+
+For more information about migrating dashboards, see [Migrating dashboards from third-party BI tools](/user-guide/snowflake-dashboards#label-cowork-dashboards-third-party-migration).
+
+### `bi-migration`
+
+Plan and run a migration of BI content from Tableau or Power BI to Snowflake. The skill builds the semantic layer first, as one or more semantic views (it can reuse an existing semantic view on the same tables, with your approval), and then the dashboards and Cortex Agents that read from it, so every dashboard and agent shares the same definitions. It uses [`agent-studio`](#label-bundled-skill-agent-studio) for semantic views and agents, and [`dashboard`](#label-bundled-skill-dashboard) for dashboards.
+
+Ways to use it:
+
+- Migrate Tableau or Power BI content that a [Horizon Catalog connector](/user-guide/snowflake-horizon/connectors) ingests, without exporting files, or migrate from exported files
+- Decide what to migrate first by ranking dashboards by how often they query Snowflake
+- Build a semantic view from a BI model, and then rebuild its dashboards, create an agent, or both
+- Help you check the migrated numbers against the source dashboard
+
+This preview skill is available in [CoCo in Snowsight](/user-guide/cortex-code/cortex-code-snowsight). To rebuild a single dashboard without planning a migration, use [`dashboard`](#label-bundled-skill-dashboard).
 
 ### `search-optimization`
 

@@ -144,7 +144,7 @@ Alter your app to set its compute pool, query warehouse, and runtime
     SnowsightSQL
 
     1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-    2. In the navigation menu, select **Projects** » **Streamlit**, and then select your app.
+    2. In the navigation menu, select **Workspaces** » **Streamlit**, and then select your app.
     3. In the upper-right corner, select the vertical ellipsis [![More actions for worksheet](/static/images/snowsight/snowsight-worksheet-vertical-ellipsis.png)](/static/images/snowsight/snowsight-worksheet-vertical-ellipsis.png) menu, and then select **App settings**.
     4. For the **Python environment**, select **Run on container**.
     5. In the **Compute pool** dropdown, select your compute pool.

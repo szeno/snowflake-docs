@@ -141,6 +141,7 @@ Show lessSee more
 - If you want to filter on client-generated query statements, use
   [QUERY\_HISTORY](/sql-reference/functions/query_history) (an Information Schema table function).
 - Canceled queries are identified by their `error_message` text (`SQL execution canceled`), not by their `execution_status` value.
+- The `bytes_scanned` value for a query (shown as **Bytes scanned** in Query Profile) might differ between sources, such as the `QUERY_HISTORY` views, the `QUERY_HISTORY` table functions, the per-operator statistics returned by `GET_QUERY_OPERATOR_STATS`, and Query Profile in Snowsight, because each source accounts for scanned data differently. When comparing queries or tracking trends over time, use the same source consistently.
 
 # Query retry columns
 

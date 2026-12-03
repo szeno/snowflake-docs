@@ -31,7 +31,7 @@ After you join the Snowflake Marketplace, you can do the following:
   - Publish listings for free-to-use datasets to generate interest and new opportunities among the Snowflake customer base.
   - Publish listings with samples of datasets that can be provided on request or customized for a specific consumer.
   - Share live datasets securely and in real time without creating copies of the data or imposing data integration tasks on the consumer.
-  - (Preview) Share public listings in Virtual Private Snowflake (VPS) deployments.
+  - Share public listings in Virtual Private Snowflake (VPS) deployments.
   - Eliminate the costs of building and maintaining APIs and data pipelines to deliver data to customers.
 
   For more information, see [Use listings as a provider](/collaboration/provider-becoming) and [Create and publish a listing](/collaboration/provider-listings-creating-publishing).
@@ -48,11 +48,7 @@ After you join the Snowflake Marketplace, you can do the following:
 
 ## Snowflake Marketplace version 2 listings in VPS deployments
 
-[Preview Feature](/release-notes/preview-features) — Open
-
-Available to all accounts.
-
-Providers can create [version 2 (V2) listings](/collaboration/collaboration-listings-about#label-v1-vs-v2-listings) (preview) in Snowflake Marketplace and offer those to specified consumers in VPS deployments using region groupings.
+Providers can create [version 2 (V2) listings](/collaboration/collaboration-listings-about#label-v1-vs-v2-listings) in Snowflake Marketplace and offer those to specified consumers in VPS deployments using region groupings.
 
 Available region groupings for VPS deployments include the following:
 
@@ -66,7 +62,7 @@ Available region groupings for VPS deployments include the following:
 
 Note
 
-Providers must add support to handle V2 listings (currently in preview) in any of their scripts before targeting region groups in a listing.
+Providers must add support to handle V2 listings in any of their scripts before targeting region groups in a listing.
 
 For more information on creating Snowflake Marketplace listings in VPS deployments, refer to the following topics:
 

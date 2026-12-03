@@ -319,7 +319,8 @@ Recording errors in the error table doesn’t add Snowpipe charges. For more inf
   such as a stage or file that Snowflake can’t access. They also don’t record problems with a pipe, such as
   configuration or event notification issues. To find these problems, use [COPY\_HISTORY](/sql-reference/functions/copy_history),
   [Snowpipe error notifications](/user-guide/data-load-snowpipe-errors), or
-  [Snowpipe events](/user-guide/data-load-snowpipe-monitor-events).
+  [Snowpipe events](/user-guide/data-load-snowpipe-monitor-events). To be notified when a pipe stops, create an
+  [alert](/user-guide/data-load-snowpipe-alerts).
 - Error logging for `COPY INTO` and Snowpipe supports only CSV, JSON, and Parquet files, and only the `CONTINUE` and
   `SKIP_FILE` values of `ON_ERROR`. For more information, see [Which errors are recorded](#label-data-load-error-tables-on-error).
 - Error tables record only the rows that a load rejects. Copy options that load a row instead of rejecting it, such as

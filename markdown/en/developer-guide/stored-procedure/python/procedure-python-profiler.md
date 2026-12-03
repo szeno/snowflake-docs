@@ -12,6 +12,9 @@ The profiler saves the generated report to a Snowflake [internal user stage](/us
 You can [read the profiler output](#label-python-profiler-view-output) using the [GET\_PYTHON\_PROFILER\_OUTPUT (SNOWFLAKE.CORE)](/sql-reference/functions/get_python_profiler_output)
 system function.
 
+The profiler isn’t supported on free-threaded Python runtimes. For more information, see
+[Limitations](/developer-guide/udf/python/udf-python-free-threading#label-udf-python-free-threading-limitations).
+
 Note
 
 Profiling introduces performance overhead on Python execution and can affect the performance of the query.

@@ -429,6 +429,10 @@ A major source of information provided in the detail pane is the various statist
 
   If the value of a field, for example “Retries due to transient errors”, is zero, then the field is not displayed.
 
+Note
+
+The `bytes_scanned` value for a query (shown as **Bytes scanned** in Query Profile) might differ between sources, such as the `QUERY_HISTORY` views, the `QUERY_HISTORY` table functions, the per-operator statistics returned by `GET_QUERY_OPERATOR_STATS`, and Query Profile in Snowsight, because each source accounts for scanned data differently. When comparing queries or tracking trends over time, use the same source consistently.
+
 ### Most expensive nodes
 
 The pane lists all nodes that lasted for 1% or longer of the total execution time of the query (or the execution time for the displayed

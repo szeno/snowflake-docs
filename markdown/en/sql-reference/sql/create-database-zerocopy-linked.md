@@ -50,7 +50,7 @@ The share options depend on the partner. For more information, see [Share option
 `LINKED_ZEROCOPY_CONNECTOR = ( ... )`
 :   Specifies the connector and the data to mount. For the properties, see [Zero-Copy connector parameters (zerocopyParams)](#label-create-database-zerocopy-params).
 
-    Combining this parameter with `LINKED_CATALOG` or with other database options, such as `EXTERNAL_VOLUME`. Only `COMMENT` is accepted.
+    Combining this parameter with `LINKED_CATALOG` or with other database options, such as `EXTERNAL_VOLUME`, isn’t supported. Only `COMMENT` is accepted.
 
 ## Optional parameters
 
@@ -66,8 +66,8 @@ The share options depend on the partner. For more information, see [Share option
     The connector must be in the `CONNECTED` state.
 
 `SHARE_NAME = 'share_name'`
-:   Specifies the name of a single data product (SAP BDC) or data share (Salesforce) to mount.
-    The name must match exactly. To list the names that you can specify, call the `SYSTEM$ZEROCOPY_CONNECTOR_LIST_SHARES` function.
+:   Specifies the name of a single data product (SAP® BDC) or data share (Salesforce) to mount.
+    The name must match exactly, including case. To list the names that you can specify, call [SYSTEM$ZEROCOPY\_CONNECTOR\_LIST\_SHARES](/sql-reference/functions/system_zerocopy_connector_list_shares).
 
 `SHARE_NAME_FILTER = ( 'share_name1' [ , 'share_name2' , ... ] )`
 :   Salesforce only. Specifies the names of the data shares to mount. Each share becomes a schema in the database.
@@ -135,22 +135,24 @@ For general information about roles and privilege grants for performing SQL acti
 ## Usage notes
 
 - The database is read-only. Writing to its tables or creating views, semantic views, or other objects in it isn’t supported.
+- Identifiers in the database are case-insensitive. You can use the schema, table, and column names that `SHOW` commands return without double quotes, in any case.
 - For Salesforce, Snowflake manages the views in the database. You can query them; altering or dropping them isn’t supported.
   The tables that the views read from aren’t accessible.
-- For SAP BDC, Snowflake creates the semantic view in the `SNOWFLAKE$` schema after the database is created, but doesn’t rebuild it when the CSN changes.
-  To rebuild it, call the `SYSTEM$ZEROCOPY_REFRESH_SEMANTIC_VIEW` function.
+- For SAP® BDC, Snowflake creates the semantic view in the `SNOWFLAKE$` schema after the database is created, but doesn’t rebuild it when the CSN changes.
+  To rebuild it, call [SYSTEM$ZEROCOPY\_REFRESH\_SEMANTIC\_VIEW](/sql-reference/functions/system_zerocopy_refresh_semantic_view).
 - Snowflake populates the database in the background, so schemas and tables can take a few minutes to appear after the statement returns.
 - Snowflake doesn’t copy the data. Queries read what the partner currently has.
 - Discovery of new and removed schemas and tables follows `SYNC_INTERVAL_SECONDS`. To change it later, see [ALTER DATABASE (zero-copy connector-linked)](/sql-reference/sql/alter-database-zerocopy-linked).
-  To run discovery once right away, call the `SYSTEM$SYNC_ZEROCOPY_OBJECTS` function.
+  To run discovery once right away, call [SYSTEM$SYNC\_ZEROCOPY\_OBJECTS](/sql-reference/functions/system_sync_zerocopy_objects).
 - How often existing tables pick up the latest table metadata is set for each connector and applies to every database that is created from it.
-  To read or change it, use the `SYSTEM$GET_ZEROCOPY_METADATA_AUTO_REFRESH_INTERVAL` and `SYSTEM$SET_ZEROCOPY_METADATA_AUTO_REFRESH_INTERVAL` functions.
+  To read or change it, use [SYSTEM$GET\_ZEROCOPY\_METADATA\_AUTO\_REFRESH\_INTERVAL](/sql-reference/functions/system_get_zerocopy_metadata_auto_refresh_interval) and
+  [SYSTEM$SET\_ZEROCOPY\_METADATA\_AUTO\_REFRESH\_INTERVAL](/sql-reference/functions/system_set_zerocopy_metadata_auto_refresh_interval).
 - The role that owns the database must keep the USAGE privilege on the connector. If it loses the privilege, Snowflake stops discovering new schemas and tables.
   To transfer ownership of the database with [GRANT OWNERSHIP](/sql-reference/sql/grant-ownership), the new owner role must have USAGE on the connector.
 - Moving objects into or out of the database with `RENAME` or `SWAP`, renaming its schemas, and replicating the database
   aren’t supported.
-- Granting an SAP BDC database to a share isn’t supported.
-- To read the connector name and Salesforce options of the database, call the `SYSTEM$GET_ZEROCOPY_CONNECTOR_LINKED_DATABASE_CONFIG` function.
+- Granting an SAP® BDC database to a share isn’t supported.
+- To read the connector name and Salesforce options of the database, call [SYSTEM$GET\_ZEROCOPY\_CONNECTOR\_LINKED\_DATABASE\_CONFIG](/sql-reference/functions/system_get_zerocopy_connector_linked_database_config).
   To read the sync interval, call [SYSTEM$GET\_CATALOG\_LINKED\_DATABASE\_CONFIG](/sql-reference/functions/system_get_catalog_linked_database_config).
 - The functions that work on any catalog-linked database also work on these databases:
   [SYSTEM$CATALOG\_LINK\_STATUS](/sql-reference/functions/system_catalog_link_status) for the discovery status,
@@ -160,7 +162,7 @@ For general information about roles and privilege grants for performing SQL acti
 
 ## Examples
 
-Mount one SAP BDC data product:
+Mount one SAP® BDC data product:
 
 Copy code
 

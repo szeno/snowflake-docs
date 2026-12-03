@@ -255,6 +255,7 @@ The notes in these sections apply when assigning future grants on objects in a s
     - Storage lifecycle policy
   - Snapshot
   - Tag
+  - Zero-Copy connector
 
 - A future grant of the OWNERSHIP privilege on objects of a specified type in a database do not apply to new objects in a managed
   access schema.

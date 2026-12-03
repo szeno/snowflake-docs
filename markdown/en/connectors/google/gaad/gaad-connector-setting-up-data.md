@@ -7,7 +7,7 @@ This topic describes how to access the Snowflake Connector for Google Analytics 
 To set up data ingestion using Snowsight, follow these steps:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in) as a user with the ACCOUNTADMIN role.
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Search for the Snowflake Connector for Snowflake Connector for Google Analytics Aggregate Data, and then select the tile for the connector.
 4. In the **Data sync** section, select **Add report**.
 5. In the new dialog, complete the following fields:

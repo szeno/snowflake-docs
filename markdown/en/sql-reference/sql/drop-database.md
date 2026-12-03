@@ -50,6 +50,9 @@ DROP DATABASE [ IF EXISTS ] <name> [ CASCADE | RESTRICT ]
 
   1. Rename the current version of the database to a different name.
   2. Use the [UNDROP DATABASE](/sql-reference/sql/undrop-database) command to restore the previous version.
+- After you drop a database, its database roles no longer appear in the Account Usage
+  [ROLES view](/sql-reference/account-usage/roles) or the Organization Usage
+  [ROLES view](/sql-reference/organization-usage/roles).
 - If a policy or tag is attached to a table or view column, dropping the database successfully requires the policy or tag to be self-contained
   within the database and schema. For example, `database_1` contains `policy_1` and `policy_1` is only used in `database_1`.
   Otherwise, a [dangling reference](/user-guide/database-replication-considerations#label-database-replication-dangling-references) occurs.

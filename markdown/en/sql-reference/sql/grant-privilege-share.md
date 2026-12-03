@@ -87,6 +87,14 @@ objectPrivilege ::=
 
   - The REFERENCE\_USAGE privilege must be granted individually on each database.
   - The REFERENCE\_USAGE privilege must be granted on a database before granting the SELECT privilege on a secure view to a share.
+  - Grant the USAGE privilege on a database (typically the database that contains the shared secure view) to the share
+    before you grant REFERENCE\_USAGE on any database. Otherwise, Snowflake returns the following error:
+
+    ```
+    Cannot grant REFERENCE_USAGE on database <db_name> to share <share_name>. Grant USAGE on a database to share prior to granting REFERENCE_USAGE.
+    ```
+
+    For more information, see [Access control: Disallow GRANT REFERENCE\_USAGE if GRANT USAGE isn’t set first](/release-notes/bcr-bundles/2025_07/bcr-2136).
 
   For more details, see [Share data from multiple databases](/user-guide/data-sharing-multiple-db).
 - [Secure Data Sharing](/user-guide/data-sharing-intro): Data providers cannot add new objects to a share automatically using

@@ -5,7 +5,8 @@ Categories:
 
 Returns the Zero-Copy connector configuration of a
 [catalog-linked database](/user-guide/tables-iceberg-catalog-linked-database) that was created from a
-Zero-Copy connector. The output is in JSON format.
+Zero-Copy connector with [CREATE DATABASE … LINKED\_ZEROCOPY\_CONNECTOR](/sql-reference/sql/create-database-zerocopy-linked).
+The output is in JSON format.
 
 To get the properties that every catalog-linked database has, such as `sync_interval_seconds`, use
 [SYSTEM$GET\_CATALOG\_LINKED\_DATABASE\_CONFIG](/sql-reference/functions/system_get_catalog_linked_database_config).
@@ -41,7 +42,8 @@ Expand
 
 Show lessSee more
 
-The two Salesforce fields are returned only for Salesforce databases.
+The two Salesforce fields are returned only for Salesforce databases. To change them, use
+[ALTER DATABASE … UPDATE LINKED\_ZEROCOPY\_CONNECTOR](/sql-reference/sql/alter-database-zerocopy-linked).
 
 ## Access control requirements
 

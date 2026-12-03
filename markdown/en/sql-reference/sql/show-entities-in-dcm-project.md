@@ -10,7 +10,7 @@ Note
 The result does not necessarily match the entities of the most recent deployment. Objects that were manually dropped or detached from the
 project, will not be listed here.
 
-The command returns object metadata and properties, ordered by creation date.
+The command returns object metadata and properties, ordered by the fully qualified name of the object.
 
 See also:
 :   [CREATE DCM PROJECT](/sql-reference/sql/create-dcm-project) , [ALTER DCM PROJECT](/sql-reference/sql/alter-dcm-project), [DESCRIBE DCM PROJECT](/sql-reference/sql/desc-dcm-project) , [DROP DCM PROJECT](/sql-reference/sql/drop-dcm-project), [EXECUTE DCM PROJECT](/sql-reference/sql/execute-dcm-project), [SHOW DCM PROJECTS](/sql-reference/sql/show-dcm-projects)

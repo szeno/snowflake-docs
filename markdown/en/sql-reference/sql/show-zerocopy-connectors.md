@@ -130,7 +130,7 @@ The command output provides connector properties and metadata in the following c
 | `config` | JSON object with the non-secret configuration of the connector. The keys depend on the partner. For the keys, see the output of [DESCRIBE ZEROCOPY CONNECTOR](/sql-reference/sql/desc-zerocopy-connector). Empty values are omitted. |
 | `status` | State of the connector: `NEW`, `CONNECTING`, `CONNECTED`, `CONNECT_ERROR`, `DISCONNECTING`, `DISCONNECTED`, or `DISCONNECT_ERROR`. For the operations that each state allows, see [ALTER ZEROCOPY CONNECTOR](/sql-reference/sql/alter-zerocopy-connector). |
 | `connection_error` | Message that describes why the last connect or disconnect operation failed. Empty when there is no error. |
-| `share_back` | Whether share back is enabled (`true`) or not (`false`). Share back applies only to SAP BDC connectors. |
+| `share_back` | Whether share back is enabled (`true`) or not (`false`). Share back applies only to SAP® BDC connectors. |
 | `database_name` | Database in which the connector resides. |
 | `schema_name` | Schema in which the connector resides. |
 | `owner` | Role that owns the connector. |

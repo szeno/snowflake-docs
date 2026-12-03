@@ -300,6 +300,12 @@ administrators can then grant EAI usage to specific roles that developers use to
 The following example outlines the steps in creating an EAI that allows egress traffic to specific destinations specified using
 network rules. You then refer to the EAI when creating a service to allow requests to specific internet destinations.
 
+Note
+
+If an external access integration also holds [HTTP rules](/user-guide/http-rules), this feature ignores them and uses only the
+integration’s network rules. HTTP rules allow requests by method and path, and only Cortex Code cloud sandboxes check the method and
+path of each request.
+
 **Example**
 
 Suppose you want your application code to send requests to the following destinations:

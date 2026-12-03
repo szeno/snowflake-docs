@@ -4,8 +4,8 @@
 
 In Snowsight, you can access Streamlit from two places:
 
-- **Projects** » **Streamlit**: Browse and open deployed apps that have been shared with you. From here, you can also select **Edit** on an app to open it in its workspace.
-- **Workspaces**: Create and edit apps. This is the recommended starting point when building a new app.
+- Browse and open deployed apps that have been shared with you: **Workspaces** » **Streamlit**. From here, you can also select **Edit** on an app to open it in its workspace.
+- Create and edit apps: **Workspaces**. This is the recommended starting point when building a new app.
 
 With Streamlit in Snowflake in Workspaces, you can create, edit, and deploy Streamlit in Snowflake apps directly inside
 workspaces in Snowsight. Workspaces provide a file-based development environment

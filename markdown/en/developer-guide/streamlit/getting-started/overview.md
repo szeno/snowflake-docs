@@ -34,8 +34,8 @@ Note
 
 In Snowsight, you can access Streamlit from two places:
 
-- **Projects** » **Streamlit**: Browse and open deployed apps that have been shared with you.
-- **Workspaces**: Create and edit apps. This is the recommended starting point for new apps.
+- Browse and open deployed apps that have been shared with you: **Workspaces** » **Streamlit**.
+- Create and edit apps: **Workspaces**. This is the recommended starting point for new apps.
 
 SnowsightSQLSnowflake CLI
 
@@ -63,7 +63,7 @@ CREATE STREAMLIT my_first_app
 ALTER STREAMLIT my_first_app ADD LIVE VERSION FROM LAST;
 ```
 
-To view your app, sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in), then In the navigation menu, select **Projects** » **Streamlit**, and select your app.
+To view your app, sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in), then In the navigation menu, select **Workspaces** » **Streamlit**, and select your app.
 
 Note
 
@@ -116,7 +116,7 @@ After deploying, you can edit the app code to customize it. For a quick test:
 SnowsightSQLSnowflake CLI
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Projects** » **Streamlit**, and then select your app.
+2. In the navigation menu, select **Workspaces** » **Streamlit**, and then select your app.
 3. Select **Edit**.
 4. Modify the code in `streamlit_app.py`.
 5. Select **Run** to see your changes.

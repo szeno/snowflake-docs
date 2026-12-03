@@ -40,6 +40,11 @@ Generally available versions:
 - 3.13
 - 3.14
 
+Preview versions:
+
+- 3.14t (free-threaded). To use it, specify `RUNTIME_VERSION = '3.14t'`. For more information, see
+  [Free-threaded Python for UDFs and procedures](/developer-guide/udf/python/udf-python-free-threading#label-udf-python-free-threading).
+
 In your CREATE FUNCTION statement, set `runtime_version` to the desired version.
 
 ## Implementing a handler
@@ -568,6 +573,11 @@ To associate the handler code you’ve written with the UDTF, you do the followi
   - 3.12
   - 3.13
   - 3.14
+
+  Preview versions:
+
+  - 3.14t (free-threaded). To use it, specify `RUNTIME_VERSION = '3.14t'`. For more information, see
+    [Free-threaded Python for UDFs and procedures](/developer-guide/udf/python/udf-python-free-threading#label-udf-python-free-threading).
 - Set the PACKAGES clause value to the name of one or more packages, if any, required by the handler class.
 
   For more information, see [Using third-party packages](/developer-guide/udf/python/udf-python-packages) and [Creating Python UDFs](/developer-guide/udf/python/udf-python-creating).

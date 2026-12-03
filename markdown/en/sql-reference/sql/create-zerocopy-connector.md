@@ -2,7 +2,7 @@
 
 Creates a new Zero-Copy connector in the current or specified schema, or replaces an existing connector.
 A Zero-Copy connector is a schema-level object that holds the connection between your Snowflake account and a data partner:
-SAP® Business Data Cloud (SAP BDC), Salesforce Data Cloud, or Workday Data Cloud.
+SAP® Business Data Cloud (SAP® BDC), Salesforce Data Cloud, or Workday Data Cloud.
 After the connector is connected, you can mount the partner’s data as a read-only [catalog-linked database](/sql-reference/sql/create-database-zerocopy-linked).
 
 A new connector is in the `NEW` state and isn’t connected to the partner. To connect it, see [ALTER ZEROCOPY CONNECTOR](/sql-reference/sql/alter-zerocopy-connector).
@@ -36,9 +36,9 @@ CREATE [ OR REPLACE ] ZEROCOPY CONNECTOR [ IF NOT EXISTS ] <name>
 `PARTNER = { SAP_BDC | SALESFORCE | WORKDAY }`
 :   Specifies the data partner that the connector connects to. The value is case-insensitive.
 
-    - `SAP_BDC`: SAP® Business Data Cloud. See [Set Up SAP® BDC Connect for Snowflake Zerocopy Connector](/user-guide/data-integration/zero-copy/sap-sql/setup).
-    - `SALESFORCE`: Salesforce Data Cloud. See [Set up the Salesforce Data Cloud Zerocopy Connector](/user-guide/data-integration/zero-copy/salesforce/setup).
-    - `WORKDAY`: Workday Data Cloud. See [Set up the Workday Data Cloud Zerocopy Connector](/user-guide/data-integration/zero-copy/workday-data-cloud/setup).
+    - `SAP_BDC`: SAP® Business Data Cloud. See [Set up the SAP® BDC Connect for Snowflake Zero-Copy connector](/user-guide/data-integration/zero-copy/sap-sql/setup).
+    - `SALESFORCE`: Salesforce Data Cloud. See [Set up the Salesforce Data Cloud Zero-Copy connector](/user-guide/data-integration/zero-copy/salesforce/setup).
+    - `WORKDAY`: Workday Data Cloud. See [Set up the Workday Data Cloud Zero-Copy connector](/user-guide/data-integration/zero-copy/workday-data-cloud/setup).
 
     Changing the partner of an existing connector isn’t supported.
 
@@ -71,7 +71,7 @@ For general information about roles and privilege grants for performing SQL acti
 
 ## Usage notes
 
-- For SAP BDC, an organization administrator must accept the SAP® BDC Connect for Snowflake terms for your organization before you can create a connector.
+- For SAP® BDC, an organization administrator must accept the SAP® BDC Connect for Snowflake terms for your organization before you can create a connector.
   A user with the ORGADMIN role accepts the terms once in Snowsight, under **Admin** » **Terms**.
 - By default, an account can have up to 200 Zero-Copy connectors. To increase the limit, contact your Snowflake account representative.
 - `CREATE OR REPLACE` drops the existing connector and creates a new one. The existing connector must be in the `NEW`, `CONNECT_ERROR`,
@@ -81,7 +81,7 @@ For general information about roles and privilege grants for performing SQL acti
 
 ## Examples
 
-Create a connector for SAP BDC:
+Create a connector for SAP® BDC:
 
 Copy code
 

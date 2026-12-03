@@ -15,6 +15,12 @@ and use third-party libraries that require access to a network location.
 
 For more information, see [External network access overview](/developer-guide/external-network-access/external-network-access-overview).
 
+Note
+
+If an external access integration also holds [HTTP rules](/user-guide/http-rules), this feature ignores them and uses only the
+integration’s network rules. HTTP rules allow requests by method and path, and only Cortex Code cloud sandboxes check the method and
+path of each request.
+
 ### Example: Access the OpenAI API
 
 The following example shows how to create an EAI for an outbound request to the OpenAI API:

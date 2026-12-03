@@ -222,7 +222,7 @@ session.call("server_app_name.customer_schema.check_customer_data_requests_async
 To view existing connections in Snowsight, do the following:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Select the app. All app connections are shown in a section titled **Configurations**. Below that section, there is a sub-section titled **Application connections**.
 4. To modify a connection, click the pencil icon for the connection. You can change the following:
 

@@ -67,6 +67,7 @@ This topic provides a list of all DDL and DML commands, as well as the SELECT co
 | [ALTER FUNCTION (Snowpark Container Services)](/sql-reference/sql/alter-function-spcs) | Modifies the properties of an existing [service function](/developer-guide/snowpark-container-services/working-with-services#label-snowpark-containers-service-communicating-service-function). |
 | [ALTER GATEWAY](/sql-reference/sql/alter-gateway) | Modifies the configuration of an existing [gateway](/developer-guide/snowpark-container-services/gateway). |
 | [ALTER GIT REPOSITORY](/sql-reference/sql/alter-git-repository) | Modifies the properties of a Snowflake [Git repository clone](/developer-guide/git/git-overview). |
+| [ALTER HTTP RULE](/sql-reference/sql/alter-http-rule) | Replaces the specification of an existing HTTP rule. |
 | [ALTER ICEBERG TABLE](/sql-reference/sql/alter-iceberg-table) | Modifies properties such as clustering options and tags for an existing [Apache Iceberg™ table](/user-guide/tables-iceberg). |
 | [ALTER ICEBERG TABLE … ALTER COLUMN … SET DATA TYPE (structured types)](/sql-reference/sql/alter-iceberg-table-alter-column-set-data-type) | Modifies (evolves) a [structured type](/sql-reference/data-types-structured) column in a Snowflake-managed [Apache Iceberg™ table](/user-guide/tables-iceberg). |
 | [ALTER ICEBERG TABLE … CONVERT TO MANAGED](/sql-reference/sql/alter-iceberg-table-convert-to-managed) | Converts an [Apache Iceberg™ table](/user-guide/tables-iceberg) that uses an external Iceberg catalog into a table that uses Snowflake as the catalog (a Snowflake-managed Iceberg table). |
@@ -238,6 +239,7 @@ This topic provides a list of all DDL and DML commands, as well as the SELECT co
 | [CREATE FUNCTION (Snowpark Container Services)](/sql-reference/sql/create-function-spcs) | Creates a [service function](/developer-guide/snowpark-container-services/working-with-services#label-snowpark-containers-service-communicating-service-function). |
 | [CREATE GATEWAY](/sql-reference/sql/create-gateway) | Creates a new [gateway](/developer-guide/snowpark-container-services/gateway) in the current schema. |
 | [CREATE GIT REPOSITORY](/sql-reference/sql/create-git-repository) | Creates a Snowflake Git repository clone in the schema or replaces an existing Git repository clone. |
+| [CREATE HTTP RULE](/sql-reference/sql/create-http-rule) | Creates a new HTTP rule. |
 | [CREATE HYBRID TABLE](/sql-reference/sql/create-hybrid-table) | Creates a new hybrid table in the current/specified schema or replaces an existing table. |
 | [CREATE ICEBERG TABLE](/sql-reference/sql/create-iceberg-table) | Creates or replaces an [Apache Iceberg™ table](/user-guide/tables-iceberg) in the current/specified schema. |
 | [CREATE ICEBERG TABLE (AWS Glue as the Iceberg catalog)](/sql-reference/sql/create-iceberg-table-aws-glue) | Creates or replaces an [Apache Iceberg™ table](/user-guide/tables-iceberg) in the current/specified schema using an Iceberg table that is registered in the AWS Glue Data Catalog. |
@@ -375,6 +377,7 @@ This topic provides a list of all DDL and DML commands, as well as the SELECT co
 | [DESCRIBE FUNCTION (Snowpark Container Services)](/sql-reference/sql/desc-function-spcs) | Describes the specified [service function](/developer-guide/snowpark-container-services/working-with-services#label-snowpark-containers-service-communicating-service-function), including the signature (arguments), return value, language, and body (path to the Snowpark Container Services service). |
 | [DESCRIBE GATEWAY](/sql-reference/sql/desc-gateway) | Describes the properties of a [gateway](/developer-guide/snowpark-container-services/gateway). |
 | [DESCRIBE GIT REPOSITORY](/sql-reference/sql/desc-git-repository) | Describes an existing Snowflake [Git repository clone](/developer-guide/git/git-overview). |
+| [DESCRIBE HTTP RULE](/sql-reference/sql/desc-http-rule) | Describes an HTTP rule, including its specification. |
 | [DESCRIBE ICEBERG TABLE](/sql-reference/sql/desc-iceberg-table) | Describes either the columns in an [Apache Iceberg™ table](/user-guide/tables-iceberg) or the current values, as well as the default values, for the properties of an Iceberg table. |
 | [DESCRIBE INGRESS POLICY](/sql-reference/sql/desc-ingress-policy) | Describes the properties of an [ingress policy](/user-guide/ingress-policies). |
 | [DESCRIBE INTEGRATION](/sql-reference/sql/desc-integration) | Describes the properties of an integration. |
@@ -472,6 +475,7 @@ This topic provides a list of all DDL and DML commands, as well as the SELECT co
 | [DROP FUNCTION (Snowpark Container Services)](/sql-reference/sql/drop-function-spcs) | Removes the specified [service function](/developer-guide/snowpark-container-services/working-with-services#label-snowpark-containers-service-communicating-service-function). |
 | [DROP GATEWAY](/sql-reference/sql/drop-gateway) | Removes the specified [gateway](/developer-guide/snowpark-container-services/gateway) from the current or specified schema. |
 | [DROP GIT REPOSITORY](/sql-reference/sql/drop-git-repository) | Removes the specified Snowflake Git repository clone from the current/specified schema. |
+| [DROP HTTP RULE](/sql-reference/sql/drop-http-rule) | Removes an HTTP rule from the system. |
 | [DROP ICEBERG TABLE](/sql-reference/sql/drop-iceberg-table) | Removes an [Apache Iceberg™ table](/user-guide/tables-iceberg) from the current/specified schema, but retains a version of the Iceberg table so that it can be recovered using [UNDROP ICEBERG TABLE](/sql-reference/sql/undrop-iceberg-table). |
 | [DROP IMAGE REPOSITORY](/sql-reference/sql/drop-image-repository) | Removes the specified [image repository](/developer-guide/snowpark-container-services/tutorials/tutorial-1) from the current or specified schema. |
 | [DROP INDEX](/sql-reference/sql/drop-index) | Drops a secondary index. |
@@ -657,6 +661,7 @@ This topic provides a list of all DDL and DML commands, as well as the SELECT co
 | [SHOW GLOBAL ACCOUNTS](/sql-reference/sql/show-global-accounts) | Lists all the accounts in your organization that are enabled for replication and indicates the Snowflake Region in which each account is located. |
 | [SHOW GRANTS](/sql-reference/sql/show-grants) | Lists all access control privileges that have been explicitly granted to roles, users, and shares. |
 | [SHOW GRANTS IN DCM PROJECT](/sql-reference/sql/show-grants-in-dcm-project) | `SHOW GRANTS IN DCM PROJECT` lists all grants deployed and managed by the specified [DCM project](/user-guide/dcm-projects/dcm-projects-overview). |
+| [SHOW HTTP RULES](/sql-reference/sql/show-http-rules) | Lists the HTTP rules that you have privileges on. |
 | [SHOW HYBRID TABLES](/sql-reference/sql/show-hybrid-tables) | Lists the [hybrid tables](/user-guide/tables-hybrid) for which you have access privileges. |
 | [SHOW ICEBERG TABLES](/sql-reference/sql/show-iceberg-tables) | Lists the [Apache Iceberg™ tables](/user-guide/tables-iceberg) for which you have access privileges. |
 | [SHOW IMAGE REPOSITORIES](/sql-reference/sql/show-image-repositories) | Lists the [image repositories](/developer-guide/snowpark-container-services/tutorials/tutorial-1) for which you have access privileges. |

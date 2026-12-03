@@ -402,6 +402,11 @@ To learn more about DCM Projects, see [Snowflake DCM Projects](/user-guide/dcm-p
     - 3.13
     - 3.14
 
+    Preview versions:
+
+    - 3.14t (free-threaded). To use it, specify `RUNTIME_VERSION = '3.14t'`. For more information, see
+      [Free-threaded Python for UDFs and procedures](/developer-guide/udf/python/udf-python-free-threading#label-udf-python-free-threading).
+
 `IMPORTS = ( 'stage_path_and_directory_or_file_name_to_read' [ , ... ] )`
 :   The location (stage), path, and name of the directory or file(s) to import.
 

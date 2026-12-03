@@ -36,7 +36,8 @@ result, query the semantic view in the database’s `SNOWFLAKE$` schema.
 
 ## Usage notes
 
-- The database must be a catalog-linked database created from a connected SAP® BDC Zero-Copy connector.
+- The database must be a catalog-linked database created from a connected SAP® BDC Zero-Copy connector with
+  [CREATE DATABASE … LINKED\_ZEROCOPY\_CONNECTOR](/sql-reference/sql/create-database-zerocopy-linked).
   The function fails for any other database.
 - Only one refresh can run at a time for a database. If a refresh is already in progress, the function fails.
 - Snowflake creates the semantic view automatically after you create the catalog-linked database, but it

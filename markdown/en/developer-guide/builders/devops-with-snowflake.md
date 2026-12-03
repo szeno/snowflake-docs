@@ -123,46 +123,6 @@ and integrate deployment into CI/CD pipelines.
 
 For more information, see [dbt Projects on Snowflake](/user-guide/data-engineering/dbt-projects-on-snowflake).
 
-### Alternative: CREATE OR ALTER with versioned scripts
-
-For individual object changes outside of a DCM project or a Terraform configuration, you can use the
-[CREATE OR ALTER <object>](/sql-reference/sql/create-or-alter) command, which creates the object or alters it to match the definition specified by the
-command. By using this command from a versioned file in a remote repository, you can roll back changes to a previous version by
-executing a previous version of the file.
-
-SQLPython
-
-Copy code
-
-```
-CREATE OR ALTER TABLE vacation_spots (
-  city VARCHAR,
-  airport VARCHAR,
-  avg_temperature_air_f FLOAT,
-  avg_relative_humidity_pct FLOAT,
-  avg_cloud_cover_pct FLOAT,
-  precipitation_probability_pct FLOAT
-) data_retention_time_in_days = 1;
-```
-
-Copy code
-
-```
-from snowflake.core import Root
-from snowflake.core.table import PrimaryKey, Table, TableColumn
-
-my_table = root.databases["my_db"].schemas["my_schema"].tables["vacation_spots"].fetch()
-my_table.columns.append(TableColumn(name="city", datatype="varchar", nullable=False))
-my_table.columns.append(TableColumn(name="airport", datatype="varchar", nullable=False))
-my_table.columns.append(TableColumn(name="avg_temperature_air_f", datatype="float", nullable=False))
-my_table.columns.append(TableColumn(name="avg_relative_humidity_pct", datatype="float", nullable=False))
-my_table.columns.append(TableColumn(name="avg_cloud_cover_pct", datatype="float", nullable=False))
-my_table.columns.append(TableColumn(name="precipitation_probability_pct", datatype="float", nullable=False))
-
-my_table_res = root.databases["my_db"].schemas["my_schema"].tables["vacation_spots"]
-my_table_res.create_or_alter(my_table)
-```
-
 Note
 
 You can also use the [Snowflake Python APIs](/developer-guide/snowflake-python-api/snowflake-python-overview) and
@@ -210,6 +170,69 @@ reads object state through public SQL, so a change to an attribute that SHOW and
 return, every statement Terraform runs lands in your query history.
 
 For more information, see [Snowflake Terraform provider](/user-guide/terraform).
+
+### Plan with inline DCM
+
+[Preview Feature](/release-notes/preview-features) — Open
+
+Available to all accounts.
+
+Inline DCM plans and deploys DCM definitions that you write in one SQL statement,
+`EXECUTE DCM { PLAN | DEPLOY } FROM BEGIN ... END`, without a DCM Project object, a manifest, or project files. Run
+`PLAN` first: a plan validates the definitions against the current state of your account and returns a changeset to
+review, without modifying anything. Then run `DEPLOY` to apply the same definitions.
+
+In the following plan, the table definition uses the column name `NET_AMOUNT` instead of `AMOUNT`, which the dynamic
+table sums:
+
+Copy code
+
+```
+EXECUTE DCM PLAN FROM
+  BEGIN
+    DEFINE DATABASE MY_DB;
+    DEFINE SCHEMA MY_DB.MY_SCHEMA;
+    DEFINE WAREHOUSE MY_WH
+      WITH
+        WAREHOUSE_SIZE = XSMALL
+        AUTO_SUSPEND = 60;
+
+    DEFINE TABLE MY_DB.MY_SCHEMA.ORDERS (
+      ID NUMBER,
+      CUSTOMER_ID NUMBER,
+      ORDER_DATE DATE,
+      NET_AMOUNT NUMBER(10,2)
+    )
+      DATA_METRIC_SCHEDULE = 'TRIGGER_ON_CHANGES';
+
+    ATTACH DATA METRIC FUNCTION SNOWFLAKE.CORE.NULL_COUNT
+      TO TABLE MY_DB.MY_SCHEMA.ORDERS
+      ON (CUSTOMER_ID)
+      EXPECTATION NO_MISSING_CUSTOMERS (VALUE = 0);
+
+    DEFINE TAG MY_DB.MY_SCHEMA.SENSITIVITY;
+    ATTACH TAG MY_DB.MY_SCHEMA.SENSITIVITY = 'PII'
+      TO TABLE MY_DB.MY_SCHEMA.ORDERS COLUMN CUSTOMER_ID;
+
+    DEFINE DYNAMIC TABLE MY_DB.MY_SCHEMA.DAILY_REVENUE
+      TARGET_LAG = '1 hour'
+      WAREHOUSE = MY_WH
+      AS
+        SELECT ORDER_DATE, SUM(AMOUNT) AS REVENUE
+          FROM MY_DB.MY_SCHEMA.ORDERS
+          GROUP BY ORDER_DATE;
+
+    DEFINE ROLE REVENUE_READER;
+    GRANT USAGE ON DATABASE MY_DB TO ROLE REVENUE_READER;
+    GRANT USAGE ON SCHEMA MY_DB.MY_SCHEMA TO ROLE REVENUE_READER;
+    GRANT SELECT ON DYNAMIC TABLE MY_DB.MY_SCHEMA.DAILY_REVENUE TO ROLE REVENUE_READER;
+  END;
+```
+
+The plan fails with an `invalid identifier 'AMOUNT'` error for the dynamic table, so you find the mistake before you
+deploy the definitions. For more information, see the
+[inline DCM guide](/user-guide/dcm-projects/dcm-projects-inline) and the
+[`EXECUTE DCM` reference](/sql-reference/sql/execute-dcm).
 
 ## Automate deployment with CI/CD
 
@@ -286,7 +309,7 @@ templating:
 For enterprise patterns such as multi-project setups and team collaboration, see
 [Architectural recommendations for DCM Projects](/user-guide/dcm-projects/dcm-projects-enterprise).
 
-### Advanced: Jinja parameterization for custom scripts
+### Advanced: Jinja templating with DCM Projects
 
 DCM Projects natively support Jinja2 templating in definition files. You can use template variables, loops, conditions, macros, and
 dictionaries to make your definitions reusable across environments. Variable values come from configuration profiles in the
@@ -294,42 +317,19 @@ dictionaries to make your definitions reusable across environments. Variable val
 
 For details on DCM templating, see [DCM Projects files and templates](/user-guide/dcm-projects/dcm-projects-files).
 
-You can also parameterize standalone SQL scripts (outside of DCM Projects) using Jinja2 with
-[EXECUTE IMMEDIATE FROM](/sql-reference/sql/execute-immediate-from). The Snowflake CLI allows you to pass environment variables to Python
-scripts as well.
+Inline DCM doesn’t support Jinja templating or variables. When your definitions need templating, for example one set of
+definitions deployed to several environments, use a DCM project with deployment targets and templating configurations.
 
-To change a deployment target, for example, you replace the name of the target database with a Jinja variable such as
-`{{ environment }}` in SQL scripts, or an environment variable in Python scripts. This technique is shown in the following SQL
-and Python code examples:
-
-SQLPython
+For example, the following definition uses the `wh_size` value from the configuration profile of each target in the
+`manifest.yml` file shown in [Manage environments](#label-builder-devops-environments):
 
 Copy code
 
 ```
-CREATE OR ALTER TASK {{ environment }}.my_schema.my_task
-  WAREHOUSE = my_warehouse
-  SCHEDULE = '60 minute'
-  AS select pi();
-```
-
-Copy code
-
-```
-import os
-from snowflake.core import Root, CreateMode
-from datetime import timedelta
-from snowflake.core.task import Task
-
-my_task = Task(
-    name="my_task",
-    warehouse="my_warehouse",
-    definition="select pi()",
-    schedule=timedelta(minutes=60)
-)
-root = Root(Session.builder.getOrCreate())
-tasks = root.databases[os.environ["environment"]].schemas["my_schema"].tasks
-tasks.create(my_task, mode=CreateMode.or_replace)
+DEFINE WAREHOUSE MY_DB_WH
+  WITH
+    WAREHOUSE_SIZE = '{{wh_size}}'
+    AUTO_SUSPEND = 300;
 ```
 
 ## Getting started

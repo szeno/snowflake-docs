@@ -392,6 +392,11 @@ CALL <name> ( [ [ <arg_name> => ] <arg> , ... ] )
       - 3.12
       - 3.13
       - 3.14
+
+      Preview versions:
+
+      - 3.14t (free-threaded). To use it, specify `RUNTIME_VERSION = '3.14t'`. For more information, see
+        [Free-threaded Python for UDFs and procedures](/developer-guide/udf/python/udf-python-free-threading#label-udf-python-free-threading).
     - Scala: 2.12
 
 `PACKAGES = ( 'snowpark_package_name' [, 'package_name' ...] )`

@@ -56,8 +56,9 @@ Show lessSee more
 Below the shortcuts:
 
 - **Projects** are folders or workspaces you have added. Expand a project to see its **sessions** (individual chats).
+- Sessions that don’t belong to a project are listed under a collapsible **Sessions** row.
 - Click a session to open it in the center.
-- Use the customize control on the navigation panel header to switch between **tree** and **list** layout, search sessions, or filter (for example, unread only).
+- Use the customize control on the navigation panel header to switch between **tree** and **list** layout, search sessions, or show **Unread only**.
 - Use the add control to attach another project. You can **Open Folder…** to add a local folder, **Connect to SSH host…** to work on a remote host, or **Clone repo** to clone a Git repository and open it as a project.
 - Right-click a project or session for actions such as renaming a session, opening the project in Editor view, or removing a project from the list.
 
@@ -65,7 +66,8 @@ Below the shortcuts:
 
 The tool bar is the vertical strip of icons on the right edge of the window. Click an icon to open its panel beside
 the chat. Some tools stay pinned on the bar; others appear when relevant and can be closed when you are done.
-Only one tool panel is active at a time in that column.
+Only one tool panel is active at a time in that column. To show or hide the tool panel, press **⌥⌘B** on macOS or
+**Ctrl+Alt+B** on Windows and Linux. The shortcut reopens the panel you used last.
 
 From top to bottom, the tool bar typically includes access to documentation, the in-app **Browser**,
 **SQL Playground**, **Apps**, **Files**, account and collaboration tools,

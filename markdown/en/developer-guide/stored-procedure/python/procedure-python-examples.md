@@ -49,6 +49,9 @@ import joblib
 joblib.parallel_backend('loky')
 ```
 
+On free-threaded Python runtimes, the `loky` backend isn’t supported, and `joblib` uses the `threading`
+backend by default. For more information, see [Limitations](/developer-guide/udf/python/udf-python-free-threading#label-udf-python-free-threading-limitations).
+
 ## Using Snowpark APIs for asynchronous processing
 
 The following examples illustrate how you can use Snowpark APIs to begin asynchronous child jobs, as well as how those jobs behave under

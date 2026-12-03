@@ -27,6 +27,7 @@ SELECT SYSTEM$TYPEOF('a');
 | [SYSTEM$ADD\_EVENT (for Snowflake Scripting)](/sql-reference/functions/system_add_event) |  |
 | [SYSTEM$ADD\_PRIVATELINK\_ENDPOINT\_HOSTNAME](/sql-reference/functions/system_add_privatelink_endpoint_hostname) |  |
 | [SYSTEM$ADD\_REFERENCE](/sql-reference/functions/system_add_reference) |  |
+| [SYSTEM$ALLOW\_PROVIDER\_TO\_SHARE\_INTO\_VPS](/sql-reference/functions/system_allow_provider_to_share_into_vps) |  |
 | [SYSTEM$AUTHORIZE\_PRIVATELINK](/sql-reference/functions/system_authorize_privatelink) |  |
 | [SYSTEM$AUTHORIZE\_STAGE\_PRIVATELINK\_ACCESS](/sql-reference/functions/system_authorize_stage_privatelink_access) |  |
 | [SYSTEM$AUTHORIZE\_SNOWFLAKE\_MANAGED\_STORAGE\_VOLUME\_PRIVATELINK\_ACCESS](/sql-reference/functions/system_authorize_snowflake_managed_storage_volume_privatelink_access) |  |
@@ -66,6 +67,11 @@ SELECT SYSTEM$TYPEOF('a');
 | [SYSTEM$END\_DEBUG\_APPLICATION](/sql-reference/functions/system_end_debug_application) |  |
 | [SYSTEM$ENFORCE\_PRIVATELINK\_ACCESS\_ONLY](/sql-reference/functions/system_enforce_privatelink_access_only) |  |
 | [SYSTEM$FINISH\_OAUTH\_FLOW](/sql-reference/functions/system_finish_oauth_flow) |  |
+| [SYSTEM$GDS\_CREATE\_DATABASE\_FROM\_LISTING](/sql-reference/functions/system_gds_create_database_from_listing) |  |
+| [SYSTEM$GDS\_GET\_AVAILABLE\_LISTINGS](/sql-reference/functions/system_gds_get_available_listings) |  |
+| [SYSTEM$GDS\_REQUEST\_LISTING](/sql-reference/functions/system_gds_request_listing) |  |
+| [SYSTEM$GENERATE\_CROSS\_REGION\_GROUP\_SHARING\_TOKEN](/sql-reference/functions/system_generate_cross_region_group_sharing_token) |  |
+| [SYSTEM$GET\_REMOTE\_STANDARD\_LISTING\_STATUS](/sql-reference/functions/system_get_remote_standard_listing_status) |  |
 | [SYSTEM$GLOBAL\_ACCOUNT\_SET\_PARAMETER](/sql-reference/functions/system_global_account_set_parameter) |  |
 | [SYSTEM$INGEST\_REBIND\_PIPE](/sql-reference/functions/system_ingest_rebind_pipe) |  |
 | [SYSTEM$INITIATE\_MOVE\_ORGANIZATION\_ACCOUNT](/sql-reference/functions/system_initiate_move_organization_account) |  |
@@ -97,6 +103,7 @@ SELECT SYSTEM$TYPEOF('a');
 | [SYSTEM$REVOKE\_PRIVATELINK](/sql-reference/functions/system_revoke_privatelink) |  |
 | [SYSTEM$REVOKE\_STAGE\_PRIVATELINK\_ACCESS](/sql-reference/functions/system_revoke_stage_privatelink_access) |  |
 | [SYSTEM$REVOKE\_SNOWFLAKE\_MANAGED\_STORAGE\_VOLUME\_PRIVATELINK\_ACCESS](/sql-reference/functions/system_revoke_snowflake_managed_storage_volume_privatelink_access) |  |
+| [SYSTEM$SAP\_PUBLISH\_DATA\_PRODUCT](/sql-reference/functions/system_sap_publish_data_product) |  |
 | [SYSTEM$SCHEDULE\_ASYNC\_REPLICATION\_GROUP\_REFRESH](/sql-reference/functions/system_schedule_async_replication_group_refresh) |  |
 | [SYSTEM$SEND\_NOTIFICATIONS\_TO\_CATALOG](/sql-reference/functions/system_send_notifications_to_catalog) |  |
 | [SYSTEM$SET\_APPLICATION\_RESTRICTED\_FEATURE\_ACCESS](/sql-reference/functions/system_set_application_restricted_feature_access) |  |
@@ -107,10 +114,13 @@ SELECT SYSTEM$TYPEOF('a');
 | [SYSTEM$SET\_PRIVATELINK\_ENDPOINT\_HOSTNAME](/sql-reference/functions/system_set_privatelink_endpoint_hostname) |  |
 | [SYSTEM$SET\_REFERENCE](/sql-reference/functions/system_set_reference) |  |
 | [SYSTEM$SET\_ROW\_TIMESTAMP\_ON\_ALL\_SUPPORTED\_TABLES](/sql-reference/functions/system_set_row_timestamp_on_all_supported_tables) |  |
+| [SYSTEM$SET\_ZEROCOPY\_METADATA\_AUTO\_REFRESH\_INTERVAL](/sql-reference/functions/system_set_zerocopy_metadata_auto_refresh_interval) |  |
+| [SYSTEM$SHOW\_ALLOWED\_PROVIDER\_ORGANIZATIONS](/sql-reference/functions/system_show_allowed_provider_organizations) |  |
 | [SYSTEM$SNOWFLAKE\_MANAGED\_STORAGE\_VOLUME\_PUBLIC\_ACCESS\_STATUS](/sql-reference/functions/system_snowflake_managed_storage_volume_public_access_status) |  |
 | [SYSTEM$SNOWPIPE\_STREAMING\_UPDATE\_CHANNEL\_OFFSET\_TOKEN](/sql-reference/functions/system_snowpipe_streaming_update_channel_offset_token) |  |
 | [SYSTEM$START\_OAUTH\_FLOW](/sql-reference/functions/system_start_oauth_flow) |  |
 | [SYSTEM$START\_USER\_EMAIL\_VERIFICATION](/sql-reference/functions/system_start_user_email_verification) |  |
+| [SYSTEM$SYNC\_ZEROCOPY\_OBJECTS](/sql-reference/functions/system_sync_zerocopy_objects) |  |
 | [SYSTEM$TASK\_DEPENDENTS\_ENABLE](/sql-reference/functions/system_task_dependents_enable) |  |
 | [SYSTEM$TRIGGER\_LISTING\_REFRESH](/sql-reference/functions/system_trigger_listing_refresh) |  |
 | [SYSTEM$UNBLOCK\_INTERNAL\_STAGES\_PUBLIC\_ACCESS](/sql-reference/functions/system_unblock_internal_stages_public_access) |  |
@@ -128,6 +138,7 @@ SELECT SYSTEM$TYPEOF('a');
 | [SYSTEM$VERIFY\_DNS\_DOMAIN](/sql-reference/functions/system_verify_dns_domain) |  |
 | [SYSTEM$WAIT](/sql-reference/functions/system_wait) |  |
 | [SYSTEM$ZEROCOPY\_REFRESH\_SEMANTIC\_VIEW](/sql-reference/functions/system_zerocopy_refresh_semantic_view) |  |
+| [SYSTEM$ZEROCOPY\_SWAP\_IMPORTED\_DB\_WITH\_CLD](/sql-reference/functions/system_zerocopy_swap_imported_db_with_cld) |  |
 | **Information** |  |
 | [EXTRACT\_SEMANTIC\_CATEGORIES](/sql-reference/functions/extract_semantic_categories) |  |
 | [GET\_ANACONDA\_PACKAGES\_REPODATA](/sql-reference/functions/get_anaconda_packages_repodata) |  |
@@ -218,7 +229,9 @@ SELECT SYSTEM$TYPEOF('a');
 | [SYSTEM$GET\_TAG\_ON\_CURRENT\_TABLE](/sql-reference/functions/system_get_tag_on_current_table) |  |
 | [SYSTEM$GET\_TASK\_GRAPH\_CONFIG](/sql-reference/functions/system_get_task_graph_config) |  |
 | [SYSTEM$GET\_TZDB\_VERSION](/sql-reference/functions/system_get_tzdb_version) |  |
+| [SYSTEM$GET\_ZEROCOPY\_CONNECTOR\_CONFIG](/sql-reference/functions/system_get_zerocopy_connector_config) |  |
 | [SYSTEM$GET\_ZEROCOPY\_CONNECTOR\_LINKED\_DATABASE\_CONFIG](/sql-reference/functions/system_get_zerocopy_connector_linked_database_config) |  |
+| [SYSTEM$GET\_ZEROCOPY\_METADATA\_AUTO\_REFRESH\_INTERVAL](/sql-reference/functions/system_get_zerocopy_metadata_auto_refresh_interval) |  |
 | [SYSTEM$HOLD\_PRIVILEGE\_ON\_ACCOUNT](/sql-reference/functions/system_hold_privilege_on_account) |  |
 | [SYSTEM$INTERNAL\_STAGES\_PUBLIC\_ACCESS\_STATUS](/sql-reference/functions/system_internal_stages_public_access_status) |  |
 | [SYSTEM$IS\_APPLICATION\_ALL\_MANDATORY\_TELEMETRY\_EVENT\_DEFINITIONS\_ENABLED](/sql-reference/functions/system_is_application_all_mandatory_telemetry_event_definitions_enabled) |  |
@@ -278,6 +291,7 @@ SELECT SYSTEM$TYPEOF('a');
 | [SYSTEM$WHITELIST](/sql-reference/functions/system_whitelist) | Deprecated; use [SYSTEM$ALLOWLIST](/sql-reference/functions/system_allowlist) instead. |
 | [SYSTEM$WAIT\_FOR\_SERVICES](/sql-reference/functions/system_wait_for_services) |  |
 | [SYSTEM$WHITELIST\_PRIVATELINK](/sql-reference/functions/system_whitelist_privatelink) | Deprecated; use [SYSTEM$ALLOWLIST\_PRIVATELINK](/sql-reference/functions/system_allowlist_privatelink) instead. |
+| [SYSTEM$ZEROCOPY\_CONNECTOR\_LIST\_SHARES](/sql-reference/functions/system_zerocopy_connector_list_shares) |  |
 | **Query Information** |  |
 | [EXPLAIN\_GRANTABLE\_PRIVILEGES](/sql-reference/functions/explain_grantable_privileges) |  |
 | [EXPLAIN\_JSON](/sql-reference/functions/explain_json) |  |

@@ -4,6 +4,15 @@ To take full advantage of the performance gains of query
 optimizations on the views that you share, you can
 create a share that lets you share non-secure views with other accounts.
 
+By default, a share accepts only secure objects (`SECURE_OBJECTS_ONLY = TRUE`). If you grant a non-secure view to such a
+share, Snowflake returns the following error:
+
+```
+Non-secure object can only be granted to shares with "secure_objects_only" property set to false.
+```
+
+To share non-secure views, use a share that has `SECURE_OBJECTS_ONLY = FALSE`, as described in this topic.
+
 Note
 
 When possible, use secure views to enforce the security of your data.

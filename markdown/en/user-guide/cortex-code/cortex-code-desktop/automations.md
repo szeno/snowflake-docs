@@ -86,7 +86,7 @@ Limit how long the automation keeps running:
 
 ### Project
 
-The folder the automation runs in. Pick an existing project, or choose **Playground** for automations that don’t need a workspace. If the project folder is later removed or moved, the automation auto-disables to avoid running in the wrong place; re-point it at the correct folder and re-enable.
+The folder the automation runs in. Pick an existing project, or choose **No project** for automations that don’t need a workspace. If the project folder is later removed or moved, the automation auto-disables to avoid running in the wrong place; re-point it at the correct folder and re-enable.
 
 ### Model
 

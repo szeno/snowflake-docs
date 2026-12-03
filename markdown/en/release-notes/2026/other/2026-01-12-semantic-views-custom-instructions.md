@@ -1,7 +1,7 @@
 # Jan 12, 2026: Specifying custom instructions in semantic views
 
 When defining a [semantic view](/user-guide/views-semantic/overview), you can now provide
-[instructions for Cortex Analyst](/user-guide/snowflake-cortex/cortex-analyst/custom-instructions) that explain how to:
+[instructions for Cortex Analyst](/user-guide/views-semantic/custom-instructions) that explain how to:
 
 - Generate the SQL statement
 - Classify questions and prompt for additional information

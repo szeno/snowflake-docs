@@ -189,12 +189,12 @@ Follow these steps to install the Application from the Snowflake Native Apps Mar
 3. Install the **Snowflake Connector for MySQL** and **Snowflake Connector for PostgreSQL** applications.
 4. Install both applications.
 
-After installation, you will see the new applications listed in **Catalog** » **Apps**.
+After installation, you will see the new applications listed in **Apps**.
 
 ### Configuring the Native Applications
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Open each application and do the following:
 
 MySQLPostgreSQL

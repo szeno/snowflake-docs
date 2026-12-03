@@ -88,7 +88,7 @@ To return to one of the predefined intervals, use the [`CONFIGURE_INGESTION_INTE
 To set up alerts, do the following:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in) as a user with the ACCOUNTADMIN role.
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Search for the Snowflake Connector for Google Analytics Raw Data, then select the tile for the connector.
 4. In the page for the **Snowflake Connector for Google Analytics Raw Data**, go to the **Settings** section and then select **Email alerts** from the menu on the left.
 

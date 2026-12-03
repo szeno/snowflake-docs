@@ -50,6 +50,9 @@ DROP APPLICATION [ IF EXISTS ] <name> [ CASCADE ]
 - All app roles are dropped when the application object is dropped. Any access granted
   by those roles on objects in the consumer account is lost.
 - UNDROP is not supported for APPLICATION objects. Once dropped, an application cannot be recovered.
+- After you drop an application, its app roles no longer appear in the Account Usage
+  [ROLES view](/sql-reference/account-usage/roles) or the Organization Usage
+  [ROLES view](/sql-reference/organization-usage/roles).
 
 - When the IF EXISTS clause is specified and the target object doesn’t exist, the command completes successfully
   without returning an error.

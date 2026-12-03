@@ -75,7 +75,7 @@ The pipe metrics show the health of the pipe for the selected time range:
 - **Min row count**: The smallest number of rows in a loaded file, which can reveal empty files or files with fewer rows than expected.
 - **Pending files**: The number of files that the pipe detected but hasn’t loaded yet.
 
-To get notified about failed loads instead of checking this page, set up [error notifications](/user-guide/data-load-snowpipe-errors) or an [alert on Snowpipe events](/user-guide/data-load-snowpipe-monitor-events#label-snowpipe-events-alerts).
+To get notified instead of checking this page, set up [error notifications](/user-guide/data-load-snowpipe-errors) for failed loads, or [alerts](/user-guide/data-load-snowpipe-alerts) for failed loads, stopped pipes, and pipes that stop loading files.
 
 ## Manage a pipe
 

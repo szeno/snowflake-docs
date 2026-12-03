@@ -44,10 +44,15 @@ Note the following important usage details for creating and maintaining shares:
   if you drop and then recreate an object, it is still considered a new object, even if the name is the same.
   To make a new object available to consumers, you must use the [GRANT <privilege> … TO SHARE](/sql-reference/sql/grant-privilege-share) command to
   explicitly add the object to the share.
-- For data security and privacy reasons, by default only [secure views](/user-guide/views-secure) are supported in shares.
-  If a standard view is added to a share that doesn’t allow non-secure objects, Snowflake returns an error. To share
-  standard (non-secure) views, create or alter the share with `SECURE_OBJECTS_ONLY = FALSE`. For more information, see
-  [Share data in non-secured views](/user-guide/data-sharing-views).
+- By default, shares support only [secure views](/user-guide/views-secure). If you grant a standard (non-secure) view to a
+  share that has the default `SECURE_OBJECTS_ONLY = TRUE` setting, Snowflake returns the following error:
+
+  ```
+  Non-secure object can only be granted to shares with "secure_objects_only" property set to false.
+  ```
+
+  To share non-secure views, create the share with `SECURE_OBJECTS_ONLY = FALSE`, or convert an existing share. For more
+  information, see [Share data in non-secured views](/user-guide/data-sharing-views).
 - Creating secure views on streams in your database and then sharing those views with consumers is not recommended.
   This scenario requires the ability to modify a stream in another account, which is not a supported operation and is therefore
   an anti-pattern. Instead, allow consumers to create their own streams on the tables and secure views that you share.
@@ -92,7 +97,8 @@ Before creating a share, Snowflake recommends identifying the Snowflake objects 
 - Externally managed Delta Lake tables (with Delta Direct and catalog-linked databases)
 - Views
 
-  - Regular views
+  - Regular (non-secure) views, only in shares created with `SECURE_OBJECTS_ONLY = FALSE`. See
+    [Share data in non-secured views](/user-guide/data-sharing-views).
   - Secure views
   - Secure materialized views
   - Semantic views

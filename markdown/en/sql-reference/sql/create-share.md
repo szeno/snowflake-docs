@@ -80,6 +80,9 @@ To learn more about DCM Projects, see [Snowflake DCM Projects](/user-guide/dcm-p
     - `FALSE` also allows non-secure objects, such as non-secure views, to be granted to the share. For
       more information, see [Share data in non-secured views](/user-guide/data-sharing-views).
 
+    If you grant a non-secure object to a share with `SECURE_OBJECTS_ONLY = TRUE`, Snowflake returns the error
+    `Non-secure object can only be granted to shares with "secure_objects_only" property set to false.`
+
     After you set this parameter to `FALSE`, you can’t set it to `TRUE` or unset it.
 
     Default: TRUE
@@ -161,6 +164,20 @@ After you create the share, complete it by running the following commands:
 
 > 1. Run the [GRANT <privilege> … TO SHARE](/sql-reference/sql/grant-privilege-share) command to add a database (and objects in the database) to the share.
 > 2. Run the [ALTER SHARE](/sql-reference/sql/alter-share) command to add accounts to the share.
+
+Create a share named `sales_views_s` that accepts non-secure views, and grant a non-secure view to it:
+
+Copy code
+
+```
+CREATE SHARE sales_views_s
+  SECURE_OBJECTS_ONLY = FALSE
+  COMMENT = 'Allows non-secure views';
+
+GRANT USAGE ON DATABASE sales_db TO SHARE sales_views_s;
+GRANT USAGE ON SCHEMA sales_db.reporting TO SHARE sales_views_s;
+GRANT SELECT ON VIEW sales_db.reporting.daily_totals TO SHARE sales_views_s;
+```
 
 ### CREATE OR ALTER SHARE
 

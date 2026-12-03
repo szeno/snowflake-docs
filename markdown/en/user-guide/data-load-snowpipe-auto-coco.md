@@ -331,6 +331,6 @@ After CoCo creates the pipe, you manage it like any other pipe:
 
 - To view pipe status, copy history, and load metrics, see [Manage Snowpipe in Snowsight](/user-guide/data-load-snowpipe-snowsight).
 - To pause, resume, refresh, or recreate the pipe, see [Manage Snowpipe](/user-guide/data-load-snowpipe-manage).
-- To get notified when loads fail, see [Snowpipe error notifications](/user-guide/data-load-snowpipe-errors).
+- To get notified when loads fail or a pipe stops, see [Snowpipe error notifications](/user-guide/data-load-snowpipe-errors) and [Monitor Snowpipe with alerts](/user-guide/data-load-snowpipe-alerts).
 - To understand costs, see [CoCo costs](/user-guide/cortex-code/cortex-code#cost) and [Snowpipe costs](/user-guide/data-load-snowpipe-billing).
 - To resolve load problems, such as missing files, see [Troubleshooting Snowpipe](/user-guide/data-load-snowpipe-ts).

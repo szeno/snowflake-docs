@@ -16,7 +16,7 @@ CALL CONNECTION_STATUS();
 To check the connection status in Snowsight, do the following:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in) as a user with the ACCOUNTADMIN role.
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Select the Snowflake Connector for Google Analytics Raw Data.
 
 The color of the icon in the Authenticate Google Cloud Platform section shows if the connection to GCP was successful. If the icon is red,

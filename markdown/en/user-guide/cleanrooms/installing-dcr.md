@@ -112,7 +112,7 @@ The clean rooms API is required to use clean rooms either through the UI or the 
 
 Here are the steps to install the clean rooms API in your Snowflake account:
 
-1. After installing the native application, launch it in Snowflake. In the navigation menu, select **Catalog** » **Apps** »
+1. After installing the native application, launch it in Snowflake. In the navigation menu, select **Apps** »
    **Snowflake Data Clean Rooms**. Click the **Open in Worksheet** button at the top right corner.
    This opens a worksheet with SQL commands.
 2. Run the SQL commands to install the clean rooms API, with the following notes:

@@ -7,7 +7,7 @@ This topic describes typical tasks you might need to perform after installing an
 To set up alerts, do the following:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in) as a user with the ACCOUNTADMIN role.
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Search for the Snowflake Connector for Google Analytics Aggregate Data, then select the tile for the connector.
 4. Go to the **Settings** section and then select **Email alerts** from the menu on the left.
 5. In the **Email Address** field, provide a Snowflake verified email address.
@@ -107,6 +107,6 @@ To see objects created during the installation, select Snowflake Connector for G
 To uninstall the connector, follow these steps:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in) as a user with the ACCOUNTADMIN role.
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Search for the Snowflake Connector for Google Analytics Aggregate Data.
 4. Select **Uninstall**.

@@ -28,7 +28,7 @@ Editor view is one workspace per window. Agent view lets you drive agents in man
 - The sidebar lists **all** workspaces you’ve added, each with its own conversation history.
 - Switching workspaces is a single click, with no *Open Folder* and no window reload.
 - Each conversation runs in its own workspace context: file pickers, terminals, search, and tool calls all scope to that conversation’s folder.
-- A built-in **Playground** workspace is always available for one-off chats that don’t belong to any project.
+- One-off chats that don’t belong to any project are listed under a collapsible **Sessions** row in the sidebar.
 
 ### 2. Built-in review of agent changes
 

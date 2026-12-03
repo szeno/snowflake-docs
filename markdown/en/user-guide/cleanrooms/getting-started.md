@@ -269,7 +269,7 @@ SnowsightClean rooms API
 To see whether Snowflake Data Clean Rooms is installed:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Catalog** » **Apps** » **Installed Apps**.
+2. In the navigation menu, select **Apps** » **Installed Apps**.
 3. Look to see whether **Snowflake Data Clean Rooms** appears in your **Installed Apps** list.
 
 - Run `SHOW ROLES LIKE 'SAMOOHA_APP_ROLE';` to see if the API is installed in your account. If the role appears, the clean rooms

@@ -288,12 +288,20 @@ For more recent releases and feature updates, see [Snowflake server release note
 
 ## Feature updates earlier in 2026
 
+- [Dec 8, 2026: HTTP rules for external access integrations (Preview)](/release-notes/2026/other/2026-12-08-http-rules-preview)
 - [Dec 4, 2026: Snowflake Postgres read replicas follow authentication changes on the leader](/release-notes/2026/other/2026-12-04-postgres-read-replica-authentication)
+- [Dec 2, 2026: CoCo Desktop v2.1.2](/release-notes/2026/other/2026-12-02-coco-desktop-v2-1-2)
+- [Dec 1, 2026: Migrate Tableau and Power BI dashboards from Horizon Catalog connectors on Azure (Preview)](/release-notes/2026/other/2026-12-01-dashboards-connected-bi-migration-azure-preview)
+- [Dec 1, 2026: Violation actions for data quality checks (Preview)](/release-notes/2026/other/2026-12-01-data-quality-violation-actions)
 - [Dec 01, 2026: CREATE OR ALTER and DCM Projects DEFINE for API, external access, and storage integrations (Preview)](/release-notes/2026/other/2026-12-01-dcm-define-integrations-preview)
 - [Dec 1, 2026: Z.ai GLM 5.4 model (Preview)](/release-notes/2026/other/2026-12-01-glm-5-4-preview)
+- [Dec 1, 2026: Semantic View Autopilot import from Horizon Catalog connectors on Azure (Preview)](/release-notes/2026/other/2026-12-01-semantic-view-autopilot-connected-bi-import-azure-preview)
 - [Dec 1, 2026: Temporary role grants to users (General availability)](/release-notes/2026/other/2026-12-01-temporary-role-grants-ga)
 - [Nov 30, 2026: Orphan file deletion for Snowflake-managed Apache Iceberg™ tables (Preview)](/release-notes/2026/other/2026-11-30-iceberg-orphan-file-deletion-preview)
+- [November 26, 2026: Map charts in Workspaces (Preview)](/release-notes/2026/other/2026-11-26-workspaces-map-charts-preview)
 - [Nov 25, 2026: Snowflake Native Apps support for FedRAMP on Azure for apps with containers (General availability)](/release-notes/2026/other/2026-11-25-native-apps-spcs-azure-gov-ga)
+- [Nov 24, 2026: CoCo Desktop v2.1.1](/release-notes/2026/other/2026-11-24-coco-desktop-v2-1-1)
+- [Nov 24, 2026: Migrate Tableau and Power BI dashboards from Horizon Catalog connectors (Preview)](/release-notes/2026/other/2026-11-24-dashboards-connected-bi-migration-preview)
 - [Nov 24, 2026: Inline DCM (Preview)](/release-notes/2026/other/2026-11-24-inline-dcm-public-preview)
 - [Nov 23, 2026: CoCo Desktop v2.1.0](/release-notes/2026/other/2026-11-23-coco-desktop-v2-1-0)
 - [Nov 23, 2026: Support for multiple tag-based row access policies (Preview)](/release-notes/2026/other/2026-11-23-multiple-tag-based-row-access-policies)

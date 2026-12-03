@@ -291,7 +291,7 @@ hostname format only. It doesn’t mean the agent’s traffic transits that prov
 | `dcp.<org>-<account>.<region>.<cloud>.snowflake.com` | 443 | TLS | DCP control plane |
 | `dcp-proxy.<org>-<account>.<region>.<cloud>.snowflake.com` | 443 | TLS | Relay (direct path; the agent dials its public IP address) |
 | `dcp-proxy-fallback.<org>-<account>.<region>.<cloud>.snowflake.com` | 443 | TLS | Relay (fallback path), used in `fallback-only` mode or after a retryable direct failure in `auto` mode |
-| `<org>-<account>.telemetry.<locator>.snowflakecomputing.com` | 443 | TLS | Agent telemetry. Snowflake delivers this hostname to the agent at bootstrap. Connection history and some route-check stages stay empty until it’s reachable. |
+| `<org>-<account>.telemetry.<deployment>.snowflakecomputing.com` | 443 | TLS | Agent telemetry. Snowflake delivers this hostname to the agent at bootstrap. Connection history and some route-check stages stay empty until it’s reachable. |
 
 Expand
 

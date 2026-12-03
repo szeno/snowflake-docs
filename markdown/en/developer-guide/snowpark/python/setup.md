@@ -30,6 +30,11 @@ Generally available versions:
 - 3.13
 - 3.14
 
+Preview versions:
+
+- 3.14t (free-threaded). To use it, specify `RUNTIME_VERSION = '3.14t'`. For more information, see
+  [Free-threaded Python for UDFs and procedures](/developer-guide/udf/python/udf-python-free-threading#label-udf-python-free-threading).
+
 Note
 
 - Python 3.9 (deprecated) depends on Snowpark client version 1.5.0.

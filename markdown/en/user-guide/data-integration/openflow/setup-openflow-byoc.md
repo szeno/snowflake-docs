@@ -517,6 +517,20 @@ If your organization requires Kubernetes-level labels or annotations for complia
 policy enforcement, validate whether AWS-level tagging satisfies your control requirements before you
 deploy Openflow BYOC. Kubernetes-level tagging customization is not currently supported.
 
+### Add or change tags on an existing deployment
+
+To add tags to a deployment that already exists, apply the tags directly to the Openflow agent EC2 instance
+(`openflow-agent-{deployment-key}`) in the AWS console or with the AWS CLI. Openflow propagates the tags
+to the other AWS-level resources for the deployment, typically within 30 to 45 minutes, and keeps them across upgrades.
+
+Important
+
+Don’t add tags by updating the CloudFormation stack. A stack update might replace the agent EC2 instance. For more information, see
+[What an upgrade changes](/user-guide/data-integration/openflow/manage-byoc#label-openflow-byoc-what-upgrade-changes).
+
+Tags that you add directly to other individual resources, such as a single EBS volume, aren’t guaranteed to be kept, because Openflow
+might overwrite them with the deployment’s baseline tags.
+
 ## Installation process
 
 Between the CloudFormation stack and the Openflow Agent, there are
@@ -641,6 +655,13 @@ can view logs on the Openflow agent to verify whether the BYOC deployment is rea
    ```
 
 ### Configured AWS permissions
+
+Important
+
+Don’t modify or restrict the IAM roles and policies that Openflow creates, for example by adding conditions to the
+deployment agent’s policies or attaching a permissions boundary. Openflow reconciles these resources back to the documented state,
+and changes might cause upgrades to fail. The deployment agent must keep running after the deployment is active, so don’t stop it or
+remove its permissions between changes. If your organization requires stricter isolation, run Openflow in a dedicated AWS account.
 
 This section lists the AWS permissions configured by Openflow BYOC stack based on the roles.
 

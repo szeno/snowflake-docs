@@ -117,6 +117,7 @@ GRANT OWNERSHIP
     - `VIEW`
     - `WAREHOUSE`
     - `WORKSPACE`
+    - `ZEROCOPY CONNECTOR`
 
 `object_type_plural`
 :   Plural form of `object_type` (e.g. `TABLES`, `VIEWS`).
@@ -209,6 +210,7 @@ GRANT OWNERSHIP
   `CORTEX SEARCH SERVICES`, `CONTACTS`, `DATA METRIC FUNCTIONS`, `DBT PROJECTS`, `GIT REPOSITORIES`,
   `ICEBERG TABLES`, `IMAGE REPOSITORIES`, `MCP SERVERS`, `MODELS`, `ONLINE FEATURE TABLES`, `PIPES`, and
   `WORKSPACES`.
+- To transfer ownership of a [catalog-linked database created from a Zero-Copy connector](/sql-reference/sql/create-database-zerocopy-linked), the new owner role must have the USAGE privilege on the Zero-Copy connector.
 - The GRANT OWNERSHIP statement is blocked if outbound (that is, dependent) privileges exist on the object. The object owner (or a higher role)
   can explicitly copy all current privileges to the new owning role (using the `COPY CURRENT GRANTS` option) or revoke all outbound
   privileges on the object before transferring ownership (using the `REVOKE CURRENT GRANTS` option).

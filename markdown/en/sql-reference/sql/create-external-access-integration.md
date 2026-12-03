@@ -18,7 +18,8 @@ Copy code
 
 ```
 CREATE [ OR REPLACE ] EXTERNAL ACCESS INTEGRATION <name>
-  ALLOWED_NETWORK_RULES = ( <rule_name_1> [, <rule_name_2>, ... ] )
+  [ ALLOWED_NETWORK_RULES = ( <rule_name_1> [, <rule_name_2>, ... ] ) ]
+  [ ALLOWED_HTTP_RULES = ( <http_rule_name_1> [, <http_rule_name_2>, ... ] ) ]
   [ ALLOWED_API_AUTHENTICATION_INTEGRATIONS = { ( <integration_name_1> [, <integration_name_2>, ... ] ) | none } ]
   [ ALLOWED_AUTHENTICATION_SECRETS = { ( <secret_name_1> [, <secret_name_2>, ... ] ) | all | none } ]
   ENABLED = { TRUE | FALSE }
@@ -74,6 +75,8 @@ To learn more about DCM Projects, see
 `ALLOWED_NETWORK_RULES = (rule_name [ , rule_name ... ])`
 :   Specifies the allowed [network rules](/sql-reference/sql/create-network-rule). Only egress rules may be specified.
 
+    Required unless you specify ALLOWED\_HTTP\_RULES. You can specify both.
+
 `ENABLED = { TRUE | FALSE }`
 :   Specifies whether this integration is enabled or disabled. If the integration is disabled, any handler code that relies
     on it will be unable to reach the external network location.
@@ -83,6 +86,13 @@ To learn more about DCM Projects, see
     The default is `TRUE`.
 
 ## Optional parameters
+
+`ALLOWED_HTTP_RULES = ( http_rule_name [ , http_rule_name ... ] )`
+:   Specifies the allowed [HTTP rules](/user-guide/http-rules), which allow requests by destination, method, and path. HTTP rules are in
+    preview and apply only in [Cortex Code cloud sandboxes](/user-guide/cortex-code/cloud-sandbox); UDFs, procedures, and other features that
+    use the integration ignore them.
+
+    Required unless you specify ALLOWED\_NETWORK\_RULES. You can specify at most 32 HTTP rules.
 
 `ALLOWED_API_AUTHENTICATION_INTEGRATIONS = ( integration_name_1 [, integration_name_2, ... ] ) | none`
 :   Specifies the security integrations whose OAuth authorization server issued the secret used by the UDF or procedure. The security
@@ -128,6 +138,7 @@ A [role](/user-guide/security-access-control-overview#label-access-control-overv
 | --- | --- | --- |
 | CREATE INTEGRATION | Account | Only the ACCOUNTADMIN role has this privilege by default. The privilege can be granted to additional roles as needed. |
 | USAGE | Secret | Required for all secrets referenced by the integration. |
+| USAGE | HTTP rule | Required for all HTTP rules referenced by the integration. |
 | USAGE | Schema | Required for all schemas containing any secrets referenced by the integration. |
 | CREATE EXTERNAL ACCESS INTEGRATION | Account | Grants the ability to create external access integrations. This privilege does not grant the ability to create other types of integrations. |
 | OWNERSHIP | External access integration | Required only when executing a [CREATE OR ALTER EXTERNAL ACCESS INTEGRATION](#label-create-or-alter-external-access-integration-syntax) statement for an existing external access integration. |
@@ -161,10 +172,13 @@ For general information about roles and privilege grants for performing SQL acti
   Note that these two alternatives function independently of one another. A secret is allowed if either (or both) of the parameters allows
   it, regardless of the value specified for the other parameter. For example, setting one of the parameters to `none` does not
   prevent a secret specified by the other parameter from being used in handler code.
-- While you can specify network rules using a hostname, Snowflake enforces the rules at the IP level of granularity. Snowflake will not
-  inspect your application’s traffic, so it is your responsibility to ensure that the external location’s host has the authentic
-  service and that it is not possible to connect to other services on the same host. Whenever possible, you should use secure protocols
-  such as HTTPS and TLS when communicating with internet endpoints.
+- While you can specify network rules using a hostname, Snowflake enforces network rules at the IP level of granularity. For network
+  rules, Snowflake will not inspect your application’s traffic, so it is your responsibility to ensure that the external location’s host
+  has the authentic service and that it is not possible to connect to other services on the same host. Whenever possible, you should use
+  secure protocols such as HTTPS and TLS when communicating with internet endpoints.
+- [HTTP rules](/user-guide/http-rules) apply only in Cortex Code cloud sandboxes. In a sandbox, a request is allowed if any of the
+  integration’s network rules or HTTP rules allows it. An HTTP rule allows only the methods and paths it names, so it can’t narrow what a
+  network rule for the same host allows.
 - Regarding metadata:
 
   Attention

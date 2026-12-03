@@ -1379,6 +1379,7 @@ Attached DMFs without set expectations aren’t considered when running `EXECUTE
 - Attaching system DMFs and UDMFs to tables, views, or dynamic tables inside and outside a DCM project
 - Defining data expectations for table columns
 - Specifying `EXECUTE AS ROLE` to run the DMF with a role other than the deploying role
+- Specifying `ON_VIOLATION_ACTION` to run [violation actions](/user-guide/data-quality-actions) when a data quality check fails
 
 **Examples:**
 
@@ -1420,6 +1421,28 @@ Use `EXECUTE AS ROLE <role_name>` to attach a DMF to a table or column that anot
 manages, such as a data quality expectation on an upstream source table that you don’t own. The deploying role only needs USAGE
 on the DMF; the DMF itself runs with the specified role, which must have the required privilege on the target table. For more
 information about this property, see [Required privilege on the table or view](/user-guide/data-quality-access-control#label-data-quality-access-control-object-privilege).
+
+[Preview Feature](/release-notes/preview-features) — Open
+
+Available to all accounts that are Enterprise Edition (or higher).
+
+To inquire about upgrading, please contact [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support).
+
+An example of attaching a system DMF with an expectation and a violation action that skips downstream dynamic table refreshes when
+the expectation is violated:
+
+Copy code
+
+```
+ATTACH DATA METRIC FUNCTION SNOWFLAKE.CORE.NULL_COUNT
+  TO TABLE DCM_PROJECT_{{db}}.RAW.INVENTORY
+  ON (IN_STOCK)
+  EXPECTATION NO_NULL_STOCK (VALUE = 0)
+  ON_VIOLATION_ACTION = (TYPE = 'SKIP_DOWNSTREAM_DYNAMIC_TABLE_REFRESH');
+```
+
+When you redeploy, a specified `ON_VIOLATION_ACTION` replaces the stored actions, `ON_VIOLATION_ACTION = ()` removes them, and omitting
+the clause leaves the stored actions in place.
 
 **Limitations:**
 

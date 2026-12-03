@@ -34,7 +34,7 @@ You can view the shares that are available to consume in your account using eith
 
 SnowsightSQL
 
-To view shares that have been shared with you, in the navigation menu, select **Data sharing** » **Internal sharing**, then select **Shared With You**.
+To view shares that have been shared with you, in the navigation menu, select **Data sharing** » **External sharing**, then select **Shared With You**.
 
 > From this page, you can view the following:
 >

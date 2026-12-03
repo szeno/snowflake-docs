@@ -12,7 +12,7 @@ table associated with the pipe. By monitoring these events, you can gain insight
 - File processing progress: Understand the journey of files through the Snowpipe system.
 - Periodic, aggregated, ingestion statistics digest: Get summarized statistics on data ingestion.
 
-For more information, see [Monitor events for Snowpipe](/user-guide/data-load-snowpipe-monitor-events).
+For more information, see [Event logging for Snowpipe](/user-guide/data-load-snowpipe-monitor-events).
 
 ## Externally managed Apache Iceberg™ tables: automated refresh events
 

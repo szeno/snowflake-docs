@@ -11,14 +11,14 @@ account.
 ## View installed Snowflake Native Apps and Streamlit apps
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 
    A list of installed applications and Streamlit apps appears in the **Installed Apps** list.
 
 ## View the readme file for an app
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Select an app.
 4. Select the **Settings** icon in the toolbar.
 5. Select the **About the app** tab.
@@ -26,7 +26,7 @@ account.
 ## Grant application roles to account roles
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Select an app.
 4. Select the **Settings** icon in the toolbar.
 5. Select the **Access management** tab.
@@ -49,7 +49,7 @@ GRANT APPLICATION ROLE hello_snowflake_app.app_public TO ROLE data_manager;
 ## Launch an app
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Select an app.
 4. Select the **Settings** icon in the toolbar.
 5. Click **Launch App**.
@@ -74,7 +74,7 @@ the USAGE privilege on that warehouse. Otherwise, the app fails to load with the
 To get the link:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Select the app, and then select **Share** in the app toolbar.
 4. In the **Share app URL** dialog, select **Copy** to copy the URL.
 
@@ -122,7 +122,7 @@ in Snowsight (see [Use Snowsight to create a custom budget](/user-guide/budgets/
 To create a custom budget for an app from the app configuration page, follow these steps:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Select the app whose custom budget you want to view.
 4. Select the **Cost management** tab.
 5. Select **Create Budget**.
@@ -228,7 +228,7 @@ must use a role that has the MANAGE GRANTS privilege on the objects. See
 ### Uninstall an app in Snowsight
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Next to the app, select **…**, then select **Uninstall**.
 
    If the app created objects that exist outside the app, a dialog appears showing

@@ -155,7 +155,7 @@ The remaining sections in this topic describe the specific privileges available 
 | AUDIT | Grants the ability to set the [ENABLE\_UNREDACTED\_QUERY\_SYNTAX\_ERROR](/sql-reference/parameters#label-enable-unredacted-query-syntax-error) and [ENABLE\_UNREDACTED\_SECURE\_OBJECT\_ERROR](/sql-reference/parameters#label-enable-unredacted-secure-object-error) user parameters. |  |
 | BIND SERVICE ENDPOINT | Enables the ability to create a service that supports public endpoints. For more information about public endpoints, see [Ingress: Using a service from outside Snowflake](/developer-guide/snowpark-container-services/working-with-services#label-snowpark-containers-service-communicating-ingress) | Must be granted by the ACCOUNTADMIN role. |
 | CANCEL QUERY | Grants the ability to cancel queries executed by any user in the account. |  |
-| CREATE ACCOUNT | Enables a data provider to create a new managed account (i.e. reader account). For more details, see [Manage reader accounts](/user-guide/data-sharing-reader-create). | Must be granted by the ACCOUNTADMIN role. |
+| CREATE ACCOUNT | Enables a data provider to create a new managed account (i.e. reader account). For more details, see [Create and manage reader accounts](/user-guide/data-sharing-reader-create). | Must be granted by the ACCOUNTADMIN role. |
 | CREATE APPLICATION | Enables creating a new [Snowflake Native App](/developer-guide/native-apps/native-apps-about) from an application package or listing. | Must be granted by the ACCOUNTADMIN role. |
 | CREATE APPLICATION PACKAGE | Enables creating a new [application package](/developer-guide/native-apps/creating-app-package) to develop a Snowflake Native App. | Must be granted by the ACCOUNTADMIN role. |
 | CREATE PREVIEW APPLICATION | Enables creating a Snowflake Native App from a non-default release channel (`QA` or `ALPHA`). Not required when installing from the `DEFAULT` release channel. | Must be granted by the ACCOUNTADMIN role. |
@@ -417,6 +417,17 @@ Expand
 
 Show lessSee more
 
+## HTTP rule privileges
+
+| Privilege | Usage |
+| --- | --- |
+| USAGE | Enables adding the [HTTP rule](/user-guide/http-rules) to an external access integration, and listing it with SHOW HTTP RULES. |
+| OWNERSHIP | Grants full control over the HTTP rule. Required to alter, drop, or describe the HTTP rule. |
+
+Expand
+
+Show lessSee more
+
 ## Network policy privileges
 
 | Privilege | Usage |
@@ -584,6 +595,7 @@ Note
 | CREATE EVENT TABLE | Enables creating a new [event table](/developer-guide/logging-tracing/logging-tracing-overview) in a schema. |
 | CREATE EXTERNAL TABLE | Enables creating a new external table in a schema. |
 | CREATE GIT REPOSITORY | Enables creating a new [Git repository](/developer-guide/git/git-overview) stage in a schema. |
+| CREATE HTTP RULE | Enables creating a new [HTTP rule](/user-guide/http-rules) in a schema. |
 | CREATE HYBRID TABLE | Enables creating a new [hybrid table](/user-guide/tables-hybrid) in a schema. |
 | CREATE ICEBERG TABLE | Enables creating a new [Iceberg table](/user-guide/tables-iceberg) in a schema. |
 | CREATE INTERACTIVE TABLE | Enables creating a new [interactive table](/user-guide/interactive) in a schema. |
@@ -636,6 +648,7 @@ Note
 | CREATE SERVICE CLASS | Enables creating a Snowpark Container Services service class on a schema. |
 | CREATE SNAPSHOT | Enables creating a Snowpark Container Services [snapshot](/developer-guide/snowpark-container-services/block-storage-volume) on a schema. |
 | CREATE WORKSPACE | Enables creating a new [Snowflake Workspace](/user-guide/ui-snowsight/workspaces) in a schema. |
+| CREATE ZEROCOPY CONNECTOR | Enables creating a new Zero-Copy connector in a schema. For more information, see [CREATE ZEROCOPY CONNECTOR](/sql-reference/sql/create-zerocopy-connector). |
 | EXECUTE AUTO CLASSIFICATION | Grants the ability to set a classification profile on a schema in order to implement [sensitive data classification](/user-guide/classify-intro). Schema owner has this privilege by default. |
 | ADD SEARCH OPTIMIZATION | Enables [adding search optimization](/user-guide/search-optimization-service) to a table in a schema. |
 | OWNERSHIP | Grants full control over the schema. Only a single role can hold this privilege on a specific object at a time. |
@@ -1687,3 +1700,17 @@ shared skills and plugins needs, see
 [Delegate administration](/user-guide/cortex-code/cortex-code-skill-plugin-sharing#label-cortex-code-skill-sharing-delegate-administration).
 
 For information about sharing skills and plugins, see [Share skills and plugins](/user-guide/cortex-code/cortex-code-skill-plugin-sharing).
+
+## Zero-Copy connector privileges
+
+| Privilege | Usage |
+| --- | --- |
+| OWNERSHIP | Enables full control over the Zero-Copy connector. The role with this privilege can also rename the connector ([ALTER ZEROCOPY CONNECTOR](/sql-reference/sql/alter-zerocopy-connector)) or remove it from a schema ([DROP ZEROCOPY CONNECTOR](/sql-reference/sql/drop-zerocopy-connector)). Only a single role can hold this privilege on a specific object at a time. Note that in a [managed access schema](/user-guide/security-access-control-configure#label-managed-access-schemas), only the schema owner (i.e. the role with the OWNERSHIP privilege on the schema) or a role with the MANAGE GRANTS privilege can grant or revoke privileges on objects in the schema, including future grants. |
+| MODIFY | Enables changing the properties of the connector, including its table metadata refresh interval, using [ALTER ZEROCOPY CONNECTOR](/sql-reference/sql/alter-zerocopy-connector). |
+| OPERATE | Enables connecting and disconnecting the connector with [ALTER ZEROCOPY CONNECTOR](/sql-reference/sql/alter-zerocopy-connector), reading its connection configuration, and publishing data products to SAP® BDC. |
+| USAGE | Enables creating catalog-linked databases from the connector ([CREATE DATABASE (zero-copy connector-linked)](/sql-reference/sql/create-database-zerocopy-linked)) and adding or removing shares ([ALTER ZEROCOPY CONNECTOR](/sql-reference/sql/alter-zerocopy-connector)). The role also needs OWNERSHIP on a share to add it to or remove it from the connector. The owner role of a catalog-linked database created from the connector must keep this privilege. |
+| MONITOR | Enables viewing the connector with [SHOW ZEROCOPY CONNECTORS](/sql-reference/sql/show-zerocopy-connectors) and [DESCRIBE ZEROCOPY CONNECTOR](/sql-reference/sql/desc-zerocopy-connector). |
+
+Expand
+
+Show lessSee more

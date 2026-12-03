@@ -95,8 +95,9 @@ positions remain valid across edits.
 ### Chart types
 
 Chart tiles are powered by [Vega-Lite](https://vega.github.io/vega-lite/). The full
-Vega-Lite chart vocabulary is available, with one exception: geospatial map chart types
-are not supported in private preview.
+Vega-Lite chart vocabulary is available, with one exception: geospatial **Map** charts
+aren’t available for dashboard tiles. You can plot maps from query results in the
+[Workspaces results viewer](/user-guide/ui-snowsight/workspaces-working#label-workspaces-map-charts).
 
 The tile editor includes point-and-click controls for the most commonly used chart types.
 You can switch between these chart types and adjust their key settings (axes, color
@@ -671,9 +672,30 @@ dashboard with the built-in tool, its filters are converted for you.
 ## Migrating dashboards from third-party BI tools
 
 You can migrate a dashboard from another BI tool, such as Tableau or Power BI, into a
-Snowflake dashboard. Migration is file-based and runs in Snowsight Workspaces: you export
-the dashboard from the source tool, give the exported file to Cortex Code (CoCo), and CoCo
-uses the `/dashboard` skill to build a `.dash` file in your workspace.
+Snowflake dashboard. Migration runs in Snowsight Workspaces: Cortex Code (CoCo) uses the
+`/dashboard` skill to build a `.dash` file in your workspace from one of the following
+sources:
+
+- **An exported file.** You export the dashboard from the source tool and give the file to
+  CoCo. See [Migrate from an exported file](#label-cowork-dashboards-third-party-migration-files).
+- **A Horizon Catalog connector.** If a [Horizon Catalog connector](/user-guide/snowflake-horizon/connectors)
+  ingests the source dashboard, CoCo reads the dashboard and its model from Horizon Catalog,
+  and you don’t export a file. See
+  [Migrate from a Horizon Catalog connector](#label-cowork-dashboards-third-party-migration-connected).
+
+Choose the skill by the scope of the migration:
+
+- **To migrate several dashboards, or to build semantic views and agents as well**, use the
+  [`bi-migration`](/user-guide/cortex-code/bundled-skills#label-bundled-skill-bi-migration) skill.
+  It guides the whole migration: it can rank your dashboards by how often they’re used, builds a
+  semantic view first so that every dashboard and agent shares the same definitions, helps you
+  check the migrated numbers against the source, and then builds the dashboards and agents through
+  `/dashboard` and the [`agent-studio`](/user-guide/cortex-code/bundled-skills#label-bundled-skill-agent-studio)
+  skill.
+- **To rebuild one dashboard quickly**, use `/dashboard` directly, as described in this section.
+  CoCo uses the source dashboard’s model to write each tile’s query, so the metric logic carries
+  over. By default that logic lives in the dashboard rather than in a shared semantic view; you
+  can ask CoCo to create the semantic view as well.
 
 Migration rebuilds the visualizations, not the data behind them. The data the source
 dashboard reads must already exist in Snowflake, and the source dashboard must query it
@@ -681,18 +703,18 @@ directly. CoCo writes each tile’s SQL against those same tables. A dashboard t
 another database can’t be migrated until its data is in Snowflake.
 
 The result is a dashboard you own and edit in Workspaces like any other. Its tiles query
-your Snowflake tables directly, you refine it conversationally with CoCo, and you share it
-as a dashboard artifact. See
+your Snowflake tables or a semantic view, you refine it conversationally with CoCo, and you
+share it as a dashboard artifact. See
 [Artifact creation and sharing](#label-cowork-dashboards-artifact-sharing).
 
 Note
 
 A migrated dashboard is a starting point, not a one-to-one copy. CoCo maps the
-visualizations, fields, and filters it finds in the exported file to their closest
-Snowflake dashboard equivalents and writes tile SQL against your tables. Check each tile’s
-numbers against the source dashboard before you create an artifact and share it.
+visualizations, fields, and filters of the source dashboard to their closest Snowflake
+dashboard equivalents and writes tile SQL against your tables. Check each tile’s numbers
+against the source dashboard before you create an artifact and share it.
 
-### Supported file types
+### Migrate from an exported file
 
 Export the dashboard from the source tool to one of the following formats:
 
@@ -713,12 +735,98 @@ Attach screenshots of the source dashboard along with the exported file. CoCo us
 reproduce the original layout and chart types more accurately, so the migration takes fewer
 rounds of correction.
 
+### Migrate from a Horizon Catalog connector
+
+[Preview Feature](/release-notes/preview-features) — Open
+
+Available to all accounts in AWS and Azure deployments.
+
+If a [Horizon Catalog connector](/user-guide/snowflake-horizon/connectors) ingests the
+source dashboard, CoCo can rebuild it as a Snowflake dashboard without an exported file. CoCo
+reads the pages, visuals, filters, and layout of the source dashboard, and the tables,
+relationships, and measures of its model, from Horizon Catalog. Tableau workbooks and
+Power BI reports are supported.
+
+#### Prerequisites
+
+This option is in preview and is available to all accounts in AWS and Azure deployments. Migrating
+from a Horizon Catalog connector requires:
+
+- A Horizon Catalog connector for a supported BI tool that has completed at least one full
+  ingestion. To create a connector or troubleshoot ingestion, see
+  [Horizon Catalog connectors](/user-guide/snowflake-horizon/connectors).
+- A role with `READ EXTERNAL METADATA` or `USAGE` on the connector, and `USAGE` on the
+  database and schema that contain it. For details, see
+  [View metadata and lineage](/user-guide/snowflake-horizon/connectors/access-control#view-metadata-and-lineage).
+- Lineage in Horizon Catalog from Snowflake tables to the model of the source dashboard. At
+  least one of the model’s tables must read from a single Snowflake table. Models without
+  this lineage usually can’t be converted; see
+  [Limitations](#label-cowork-dashboards-third-party-migration-connected-limitations).
+- Read access to the Snowflake tables and columns that the model uses.
+
+#### Start the migration
+
+1. In Workspaces, open CoCo and ask it to build a dashboard from a Tableau workbook or a
+   Power BI report. Name the workbook or report if you know it. For example:
+
+   - “Create a dashboard from the Regional Sales workbook”
+   - “Rebuild the Executive Summary report as a Snowflake dashboard”
+   - “Which dashboards can I migrate from my connectors?”
+
+   If you name a workbook or report, CoCo searches Horizon Catalog for it. Otherwise, CoCo
+   lists your connectors, and then the workbooks or reports in the connector that you select
+   that it can import. Reports whose model has no Snowflake source aren’t listed.
+2. Confirm the workbook or report. Names often repeat across projects and connectors, so
+   CoCo shows the BI tool and the path of each match.
+3. Review the summary. CoCo lists each workbook or report with its pages and its number of
+   visuals and filters, and any objects in the model that it can’t convert, with the reason
+   for each. Select the pages to build, and narrow the model if needed.
+4. Choose the data source for the tiles. The tiles can query an existing semantic view or
+   the Snowflake tables of the model directly. To build a semantic view first, ask CoCo to
+   create one from the same model. For more information, see
+   [Create a semantic view from a Horizon Catalog connector](/user-guide/views-semantic/autopilot#label-semantic-view-autopilot-connected-bi).
+5. CoCo writes the `.dash` file, and then lists what it substituted, simplified, or skipped.
+
+#### How a dashboard is converted
+
+CoCo maps the source dashboard to a Snowflake dashboard as follows:
+
+| Source | Snowflake dashboard |
+| --- | --- |
+| Dashboard or report page | Tab. Only the pages that you select are built. |
+| Worksheet or visual | Tile. A visual that a dashboard tile can’t render is simplified or skipped. |
+| Tableau worksheet that isn’t on a dashboard | Offered as an individual tile. |
+| Power BI card or KPI visual | Scorecard or text tile. |
+| Power BI table or matrix visual | Table tile. |
+| Filters, Tableau parameters, and Power BI slicers | Applied the way the source applies them. Tableau parameters, Power BI slicers, and filters that viewers can change become dashboard filters that default to the source’s values. Fixed filters, such as Tableau data source filters, become conditions in the tile SQL, and a filter on a measure is applied to the aggregated value. Filters with no stored values are skipped, and CoCo lists every filter in the summary. |
+| Tableau Level of Detail (LOD) expressions | Rewritten in the tile SQL. |
+| Power BI DAX measures | Rewritten in the tile SQL if they don’t convert automatically, or omitted and listed in the summary. |
+| Layout | Approximated on the 12-column grid. |
+
+Expand
+
+Show lessSee more
+
+#### Connector migration limitations
+
+- Only Tableau and Power BI connectors store a dashboard layout. A Looker connector has no
+  stored dashboard layout, so CoCo can build tiles from a Looker explore’s model but can’t
+  copy a dashboard.
+- A model with no lineage to Snowflake tables usually can’t be converted. CoCo tells you
+  when a model has no Snowflake source and asks before it tries.
+- If a Tableau workbook uses more than one data source, CoCo asks which data source to use.
+  Fields from the other data sources can’t be bound to tiles, and CoCo reports them as
+  unresolved.
+- If CoCo reports that BI import isn’t enabled for your account, contact
+  [Snowflake Support](/user-guide/contacting-support).
+  Tableau and Power BI imports are enabled separately.
+
 ### Related migration paths
 
 A dashboard migration moves the visualizations. To migrate the business logic behind them
 (metric definitions, table relationships, and column descriptions), generate a semantic
-view from the same Tableau or Power BI file with
-[Semantic View Autopilot](/user-guide/views-semantic/autopilot). In CoCo, the
+view from the same Tableau or Power BI file, or from the same model in a Horizon Catalog
+connector, with [Semantic View Autopilot](/user-guide/views-semantic/autopilot). In CoCo, the
 [`agent-studio`](/user-guide/cortex-code/bundled-skills#label-bundled-skill-agent-studio)
 skill creates a semantic view from these sources conversationally.
 

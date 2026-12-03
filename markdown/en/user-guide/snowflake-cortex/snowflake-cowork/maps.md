@@ -56,6 +56,9 @@ In chat, you can:
 Maps don’t use the manual chart editor for bar, line, pie, and scatter charts. To change styling or layer choice, ask
 Snowflake CoWork in chat or use the map settings available in Explore.
 
+To plot query results as a map chart in Snowsight Workspaces (outside of chat), see
+[Map charts in Workspaces](/user-guide/ui-snowsight/workspaces-working#label-workspaces-map-charts).
+
 ## Save, refresh, and share
 
 You can save a map as an artifact the same way you save a chart. Saved maps appear in the artifacts

@@ -175,6 +175,9 @@ Access to other hosts requires [external access integrations](/developer-guide/e
 that your Snowflake administrator configures. These use the same primitives as UDFs and
 stored procedures, and credentials are managed as Snowflake secrets.
 
+An external access integration can also hold [HTTP rules](/user-guide/http-rules), which allow
+only the request methods and paths they name, such as `GET` requests under one path of an API.
+
 Account administrators can block all non-Snowflake egress from CoCo sandboxes across the
 account by setting the [COCO\_CLOUD\_AGENTS\_NON\_SNOWFLAKE\_EGRESS\_DISABLED](/sql-reference/parameters#label-coco-cloud-agents-non-snowflake-egress-disabled)
 account parameter to `TRUE`:

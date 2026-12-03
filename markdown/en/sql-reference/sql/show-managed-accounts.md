@@ -8,7 +8,7 @@ If you encounter errors when attempting to share data with consumers, the featur
 enabling it, please contact [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support).
 
 Lists the managed accounts created for your account. Currently used by data providers to create reader accounts for their consumers. For
-more details, see [Manage reader accounts](/user-guide/data-sharing-reader-create).
+more details, see [Create and manage reader accounts](/user-guide/data-sharing-reader-create).
 
 See also:
 :   [CREATE MANAGED ACCOUNT](/sql-reference/sql/create-managed-account) , [DROP MANAGED ACCOUNT](/sql-reference/sql/drop-managed-account)

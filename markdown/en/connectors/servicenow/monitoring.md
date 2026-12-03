@@ -50,7 +50,7 @@ These email notifications include the number of errors encountered and the type 
 To configure email alerts, navigate to the Snowflake Connector for ServiceNow® application in the Marketplace:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in) as a user with the ACCOUNTADMIN role.
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Search for the Snowflake Connector for ServiceNow®, then select the tile for the connector.
 4. In the page for the Snowflake Connector for ServiceNow®, select the **Settings** tab in the upper bar then switch to the
    **Email Alerts** section from the list on the left.
@@ -70,7 +70,7 @@ To configure email alerts, navigate to the Snowflake Connector for ServiceNow® 
 To disable email alerts, navigate to the Snowflake Connector for ServiceNow® application in Marketplace:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in) as a user with the ACCOUNTADMIN role.
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Search for the Snowflake Connector for ServiceNow®, then select the tile for the connector.
 4. In the page for the Snowflake Connector for ServiceNow®, select the **Settings** tab in the upper bar then switch to the
    **Email Alerts** section from the list on the left.

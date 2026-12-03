@@ -61,7 +61,7 @@ Show lessSee more
 
 [Preview Feature](/release-notes/preview-features) — Open
 
-Available to all accounts in AWS deployments.
+Available to all accounts in AWS and Azure deployments.
 
 When you import a semantic model from a Horizon Catalog connector instead of uploading a file, Autopilot reads the
 same model from Horizon Catalog, and native queries (`Value.NativeQuery`) are used directly as table definitions.

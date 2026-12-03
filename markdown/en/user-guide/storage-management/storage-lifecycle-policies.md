@@ -121,7 +121,7 @@ Consider the following information when you work with storage lifecycle policies
 
   - All object types other than standard Snowflake tables, transient tables, interactive tables that don’t auto-refresh, and
     [dynamic tables](/user-guide/dynamic-tables/storage-lifecycle-policies).
-  - Write once read many (WORM) snapshots, which are immutable snapshots that can’t be modified after creation.
+  - Write once read many (WORM) backups, which are immutable backups that can’t be modified after creation.
   - Both provider and consumer tables shared through Snowflake data sharing.
   - Native Apps.
   - User-defined functions (UDFs) with external access and external functions.

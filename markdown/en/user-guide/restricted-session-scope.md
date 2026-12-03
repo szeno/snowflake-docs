@@ -64,11 +64,14 @@ see [CREATE RESTRICTED SESSION SCOPE](/sql-reference/sql/create-restricted-sessi
 
 ### RSS YAML structure
 
-An RSS is defined as a YAML document with two top-level sections:
+An RSS is defined as a YAML document with two top-level sections and an optional top-level
+`extend` key:
 
 Copy code
 
 ```
+# Optional: extend a predefined scope, then add more privileges
+# extend: [SNOWFLAKE$DATA_READ]
 privilege_scopes:
   allowed_privileges:
     - privileges: [<group_privilege>]
@@ -80,8 +83,6 @@ privilege_scopes:
       named_objects:
         - type: <object_type>
           names: [<fqn>, ...]
-  # Optional: extend a predefined scope, then add more privileges
-  # extend: [SNOWFLAKE$DATA_READ]
 role_scopes:
   blocked_roles: [<role>, ...]  # or allowed_roles: [...]
   # Optional: restrict secondary roles only, primary role untouched
@@ -240,12 +241,12 @@ for detailed descriptions of each category.
 | Group privilege | Scope containers | What it covers |
 | --- | --- | --- |
 | `data read` | Account, database, schema | SELECT from tables, views, streams, stages, and workspaces in the target container |
-| `data write` | Account, database, schema | Write data to tables in the target container |
+| `data write` | Account, database, schema | Write data to tables in the target container. Doesn’t include writes to stages or workspaces. To allow those writes, use an [individual privilege](#label-agent-rss-individual-privileges). |
 | `object discovery` | Account, database, schema | Discover objects (for example, using SHOW) without reading their data |
 | `compute usage` | Account | Use compute resources such as warehouses and compute pools |
 | `program usage` | Account, database, schema | Execute user-defined functions (UDFs), stored procedures, and Streamlit apps |
 | `grant management` | Account, database, schema | GRANT and REVOKE on in-account objects |
-| `object management` | Account, database, schema | Full control of non-sensitive objects in the target container |
+| `object management` | Account, database, schema | Full control of non-sensitive objects in the target container. Doesn’t include writes to stages or workspaces. |
 | `full management` | Account | All operations in the account |
 
 Expand
@@ -275,9 +276,17 @@ to the objects it targets, rather than to every object covered by a group privil
 #### On an object type
 
 An individual privilege on an object type applies to all objects of the given type within a
-container. Set `object_types` to a list of SQL object-type names, written with spaces instead of
-underscores, for example `cortex search service`, `mcp server`, or `agent`. As with group
-privileges, scope the entry with `account: [all]`, `databases: [...]`, or `schemas: [...]`.
+container, including objects created later. Set `object_types` to a list of singular SQL
+object-type names, written with spaces instead of underscores, for example
+`cortex search service`, `mcp server`, `agent`, or `workspace`. The names aren’t case-sensitive.
+List only individual privileges, such as `usage` or `write`, in `privileges`. A group privilege
+can’t be combined with `object_types`.
+
+As with group privileges, scope the entry with `account: [all]`, `databases: [...]`, or
+`schemas: [...]`. The container must be able to hold objects of the type. For example, `schemas`
+works only for objects that are stored in a schema, and account-level objects, such as
+warehouses, can be scoped only with `account: [all]`. For the object types and privileges that you
+can use, see [Supported object types and privileges](#label-agent-rss-individual-privileges-supported).
 
 Copy code
 
@@ -293,6 +302,64 @@ privilege_scopes:
 
 This example allows `data read` and `object discovery` account-wide, and `usage` on MCP server
 objects account-wide.
+
+#### Supported object types and privileges
+
+An `object_types` entry accepts the object types and privileges that you can grant as inherited
+caller grants (`GRANT INHERITED CALLER ... ON ALL <object_type_plural> IN ...`). For that syntax,
+see [GRANT CALLER](/sql-reference/sql/grant-caller). To list the object types and privileges, call
+[EXPLAIN\_GRANTABLE\_PRIVILEGES](/sql-reference/functions/explain_grantable_privileges) with the `INHERITED_CALLER` grant type.
+When you specify `grant_type`, you must also specify `grantee`.
+
+Copy code
+
+```
+SELECT EXPLAIN_GRANTABLE_PRIVILEGES(grantee => 'ROLE', grant_type => 'INHERITED_CALLER');
+```
+
+In the output, each element names an object type in `singular` and lists the privileges for that
+type under `privileges`. To check a single object type, add the `object_type` argument:
+
+Copy code
+
+```
+SELECT EXPLAIN_GRANTABLE_PRIVILEGES(
+  grantee => 'ROLE',
+  object_type => 'WORKSPACE',
+  grant_type => 'INHERITED_CALLER');
+```
+
+Copy code
+
+```
+[
+  {
+    "parent": "SCHEMA",
+    "singular": "WORKSPACE",
+    "plural": "WORKSPACES",
+    "privileges": {
+      "OWNERSHIP": ["INHERITED_CALLER"],
+      "READ": ["INHERITED_CALLER"],
+      "USAGE": ["INHERITED_CALLER"],
+      "WRITE": ["INHERITED_CALLER"]
+    }
+  }
+]
+```
+
+This output shows that an `object_types: [workspace]` entry accepts the `ownership`, `read`,
+`usage`, and `write` privileges.
+
+Keep the following in mind when you read the output:
+
+- The output also lists group privileges, such as `DATA READ` and `DATA WRITE` on databases and
+  schemas. You can’t use a group privilege with `object_types`. List it in a group privilege entry
+  instead.
+- The output covers the object types that are available in your account, so it can differ between
+  accounts.
+
+If an `object_types` entry names an object type that Snowflake doesn’t recognize, or a privilege
+that you can’t grant on that type, Snowflake rejects the RSS definition with an error.
 
 #### On named objects by FQN
 
@@ -416,6 +483,53 @@ This definition does the following:
 The RSS never grants more than the user’s roles already allow. After you create the object, set
 `AGENT_RESTRICTED_SESSION_SCOPE` on a session policy to the object’s fully qualified name, then
 attach that policy to the account or to specific users.
+
+#### Allow CoCo in Snowsight to save files in private workspaces
+
+When CoCo in Snowsight creates or edits a workspace file, an admin-managed RSS applies to the save.
+Saving requires the WRITE privilege on the workspace. Among group privileges, only `full management`
+includes WRITE, so under the RSS in the [previous example](#label-agent-rss-example-sandbox-write),
+saving a workspace file fails.
+
+Instead of `full management`, allow `write` on workspaces in the user’s personal database:
+
+Copy code
+
+```
+ALTER RESTRICTED SESSION SCOPE mydb.governance.prod_readonly_sandbox_write ADD AS $$
+privilege_scopes:
+  allowed_privileges:
+    - privileges: [write]
+      object_types: [workspace]
+      databases: [USER$]
+$$;
+```
+
+The entry covers all workspaces in the session user’s personal database, including new ones, but
+not workspaces in other databases, such as shared workspaces.
+
+You can’t alter a predefined scope. If the session policy references one, such as
+`SNOWFLAKE$DATA_READ_WITH_AI`, create an RSS object that extends it with the same entry, and use
+that object in the session policy:
+
+Copy code
+
+```
+CREATE OR ALTER RESTRICTED SESSION SCOPE mydb.governance.read_with_ai_workspace_write AS $$
+extend: [SNOWFLAKE$DATA_READ_WITH_AI]
+privilege_scopes:
+  allowed_privileges:
+    - privileges: [write]
+      object_types: [workspace]
+      databases: [USER$]
+$$;
+```
+
+Warning
+
+WRITE on a workspace also authorizes deleting its files and, for a workspace that’s connected to a
+Git repository, Git operations such as pull, commit, and push. Make sure that agents should have
+this access before you add the entry.
 
 #### Block privileged roles when an agent is active
 
@@ -594,6 +708,9 @@ the current chat. To clear the restriction, start a new chat without applying an
   `SERVICE_AGENT` user.
 - The session policy RSS applies to agent-active sessions covered by the policy, regardless of
   client.
+- An admin-managed RSS also applies when CoCo in Snowsight saves workspace files. To let CoCo save
+  files without `full management`, allow `write` on workspaces. For an example, see
+  [Allow CoCo in Snowsight to save files in private workspaces](#label-agent-rss-example-workspace-write).
 
 ## Appendix: Predefined scope YAML
 

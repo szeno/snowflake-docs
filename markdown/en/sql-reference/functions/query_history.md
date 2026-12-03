@@ -141,6 +141,7 @@ All the arguments are optional.
   are applied first to retrieve rows, followed by any WHERE and LIMIT clauses in your query.
   For example, if RESULT\_LIMIT is set to 100 (the default), the WHERE clause applies only to the most recent
   100 queries. To search a larger range of queries before filtering, increase the RESULT\_LIMIT value.
+- The `bytes_scanned` value for a query (shown as **Bytes scanned** in Query Profile) might differ between sources, such as the `QUERY_HISTORY` views, the `QUERY_HISTORY` table functions, the per-operator statistics returned by `GET_QUERY_OPERATOR_STATS`, and Query Profile in Snowsight, because each source accounts for scanned data differently. When comparing queries or tracking trends over time, use the same source consistently.
 
 ### Query retry columns
 

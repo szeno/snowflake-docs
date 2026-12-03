@@ -55,7 +55,7 @@ an advanced topic. For more information see [Configure the Snowflake Connector f
    - Optional: For role access, you can create a new or select an existing role that will be
      assigned the DATA\_READER application role. If you want to create a new role, then you need the CREATE ROLE privilege on your account.
      However, this is not necessary to complete the configuration.
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Select the Snowflake Connector for Google Analytics Aggregate Data.
 
    The configuration wizard starts.

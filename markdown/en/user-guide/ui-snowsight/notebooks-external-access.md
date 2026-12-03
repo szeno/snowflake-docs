@@ -18,6 +18,12 @@ Note
 
 EAIs and network rules must be created by an organization administrator. For required privileges, see [Access control requirements](/sql-reference/sql/create-external-access-integration#label-create-external-access-integration-privileges).
 
+Note
+
+If an external access integration also holds [HTTP rules](/user-guide/http-rules), this feature ignores them and uses only the
+integration’s network rules. HTTP rules allow requests by method and path, and only Cortex Code cloud sandboxes check the method and
+path of each request.
+
 ## Configure a notebook with external access and secrets
 
 This end-to-end example shows how to configure a notebook to access the OpenAI API using a generic string secret.

@@ -44,9 +44,9 @@ The command output provides model monitor properties and metadata in the followi
 | `model_task` | The task of the model being monitored: `TABULAR_BINARY_CLASSIFICATION`, `TABULAR_REGRESSION`, or `TABULAR_MULTI_CLASSIFICATION`. |
 | `type` | The type of monitor, either `MODEL_VERSION_MONITOR` or `GATEWAY_MODEL_MONITOR`. |
 | `gateway` | String representation of a JSON object containing information about the Snowflake Gateway associated with gateway model monitors. For model version monitors, the value is empty. See [Gateway JSON object specification](#gateway-json-object-specification). |
-| `ground_truth` | String representation of a JSON object detailing the ground truth table for gateway model monitors, if one was specified at creation. Empty otherwise. See [Table JSON object specification](#table-json-object-specification). |
+| `ground_truth` | String representation of a JSON object detailing the ground truth table, if one was specified at creation. Empty otherwise. See [Table JSON object specification](#table-json-object-specification). |
 | `monitor_state` | The state of the model monitor:   - ACTIVE: The model monitor is active and operating correctly. - SUSPENDED: Model monitoring is paused. - PARTIALLY\_SUSPENDED: An error condition in which one of the underlying tables has stopped refreshing at the expected interval. See DESCRIBE for more details. - UNKNOWN: An error condition in which the state of the underlying tables cannot be identified. |
-| `source` | String representation of a JSON object detailing the source table or view on which aggregations are based for model version monitors. For gateway model monitors, the value is empty. If the table does not exist or is not accessible, the value is an empty string. See [Table JSON object specification](#table-json-object-specification). |
+| `source` | String representation of a JSON object detailing the table or view of the data source on which aggregations are based. Empty if the source is the auto-captured inference table, including for gateway model monitors. If the table does not exist or is not accessible, the value is an empty string. See [Table JSON object specification](#table-json-object-specification). |
 | `baseline` | String representation of a JSON object detailing baseline table being used for monitoring, of which a clone is embedded in the model version monitor object. For gateway model monitors, the value is empty. See [Table JSON object specification](#table-json-object-specification). |
 | `model` | String representation of a JSON object containing information specifically about the model being monitored. See [Model JSON object specification](#model-json-object-specification). |
 | `comment` | Comment about the model monitor. |
@@ -55,7 +55,7 @@ The command output provides model monitor properties and metadata in the followi
 | `aggregation_last_error` | JSON object containing the last error for each dynamic table type.  **Keys:** Same as `aggregation_status`  **Values:** Error message, or empty string if successful |
 | `aggregation_last_data_timestamp` | JSON object containing the last update timestamp for each dynamic table type.  **Keys:** Same as `aggregation_status`  **Values:** Timestamp of last successful update |
 | `columns` | A string representation of a JSON object that contains names of columns being used by the monitor. See [Column JSON object specification](#column-json-object-specification). |
-| `monitor_start_time` | Earliest timestamp from which the gateway model monitor aggregates auto-captured inference logs. Empty for model version monitors. |
+| `monitor_start_time` | Earliest timestamp from which the monitor aggregates auto-captured inference logs. Empty if the source is a user-provided table or view. |
 
 Expand
 
@@ -115,14 +115,14 @@ The following is the format of the JSON representation of columns, as used by th
 | Field | Description |
 | --- | --- |
 | `timestamp_column` | Name of the timestamp column in the data source. |
-| `id_columns` | An array of ID column names. For model version monitors, columns in the source data that together uniquely identify each row. For gateway model monitors, join keys in the ground truth table that match auto-captured inference logs. |
-| `prediction_class_columns` | An array of strings naming all prediction class columns. |
-| `prediction_score_columns` | An array of strings naming all prediction score columns. |
-| `actual_class_columns` | An array of strings naming all actual class columns in the source table for model version monitors and in the ground truth table for gateway model monitors. |
-| `actual_score_columns` | An array of strings naming all actual score columns in the source table for model version monitors and in the ground truth table for gateway model monitors. |
-| `numerical_columns` | An array of strings naming all numerical feature columns that the model version monitor uses from the source table. Empty for gateway model monitors. |
-| `string_columns` | An array of strings naming all string (categorical) feature columns that the model version monitor uses from the source table. Empty for gateway model monitors. |
-| `boolean_columns` | An array of strings naming all Boolean (categorical) feature columns that the model version monitor uses from the source table. Empty for gateway model monitors. |
+| `id_columns` | An array of ID column names. For a user-provided source, columns in the source data that together uniquely identify each row. If you provide a ground truth table, join keys in the ground truth table that match the auto-captured inference logs. |
+| `prediction_class_columns` | An array of strings naming all prediction class columns. For the auto-captured inference table, these are output features. |
+| `prediction_score_columns` | An array of strings naming all prediction score columns. For the auto-captured inference table, these are output features. |
+| `actual_class_columns` | An array of strings naming all actual class columns in the source table, or in the ground truth table if the source is the auto-captured inference logs. |
+| `actual_score_columns` | An array of strings naming all actual score columns in the source table, or in the ground truth table if the source is the auto-captured inference logs. |
+| `numerical_columns` | An array of strings naming all numerical feature columns that the model version monitor uses from the data source. Empty for gateway model monitors. |
+| `string_columns` | An array of strings naming all string (categorical) feature columns that the model version monitor uses from the data source. Empty for gateway model monitors. |
+| `boolean_columns` | An array of strings naming all Boolean (categorical) feature columns that the model version monitor uses from the data source. Empty for gateway model monitors. |
 | `segment_columns` | An array of strings naming all segment columns in the data source. For existing model version monitors created without segments, this field will be an empty array. Empty for gateway model monitors. |
 
 Expand

@@ -2,7 +2,7 @@
 
 [Preview Feature — Open](/release-notes/preview-features)
 
-Available in all commercial Amazon Web Services (AWS) regions. Requires enablement.
+Available in all commercial Amazon Web Services (AWS) regions.
 
 These capabilities are useful once a basic SFT or RL loop works: steering what the model can emit,
 making sampling cheaper, keeping very large requests reliable, replaying MoE routing between
@@ -39,7 +39,7 @@ Copy code
 ```
 from cortex_training import CortexTrainingClient, SubJobConfig
 
-client = CortexTrainingClient.from_connection_name("training")
+client = CortexTrainingClient.from_configs()
 ```
 
 ## Constrained decoding and action masks

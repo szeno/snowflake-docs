@@ -1,61 +1,85 @@
-# SAP® BDC Connect for Snowflake Zerocopy Connector — Security and Privileges
+# SAP® BDC Connect for Snowflake Zero-Copy connector: Security and privileges
 
-This topic describes the privileges required to create and manage a Zerocopy
-Connector and the catalog-linked databases created from it.
+This topic describes the privileges required to create and manage a Zero-Copy
+connector and the catalog-linked databases created from it. For the privileges for each command, see
+[CREATE ZEROCOPY CONNECTOR](/sql-reference/sql/create-zerocopy-connector), [ALTER ZEROCOPY CONNECTOR](/sql-reference/sql/alter-zerocopy-connector),
+[CREATE DATABASE (zero-copy connector-linked)](/sql-reference/sql/create-database-zerocopy-linked), and [ALTER DATABASE (zero-copy connector-linked)](/sql-reference/sql/alter-database-zerocopy-linked).
 
-## Access Control Requirements
+## Access control requirements
 
 A [role](/user-guide/security-access-control-overview#label-access-control-overview-roles) used to execute this operation must have the following
 [privileges](/user-guide/security-access-control-overview#label-access-control-overview-privileges) at a minimum:
 
 | Privilege | Object | Notes |
 | --- | --- | --- |
-| `CREATE ZEROCOPY CONNECTOR` | Schema | Required to create a Zerocopy Connector. By default, the schema owner has this privilege. |
-| `OPERATE` | Zerocopy Connector | Required to connect or disconnect (`ALTER ... CONNECT` / `ALTER ... DISCONNECT`) and to publish a data product (`SYSTEM$SAP_PUBLISH_DATA_PRODUCT`). |
-| `USAGE` | Zerocopy Connector | Required to create a catalog-linked database from the connector (also requires `CREATE DATABASE` on the account) and to add or remove a share from the connector (also requires `OWNERSHIP` on the share). |
-| `MODIFY` | Zerocopy Connector | Required to set or unset properties (comment, share\_back, etc.). |
-| `MONITOR` | Zerocopy Connector | Any privilege on the connector (e.g. `MONITOR`) is sufficient to describe the connector, show connectors, or list shares. |
-| `OWNERSHIP` | Zerocopy Connector | Required to rename or drop the connector. |
-| `CREATE DATABASE` | Account | Required to create a catalog-linked database from a Zerocopy Connector (also requires `USAGE` on the connector). |
+| `CREATE ZEROCOPY CONNECTOR` | Schema | Required to create a Zero-Copy connector. By default, the schema owner has this privilege. |
+| `OPERATE` | Zero-Copy connector | Required to connect and disconnect the connector, and to publish data products to SAP® BDC with [SYSTEM$SAP\_PUBLISH\_DATA\_PRODUCT](/sql-reference/functions/system_sap_publish_data_product). |
+| `USAGE` | Zero-Copy connector | Required to create a catalog-linked database from the connector, and to add or remove a share (together with `OWNERSHIP` of the share). The owner role of a catalog-linked database must keep this privilege. |
+| `MODIFY` | Zero-Copy connector | Required to change the connector’s properties, such as its comment and share back. |
+| Any privilege (for example, `MONITOR`) | Zero-Copy connector | Required to view the connector and to list the data products shared with it ([SYSTEM$ZEROCOPY\_CONNECTOR\_LIST\_SHARES](/sql-reference/functions/system_zerocopy_connector_list_shares)). |
+| `OWNERSHIP` | Zero-Copy connector | Required to rename or drop the connector. |
+| `CREATE DATABASE` | Account | Required to create a catalog-linked database (together with `USAGE` on the connector). |
+| `MODIFY` | Catalog-linked database | Required to change the discovery interval. The database owner has this privilege. |
+| `OWNERSHIP` | Catalog-linked database | Required to suspend or resume discovery. |
 
 Expand
 
 Show lessSee more
+
+For the privileges that a system function requires, see the reference page of the function.
 
 For instructions on creating a custom role with a specified set of privileges, see [Creating custom roles](/user-guide/security-access-control-configure#label-security-custom-role).
 
 For general information about roles and privilege grants for performing SQL actions on
 [securable objects](/user-guide/security-access-control-overview#label-access-control-securable-objects), see [Overview of Access Control](/user-guide/security-access-control-overview).
 
-## Connector States
+## Connector states
 
-A Zerocopy Connector transitions through the following states. Understanding
-the state is important because some operations are only permitted in specific
-states.
+A Zero-Copy connector moves through the states `NEW`, `CONNECTING`, `CONNECTED`, `CONNECT_ERROR`, `DISCONNECTING`,
+`DISCONNECTED`, and `DISCONNECT_ERROR`. For the operations that each state allows, see
+[Connector states](/sql-reference/sql/alter-zerocopy-connector#label-alter-zerocopy-connector-states). For an SAP® BDC
+connector:
 
-| State | Description |
-| --- | --- |
-| `NEW` | Initial state after the connector is created. No connection has been attempted yet. |
-| `CONNECTING` | A connection attempt is in progress. The connector enters this state immediately after `ALTER ... CONNECT` is issued. |
-| `CONNECTED` | The connection is established. Catalog-linked databases can only be created when the connector is in this state. Sharing data between Snowflake and SAP® BDC is only allowed when the connector is in this state. |
-| `CONNECT_ERROR` | The connection attempt failed. The error message is persisted on the connector. You can retry the connection from this state. |
-| `DISCONNECTING` | A disconnection is in progress. The connector enters this state immediately after `ALTER ... DISCONNECT` is issued. |
-| `DISCONNECTED` | The connection has been dropped. You can reconnect from this state. |
-| `DISCONNECT_ERROR` | The disconnection attempt failed. The error message is persisted on the connector. |
-| `DELETED` | The connector has been dropped. This state is permanent — Zerocopy Connectors do not support `UNDROP`. |
+- You create catalog-linked databases and enable share back only while the connector is `CONNECTED`.
+- If [ALTER ZEROCOPY CONNECTOR … CONNECT](/sql-reference/sql/alter-zerocopy-connector) fails, the connector is in the `CONNECT_ERROR` state and the
+  `connection_error` column shows the reason. Fix the cause and run `CONNECT` again with a new invitation link.
+- Before you disconnect, drop the catalog-linked databases created from the connector and turn off share back.
+- Zero-Copy connectors and catalog-linked databases don’t support `UNDROP`.
 
-Expand
+## Transfer ownership of a catalog-linked database
 
-Show lessSee more
+The role that owns a catalog-linked database must have the `USAGE` privilege on the connector. If the owner role loses
+this privilege, discovery of new tables stops.
 
-### State Transition Rules
+To transfer ownership of a catalog-linked database with [GRANT OWNERSHIP](/sql-reference/sql/grant-ownership), first grant `USAGE`
+on the connector to the new owner role, and then transfer the database. The transfer fails if the new owner role doesn’t
+have `USAGE` on the connector:
 
-- `ALTER ... CONNECT` is permitted when the connector is in `NEW`,
-  `CONNECT_ERROR`, or `DISCONNECTED` state.
-- `ALTER ... DISCONNECT` is permitted when the connector is in `CONNECTED`
-  or `DISCONNECT_ERROR` state.
-- Share-back must be disabled before disconnecting.
-- All catalog-linked databases created from the connector must be dropped before disconnecting.
-- `DROP ZEROCOPY CONNECTOR` is permitted when the connector is in `NEW`,
-  `CONNECT_ERROR`, `DISCONNECT_ERROR`, or `DISCONNECTED` state.
-- Catalog-linked databases do not support `UNDROP`.
+Copy code
+
+```
+GRANT USAGE ON ZEROCOPY CONNECTOR my_db.my_schema.my_sap_connector TO ROLE new_owner_role;
+
+GRANT OWNERSHIP ON DATABASE my_sales_order TO ROLE new_owner_role COPY CURRENT GRANTS;
+```
+
+Transferring ownership of the database doesn’t transfer ownership of the objects in it. Transfer the schemas, the
+tables, the semantic view, and the `UNMASK_PII` tag too, so that Snowflake can keep maintaining them:
+
+Copy code
+
+```
+GRANT OWNERSHIP ON ALL SCHEMAS IN DATABASE my_sales_order
+  TO ROLE new_owner_role COPY CURRENT GRANTS;
+
+GRANT OWNERSHIP ON ALL ICEBERG TABLES IN DATABASE my_sales_order
+  TO ROLE new_owner_role COPY CURRENT GRANTS;
+
+GRANT OWNERSHIP ON SEMANTIC VIEW my_sales_order."SNOWFLAKE$".<semantic_view_name>
+  TO ROLE new_owner_role COPY CURRENT GRANTS;
+
+GRANT OWNERSHIP ON TAG my_sales_order."SNOWFLAKE$".UNMASK_PII
+  TO ROLE new_owner_role COPY CURRENT GRANTS;
+```
+
+To find the name of the semantic view, run `SHOW SEMANTIC VIEWS IN SCHEMA my_sales_order."SNOWFLAKE$";`.

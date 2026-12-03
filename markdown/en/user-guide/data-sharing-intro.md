@@ -11,7 +11,8 @@ following Snowflake objects:
 - Externally managed Delta Lake tables (with Delta Direct and catalog-linked databases)
 - Views
 
-  - Regular views
+  - Regular (non-secure) views, only in shares created with `SECURE_OBJECTS_ONLY = FALSE`. See
+    [Share data in non-secured views](/user-guide/data-sharing-views).
   - Secure views
   - Secure materialized views
   - Semantic views
@@ -148,7 +149,7 @@ accounts; however, a reader account can only consume data from the provider acco
 Users in a reader account can query data that has been imported with the reader account, but cannot perform any of the DML tasks that are
 allowed in a full account, such as data loading, insert, update, and similar data manipulation operations.
 
-For more details, refer to [Manage reader accounts](/user-guide/data-sharing-reader-create).
+For more details, refer to [Create and manage reader accounts](/user-guide/data-sharing-reader-create).
 
 ## FAQs
 

@@ -13,7 +13,7 @@ If you change the export settings for a property, and start exporting it into a 
 To set up data ingestion using Snowsight, do the following:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in) as a user with the ACCOUNTADMIN role.
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Search for the Snowflake Connector for Google Analytics Raw Data, then select the tile for the connector.
 4. In the page for the Snowflake Connector for Google Analytics Raw Data, navigate to the **Data Sync** section.
 
@@ -50,7 +50,7 @@ when a property is enabled **without** an initial load, initial load cannot late
 To modify the Google Analytics tables to be ingested or the synchronization schedule for the tables, do the following:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in) as a user with the ACCOUNTADMIN role.
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Search for the Snowflake Connector for Google Analytics Raw Data, then select the tile for the connector.
 4. In the page for the Snowflake Connector for Google Analytics Raw Data, navigate to the **Data Sync** section.
 5. Select **Edit properties**.

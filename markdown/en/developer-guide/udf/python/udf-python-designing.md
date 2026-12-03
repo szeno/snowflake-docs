@@ -109,6 +109,9 @@ When it’s necessary to maintain global state that will be shared across handle
 data races by using the synchronization primitives described in
 [threading - Thread-based parallelism](https://docs.python.org/3.12/library/threading.html).
 
+On free-threaded Python runtimes, workers and functions in the same query share one Python process, so
+module-level state is shared across them. For more information, see [Shared state and thread safety](/developer-guide/udf/python/udf-python-free-threading#label-udf-python-free-threading-shared-state).
+
 ## Optimizing for scale and performance
 
 ### Use vectorized Python UDFs with data science libraries
@@ -122,6 +125,9 @@ For more information, see [Vectorized Python UDFs](/developer-guide/udf/python/u
 
 Write UDF handlers that are single-threaded. Snowflake will handle partitioning the data and scaling the UDF across the virtual warehouse
 compute resources.
+
+On free-threaded Python runtimes, threads that you create in a handler run in parallel. For more information,
+see [Free-threaded Python for UDFs and procedures](/developer-guide/udf/python/udf-python-free-threading#label-udf-python-free-threading).
 
 ### Put expensive initialization in the module
 

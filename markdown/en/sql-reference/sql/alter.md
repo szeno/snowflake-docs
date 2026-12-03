@@ -72,6 +72,7 @@ For specific syntax, usage notes, and examples, see:
 > - [ALTER FUNCTION](/sql-reference/sql/alter-function)
 > - [ALTER FUNCTION (DMF)](/sql-reference/sql/alter-function-dmf)
 > - [ALTER GIT REPOSITORY](/sql-reference/sql/alter-git-repository)
+> - [ALTER HTTP RULE](/sql-reference/sql/alter-http-rule)
 > - [ALTER ICEBERG TABLE](/sql-reference/sql/alter-iceberg-table)
 > - [ALTER INGRESS POLICY](/sql-reference/sql/alter-ingress-policy)
 > - [ALTER JOIN POLICY](/sql-reference/sql/alter-join-policy)

@@ -92,7 +92,7 @@ Arguments:
 | Argument | Type | Description |
 | --- | --- | --- |
 | `dcp_client_name` | VARCHAR | Name of the DCP object to generate a token for |
-| `validity_days` | INTEGER | Token validity in days (maximum: 90) |
+| `validity_days` | INTEGER | Token validity in days (maximum: 365) |
 
 Expand
 

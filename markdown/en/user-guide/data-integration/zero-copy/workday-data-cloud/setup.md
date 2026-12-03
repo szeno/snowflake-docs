@@ -1,6 +1,6 @@
-# Set up the Workday Data Cloud Zerocopy Connector
+# Set up the Workday Data Cloud Zero-Copy connector
 
-This topic describes how to create a Zerocopy Connector for Workday Data Cloud and connect it to your Workday tenant.
+This topic describes how to create a Zero-Copy connector for Workday Data Cloud and connect it to your Workday tenant.
 
 The Workday connector authenticates outbound to your Workday tenant: you supply the tenant and credential values directly in the `CONNECT` statement.
 
@@ -8,19 +8,20 @@ For the privileges required for each operation, see [Security and privileges](/u
 
 ## Prerequisites
 
-Before creating a Zerocopy Connector:
+Before creating a Zero-Copy connector:
 
-- Your Snowflake account must be enabled for the Workday connector. If the `CREATE ZEROCOPY CONNECTOR` command isn’t recognized, contact your Snowflake account team.
 - The role used to create the connector must have `CREATE ZEROCOPY CONNECTOR` on the target schema. By default, the owner role of a schema has this privilege.
 - Your Workday administrator must register an API client for integrations in your Workday tenant and supply the six values in the following table.
 
 ### Connection values from Workday
 
+All six values are required.
+
 | Value | Description |
 | --- | --- |
 | `TENANT` | Your Workday tenant name. |
-| `DOMAIN` | The Workday services host, used to obtain an access token. |
-| `CATALOG_ENDPOINT` | The Workday Data Cloud catalog host. |
+| `DOMAIN` | The Workday services host name of your tenant, used to obtain an access token. For example, `impl-services1.wd12.myworkday.com`. |
+| `CATALOG_ENDPOINT` | The Workday Data Cloud catalog host name of your tenant. For example, `impl-catalog.wd12.myworkday.com`. This host is different from `DOMAIN`. |
 | `CLIENT_ID` | The API client identifier. |
 | `CLIENT_SECRET` | The API client secret. Snowflake stores this value encrypted and never displays it. |
 | `REFRESH_TOKEN` | The long-lived refresh token issued for the API client. Snowflake stores this value encrypted and never displays it. |
@@ -29,15 +30,17 @@ Expand
 
 Show lessSee more
 
+`DOMAIN` and `CATALOG_ENDPOINT` must be the host names of your Workday tenant only. Don’t include a path or an IP address.
+
 Important
 
-Don’t set an expiry on the client secret or the refresh token. If either credential expires, the connector can no longer obtain an access token and queries against the mounted catalog fail.
+Updating the client secret or refresh token of a connected connector isn’t supported. If your Workday policy sets an expiry on them, plan to replace them before they expire. If either expires or is revoked, queries fail until you replace the credentials. See [Replace expired or revoked credentials](/user-guide/data-integration/zero-copy/workday-data-cloud/security#label-workday-replace-credentials).
 
-`CLIENT_SECRET` and `REFRESH_TOKEN` are credentials. Snowflake stores them encrypted and never displays them again: they don’t appear in `DESCRIBE ZEROCOPY CONNECTOR` output, `SHOW ZEROCOPY CONNECTORS` output, or query history. For details, see [Security and privileges](/user-guide/data-integration/zero-copy/workday-data-cloud/security).
+`CLIENT_SECRET` and `REFRESH_TOKEN` are credentials. Snowflake stores them encrypted and never displays them again: they don’t appear in [DESCRIBE ZEROCOPY CONNECTOR](/sql-reference/sql/desc-zerocopy-connector) or [SHOW ZEROCOPY CONNECTORS](/sql-reference/sql/show-zerocopy-connectors) output. Type them as string literals. For details, see [Security and privileges](/user-guide/data-integration/zero-copy/workday-data-cloud/security).
 
 ## Create a database and schema
 
-A Zerocopy Connector is a schema-level object. Before creating one, ensure you have a target database and schema, or create new ones. For reference, see [CREATE DATABASE](/sql-reference/sql/create-database) and [CREATE SCHEMA](/sql-reference/sql/create-schema).
+A Zero-Copy connector is a schema-level object. Before creating one, ensure you have a target database and schema, or create new ones. For reference, see [CREATE DATABASE](/sql-reference/sql/create-database) and [CREATE SCHEMA](/sql-reference/sql/create-schema).
 
 Copy code
 
@@ -47,7 +50,7 @@ CREATE DATABASE IF NOT EXISTS my_db;
 CREATE SCHEMA IF NOT EXISTS my_db.my_schema;
 ```
 
-## Create a Zerocopy Connector
+## Create a Zero-Copy connector
 
 You can create the connector using the Snowsight UI or SQL.
 
@@ -63,14 +66,8 @@ Snowsight then prompts you for the connection values described in [Connection va
 
 ### Using SQL
 
-Always use a fully qualified name (`<db>.<schema>.<connector>`). Partially qualified and plain names resolve against the current session context, so a later change to the session database or schema can break name resolution when you create the catalog-linked database.
-
-Copy code
-
-```
-CREATE [ OR REPLACE ] ZEROCOPY CONNECTOR [ IF NOT EXISTS ] <name>
-  PARTNER = WORKDAY;
-```
+Create the connector with [CREATE ZEROCOPY CONNECTOR](/sql-reference/sql/create-zerocopy-connector). Use a fully qualified name
+(`<db>.<schema>.<connector>`).
 
 Copy code
 
@@ -79,17 +76,17 @@ CREATE ZEROCOPY CONNECTOR IF NOT EXISTS my_db.my_schema.my_workday_connector
   PARTNER = WORKDAY;
 ```
 
-After creation, the connector is in `NEW` state and holds no credentials. No connection is attempted until you run `ALTER ... CONNECT`.
+After creation, the connector is in the `NEW` state. Nothing connects to Workday until you run `ALTER ZEROCOPY CONNECTOR ... CONNECT`.
 
 ## Connect to your Workday tenant
 
 Note
 
-The connector must be in `NEW`, `CONNECT_ERROR`, or `DISCONNECTED` state. See [Connector states](/user-guide/data-integration/zero-copy/workday-data-cloud/security#label-workday-connector-states).
+The connector must be in the `NEW`, `CONNECT_ERROR`, or `DISCONNECTED` state. See [Connector states](/user-guide/data-integration/zero-copy/workday-data-cloud/security#label-workday-connector-states).
 
 ### Using SQL
 
-Replace each placeholder with the value supplied by your Workday administrator.
+Use [ALTER ZEROCOPY CONNECTOR … CONNECT](/sql-reference/sql/alter-zerocopy-connector). Replace each placeholder with the value supplied by your Workday administrator.
 
 Copy code
 
@@ -105,7 +102,7 @@ ALTER ZEROCOPY CONNECTOR IF EXISTS my_db.my_schema.my_workday_connector
   );
 ```
 
-The statement returns as soon as the credentials are stored. Snowflake then contacts Workday in the background to verify them, so the connector enters `CONNECTING` state rather than `CONNECTED`. Poll with `DESCRIBE` until the status settles:
+The statement returns right away. Snowflake then verifies the credentials with Workday in the background. Run [DESCRIBE ZEROCOPY CONNECTOR](/sql-reference/sql/desc-zerocopy-connector) until the status settles:
 
 Copy code
 
@@ -123,7 +120,7 @@ Expand
 
 Show lessSee more
 
-To fix a failed connection, correct the values and reissue the same `CONNECT` statement. The connector accepts a new `CONNECT` from `CONNECT_ERROR` state, so you don’t have to drop and recreate it.
+If verification fails, read `connection_error`, correct the values, and run `CONNECT` again with all six values. Snowflake doesn’t retry a failed connection. You don’t need to drop and recreate the connector. To change the values of a connected connector, see [Replace expired or revoked credentials](/user-guide/data-integration/zero-copy/workday-data-cloud/security#label-workday-replace-credentials).
 
 ### Using Snowsight
 
@@ -136,7 +133,9 @@ To review the stored configuration later, open the connector page and select the
 
 ## Verify connector state
 
-Use `DESCRIBE` to check the full details of a connector:
+To check the full details of a connector, use [DESCRIBE ZEROCOPY CONNECTOR](/sql-reference/sql/desc-zerocopy-connector). For Workday, the `config`
+column contains the four non-secret connection values only. For a description of all output columns, see
+[DESCRIBE ZEROCOPY CONNECTOR](/sql-reference/sql/desc-zerocopy-connector).
 
 Copy code
 
@@ -144,56 +143,16 @@ Copy code
 DESCRIBE ZEROCOPY CONNECTOR my_db.my_schema.my_workday_connector;
 ```
 
-### Output
-
-| Column | Description |
-| --- | --- |
-| `name` | Name of the Zerocopy Connector. |
-| `partner` | The data partner (`WORKDAY`). |
-| `config` | Configuration for the connector. For Workday, this contains the four non-secret options only: `TENANT`, `DOMAIN`, `CATALOG_ENDPOINT`, and `CLIENT_ID`. Use this column to confirm what was stored without exposing the credentials. |
-| `status` | Current connector state. See [Connector states](/user-guide/data-integration/zero-copy/workday-data-cloud/security#label-workday-connector-states) for the full state machine. |
-| `connection_error` | Error message if the connector is in `CONNECT_ERROR` or `DISCONNECT_ERROR` state; otherwise empty. |
-| `catalog_linked_databases` | Mounted catalog-linked databases visible to the current role. |
-| `database_name` | Database in which the connector resides. |
-| `schema_name` | Schema in which the connector resides. |
-| `owner` | Role that owns the connector. |
-| `owner_role_type` | Type of the owner role. |
-| `comment` | Optional comment set on the connector. |
-| `created_on` | Timestamp when the connector was created. |
-| `updated_on` | Timestamp when the connector was last updated. |
-
-Expand
-
-Show lessSee more
-
-To list all connectors visible to the current role:
+To list the connectors that the current role can see, use [SHOW ZEROCOPY CONNECTORS](/sql-reference/sql/show-zerocopy-connectors):
 
 Copy code
 
 ```
 SHOW ZEROCOPY CONNECTORS IN SCHEMA my_db.my_schema;
-
-SHOW ZEROCOPY CONNECTORS IN DATABASE my_db;
-
-SHOW ZEROCOPY CONNECTORS IN ACCOUNT;
 ```
 
-## Refresh intervals
-
-The connector runs two independent background intervals, one for table metadata and one for catalog discovery. The values in the following table are the ones Snowflake recommends for Workday Data Cloud.
-
-| Interval | Value | What it controls |
-| --- | --- | --- |
-| Auto refresh interval | 4 hours | How often the connector refreshes the metadata of the mounted Workday tables. Snowflake manages this interval, so there is nothing for you to set. |
-| `SYNC_INTERVAL_SECONDS` | 86400 seconds (1 day) | How often Snowflake discovers structural changes in the Workday catalog, such as a new namespace or table. You set this value on the catalog-linked database when you mount the catalog. |
-
-Expand
-
-Show lessSee more
-
-Neither interval affects the freshness of your query results. Snowflake contacts Workday each time you run a `SELECT` against a mounted table, so every query is served fresh data straight from your Workday tenant. Workday remains the system of record.
-
-For how to set the sync interval, see [Sync interval](/user-guide/data-integration/zero-copy/workday-data-cloud/explore-data#label-workday-sync-interval).
+For how often Snowflake refreshes Workday table metadata and discovers new tables, see
+[Data freshness and refresh](/user-guide/data-integration/zero-copy/workday-data-cloud/explore-data#label-workday-refresh-intervals).
 
 ## Remove the integration
 
@@ -216,7 +175,7 @@ ALTER ZEROCOPY CONNECTOR IF EXISTS my_db.my_schema.my_workday_connector
   DISCONNECT;
 ```
 
-The connector immediately enters `DISCONNECTING` state while the connection is dropped asynchronously. Poll until the status is `DISCONNECTED`:
+The connector enters `DISCONNECTING` state. Run `DESCRIBE` until the status is `DISCONNECTED`:
 
 Copy code
 
@@ -224,11 +183,11 @@ Copy code
 DESCRIBE ZEROCOPY CONNECTOR my_db.my_schema.my_workday_connector;
 ```
 
-A disconnected connector can be reconnected. To reconnect, reissue the `CONNECT` statement with the values from your Workday administrator.
+Disconnecting removes all six stored Workday values, including the credentials. To reconnect, run `CONNECT` again with all six values.
 
 ### Drop the connector
 
-You can only drop a connector that is in `NEW`, `CONNECT_ERROR`, `DISCONNECT_ERROR`, or `DISCONNECTED` state. Zerocopy Connectors don’t support `UNDROP`.
+To drop a connector, use [DROP ZEROCOPY CONNECTOR](/sql-reference/sql/drop-zerocopy-connector). You can only drop a connector that is in the `NEW`, `CONNECT_ERROR`, `DISCONNECT_ERROR`, or `DISCONNECTED` state. Zero-Copy connectors don’t support `UNDROP`.
 
 Copy code
 
@@ -238,4 +197,6 @@ DROP ZEROCOPY CONNECTOR IF EXISTS my_db.my_schema.my_workday_connector;
 
 ## Next steps
 
-When the connector is in `CONNECTED` state, mount the Workday Data Cloud catalog as a catalog-linked database and query the tables. See [Explore and query Workday Data Cloud data](/user-guide/data-integration/zero-copy/workday-data-cloud/explore-data).
+For common problems, see [Troubleshoot the Workday Data Cloud Zero-Copy connector](/user-guide/data-integration/zero-copy/workday-data-cloud/troubleshooting).
+
+When the connector is in the `CONNECTED` state, mount the Workday Data Cloud catalog as a catalog-linked database and query the tables. See [Explore and query Workday Data Cloud data](/user-guide/data-integration/zero-copy/workday-data-cloud/explore-data).

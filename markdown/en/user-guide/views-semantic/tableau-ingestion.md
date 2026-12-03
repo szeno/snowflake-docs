@@ -64,7 +64,7 @@ Show lessSee more
 
 [Preview Feature](/release-notes/preview-features) — Open
 
-Available to all accounts in AWS deployments.
+Available to all accounts in AWS and Azure deployments.
 
 When you import a data source from a Horizon Catalog connector instead of uploading a file, Autopilot reads the same model
 from Horizon Catalog. The following differences apply:

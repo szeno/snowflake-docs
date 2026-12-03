@@ -293,10 +293,6 @@ To publish data, Snowflake Native Apps, or Connected Apps on Snowflake Marketpla
 
 ### As a Snowflake Marketplace provider, create a listing in a Virtual Private Snowflake (VPS) deployment
 
-[Preview Feature](/release-notes/preview-features) — Open
-
-Available to all accounts.
-
 If you’re a Snowflake Marketplace provider, follow these steps to create a [V2 listing](/collaboration/collaboration-listings-about#label-v1-vs-v2-listings) in a VPS deployment:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
@@ -335,10 +331,6 @@ If you’re a Snowflake Marketplace provider, follow these steps to create a [V2
 10. [Submit the listing for approval and publishing](#label-listings-create-publish).
 
 ### As a VPS provider, create a listing in Snowflake Marketplace
-
-[Preview Feature](/release-notes/preview-features) — Open
-
-Available to all accounts.
 
 If you’re a VPS provider, follow these steps to create a [V2 listing](/collaboration/collaboration-listings-about#label-v1-vs-v2-listings) that’s available in Snowflake Marketplace:
 

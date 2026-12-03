@@ -41,7 +41,7 @@ The output of the command includes the following columns, which describe the pro
 | `default_environment` | The `DEFAULT_ENVIRONMENT` attribute set on the dbt project object. Returns `NULL` if the attribute isn’t set. This column doesn’t show the `default_environment:` value from `env.yml`. |
 | `default_writeback` | Whether executions write generated target and log files back to the live version by default. |
 | `auto_compile` | Whether Snowflake compiles the project after deployment. |
-| `last_deployed_from` | An OBJECT that describes the source of the most recent deployment. Depending on the source, it can contain `git_url` or `stage_url`, `git_commit`, `git_branch`, `user`, and `timestamp` fields. Returns `NULL` when no deployment metadata was recorded. |
+| `last_deployed_from` | An OBJECT that describes the source of the most recent deployment, if the deployment included Git information. It contains `stage_url` when the project was deployed from a Git repository stage without a Git URL, or `git_url` when a Git URL was specified. It also contains `git_commit`, `git_branch`, `user`, and `timestamp` fields. Returns `NULL` for deployments without Git information, such as deployments from a workspace or a stage that isn’t a Git repository stage. |
 
 Expand
 

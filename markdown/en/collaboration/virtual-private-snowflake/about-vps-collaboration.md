@@ -71,7 +71,7 @@ no data leaves or enters the VPS without strict procedures to ensure compliance 
 
 Note
 
-Currently in preview, VPS providers can publish free and limited trial listings on the Snowflake Marketplace. For more information, see [As a VPS provider, create a listing in Snowflake Marketplace](/collaboration/provider-listings-creating-publishing#label-listings-vps-provider-create-in-marketplace)
+VPS providers can publish free and limited trial listings on the Snowflake Marketplace. For more information, see [As a VPS provider, create a listing in Snowflake Marketplace](/collaboration/provider-listings-creating-publishing#label-listings-vps-provider-create-in-marketplace)
 
 ### Consumption of data products
 

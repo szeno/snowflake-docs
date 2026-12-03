@@ -62,7 +62,7 @@ For the secret and network rule, you may also want to drop their enclosing datab
 In order to uninstall the Snowflake Connector for Google Analytics Raw Data follow these steps:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in) as a user with the ACCOUNTADMIN role.
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Search for the Snowflake Connector for Google Analytics Raw Data.
 4. Select **Uninstall**.
 
@@ -74,7 +74,7 @@ Note
 
 To ensure data consistency, ensure that the current ingestion has completed and stopped before uninstalling the connector.
 
-After uninstalling the connector, you can reinstall the connector by selecting **Catalog** » **Apps** in the navigation menu.
+After uninstalling the connector, you can reinstall the connector by selecting **Apps** in the navigation menu.
 
 During the installation process:
 

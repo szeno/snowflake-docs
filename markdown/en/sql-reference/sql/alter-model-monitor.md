@@ -86,7 +86,7 @@ ALTER MODEL MONITOR [ IF EXISTS ] <monitor_name> DROP segment_column = '<segment
 :   Removes the baseline table from the monitor. Supported for model version monitors only. After unsetting, drift metrics that require a baseline will no longer be computed until a new baseline is set.
 
 `ADD segment_column = '<segment_column_name>'`
-:   Adds a segment column to the monitor. Supported for model version monitors only. The specified column must exist in the source data and be of type STRING.
+:   Adds a segment column to the monitor. Supported for model version monitors only. The specified column must exist in the source data and be of type STRING, or be a STRING input feature if the source is the auto-captured inference table.
     You can add up to 5 segment columns per monitor. Each segment column should have fewer than 25 unique values for optimal performance.
 
 `DROP segment_column = '<segment_column_name>'`
@@ -101,7 +101,10 @@ A [role](/user-guide/security-access-control-overview#label-access-control-overv
 
 | Privilege | Object | Notes |
 | --- | --- | --- |
-| Modify | Model monitor |  |
+| MODIFY | Model monitor |  |
+| SELECT | Baseline table | For `SET BASELINE`. |
+| SELECT | Source table or view | For `ADD SEGMENT_COLUMN` when the source is a user-provided table or view. |
+| OWNERSHIP | Model | For `ADD SEGMENT_COLUMN` when the source is the auto-captured inference table. |
 
 Expand
 

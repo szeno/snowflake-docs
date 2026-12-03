@@ -49,8 +49,8 @@ preceding prerequisites, the Power BI ingestion feature requires:
 - Read access to the underlying tables and columns that your Power BI file references.
 
 You can also import a model from a Horizon Catalog connector, without exporting a file. This option is in preview and
-is available to all accounts in AWS deployments. In addition to the preceding prerequisites for creating a semantic
-view, importing from a Horizon Catalog connector requires:
+is available to all accounts in AWS and Azure deployments. In addition to the preceding prerequisites for creating a
+semantic view, importing from a Horizon Catalog connector requires:
 
 - A [Horizon Catalog connector](/user-guide/snowflake-horizon/connectors) for a supported BI tool that has completed at
   least one full ingestion.
@@ -137,7 +137,7 @@ appear, which might take several minutes, you can review them and apply them to 
 
 [Preview Feature](/release-notes/preview-features) — Open
 
-Available to all accounts in AWS deployments.
+Available to all accounts in AWS and Azure deployments.
 
 If you have a [Horizon Catalog connector](/user-guide/snowflake-horizon/connectors) for a BI tool, you can create a
 semantic view directly from one of the models that the connector ingests. You don’t export or upload a file, and you

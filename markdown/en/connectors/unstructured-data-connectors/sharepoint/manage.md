@@ -33,7 +33,7 @@ You can modify the refresh frequency to refresh content, metadata and permission
 To modify the refresh frequency, do the following:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in) as a user with the ACCOUNTADMIN role.
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Search for the Snowflake Connector for SharePoint and select it.
 4. In the connector navigation menu, select **Data sync** » **Manage Content Refresh**.
 5. Select **Edit**.
@@ -65,7 +65,7 @@ The connector also refreshes Cortex Search to use the latest content and permiss
 To pause or resume the connector, do the following:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in) as a user with the ACCOUNTADMIN role.
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Search for the Snowflake Connector for SharePoint and select it.
 4. In the connector navigation menu, select **Data sync** » **Manage Content Refresh**.
 5. Select **Pause** or **Resume**.

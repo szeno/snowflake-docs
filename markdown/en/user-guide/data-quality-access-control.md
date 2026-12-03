@@ -16,8 +16,8 @@ Note
 | Associate a DMF with a table or view | EXECUTE DATA METRIC FUNCTION on the account | You can’t grant global privileges to database roles because database roles are scoped to the database in which they exist. If you have an object that is owned by a database role and you want to set a DMF on that object, you must transfer the OWNERSHIP privilege of the object to a custom role or system role. |
 |  | USAGE privilege on the DMF | All users have USAGE on system DMFs [[1]](#footnote-1). For custom DMFs, see [Granting privileges on a custom DMF](#label-data-quality-access-control-custom-dmf). |
 |  | One of the following:   - Role with the OWNERSHIP privilege on the table - Role that has the SELECT privilege on the table *and* is specified by the EXECUTE AS ROLE property. | For information about the EXECUTE AS ROLE property, see [Required privilege on the table or view](#label-data-quality-access-control-object-privilege). |
-| View associations between objects and DMFs | USAGE privilege on the DMF | All users have USAGE on system DMFs [[1]](#footnote-1). For custom DMFs, see [Granting privileges on a custom DMF](#label-data-quality-access-control-custom-dmf). |
-|  | SELECT privilege on the table or view associated with the DMF |  |
+| View associations with [DATA\_METRIC\_FUNCTION\_REFERENCES](/sql-reference/functions/data_metric_function_references) | Any supported privilege on the DMF | All users have USAGE on system DMFs [[1]](#footnote-1). For custom DMFs, see [Granting privileges on a custom DMF](#label-data-quality-access-control-custom-dmf). |
+|  | Any supported privilege on the table or view associated with the DMF, such as `REFERENCES` |  |
 | Set the DMF schedule for a table | One of the following:   - OWNERSHIP on the table - Any privilege on the table *and* EXECUTE DATA METRIC FUNCTION on the account |  |
 | Create a custom DMF | CREATE DATA METRIC FUNCTION privilege on the schema |  |
 | Call a DMF manually | USAGE privilege on the DMF | All users have USAGE on system DMFs [[1]](#footnote-1). For custom DMFs, see [Granting privileges on a custom DMF](#label-data-quality-access-control-custom-dmf). |

@@ -51,6 +51,9 @@ For more details, see the following sections.
 Account usage views include records for all objects that have been dropped. Many of the views for object types contain an
 additional `DELETED` column that displays the timestamp when the object was dropped.
 
+Some views have exceptions. For example, the [ROLES view](/sql-reference/account-usage/roles) doesn’t include database roles of
+dropped databases or application roles of dropped applications. For details, see the usage notes for each view.
+
 In addition, because objects can be dropped and recreated with the same name, to differentiate between object records that have the
 same name, the account usage views include ID columns, where appropriate, that display the internal IDs generated and assigned to
 each record by the system.

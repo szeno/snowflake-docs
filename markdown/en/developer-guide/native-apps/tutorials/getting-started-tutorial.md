@@ -1008,7 +1008,7 @@ To view your app in Snowsight, follow these steps:
 
       The role selector appears.
    3. Select the **TUTORIAL1\_ROLE** role.
-3. In the navigation menu, select **Catalog** » **Apps**.
+3. In the navigation menu, select **Apps**.
 4. Select `HELLO_SNOWFLAKE_APP`.
 
    The **About the app** tab displays the content you added to the `app/README.md` file in an earlier section.
@@ -1178,7 +1178,7 @@ how a consumer would install the app in their account.
 To install your app from the listing, follow these steps:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Catalog** » **Apps**.
+2. In the navigation menu, select **Apps**.
 3. Select the tile for the listing under **Recently shared with you**.
 4. Select **Get**.
 5. Select **Options** and enter a customer-facing name for the app. For this tutorial, use “HelloSnowflakeApp”.

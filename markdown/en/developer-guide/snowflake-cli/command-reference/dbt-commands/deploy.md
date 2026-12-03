@@ -115,13 +115,13 @@ snow dbt deploy
 :   Set whether the dbt project is compiled on deploy; persisted on the project and applied to subsequent deploys until changed. Omit to leave the existing setting unchanged.
 
 `--git-commit TEXT`
-:   Git commit hash to record in last\_deployed\_from metadata when deploying from a plain stage (e.g. SnowCLI temp stage). In GitHub Actions it is auto-detected when not provided.
+:   Git commit hash to record in last\_deployed\_from metadata when deploying from a stage that isn’t a Git repository stage (for example, the SnowCLI temporary stage). In GitHub Actions it is auto-detected when not provided.
 
 `--git-branch TEXT`
-:   Git branch name to record in last\_deployed\_from metadata when deploying from a plain stage (e.g. SnowCLI temp stage). In GitHub Actions it is auto-detected when not provided.
+:   Git branch name to record in last\_deployed\_from metadata when deploying from a stage that isn’t a Git repository stage (for example, the SnowCLI temporary stage). In GitHub Actions it is auto-detected when not provided.
 
 `--git-url TEXT`
-:   Git repository URL to record in last\_deployed\_from metadata when deploying from a plain stage (e.g. SnowCLI temp stage). In GitHub Actions it is auto-detected from GITHUB\_SERVER\_URL and GITHUB\_REPOSITORY when not provided.
+:   Git repository URL to record in last\_deployed\_from metadata when deploying from a stage that isn’t a Git repository stage (for example, the SnowCLI temporary stage). In GitHub Actions it is auto-detected from GITHUB\_SERVER\_URL and GITHUB\_REPOSITORY when not provided.
 
 `--connection, -c, --environment TEXT`
 :   Name of the connection, as defined in your `config.toml` file. Default: `default`.

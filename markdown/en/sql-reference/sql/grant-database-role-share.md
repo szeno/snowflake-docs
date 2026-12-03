@@ -36,19 +36,13 @@ GRANT DATABASE ROLE <name>
 
 ## Access control requirements
 
-A [role](/user-guide/security-access-control-overview#label-access-control-overview-roles) used to execute this operation must have the following
-[privileges](/user-guide/security-access-control-overview#label-access-control-overview-privileges) at a minimum:
+A role used to execute this operation must be able to do both of the following:
 
-| Privilege | Object | Notes |
-| --- | --- | --- |
-| OWNERSHIP | Database role | OWNERSHIP is a special privilege on an object that is automatically granted to the role that created the object, but can also be transferred using the [GRANT OWNERSHIP](/sql-reference/sql/grant-ownership) command to a different role by the owning role (or any role with the MANAGE GRANTS privilege). |
-| OWNERSHIP | Share | Required to grant the database role to the share. |
-
-Expand
-
-Show lessSee more
-
-Alternatively, use a role with the global `MANAGE GRANTS` privilege. Only the SECURITYADMIN role, or a higher role, has this privilege by default. The privilege can be granted to additional roles as needed.
+- **Grant the database role.** The role must have the OWNERSHIP privilege on the database role, or be granted the database role
+  WITH GRANT OPTION. For example, after `GRANT DATABASE ROLE r1 TO ROLE r2 WITH GRANT OPTION;`, role `r2` can grant `r1` to a
+  share.
+- **Manage grants on the share.** The role must have the OWNERSHIP privilege on the share, or the global MANAGE GRANTS
+  privilege. Only the SECURITYADMIN role, or a higher role, has this privilege by default. The privilege can be granted to additional roles as needed.
 
 For more information about access control requirements for sharing data, see
 [Enable non-ACCOUNTADMIN roles to perform data sharing tasks](/user-guide/security-access-privileges-shares).

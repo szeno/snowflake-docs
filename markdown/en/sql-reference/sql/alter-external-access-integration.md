@@ -13,6 +13,7 @@ Copy code
 ```
 ALTER EXTERNAL ACCESS INTEGRATION [ IF EXISTS ] <name> SET
   [ ALLOWED_NETWORK_RULES = (<rule_name> [ , <rule_name> ... ]) ]
+  [ ALLOWED_HTTP_RULES = (<http_rule_name> [ , <http_rule_name> ... ]) ]
   [ ALLOWED_API_AUTHENTICATION_INTEGRATIONS = { ( <integration_name_1> [, <integration_name_2>, ... ] ) | none } ]
   [ ALLOWED_AUTHENTICATION_SECRETS = { ( <secret_name> [ , <secret_name> ... ] ) | all | none } ]
   [ ENABLED = { TRUE | FALSE } ]
@@ -21,6 +22,7 @@ ALTER EXTERNAL ACCESS INTEGRATION [ IF EXISTS ] <name> SET
 
 ALTER EXTERNAL ACCESS INTEGRATION [ IF EXISTS ] <name> UNSET {
   ALLOWED_NETWORK_RULES |
+  ALLOWED_HTTP_RULES |
   ALLOWED_API_AUTHENTICATION_INTEGRATIONS |
   ALLOWED_AUTHENTICATION_SECRETS |
   COMMENT |
@@ -41,6 +43,13 @@ ALTER EXTERNAL ACCESS INTEGRATION [ IF EXISTS ] <name> UNSET {
     :   Specifies the allowed network rules. Only egress rules may be specified.
 
         For reference information about network rules, refer to [CREATE NETWORK RULE](/sql-reference/sql/create-network-rule).
+
+    `ALLOWED_HTTP_RULES = (http_rule_name [ , http_rule_name ... ])`
+    :   Specifies the allowed [HTTP rules](/user-guide/http-rules), replacing the current list. HTTP rules are in preview and apply only in
+        Cortex Code cloud sandboxes. You can specify at most 32 HTTP rules, and the role that runs the statement needs the USAGE privilege on
+        each of them.
+
+        For reference information about HTTP rules, refer to [CREATE HTTP RULE](/sql-reference/sql/create-http-rule).
 
     `ALLOWED_API_AUTHENTICATION_INTEGRATIONS = ( integration_name_1 [, integration_name_2, ... ] ) | none`
     :   Specifies the security integrations whose OAuth authorization server issued the secret used by the UDF or procedure. The security
@@ -77,6 +86,7 @@ ALTER EXTERNAL ACCESS INTEGRATION [ IF EXISTS ] <name> UNSET {
 :   Specifies the property to unset for the integration, which resets it to the default:
 
     - `ALLOWED_NETWORK_RULES`
+    - `ALLOWED_HTTP_RULES`
     - `ALLOWED_API_AUTHENTICATION_INTEGRATIONS`
     - `ALLOWED_AUTHENTICATION_SECRETS`
     - `COMMENT`
@@ -93,6 +103,7 @@ A [role](/user-guide/security-access-control-overview#label-access-control-overv
 | Privilege | Object | Notes |
 | --- | --- | --- |
 | OWNERSHIP | Integration | OWNERSHIP is a special privilege on an object that is automatically granted to the role that created the object, but can also be transferred using the [GRANT OWNERSHIP](/sql-reference/sql/grant-ownership) command to a different role by the owning role (or any role with the MANAGE GRANTS privilege). |
+| USAGE | HTTP rule | Required for each HTTP rule named when you set ALLOWED\_HTTP\_RULES. |
 
 Expand
 

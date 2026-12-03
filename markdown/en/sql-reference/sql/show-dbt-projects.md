@@ -145,7 +145,7 @@ The output of the command includes the following columns, which describe the pro
 | `default_writeback` | Whether executions write generated target and log files back to the live version by default. |
 | `auto_compile` | Whether Snowflake compiles the project after deployment. |
 | `external_access_integrations` | The name of the external access integrations the dbt project object is permitted to use to pull remote dependencies from dbt package hub or GitHub. |
-| `last_deployed_from` | An OBJECT that describes the source of the most recent deployment. Depending on the source, it can contain `git_url` or `stage_url`, `git_commit`, `git_branch`, `user`, and `timestamp` fields. Returns `NULL` when no deployment metadata was recorded. |
+| `last_deployed_from` | An OBJECT that describes the source of the most recent deployment, if the deployment included Git information. It contains `stage_url` when the project was deployed from a Git repository stage without a Git URL, or `git_url` when a Git URL was specified. It also contains `git_commit`, `git_branch`, `user`, and `timestamp` fields. Returns `NULL` for deployments without Git information, such as deployments from a workspace or a stage that isn’t a Git repository stage. |
 
 Expand
 
@@ -232,10 +232,61 @@ SHOW DBT PROJECTS IN DATABASE my_db;
 The output includes a row for each dbt project object:
 
 ```
-| name           | database_name | schema_name | created_on                    | updated_on                    | owner        | comment | dbt_version | default_version | default_version_name | default_version_alias | default_version_location_uri                                  | default_version_source_location_uri | dbt_snowflake_version | default_target | default_environment | default_writeback | auto_compile | external_access_integrations | last_deployed_from                                                                                                                |
-|----------------|---------------|-------------|-------------------------------|-------------------------------|--------------|---------|-------------|-----------------|----------------------|-----------------------|---------------------------------------------------------------|-------------------------------------|-----------------------|----------------|---------------------|-------------------|--------------|------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
-| COSMOS         | MY_DB         | PUBLIC      | 2026-04-29 17:21:25.413 -0700 | 2026-04-29 17:21:29.462 -0700 | ACCOUNTADMIN | null    | 1.9.4       | LIVE            | null                 | null                  | snow://dbt/MY_DB.PUBLIC.COSMOS/versions/live/                 | @s1                                 | 1.9.2                 | null           | null                | true              | true         | ["MY_EXT_INTEGRATION_1"]     | null                                                                                                                              |
-| JAFFLE_SHOP    | MY_DB         | PUBLIC      | 2026-03-25 12:36:16.574 -0700 | 2026-03-25 12:36:17.833 -0700 | ACCOUNTADMIN | null    | 1.11.11     | LIVE            | null                 | null                  | snow://dbt/MY_DB.PUBLIC.JAFFLE_SHOP/versions/live/            | @s1                                 | 1.11.5                | prod           | prod                | true              | true         | ["MY_EXT_INTEGRATION_1"]     | {"git_url":"https://github.com/example/jaffle-shop","git_commit":"abc123","git_branch":"main","user":"DBT_CI","timestamp":"..."}     |
-| MY_DBT_PROJECT | MY_DB         | PUBLIC      | 2026-05-02 13:42:36.306 -0700 | 2026-05-02 13:42:38.584 -0700 | ACCOUNTADMIN | null    | 1.10.15     | LIVE            | null                 | null                  | snow://dbt/MY_DB.PUBLIC.MY_DBT_PROJECT/versions/live/         | @s1                                 | 1.10.3                | dev            | null                | false             | false        | ["MY_EXT_INTEGRATION_2"]     | {"stage_url":"@MY_DB.PUBLIC.DBT_PROJECT_STAGE","user":"DBT_CI","timestamp":"..."}                                                   |
-| MY_SHOP        | MY_DB         | PUBLIC      | 2026-04-29 17:15:27.295 -0700 | 2026-04-29 17:15:28.709 -0700 | ACCOUNTADMIN | null    | 1.9.4       | LIVE            | null                 | null                  | snow://dbt/MY_DB.PUBLIC.MY_SHOP/versions/live/                | @s1                                 | 1.9.2                 | null           | null                | true              | true         | null                         | null                                                                                                                              |
+| name           | database_name | schema_name | created_on                    | updated_on                    | owner        | comment | dbt_version | default_version | default_version_name | default_version_alias | default_version_location_uri                          | default_version_source_location_uri | dbt_snowflake_version | default_target | default_environment | default_writeback | auto_compile | external_access_integrations | last_deployed_from                                                                                                                                                                                          |
+|----------------|---------------|-------------|-------------------------------|-------------------------------|--------------|---------|-------------|-----------------|----------------------|-----------------------|-------------------------------------------------------|-------------------------------------|-----------------------|----------------|---------------------|-------------------|--------------|------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| COSMOS         | MY_DB         | PUBLIC      | 2026-04-29 17:21:25.413 -0700 | 2026-04-29 17:21:29.462 -0700 | ACCOUNTADMIN | null    | 1.9.4       | LIVE            | null                 | null                  | snow://dbt/MY_DB.PUBLIC.COSMOS/versions/live/         | @s1                                 | 1.9.2                 | null           | null                | true              | true         | ["MY_EXT_INTEGRATION_1"]     | null                                                                                                                                                                                                        |
+| JAFFLE_SHOP    | MY_DB         | PUBLIC      | 2026-03-25 12:36:16.574 -0700 | 2026-03-25 12:36:17.833 -0700 | ACCOUNTADMIN | null    | 1.11.11     | LIVE            | null                 | null                  | snow://dbt/MY_DB.PUBLIC.JAFFLE_SHOP/versions/live/    | @s1                                 | 1.11.5                | prod           | prod                | true              | true         | ["MY_EXT_INTEGRATION_1"]     | {"git_url":"https://github.com/example/jaffle-shop","git_commit":"3f1c2a9e8b7d6c5f4e3d2c1b0a9f8e7d6c5b4a39","git_branch":"main","user":"DBT_CI","timestamp":"2026-04-29T18:02:11.104Z"}                     |
+| MY_DBT_PROJECT | MY_DB         | PUBLIC      | 2026-05-02 13:42:36.306 -0700 | 2026-05-02 13:42:38.584 -0700 | ACCOUNTADMIN | null    | 1.10.15     | LIVE            | null                 | null                  | snow://dbt/MY_DB.PUBLIC.MY_DBT_PROJECT/versions/live/ | @s1                                 | 1.10.3                | dev            | null                | false             | false        | ["MY_EXT_INTEGRATION_2"]     | {"stage_url":"@my_db.public.jaffle_git_repo/branches/main/jaffle_shop/","git_commit":"c9d01e518c8fa3dff1e59db7cb07c33b10a67fd3","git_branch":"main","user":"DBT_CI","timestamp":"2026-04-29T18:05:40.218Z"} |
+| MY_SHOP        | MY_DB         | PUBLIC      | 2026-04-29 17:15:27.295 -0700 | 2026-04-29 17:15:28.709 -0700 | ACCOUNTADMIN | null    | 1.9.4       | LIVE            | null                 | null                  | snow://dbt/MY_DB.PUBLIC.MY_SHOP/versions/live/        | @s1                                 | 1.9.2                 | null           | null                | true              | true         | null                         | null                                                                                                                                                                                                        |
 ```
+
+The `last_deployed_from` column is populated only when the most recent deployment included Git information. There are two common cases:
+
+- **Full Git information.** The deployment passes the repository URL, commit, and branch. Pass them with the `--git-url`, `--git-commit`, and `--git-branch` options of [`snow dbt deploy`](/developer-guide/snowflake-cli/command-reference/dbt-commands/deploy), or let Snowflake CLI detect them in GitHub Actions:
+
+  Copy code
+
+  ```
+  snow dbt deploy jaffle_shop \
+    --git-url https://github.com/example/jaffle-shop \
+    --git-commit 3f1c2a9e8b7d6c5f4e3d2c1b0a9f8e7d6c5b4a39 \
+    --git-branch main
+  ```
+
+  The column contains:
+
+  Copy code
+
+  ```
+  {
+    "git_url": "https://github.com/example/jaffle-shop",
+    "git_commit": "3f1c2a9e8b7d6c5f4e3d2c1b0a9f8e7d6c5b4a39",
+    "git_branch": "main",
+    "user": "DBT_CI",
+    "timestamp": "2026-04-29T18:02:11.104Z"
+  }
+  ```
+- **Git repository stage without a Git URL (`stage_url` fallback).** The project is deployed from a path in a Git repository stage. Snowflake records the stage path as `stage_url`, and detects the branch and commit from the stage path:
+
+  Copy code
+
+  ```
+  CREATE DBT PROJECT my_db.public.jaffle_shop
+    FROM '@my_db.public.jaffle_git_repo/branches/main/jaffle_shop/';
+  ```
+
+  The column contains:
+
+  Copy code
+
+  ```
+  {
+    "stage_url": "@my_db.public.jaffle_git_repo/branches/main/jaffle_shop/",
+    "git_commit": "c9d01e518c8fa3dff1e59db7cb07c33b10a67fd3",
+    "git_branch": "main",
+    "user": "DBT_CI",
+    "timestamp": "2026-04-29T18:05:40.218Z"
+  }
+  ```
+
+Deployments from a workspace, or from a stage that isn’t a Git repository stage without Git options, store `NULL`. A later deployment without Git information clears the previous value.

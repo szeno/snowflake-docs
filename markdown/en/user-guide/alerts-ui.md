@@ -203,8 +203,9 @@ For information, see [Logging messages from functions and procedures](/developer
 [LOG\_EVENT\_LEVEL](/sql-reference/parameters#label-log-event-level) parameter on the pipes (or a parent object) so the events you want to monitor are captured.
 
 Some events are more verbose than others. For example, file-received events are recorded at `DEBUG`. If a template never
-fires, confirm that `LOG_EVENT_LEVEL` includes the events described on
-[Monitor events for Snowpipe](/user-guide/data-load-snowpipe-monitor-events).
+fires, confirm that `LOG_EVENT_LEVEL` is set to the level that the template needs, or to a more verbose level. For
+each template’s level, see [Snowpipe alert templates](/user-guide/data-load-snowpipe-alerts#label-snowpipe-alerts-templates). For the other
+prerequisites, see [Before you create an alert](/user-guide/data-load-snowpipe-alerts#label-snowpipe-alerts-before-you-begin).
 
 ### Prerequisites for Snowpipe Streaming alerts
 

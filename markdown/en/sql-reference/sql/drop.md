@@ -57,6 +57,7 @@ For specific syntax, usage notes, and examples, see:
 - [DROP FUNCTION](/sql-reference/sql/drop-function)
 - [DROP GATEWAY](/sql-reference/sql/drop-gateway)
 - [DROP GIT REPOSITORY](/sql-reference/sql/drop-git-repository)
+- [DROP HTTP RULE](/sql-reference/sql/drop-http-rule)
 - [DROP ICEBERG TABLE](/sql-reference/sql/drop-iceberg-table)
 - [DROP IMAGE REPOSITORY](/sql-reference/sql/drop-image-repository)
 - [DROP INDEX](/sql-reference/sql/drop-index)
