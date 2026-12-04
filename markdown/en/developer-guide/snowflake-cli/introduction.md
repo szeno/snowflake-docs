@@ -63,4 +63,4 @@ Some Snowflake CLI commands execute code from your project directory, including 
 ## Next steps
 
 - [Installing Snowflake CLI](/developer-guide/snowflake-cli/installation)
-- [Configuring Snowflake CLI and connecting to Snowflake](/developer-guide/snowflake-cli/connecting/connect)
+- [Create your first connection](/developer-guide/snowflake-cli/connecting/configure-connections#label-snowcli-oauth-local)

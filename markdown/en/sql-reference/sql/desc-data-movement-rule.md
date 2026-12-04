@@ -6,7 +6,7 @@ This feature requires Enterprise Edition (or higher). To inquire about upgrading
 [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support).
 
 Describes the properties of a [data movement rule](/user-guide/data-movement-policies), including the creation date,
-name, movement type, and the SQL expression that defines the maximum number of rows.
+name, location, owner, movement type, and the SQL expression that defines the maximum number of rows.
 
 DESCRIBE can be abbreviated to DESC.
 
@@ -41,11 +41,13 @@ The output of the command includes the following columns, which describe the pro
 | --- | --- | --- |
 | `created_on` | TIMESTAMP\_LTZ | Date and time when the rule was created. |
 | `name` | VARCHAR | Name of the rule. |
-| `movement_type` | VARCHAR | Movement type the rule applies to. |
-| `function_signature` | VARCHAR | Parameter signature for the rule function. |
-| `function_body` | VARCHAR | SQL expression body of the rule. |
-| `function_return_type` | VARCHAR | Return data type of the rule function. |
+| `database_name` | VARCHAR | Database in which the rule is stored. |
+| `schema_name` | VARCHAR | Schema in which the rule is stored. |
+| `owner` | VARCHAR | Name of the role that owns the rule. |
 | `comment` | VARCHAR | Comment for the rule, if any. |
+| `type` | VARCHAR | Movement type the rule applies to, for example `COPY_INTO_EXTERNAL_STAGE`. |
+| `max_rows_signature` | VARCHAR | Parameter signature of the `MAX_ROWS` expression. The value is `()`. |
+| `max_rows_body` | VARCHAR | SQL expression body of the `MAX_ROWS` expression, as written in the `CREATE` or `ALTER` statement. |
 
 Expand
 
@@ -75,6 +77,8 @@ For general information about roles and privilege grants for performing SQL acti
 
 ## Usage notes
 
+- `max_rows_body` returns the expression exactly as written, so `(100)` and `100` are returned as different values.
+
 - To post-process the output of this command, you can use the [pipe operator](/sql-reference/operators-flow)
   (`->>`) or the [RESULT\_SCAN](/sql-reference/functions/result_scan) function. Both constructs treat the output as a
   result set that you can query.
@@ -91,10 +95,24 @@ For general information about roles and privilege grants for performing SQL acti
 
 ## Examples
 
-The following example describes the data movement rule named `hr_snowsight_limit`:
+The following example creates a data movement rule named `hr_snowsight_limit` and describes it:
 
 Copy code
 
 ```
+CREATE DATA MOVEMENT RULE hr_snowsight_limit
+  TYPE = 'SNOWSIGHT_UI'
+  MAX_ROWS AS () RETURNS INTEGER
+  -> (500)
+  COMMENT = 'Cap Snowsight results';
+
 DESCRIBE DATA MOVEMENT RULE hr_snowsight_limit;
+```
+
+```
++-------------------------------+--------------------+---------------+-------------+-----------+-----------------------+--------------+--------------------+---------------+
+| created_on                    | name               | database_name | schema_name | owner     | comment               | type         | max_rows_signature | max_rows_body |
+|-------------------------------+--------------------+---------------+-------------+-----------+-----------------------+--------------+--------------------+---------------|
+| 2026-08-19 09:15:42.123 -0700 | HR_SNOWSIGHT_LIMIT | MYDB          | PUBLIC      | DMP_ADMIN | Cap Snowsight results | SNOWSIGHT_UI | ()                 | (500)         |
++-------------------------------+--------------------+---------------+-------------+-----------+-----------------------+--------------+--------------------+---------------+
 ```

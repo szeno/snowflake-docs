@@ -85,6 +85,12 @@ schema-level checks, see [Monitor the data quality of a schema](/user-guide/data
 
 - Billing occurs only when a scheduled DMF is computed on an object. You are not billed for unscheduled data metric
   function usage, such as calling a DMF with a SELECT statement.
+- Cost depends mostly on how often DMFs run. Each scheduled run of each DMF on an object consumes serverless credits,
+  so a table with a 5-minute schedule runs its DMFs 12 times an hour, compared with once an hour on the default one-hour
+  schedule. For system DMFs such as ROW\_COUNT and NULL\_COUNT, the size of the table usually has a much smaller effect on
+  cost than the schedule. To reduce cost, use the least frequent schedule that meets your needs, or use a trigger event
+  so that DMFs run only when the table changes. For more information, see
+  [Adjust the schedule for DMFs](/user-guide/data-quality-working#label-data-quality-schedule).
 - The logging infrastructure consolidates metric outputs in the event table. Consumption incurred by the logging service shows up on
   your monthly bill as “Logging.”
 - During this preview, Snowflake runs automatic checks in the background to identify popular

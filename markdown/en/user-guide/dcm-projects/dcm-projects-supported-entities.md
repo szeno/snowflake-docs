@@ -21,6 +21,7 @@ For object types, grants, and attachments still in preview, the completeness of 
 - [Dynamic table](#label-dcm-projects-object-type-dynamic-table)
 - [File format](#label-dcm-projects-object-type-file-format)
 - [Functions](#label-dcm-projects-object-type-function)
+  - [AI functions](#label-dcm-projects-object-type-ai-function)
   - [Data metric functions](#label-dcm-projects-object-type-dmf-function)
 - [Integrations](#label-dcm-projects-object-type-integrations)
   - [API integration](#label-dcm-projects-object-type-api-integration)
@@ -270,6 +271,29 @@ For syntax, see
   are supported for Python and Java handlers.
 - Staged files referenced in `IMPORTS` must be uploaded to that stage outside of DCM Projects. DCM Projects doesn’t support
   uploading files into user stages.
+
+#### AI functions
+
+DCM Projects supports defining user-defined AI functions using `DEFINE AI FUNCTION`. For more information, see
+[Snowflake Cortex AI Functions (including LLM functions)](/user-guide/snowflake-cortex/aisql).
+
+Copy code
+
+```
+DEFINE AI FUNCTION DCM_DEMO_1{{env_suffix}}.ANALYTICS.GENERATE_MENU_DESCRIPTION(MENU_ITEM_NAME VARCHAR, ITEM_CATEGORY VARCHAR)
+  RETURNS VARCHAR
+  COMMENT = 'Generates a short, rhyming menu description for a food truck item'
+AS
+$$
+  AI_COMPLETE('claude-sonnet-4-5',
+    'Write a single short, upbeat one-sentence menu description (max 20 words) for a food truck item that rhymes with the item name '
+    || MENU_ITEM_NAME || '. Category: ' || ITEM_CATEGORY || '.'
+  )::VARCHAR
+$$;
+```
+
+For syntax, see
+[DEFINE AI FUNCTION](/sql-reference/sql/create-ai-function#label-define-ai-function-syntax).
 
 #### Data metric functions
 

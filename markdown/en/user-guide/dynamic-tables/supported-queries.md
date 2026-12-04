@@ -333,6 +333,11 @@ mode. The same availability restrictions as described in [Cortex AI functions](/
 Cortex AI functions let you add AI-powered insights directly to your dynamic tables, automatically analyzing data as
 it refreshes. For example, you can classify customer reviews, support tickets, or survey responses.
 
+Use a custom incremental dynamic table to avoid repeated AI function calls
+
+To control the cost of AI function calls, call AI functions from a custom incremental dynamic table instead of
+a SELECT-based definition. For more information, see [Use AI functions in dynamic tables](/user-guide/dynamic-tables/ai-functions).
+
 Place Cortex AI functions in the SELECT clause only
 
 Cortex AI functions are supported for incremental refresh only in the SELECT clause. Placing them in WHERE, GROUP BY, HAVING, or QUALIFY clauses is not supported.

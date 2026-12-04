@@ -38,6 +38,10 @@ Some general indicators that can help determine whether to define a clustering k
 A clustering key can be defined at table creation (using the [CREATE TABLE](/sql-reference/sql/create-table) command) or afterward (using the [ALTER TABLE](/sql-reference/sql/alter-table) command).
 The clustering key for a table can also be altered or dropped at any time.
 
+If you don’t know which clustering key to define, you can let Snowflake choose one for you by running
+[ALTER TABLE … CLUSTER BY AUTO](/sql-reference/sql/alter-table). For more information, see
+[Automatic clustering key selection](/user-guide/tables-auto-reclustering#label-auto-clustering-key-selection).
+
 Attention
 
 Clustering keys cannot be defined for [hybrid tables](/user-guide/tables-hybrid). In hybrid tables, data is always ordered by primary key.

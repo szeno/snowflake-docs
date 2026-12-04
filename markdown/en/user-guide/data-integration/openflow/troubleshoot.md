@@ -8,6 +8,37 @@ Openflow BYOC deployments are available to all accounts in AWS [Commercial regio
 
 This topic describes the steps to troubleshoot the Openflow components.
 
+## Snowpipe Streaming errors
+
+Openflow connectors write data to Snowflake by using Snowpipe Streaming. If a connector
+fails with one of the following errors, the connector has reached a Snowpipe Streaming limit.
+For the current limit values, see
+[Limitations and considerations for Snowpipe Streaming with high-performance architecture](/user-guide/snowpipe-streaming/snowpipe-streaming-high-performance-limitations#label-snowpipe-streaming-high-performance-limitations).
+
+### Error `PER_CHANNEL_UNCOMPRESSED_BYTES_RATE_LIMIT_EXCEEDED` (HTTP 429)
+
+A single Snowpipe Streaming channel received data faster than its throughput limit.
+Snowflake rejects the request with an HTTP 429 response, and ingestion falls behind
+until the channel’s data rate drops below the limit.
+
+To reduce the load on each channel, spread the data across more channels. For processors
+that have a **Channel Group** property, such as
+[PublishSnowpipeStreaming 2026.11.12.16](/user-guide/data-integration/openflow/processors/publishsnowpipestreaming), the default
+value `SHARED` sends all data for a table through one channel. Set **Channel Group** to a value that
+partitions FlowFiles, for example by using Expression Language on a FlowFile attribute, so
+that FlowFiles go to different channels.
+
+### Error `FILE_FRAGMENT_UNCOMPRESSED_SIZE_EXCEEDS_LIMIT`
+
+A file fragment sent to Snowpipe Streaming exceeded the maximum uncompressed
+fragment size of 512 MB. This typically happens when a single FlowFile is already
+larger than that limit. The **File Fragment Size** and **File Fragment Count** properties only control how
+smaller FlowFiles are grouped into fragments. They can’t split a FlowFile that is
+already too large.
+
+To resolve the error, reduce the size of the FlowFiles that reach the processor,
+for example by splitting the source data into smaller batches earlier in the flow.
+
 ## Openflow BYOC troubleshooting
 
 ### BYOC custom ingress troubleshooting

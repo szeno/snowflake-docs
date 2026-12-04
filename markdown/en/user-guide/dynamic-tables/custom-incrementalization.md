@@ -37,6 +37,9 @@ Scenarios suited to custom incrementalization:
    directly into `REFRESH USING`. You gain managed scheduling and monitoring without
    rewriting to SELECT. Pipelines that use stored procedures or multi-statement
    transactions require restructuring into a single supported DML statement.
+6. **Avoiding repeated AI function calls:** Call an AI function only for new rows and for rows whose AI
+   input changed, so that reinitializations, upstream rewrites, and updates to other columns don’t incur AI costs. See
+   [Use AI functions in dynamic tables](/user-guide/dynamic-tables/ai-functions).
 
 ## Syntax
 
@@ -486,6 +489,8 @@ For the same external-engine write behavior on streams over Snowflake-managed Ic
 
 - [Design patterns](/user-guide/dynamic-tables/design-patterns): More examples including full
   CDC MERGE and SELF-read patterns.
+- [Use AI functions in dynamic tables](/user-guide/dynamic-tables/ai-functions): Avoid repeated
+  AI function calls with a custom incremental dynamic table.
 - [Migrate from streams and tasks](/user-guide/dynamic-tables/migrate-streams-tasks): Move
   existing stream-task pipelines to dynamic tables.
 - [Streams and change tracking](/user-guide/streams-intro): How change tracking works in

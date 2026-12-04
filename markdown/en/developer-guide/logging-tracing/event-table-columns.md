@@ -19,7 +19,7 @@ Event tables have the following columns:
 | [RESOURCE\_ATTRIBUTES](#label-event-table-resource-attributes-column) | OBJECT | Attributes that identify the source of an event such as database, schema, user, warehouse, [Openflow](/user-guide/data-integration/openflow/monitor#label-openflow-event-table-resource-attributes), etc. |
 | [SCOPE](#label-event-table-scope-column) | OBJECT | Scopes for events. For example, class names for logs. |
 | [SCOPE\_ATTRIBUTES](#label-event-table-scope-attributes-column) | OBJECT | Reserved for future use. |
-| [RECORD\_TYPE](#label-event-table-record-type-column) | STRING | The event type. One of the following:   - `LOG` for a log message. - `SPAN` for user-defined function invocations performed sequentially on the same thread. For more information, see   [RECORD\_TYPE column](#label-event-table-record-type-column). - `SPAN_EVENT` for a single trace event. A single query can emit more than one `SPAN_EVENT`. - `EVENT` for an event associated with an operation such as Iceberg automated refresh. |
+| [RECORD\_TYPE](#label-event-table-record-type-column) | STRING | The event type. One of the following:   - `LOG` for a log message. - `SPAN` for user-defined function invocations performed sequentially on the same thread. For more information, see   [RECORD\_TYPE column](#label-event-table-record-type-column). - `SPAN_EVENT` for a single trace event. A single query can emit more than one `SPAN_EVENT`. - `EVENT` for an event associated with an operation such as Iceberg automated refresh. For Snowflake Native App lifecycle events,   see [Monitor application lifecycle events](/developer-guide/native-apps/monitoring#label-nativeapps-monitor-lifecycle-events). |
 | [RECORD](#label-event-table-record-column) | OBJECT | Fixed values for each record type, as described in [RECORD column](#label-event-table-record-column). |
 | [RECORD\_ATTRIBUTES](#label-event-table-record-attributes-column) | OBJECT | Variable attributes for each record type, as described in [RECORD\_ATTRIBUTES column](#label-event-table-record-attributes-column). |
 | [VALUE](#label-event-table-value-column) | VARIANT | Primary event value. |
@@ -222,18 +222,6 @@ Show lessSee more
 | --- | --- | --- |
 | `name` | VARCHAR | The name of the event; for example, `iceberg_auto_refresh_snapshot_lifecycle` |
 | `severity_text` | VARCHAR | The text for the event severity. One of the following values:   - `DEBUG` - `WARN` - `ERROR`   The severity text when the `snapshot_state` is `"errored"` is one of the following values:   - `WARN` if Snowflake encountered an error that can be resolved without human intervention. - `ERROR` if Snowflake encountered an error that requires human intervention to resolve.   The `snapshot_state` is a key-value pair in an object in the VALUE column. For more information, see [For VALUE for Iceberg automated refresh events](#label-event-table-value-column-event-iceberg). |
-
-Expand
-
-Show lessSee more
-
-### For `EVENT` RECORD\_TYPE for Snowflake Native Apps lifecycle events
-
-| Key | Type | Description |
-| --- | --- | --- |
-| `name` | VARCHAR | The name of the event; for example, `application.state_change` |
-| `severity_number` | NUMBER | The severity number of the event. |
-| `severity_text` | VARCHAR | The text for the event severity. One of the following values:   - `INFO` - `WARN` - `ERROR` |
 
 Expand
 
@@ -617,23 +605,6 @@ Note that the VALUE column’s type is VARIANT (not STRING) so that it can have 
 | `metadata_file_location` | VARCHAR | The location of the Iceberg metadata file, which can be NULL if the automated refresh process failed. | `"s3://my_bucket/iceberg_snapshots/metadata/...metadata.json"` |
 | `snapshot_state` | VARCHAR | The state of the automated refresh process, which can be one of the following values:   - `started`: Snowflake has started to process a snapshot. - `completed`: Snowflake completed processing a snapshot - `errored`: Snowflake failed to process a snapshot. | `"errored"` |
 | `error_message` | VARCHAR | If the value in `snapshot_state` is `errored`, this column includes an error message. | “Iceberg Auto Refresh encountered a fatal error. Please disable Auto Refresh and manually refresh the table before re-enabling Auto Refresh. FailedMetadataFile: s3://my\_bucket/…, FailedSnapshotId: null” |
-
-Expand
-
-Show lessSee more
-
-### For `EVENT` VALUE for Snowflake Native Apps application lifecycle events
-
-| Key | Type | Description |
-| --- | --- | --- |
-| `upgrade_state` | VARCHAR | The current state of the background installation or upgrade. |
-| `upgrade_attempt` | VARCHAR | Indicates whether an upgrade was attempted for the app. |
-| `target_upgrade_version` | VARCHAR | The version of the app that is running or pending upgrade. |
-| `target_upgrade_patch` | VARCHAR | The version patch level of the app that is running or pending upgrade. |
-| `upgrade_failure_reason` | VARCHAR | The reason the upgrade failed, if applicable. |
-| `health_status` | VARCHAR | The health status of the app. Possible values:   - `OK` - `PAUSED` - `FAILED` |
-| `action` | VARCHAR | The action applied to privileges during installation or upgrade. Possible values:   - `GRANTED` - `REVOKED` |
-| `privileges` | VARCHAR | A list of privileges that were granted or revoked during installation or upgrade. |
 
 Expand
 

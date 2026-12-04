@@ -5,8 +5,9 @@
 This feature requires Enterprise Edition (or higher). To inquire about upgrading, please contact
 [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support).
 
-Describes the properties of a [data movement policy](/user-guide/data-movement-policies), including the creation date,
-name, and the rules in the policy’s `ENFORCE_RULES` and `ALERT_RULES` lists.
+Describes a [data movement policy](/user-guide/data-movement-policies): the rules in the policy’s `ENFORCE_RULES` and
+`ALERT_RULES` lists and the policy comment. To see the creation date, owner, and location of the policy, use
+[SHOW DATA MOVEMENT POLICIES](/sql-reference/sql/show-data-movement-policies).
 
 DESCRIBE can be abbreviated to DESC.
 
@@ -39,15 +40,17 @@ The output of the command includes the following columns, which describe the pro
 
 | Column | Data type | Description |
 | --- | --- | --- |
-| `created_on` | TIMESTAMP\_LTZ | Date and time when the policy was created. |
-| `name` | VARCHAR | Name of the policy. |
-| `enforce_rules` | ARRAY | Rules in the `ENFORCE_RULES` list. |
-| `alert_rules` | ARRAY | Rules in the `ALERT_RULES` list. |
-| `comment` | VARCHAR | Comment for the policy, if any. |
+| `name` | VARCHAR | Name of the property. One of `ENFORCE_RULES`, `ALERT_RULES`, or `COMMENT`. |
+| `value` | VARCHAR | Value of the property. |
 
 Expand
 
 Show lessSee more
+
+The `value` column contains:
+
+- For `ENFORCE_RULES` and `ALERT_RULES`: the names of the rules in the list, separated by commas.
+- For `COMMENT`: the comment for the policy.
 
 ## Access control requirements
 
@@ -73,6 +76,8 @@ For general information about roles and privilege grants for performing SQL acti
 
 ## Usage notes
 
+- The command returns a row only for a property that has a value.
+
 - To post-process the output of this command, you can use the [pipe operator](/sql-reference/operators-flow)
   (`->>`) or the [RESULT\_SCAN](/sql-reference/functions/result_scan) function. Both constructs treat the output as a
   result set that you can query.
@@ -95,4 +100,14 @@ Copy code
 
 ```
 DESCRIBE DATA MOVEMENT POLICY hr_pii_dmp;
+```
+
+```
++---------------+----------------------------+
+| name          | value                      |
+|---------------+----------------------------|
+| ENFORCE_RULES | HR_PII_COPY_GUARD          |
+| ALERT_RULES   | HR_PII_COPY_ALERT          |
+| COMMENT       | PII guardrails for HR data |
++---------------+----------------------------+
 ```

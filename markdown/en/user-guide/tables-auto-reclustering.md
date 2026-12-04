@@ -27,6 +27,8 @@ Compared with Clustering Classic, Optima Clustering offers the following advanta
 - Highly predictable billing based on data volume ingested, not compute hours. For details, see [Optima Clustering costs](#label-optima-clustering-cost).
 - Expanded clustering key length: Optima Clustering can use up to 1 KB total across all clustering key columns. Clustering Classic uses
   only the first 5 bytes of each clustering key column. For more information, see [Clustering Keys & Clustered Tables](/user-guide/tables-clustering-keys).
+- Automatic clustering key selection: Snowflake can choose the clustering key for a table, so you don’t have to pick keys yourself.
+  For details, see [Automatic clustering key selection](#label-auto-clustering-key-selection).
 
 ### Identifying Optima Clustering or Clustering Classic
 
@@ -40,6 +42,106 @@ To compare costs for each version over time, query the `VERSION` column in
 
 Tables that are already clustered remain on Clustering Classic indefinitely. Changing the clustering key with an ALTER TABLE statement
 doesn’t move a table to Optima Clustering, and there is no migrate command.
+
+However, if you run `CLUSTER BY AUTO` on a table, the table uses Optima Clustering. To do this for a table that already has a clustering
+key, drop the clustering key first. For details, see [Automatic clustering key selection](#label-auto-clustering-key-selection).
+
+## Automatic clustering key selection
+
+Optima Clustering supports two modes: explicit clustering key selection and automatic clustering key selection. With explicit
+selection, you choose the clustering key for a table. With automatic selection, Snowflake chooses the clustering key for you.
+
+Choosing a clustering key for each of hundreds or thousands of tables isn’t realistic for many administrators. Use automatic
+clustering key selection when you want better query performance but don’t know where to start.
+
+Automatic clustering key selection is conservative. Snowflake aims to apply a clustering key only when it expects the key to improve
+query performance and to be worth the cost. As a result, Snowflake might not apply a clustering key in some cases where one could help.
+Snowflake monitors performance after it applies a key, and it adjusts the key if performance regresses.
+
+When you run `CLUSTER BY AUTO`, Snowflake clusters only the actively queried parts of the table. In contrast, with manually selected
+clustering keys, Snowflake reclusters the entire table.
+
+### Enabling automatic clustering key selection
+
+To enable automatic clustering key selection for an existing table, run the [ALTER TABLE](/sql-reference/sql/alter-table) command with the
+`CLUSTER BY AUTO` clause:
+
+Copy code
+
+```
+ALTER TABLE <table_name> CLUSTER BY AUTO;
+```
+
+For example:
+
+Copy code
+
+```
+ALTER TABLE t1 CLUSTER BY AUTO;
+```
+
+You can also enable automatic clustering key selection when you create a table, by using the `CLUSTER BY AUTO` clause of the
+[CREATE TABLE](/sql-reference/sql/create-table) command:
+
+Copy code
+
+```
+CREATE TABLE t2 (c1 NUMBER, c2 TIMESTAMP_NTZ) CLUSTER BY AUTO;
+```
+
+When you run `CLUSTER BY AUTO`, the table uses Optima Clustering.
+
+You can’t change an existing clustering key to `AUTO`. To run `CLUSTER BY AUTO` on a table that already has a clustering key, drop the
+clustering key first:
+
+Copy code
+
+```
+ALTER TABLE t1 DROP CLUSTERING KEY;
+ALTER TABLE t1 CLUSTER BY AUTO;
+```
+
+Snowflake doesn’t necessarily select and apply a clustering key right away. Automatic clustering key selection takes time to learn
+about your workload, experiment with new clustering keys, and apply them.
+
+To view the clustering key for a table, call [SYSTEM$CLUSTERING\_INFORMATION](/sql-reference/functions/system_clustering_information). The function shows the
+clustering key whether Snowflake selected it automatically or you specified it explicitly.
+
+To find out whether Snowflake chose the clustering key or you specified it, check the `IS_CLUSTER_BY_AUTO` field. This field is available
+in the following places:
+
+- The output of the [SYSTEM$CLUSTERING\_INFORMATION](/sql-reference/functions/system_clustering_information) function. The value is `true` if Snowflake chose the key
+  automatically and `false` if the key was specified explicitly.
+- The output of the [SHOW TABLES](/sql-reference/sql/show-tables) command. The value is `Y` if Snowflake chose the key automatically and `N` if the
+  key was specified explicitly.
+- The [TABLES](/sql-reference/account-usage/tables) view in the ACCOUNT\_USAGE schema.
+- The [TABLES](/sql-reference/organization-usage/tables) view in the ORGANIZATION\_USAGE schema.
+- The [TABLES](/sql-reference/info-schema/tables) view in the INFORMATION\_SCHEMA schema.
+
+In the TABLES views, the value is `YES` if Snowflake chose the key automatically and `NO` if the key was specified explicitly.
+
+### Converting an automatic clustering key to an explicit clustering key
+
+To replace an automatic clustering key with an explicit clustering key, change the clustering key the same way you would for any other
+clustered table:
+
+Copy code
+
+```
+ALTER TABLE <table_name> CLUSTER BY ( <expr> [ , <expr> , ... ] );
+```
+
+### Dropping a clustering key
+
+To drop the clustering key for a table, whether it’s automatic or explicit, use the `DROP CLUSTERING KEY` clause:
+
+Copy code
+
+```
+ALTER TABLE <table_name> DROP CLUSTERING KEY;
+```
+
+For information about how automatically selected clustering keys are billed, see [Costs for tables with an automatic clustering key](#label-auto-clustering-key-selection-cost).
 
 ## Benefits of Automatic Clustering
 
@@ -82,7 +184,8 @@ Also, Automatic Clustering does not perform any unnecessary reclustering. Reclus
 ## Enabling Automatic Clustering for a table
 
 In most cases, no tasks are required to enable Automatic Clustering for a table. You simply define a
-[clustering key](/user-guide/tables-clustering-keys) for the table.
+[clustering key](/user-guide/tables-clustering-keys) for the table, or you let Snowflake choose one by using
+[automatic clustering key selection](#label-auto-clustering-key-selection).
 
 However, the rule does not apply to tables created by cloning ([CREATE TABLE … CLONE …](/sql-reference/sql/create-clone))
 from a source table that has clustering keys. The new table starts with Automatic Clustering suspended, even if Automatic
@@ -202,6 +305,22 @@ Examples:
 As with Clustering Classic, changing a clustering key triggers a one-time clustering cost. For Optima Clustering, that one-time cost is
 based on the existing table size at the time of the key change. Snowflake applies the overlap factor as if the whole table were newly
 written data, so a small key change that doesn’t require rewriting much data results in minimal charges.
+
+#### Costs for tables with an automatic clustering key
+
+Tables with automatically selected clustering keys (tables that you cluster by running `CLUSTER BY AUTO`) and tables with manually
+selected clustering keys are billed at the same rate per uncompressed GB ingested. Billing for automatically selected clustering keys
+differs in three key ways:
+
+- **Overlap factor.** For automatically selected clustering keys, the overlap factor is always `1`. For manually selected clustering
+  keys, the overlap factor can range between `0` and `1`, depending on how naturally well clustered the data is.
+- **No one-time cost.** For automatically selected clustering keys, Snowflake bills only for ongoing newly ingested data, per
+  uncompressed GB. Unlike with manually selected clustering keys, Snowflake doesn’t bill a one-time cost when Optima Clustering begins
+  clustering a table by an automatically chosen clustering key.
+- **No billing for experimentation.** Snowflake doesn’t bill for experimentation when you run `CLUSTER BY AUTO`. Snowflake bills only
+  after it selects and validates a clustering key.
+
+For more information about automatic clustering key selection, see [Automatic clustering key selection](#label-auto-clustering-key-selection).
 
 ### Clustering Classic costs
 

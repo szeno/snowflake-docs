@@ -101,3 +101,16 @@ captures all events.
 
 If the state is stuck in `IN_PROGRESS` but no FlowFiles were manually deleted, contact
 [Snowflake Support](/user-guide/contacting-support).
+
+## Error `FILE_FRAGMENT_UNCOMPRESSED_SIZE_EXCEEDS_LIMIT`
+
+This error means that a file fragment sent to Snowpipe Streaming exceeded the maximum
+uncompressed size of 512 MB. For large objects such as `Account`, earlier connector
+versions (for example, 1.7.0) wrote the entire Bulk API result for an object as a single
+FlowFile, which could exceed this limit. The **File Fragment Size** and
+**File Fragment Count** properties can’t split a FlowFile that is already too large, so changing them
+doesn’t resolve the error.
+
+To resolve the error, upgrade the connector to the latest version. Later versions split
+large results into smaller pieces before they are sent to Snowflake. For more information about
+upgrading, see [Upgrade a connector](/user-guide/data-integration/openflow/manage#upgrade-a-connector).

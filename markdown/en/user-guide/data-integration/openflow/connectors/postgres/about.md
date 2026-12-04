@@ -308,7 +308,7 @@ If you want to replicate large values, select **Prune Row**. If you raised the p
 
 For details about how values are pruned, see the **Oversized Value Strategy** parameter in [PostgreSQL Destination Parameters](/user-guide/data-integration/openflow/connectors/postgres/setup#label-of-postgres-destination-parameters).
 
-With **Fail Table** and **Set Null**, if your Snowflake account has the `ENABLE_OPENFLOW_CDC_POSTGRES_SSV2` parameter set to `true`, the per-value limit can be raised from 16 MB to **128 MB**. For details, see [Increase the oversized value limit](/user-guide/data-integration/openflow/connectors/postgres/maintenance#label-of-postgres-increase-oversized-value-limit).
+With **Fail Table** and **Set Null**, if your Snowflake account has the `ENABLE_OPENFLOW_CDC_POSTGRESQL_SSV2` parameter set to `true`, the per-value limit can be raised from 16 MB to **128 MB**. For details, see [Increase the oversized value limit](/user-guide/data-integration/openflow/connectors/postgres/maintenance#label-of-postgres-increase-oversized-value-limit).
 
 ### Error handling for invalid rows
 

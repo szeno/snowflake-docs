@@ -62,6 +62,10 @@ The returned string is in JSON format and contains the following name/value pair
 `cluster_by_keys`
 :   Columns in table used to return clustering information; can be any columns in the table.
 
+`is_cluster_by_auto`
+:   Indicates whether Snowflake automatically chose the clustering key for the table (`true`) or the clustering key was specified
+    explicitly (`false`). For more information, see [Automatic clustering key selection](/user-guide/tables-auto-reclustering#label-auto-clustering-key-selection).
+
 `version`
 :   Version of Automatic Clustering for the table:
 

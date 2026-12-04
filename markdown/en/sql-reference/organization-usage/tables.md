@@ -80,6 +80,7 @@ Show lessSee more
 | ARCHIVE\_STORAGE\_COLD\_ROW\_COUNT | NUMBER | The number of rows that are in the COLD storage tier. |
 | ARCHIVE\_STORAGE\_COLD\_BYTES | NUMBER | The number of bytes accessed by retrieving data from the COLD storage tier. |
 | ERROR\_LOGGING | VARCHAR | Indicates whether [error logging](/user-guide/data-engineering/error-logging) is turned on for the table. Valid values are `YES` or `NO`. |
+| IS\_CLUSTER\_BY\_AUTO | VARCHAR | Indicates whether Snowflake automatically chose the clustering key for the table. Valid values are `YES` (Snowflake chose the clustering key) or `NO` (the clustering key was specified explicitly). For details, see [Automatic clustering key selection](/user-guide/tables-auto-reclustering#label-auto-clustering-key-selection). |
 
 Expand
 

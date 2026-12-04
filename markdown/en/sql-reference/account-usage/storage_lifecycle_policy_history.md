@@ -34,6 +34,7 @@ Show lessSee more
 
 ## Usage notes
 
+- A policy execution is reported as a failure if any part of it doesn’t finish, for example if a task times out before completing. A failure can still be a partial success: if a task’s `state` in the `EXECUTION_RESULT` object is `FAILED` but its `rows_expired` or `rows_archived` value is greater than zero, those rows were successfully expired or archived and that work was committed, even though the execution’s overall `STATE` is `FAILED`. To determine how much work completed for a failed or timed-out execution, check the `rows_expired` and `rows_archived` values for each task in the `EXECUTION_RESULT` column.
 - Latency for the view may be up to 120 minutes (2 hours).
 
 - The view contains historical data for the past 12 months (one year).

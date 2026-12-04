@@ -22,6 +22,23 @@ historical data from accounts.
 
 Premium views incur additional costs based on how many records were processed to generate the views. For the current rate for premium views, find the Organization Usage table in the [Snowflake Service Consumption Table](https://www.snowflake.com/legal-files/CreditConsumptionTable.pdf).
 
+The charge for premium views is metered once per month for the organization, based on the total number of records processed for the month.
+To see the monthly record count and the credits charged, query the
+[METERING\_HISTORY view](/sql-reference/organization-usage/metering_history) in the ORGANIZATION\_USAGE schema. Rows where
+SERVICE\_TYPE is `ORGANIZATION_USAGE` report the record count in the ROWS column and the credits charged in the CREDITS\_USED column. Because ROWS is a reserved keyword, enclose the column name in double quotes:
+
+Copy code
+
+```
+SELECT start_time, end_time, "ROWS", credits_used
+  FROM SNOWFLAKE.ORGANIZATION_USAGE.METERING_HISTORY
+  WHERE service_type = 'ORGANIZATION_USAGE'
+    AND "ROWS" IS NOT NULL
+  ORDER BY start_time;
+```
+
+The record count is a monthly total for the organization. It isn’t broken down by view.
+
 ## Grant access to the premium views
 
 For information about granting access to premium views, see [Access schema in the organization account](/sql-reference/organization-usage#label-org-usage-access-org-account).

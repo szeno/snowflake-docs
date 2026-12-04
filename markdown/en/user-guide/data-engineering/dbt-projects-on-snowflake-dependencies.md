@@ -111,7 +111,9 @@ To reference `metrics_project` inside `core_project`, complete the following ste
    ```
 3. From inside `core_project`, run `dbt deps`.
 
-   dbt will now treat `metrics_project` as a package and macros from `metrics_project` are available to `core_project`.
+   dbt will now treat `metrics_project` as a package and macros from `metrics_project` are available to `core_project`. Call them with
+   the package name as a prefix, for example `{{ metrics_project.my_macro() }}`. A call without the prefix fails with
+   `'my_macro' is undefined`.
 
 ## Run dbt deps automatically during deployment
 
@@ -181,9 +183,9 @@ EXTERNAL\_ACCESS\_INTEGRATIONS parameter, as shown in the following example.
 With `AUTO_COMPILE = TRUE`, Snowflake runs `dbt compile` during deployment. If an external access integration is configured, Snowflake first
 runs `dbt deps`, then `dbt compile`. Setting `AUTO_COMPILE = FALSE` skips both commands.
 
-You can pass an empty array into the EXTERNAL\_ACCESS\_INTEGRATIONS parameter or you can specify one or more external access integrations,
-depending on your use case. Local dependencies don’t require an external access integration, but if you need a mix of local packages and
-remote packages (for example, from dbt Packages hub or Git), you must configure a real external access integration.
+Pass an empty list, `EXTERNAL_ACCESS_INTEGRATIONS = ()`, when every package in `packages.yml` is a `local:` package. Deployment then runs
+`dbt deps` without network access and installs your local packages. If `packages.yml` lists any remote packages (for example, from dbt
+Packages hub or Git), including a mix of local and remote packages, specify one or more external access integrations.
 
 Copy code
 
@@ -216,22 +218,31 @@ ALTER DBT PROJECT mydb.my_dbt_projects_schema.my_dbt_project
 ```
 
 To automatically run `dbt deps` during deployment, run the [snow dbt deploy](/developer-guide/snowflake-cli/command-reference/dbt-commands/deploy)
-command with either the `--external-access-integration` or `--install-local-deps` flag, as shown in the following example.
+command with the `--external-access-integration` flag, as shown in the following example.
 
 By default, Snowflake runs `dbt compile` during deployment. If an external access integration is configured, Snowflake first runs `dbt deps`,
 then `dbt compile`. Pass `--no-auto-compile` to skip both commands.
 
-The `--install-local-deps` flag creates an object that has an empty external access integration. During deployment, unless you pass
-`--no-auto-compile`, it runs `dbt deps` and replaces the previous state of the `dbt_packages` folder.
+Copy code
 
-The `--external-access-integration` flag adds an external access integration, which takes precedence over the
-`--install-local-deps` flag.
+```
+snow dbt deploy my_dbt_project --external-access-integration my_dbt_ext_access;
+```
+
+In most cases, use `--external-access-integration`. Use `--install-local-deps` only when every package in `packages.yml` is a `local:`
+package. The flag sets `EXTERNAL_ACCESS_INTEGRATIONS = ()` on the dbt project object, so deployment runs `dbt deps` without network access
+and installs your local packages. If `packages.yml` lists any remote packages (from dbt Packages hub or Git), `dbt deps` fails, so use
+`--external-access-integration` instead. If you pass both flags, `--external-access-integration` takes precedence.
 
 Copy code
 
 ```
 snow dbt deploy my_dbt_project --install-local-deps;
 ```
+
+To deploy a project with remote packages and no external access integration, run `dbt deps` locally or in your CI/CD pipeline, then deploy
+the project with the `dbt_packages/` folder already included. Don’t pass `--install-local-deps`. If you do, deployment still runs
+`dbt deps`, tries to download the packages listed in `packages.yml`, and fails on the remote packages.
 
 ## Create an external access integration in Snowflake for dbt dependencies
 

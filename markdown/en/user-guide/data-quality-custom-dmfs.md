@@ -13,7 +13,11 @@ checks, then you can use the [CREATE DATA METRIC FUNCTION](/sql-reference/sql/cr
 The following examples demonstrate how to use the [CREATE DATA METRIC FUNCTION](/sql-reference/sql/create-data-metric-function) command to create a custom DMF.
 
 To use the scheduled evaluation time in the body of a custom DMF, for example to define a custom freshness metric, call
-[DATA\_METRIC\_SCHEDULED\_TIME](/sql-reference/functions/dmf_data_metric_schedule_time).
+[DATA\_METRIC\_SCHEDULED\_TIME](/sql-reference/functions/dmf_data_metric_schedule_time). The body of a DMF must be
+deterministic, so it can’t call functions such as CURRENT\_TIMESTAMP, CURRENT\_DATE, or SYSDATE. If it does, the
+[CREATE DATA METRIC FUNCTION](/sql-reference/sql/create-data-metric-function) command fails with an error such as
+`Data metric function body cannot refer to the non-deterministic function 'CURRENT_TIMESTAMP'`. For an example, see
+[Example: Measuring data freshness against the scheduled evaluation time](/user-guide/data-quality-custom-dmfs#label-data-quality-create-dmf-example-freshness).
 
 Example: User-defined DMF with single table argument
 
@@ -77,6 +81,40 @@ Example: Using multiple table arguments to perform referential checks
     The output returns the number of rows in the `salesorders` table that have a value in the `sp_id` column that doesn’t appear in the
     `sp_id` column of the `salespeople` table. A value greater than 0 indicates that there are `sp_id` values in `salesorders` that
     don’t map to records in `salespeople`.
+
+Example: Measuring data freshness against the scheduled evaluation time
+:   A custom freshness DMF compares the most recent timestamp in a column with the time that the DMF is scheduled to run.
+    Use [DATA\_METRIC\_SCHEDULED\_TIME](/sql-reference/functions/dmf_data_metric_schedule_time) for the scheduled time.
+    If the DMF runs later than its scheduled time, the result is still measured from the scheduled time.
+
+    The following DMF returns the number of seconds between the most recent value in a TIMESTAMP\_LTZ column and the
+    scheduled evaluation time:
+
+    Copy code
+
+    ```
+    CREATE OR REPLACE DATA METRIC FUNCTION governance.dmfs.freshness_seconds(
+      ARG_T TABLE (ARG_C TIMESTAMP_LTZ))
+    RETURNS NUMBER AS
+     'SELECT TIMESTAMPDIFF(
+        second,
+        MAX(ARG_C),
+        SNOWFLAKE.CORE.DATA_METRIC_SCHEDULED_TIME())
+      FROM ARG_T';
+    ```
+
+    Associate the DMF with the `last_updated` column of the `orders` table:
+
+    Copy code
+
+    ```
+    ALTER TABLE orders
+      ADD DATA METRIC FUNCTION governance.dmfs.freshness_seconds
+        ON (last_updated);
+    ```
+
+    For a TIMESTAMP\_NTZ column, see the example in
+    [DATA\_METRIC\_SCHEDULED\_TIME](/sql-reference/functions/dmf_data_metric_schedule_time).
 
 ## Test a custom DMF
 

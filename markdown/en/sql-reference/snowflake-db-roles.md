@@ -57,6 +57,9 @@ Show lessSee more
 The OBJECT\_VIEWER, USAGE\_VIEWER, GOVERNANCE\_VIEWER, and SECURITY\_VIEWER roles have the SELECT privilege to query Account Usage
 views in the shared SNOWFLAKE database. Use the following table to determine which database role has access to a view.
 
+The [USAGE\_ADMIN](/sql-reference/snowflake-db-roles#label-snowflake-db-roles-usage-admin) role can also query every view that the table lists for
+`USAGE_VIEWER`, except for the `COMPUTE_POOLS` view.
+
 | View | Database Role |
 | --- | --- |
 | [ACCESS\_HISTORY view](/sql-reference/account-usage/access_history) | GOVERNANCE\_VIEWER |
@@ -343,6 +346,21 @@ The MONITORING\_VIEWER database role has the SELECT privilege on all views in th
 
 The MONITORING\_VIEWER database role is granted to the PUBLIC role in all Snowflake accounts containing a shared SNOWFLAKE
 database.
+
+## SNOWFLAKE.USAGE\_ADMIN database role
+
+The `SNOWFLAKE.USAGE_ADMIN` database role is for users who administer cost management features, such as budgets and
+cost anomaly notifications. `USAGE_ADMIN` can query the same [ACCOUNT\_USAGE views](#label-db-roles-account-usage) as
+`USAGE_VIEWER`, except for the [COMPUTE\_POOLS view](/sql-reference/account-usage/compute_pools).
+
+Together with the `APP_USAGE_ADMIN` application role, `USAGE_ADMIN` lets a user:
+
+- Activate and deactivate budgets, modify spending limits, and modify or mute budget notifications. For more information,
+  see [BUDGET (SNOWFLAKE.CORE)](/sql-reference/classes/budget).
+- Modify [cost anomaly](/user-guide/cost-anomalies-access-control) notification settings.
+
+For more information about granting these roles, see
+[Granting access to other users](/user-guide/cost-access-control#label-cost-access-control-other-users).
 
 ## SNOWFLAKE.CLASSIFICATION\_ADMIN database role
 

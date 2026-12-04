@@ -13,6 +13,11 @@ AI functions can also participate in Snowflake’s evaluation and optimization w
 to measure quality and cost, improve prompts or model choices, and promote an optimized implementation into a
 production-ready function without changing how downstream users call it.
 
+This command supports the following variants:
+
+- [CREATE OR ALTER AI FUNCTION](#label-create-or-alter-ai-function-syntax): Creates an AI function if it doesn’t exist or alters an existing AI function.
+- [DEFINE AI FUNCTION](#label-define-ai-function-syntax): Declarative definition of an AI function’s target state inside a DCM project.
+
 ## Syntax
 
 Create an AI function from a SQL expression:
@@ -39,6 +44,45 @@ CREATE [ OR REPLACE ] AI FUNCTION [ IF NOT EXISTS ] <name> (
   RETURNS <result_data_type>
   FROM EXPERIMENT <experiment_name> RUN <run_name>
 ```
+
+## Variant syntax
+
+### CREATE OR ALTER AI FUNCTION
+
+Creates a new AI function if it doesn’t already exist, or transforms an existing AI function into the AI function defined in the
+statement. A CREATE OR ALTER AI FUNCTION statement follows the syntax rules of a CREATE AI FUNCTION statement and has the same
+limitations as an [ALTER FUNCTION](/sql-reference/sql/alter-function) statement.
+
+Supported AI function alterations include:
+
+- Change the function body, including the model.
+- Change the return type.
+- Change the COMMENT property.
+
+For more information, see [CREATE OR ALTER AI FUNCTION usage notes](#label-create-or-alter-ai-function-usage-notes) and [CREATE OR ALTER <object>](/sql-reference/sql/create-or-alter).
+
+Copy code
+
+```
+CREATE OR ALTER AI FUNCTION <name> (
+    [ <arg_name> <arg_data_type> [ , ... ] ] )
+  RETURNS <result_data_type>
+  [ COMMENT = '<string_literal>' ]
+  AS $$
+    <sql_expression_calling_an_ai_function>
+  $$
+```
+
+### DEFINE AI FUNCTION
+
+DCM Projects uses `DEFINE AI FUNCTION` statements to create and manage AI functions declaratively inside a DCM project. A
+`DEFINE AI FUNCTION` statement uses the same syntax as [CREATE OR ALTER AI FUNCTION](#label-create-or-alter-ai-function-syntax),
+with the keyword `DEFINE` in place of `CREATE OR ALTER`.
+A `DEFINE AI FUNCTION` statement has the same limitations as a CREATE OR ALTER AI FUNCTION statement. For more information, see
+[DEFINE AI FUNCTION usage notes](#label-define-ai-function-usage-notes).
+You can use `DEFINE AI FUNCTION` only inside DCM project definition files, not as standalone SQL.
+To learn more about DCM Projects, see
+[AI functions](/user-guide/dcm-projects/dcm-projects-supported-entities#label-dcm-projects-object-type-ai-function).
 
 ## Arguments
 
@@ -114,6 +158,15 @@ SELECT id, MY_DB.MY_SCHEMA.CLASSIFY_TICKET(body) AS category
   (tokens), separate from the compute that runs your query. See
   [AI\_COMPLETE](/sql-reference/functions/ai_complete) for the model-level cost model.
 
+## CREATE OR ALTER AI FUNCTION usage notes
+
+- All limitations of the [ALTER FUNCTION](/sql-reference/sql/alter-function) command apply.
+
+## DEFINE AI FUNCTION usage notes
+
+- All limitations of a [CREATE OR ALTER AI FUNCTION](#label-create-or-alter-ai-function-usage-notes) statement apply.
+- The `FROM EXPERIMENT` clause isn’t supported.
+
 ## Access control requirements
 
 | Privilege | Object | Notes |
@@ -121,6 +174,7 @@ SELECT id, MY_DB.MY_SCHEMA.CLASSIFY_TICKET(body) AS category
 | CREATE FUNCTION | Schema | Same privilege as a regular UDF; there is no separate “CREATE AI FUNCTION” privilege. |
 | Database role `SNOWFLAKE.CORTEX_USER` | — | Required to run the AI calls in the body at invocation time. |
 | USAGE | Function’s database + schema | To call the function. |
+| OWNERSHIP | Function | Required only when executing a [CREATE OR ALTER AI FUNCTION](#label-create-or-alter-ai-function-syntax) statement for an existing AI function. |
 
 Expand
 
@@ -231,6 +285,33 @@ Copy code
 CREATE OR REPLACE AI FUNCTION my_db.my_schema.redact_tuned(text VARCHAR)
   RETURNS VARCHAR
   FROM EXPERIMENT my_db.my_schema.redact_opt_exp RUN ITER_7;
+```
+
+### Create and alter an AI function using the CREATE OR ALTER AI FUNCTION command
+
+Create an AI function `summarize` that accepts a text string:
+
+Copy code
+
+```
+CREATE OR ALTER AI FUNCTION my_db.my_schema.summarize(text VARCHAR)
+  RETURNS VARCHAR
+  AS $$
+    AI_COMPLETE('claude-sonnet-4-5', 'Summarize in one sentence: ' || text)::VARCHAR
+  $$;
+```
+
+Alter `summarize` to add a comment:
+
+Copy code
+
+```
+CREATE OR ALTER AI FUNCTION my_db.my_schema.summarize(text VARCHAR)
+  RETURNS VARCHAR
+  COMMENT = 'Summarizes a text in one sentence.'
+  AS $$
+    AI_COMPLETE('claude-sonnet-4-5', 'Summarize in one sentence: ' || text)::VARCHAR
+  $$;
 ```
 
 ## Limitations

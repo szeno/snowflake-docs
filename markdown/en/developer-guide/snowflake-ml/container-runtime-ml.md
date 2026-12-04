@@ -5,7 +5,7 @@
 The Snowflake Container Runtime is a set of preconfigured customizable environments built for machine learning on Snowpark Container Services,
 covering interactive experimentation and batch ML workloads such as model training, hyperparameter tuning, batch
 inference and fine tuning. They include the most popular machine learning and deep learning frameworks. Used with
-Snowflake notebooks, they provide an end-to-end ML experience.
+Snowflake notebooks, they provide an end-to-end ML experience. You can also run code on Container Runtime from any development environment, including a local IDE, by submitting it as an [ML Job](/developer-guide/snowflake-ml/ml-jobs/overview).
 
 ## Execution environment
 

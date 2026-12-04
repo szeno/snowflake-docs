@@ -18,7 +18,7 @@ Copy code
 SYSTEM$CANCEL_TASK_GRAPH(
     { ROOT_NAME => '<root_task_name>' | GRAPH_NAME => '<task_graph_name>' }
     [ , CANCEL_FINALIZER => TRUE | FALSE ]
-    [ , GRAPH_RUN_UUID => '<uuid>' ] )
+    [ , GRAPH_RUN_GROUP_ID => '<group_id>' ] )
 ```
 
 ## Arguments
@@ -44,8 +44,8 @@ You must pass every argument by name (for example, `GRAPH_NAME => 'my_graph'`). 
 
     Default: `FALSE`
 
-`GRAPH_RUN_UUID => 'uuid'`
-:   The ID of one specific graph run to cancel. This is the `GRAPH_RUN_GROUP_ID` value for the run, which you can retrieve from the [CURRENT\_TASK\_GRAPHS](/sql-reference/functions/current_task_graphs) or [COMPLETE\_TASK\_GRAPHS](/sql-reference/functions/complete_task_graphs) function.
+`GRAPH_RUN_GROUP_ID => 'group_id'`
+:   The ID of one specific graph run to cancel. This is the value of the `GRAPH_RUN_GROUP_ID` column for the run, which you can retrieve from the [CURRENT\_TASK\_GRAPHS](/sql-reference/functions/current_task_graphs) or [COMPLETE\_TASK\_GRAPHS](/sql-reference/functions/complete_task_graphs) function.
 
     If you omit this argument, the function cancels every currently incomplete run of the named task graph. This is the default behavior.
 
@@ -71,8 +71,8 @@ To call this function, you must use a role that has one of the following privile
 
 - `ROOT_NAME` and `GRAPH_NAME` are mutually exclusive, and exactly one of them is required per call. Supplying both, or neither, is an error.
 - Only named-argument syntax is supported. Positional calls are rejected.
-- Passing any argument as `NULL` is rejected. To omit an optional argument, leave it out of the call. For example, you can’t pass `GRAPH_RUN_UUID => NULL` to mean “omit it.”
-- If you omit `GRAPH_RUN_UUID`, the function cancels all currently incomplete runs of the task graph, not just one. To cancel a single run, pass that run’s `GRAPH_RUN_GROUP_ID` value in `GRAPH_RUN_UUID`. You can retrieve this value from the [CURRENT\_TASK\_GRAPHS](/sql-reference/functions/current_task_graphs) or [COMPLETE\_TASK\_GRAPHS](/sql-reference/functions/complete_task_graphs) function.
+- Passing any argument as `NULL` is rejected. To omit an optional argument, leave it out of the call. For example, you can’t pass `GRAPH_RUN_GROUP_ID => NULL` to mean “omit it.”
+- If you omit `GRAPH_RUN_GROUP_ID`, the function cancels all currently incomplete runs of the task graph, not just one. To cancel a single run, pass that run’s ID in `GRAPH_RUN_GROUP_ID`. You can retrieve the ID from the [CURRENT\_TASK\_GRAPHS](/sql-reference/functions/current_task_graphs) or [COMPLETE\_TASK\_GRAPHS](/sql-reference/functions/complete_task_graphs) function.
 - The finalizer task, if the graph has one, isn’t cancelled unless you explicitly set `CANCEL_FINALIZER => TRUE`.
 - Cancellation isn’t instantaneous for in-flight work. A task that is already running finishes its current execution and is then marked `CANCELLED`, rather than being interrupted mid-execution.
 
@@ -113,7 +113,7 @@ Copy code
 ```
 SELECT SYSTEM$CANCEL_TASK_GRAPH(
     GRAPH_NAME => 'mydb.myschema.my_task_graph',
-    GRAPH_RUN_UUID => 'a1b2c3d4-e5f6-7890-abcd-ef1234567890');
+    GRAPH_RUN_GROUP_ID => 'a1b2c3d4-e5f6-7890-abcd-ef1234567890');
 
 +----------------------------------------------+
 | SYSTEM$CANCEL_TASK_GRAPH                     |

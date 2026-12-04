@@ -238,7 +238,9 @@ one account in one region and includes support and approver contacts:
 Note
 
 `support_contact` is required.
-`approver_contact` is required if a `discovery` target is provided. For request-access workflow options, see [Request access workflow in the Internal Marketplace](/LIMITEDACCESS/collaboration/request-access-workflow-internal-marketplace).
+`approver_contact` is required if a `discovery` target is provided and `request_approval_config_name`
+is not set. For request-access workflow options, see
+[Request access workflow in the Internal Marketplace](/user-guide/collaboration/listings/organizational/request-access-workflow).
 
 Copy code
 

@@ -5,7 +5,12 @@ This topic lists the feature updates that occurred earlier in 2026.
 For more recent feature updates, see [Snowflake server release notes and feature updates](/release-notes/new-features).
 
 - [Dec 8, 2026: HTTP rules for external access integrations (Preview)](/release-notes/2026/other/2026-12-08-http-rules-preview)
+- [Dec 4, 2026: Optima Clustering automatic clustering key selection (General availability)](/release-notes/2026/other/2026-12-04-optima-clustering-key-selection-ga)
 - [Dec 4, 2026: Snowflake Postgres read replicas follow authentication changes on the leader](/release-notes/2026/other/2026-12-04-postgres-read-replica-authentication)
+- [Dec 03, 2026: CREATE OR ALTER and DCM Projects DEFINE for AI functions (General availability)](/release-notes/2026/other/2026-12-03-dcm-define-ai-function-ga)
+- [Dec 3, 2026: Snowflake Data Clean Rooms updates](/release-notes/2026/other/2026-12-03-dcr)
+- [Dec 03, 2026: Moonshot AI Kimi K3.1 Pro model (Preview)](/release-notes/2026/other/2026-12-03-kimi-k31-pro-preview)
+- [Dec 3, 2026: Data Movement Policy Events scanner in the Trust Center (General availability)](/release-notes/2026/other/2026-12-03-trust-center-data-movement-policy-events-scanner-ga)
 - [Dec 2, 2026: CoCo Desktop v2.1.2](/release-notes/2026/other/2026-12-02-coco-desktop-v2-1-2)
 - [Dec 1, 2026: Migrate Tableau and Power BI dashboards from Horizon Catalog connectors on Azure (Preview)](/release-notes/2026/other/2026-12-01-dashboards-connected-bi-migration-azure-preview)
 - [Dec 1, 2026: Violation actions for data quality checks (Preview)](/release-notes/2026/other/2026-12-01-data-quality-violation-actions)
@@ -86,6 +91,7 @@ For more recent feature updates, see [Snowflake server release notes and feature
 - [Nov 02, 2026: AI\_EXTRACT updates](/release-notes/2026/other/2026-11-02-ai-extract)
 - [Nov 2, 2026: CoCo automations (General availability)](/release-notes/2026/other/2026-11-02-cortex-code-automations-ga)
 - [Nov 02, 2026: Open Data Sharing (General availability)](/release-notes/2026/other/2026-11-02-open-data-sharing-ga)
+- [Nov 2, 2026: Request access workflow in the Internal Marketplace (General availability)](/release-notes/2026/other/2026-11-02-request-access-workflow-ga)
 - [Nov 2, 2026: SECRET object tagging](/release-notes/2026/other/2026-11-02-secret-object-tagging)
 - [Nov 02, 2026: Level of detail (LOD) expressions in semantic views (Preview)](/release-notes/2026/other/2026-11-02-semantic-views-lod-metrics-preview)
 - [Nov 1, 2026: Apache Iceberg™ tables: Read and write across Snowflake accounts with Snowflake Horizon Catalog, now without managing secrets (General availability)](/release-notes/2026/other/2026-11-01-horizon-catalog-integration-wif-ga)

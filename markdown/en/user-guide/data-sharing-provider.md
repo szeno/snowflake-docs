@@ -57,8 +57,10 @@ Note the following important usage details for creating and maintaining shares:
   This scenario requires the ability to modify a stream in another account, which is not a supported operation and is therefore
   an anti-pattern. Instead, allow consumers to create their own streams on the tables and secure views that you share.
   For more information, see [Streams on shared objects](#label-data-sharing-streams) (in this topic).
-- [Storage lifecycle policies](/user-guide/storage-management/storage-lifecycle-policies) aren’t supported on shared tables. If you need to manage data retention
-  for shared data, consider implementing retention logic in your application or using other data management strategies before sharing.
+- You can attach storage lifecycle policies to tables in a direct share, before or after you add the tables to the share. The
+  policies run in your account, so rows they expire or archive are no longer visible to consumers. Consumers can’t see or manage
+  the policies, and they can’t access archived data. Policies aren’t supported on tables in listings that use auto-fulfillment.
+  For details, see [Storage lifecycle policies](/user-guide/storage-management/storage-lifecycle-policies).
 - A direct share is enabled for resharing within the consumer’s organization only.
 
 ## Using SQL with data shares

@@ -39,6 +39,7 @@ See also:
 | IS\_IMMUTABLE | VARCHAR | Indicates whether the table was created with the [READ ONLY](/sql-reference/sql/create-table#label-create-table-read-only) property. Valid values are `YES` or `NO`. |
 | IS\_HYBRID | VARCHAR | Indicates whether the table is a [hybrid table](/user-guide/tables-hybrid). Valid values are `YES` or `NO`. |
 | ERROR\_LOGGING | VARCHAR | Indicates whether [error logging](/user-guide/data-engineering/error-logging) is turned on for the table. Valid values are `YES` or `NO`. |
+| IS\_CLUSTER\_BY\_AUTO | VARCHAR | Indicates whether Snowflake automatically chose the clustering key for the table. Valid values are `YES` (Snowflake chose the clustering key) or `NO` (the clustering key was specified explicitly). For details, see [Automatic clustering key selection](/user-guide/tables-auto-reclustering#label-auto-clustering-key-selection). |
 
 Expand
 

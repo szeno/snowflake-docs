@@ -351,7 +351,7 @@ The following table lists the scanners in the Threat Intelligence package:
 | Dormant user sign-ins | Event-driven | Analyzes sign-in history events and flags sign-ins from users who haven’t signed in during the last 90 days. |
 | Entities with long-running queries | Schedule-based | Finds users and query IDs associated with long-running queries, which are queries with durations that are two standard deviations away from an average query duration over the last 7 days, or the last time the scanner ran, whichever is more recent. We recommend setting this scanner to run once a day. This scanner might cost more initially, as it builds a 30-day cache, which it stores thereafter. Trust Center reports a detection event the first time this scanner runs. |
 | Login protection | Event-driven | Finds recent logins from unusual IP addresses. Important These events originate from the [Malicious IP Protection service](/user-guide/malicious-ip-protection) and require immediate attention. |
-| Sensitive parameter protection | Event-driven | Reports disablement of the following sensitive account-level parameters: [PREVENT\_UNLOAD\_TO\_INLINE\_URL](/sql-reference/parameters#label-prevent-unload-to-inline-url), [REQUIRE\_STORAGE\_INTEGRATION\_FOR\_STAGE\_CREATION](/sql-reference/parameters#label-require-storage-integration-for-stage-creation), and [REQUIRE\_STORAGE\_INTEGRATION\_FOR\_STAGE\_OPERATION](/sql-reference/parameters#label-require-storage-integration-for-stage-operation). This scanner only reports detections of a change from `TRUE` to `FALSE` for these parameters, which are set to `TRUE` by default for the best security posture. |
+| Sensitive parameter protection | Event-driven | Reports disablement of the following sensitive account-level parameters: [PREVENT\_UNLOAD\_TO\_INLINE\_URL](/sql-reference/parameters#label-prevent-unload-to-inline-url), [REQUIRE\_STORAGE\_INTEGRATION\_FOR\_STAGE\_CREATION](/sql-reference/parameters#label-require-storage-integration-for-stage-creation), and [REQUIRE\_STORAGE\_INTEGRATION\_FOR\_STAGE\_OPERATION](/sql-reference/parameters#label-require-storage-integration-for-stage-operation). This scanner only reports a change from `TRUE` to `FALSE` for these parameters. All three parameters default to `FALSE`. For the best security posture, Snowflake recommends setting them to `TRUE`. |
 | Users with administrator privileges | Schedule-based | Finds newly created users whose default role is an administrator role, as well as recent grants to existing users that grant them an administrator role. |
 | Users with unusual applications used in sessions | Schedule-based | Finds users who have used unusual client applications that connect to Snowflake. |
 
@@ -416,6 +416,7 @@ The following table lists the scanners in the Data Security package:
 
 | Scanner | Type | Finding type | Severity | Description |
 | --- | --- | --- | --- | --- |
+| Data Movement Policy Events | Schedule-based | Detection | Medium-High | Identifies users who ran data movement operations that violated [data movement policies](/user-guide/data-movement-policies). |
 | Users with anomalous amount of data unloaded to external stage | Event-driven | Detection | High | Identifies users who sent an anomalous amount of data to an external stage in the last 24 hours compared to their n-day historical baseline. |
 | Users with anomalous amount of data unloaded to internal stage | Event-driven | Detection | High | Identifies users who sent an anomalous amount of data to an internal stage in the last 24 hours compared to their n-day historical baseline, and flags cases where GET operations followed the unload activity. |
 
@@ -426,6 +427,26 @@ Show lessSee more
 The two data unload anomaly scanners are event-driven. They detect potential exfiltration by comparing each user’s data export volume and patterns in the last 24 hours against their n-day historical baseline, then cross-referencing signals such as query semantics, table access patterns, and stage characteristics to surface high-confidence findings, but produce detections at most once every 4 hours.
 
 You can view Data Security scanner findings from the **Detections** tab. For more information, see [View detections](/user-guide/trust-center/using-the-trust-center#label-trust-center-detections-view).
+
+#### Data Movement Policy Events scanner
+
+The Data Movement Policy Events scanner reports users who ran data movement operations that violated
+[data movement policies](/user-guide/data-movement-policies). For each user, the detection includes the total number of
+events and the number of blocked events. For each event, it includes the query ID, movement type, event timestamp, and the
+policy and rule that caused the event.
+
+The scanner runs on a schedule (once a day by default) and reports events that occurred since the previous scan.
+
+The severity of the detection depends on the events that the scanner finds:
+
+| Severity | Condition |
+| --- | --- |
+| High | At least one event was blocked by an enforcement rule (`ENFORCE_RULES`). No data left through the blocked operation. |
+| Medium | All events were allowed with an alert by an alert rule (`ALERT_RULES`). The operations completed. |
+
+Expand
+
+Show lessSee more
 
 For information about enabling scanner packages, the cost that can occur from enabled scanners, how to change the schedule for a scanner
 package, and how to view the list of current scanners in a package, see the following topics:

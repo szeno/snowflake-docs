@@ -268,6 +268,52 @@ CALL UPDATE_CONNECTION_CONFIGURATION({
 The update of the configuration can be performed only by a user with a grant to the `ADMIN` application role. Additionally,
 to run the procedure the connector has to be in the `paused` state. See [pausing the connector](#label-servicenow-connector-stop-connector-v2).
 
+## Renaming the connector application instance
+
+You can rename a connector application instance without reinstalling it, for example to meet your naming standards.
+The connector keeps its configuration and ingestion state. The destination database that stores the ingested data isn’t renamed or otherwise affected.
+For more information about the command used to rename the application instance, see [ALTER APPLICATION](/sql-reference/sql/alter-application).
+
+Important
+
+Anything that uses the old application instance name fails until you update it, including scripts, tasks, views,
+grant automation, and monitoring queries. Identify these dependencies before you rename the instance.
+
+To rename the connector application instance, do the following:
+
+1. [Pause](#label-servicenow-connector-stop-connector-v2) the connector.
+   Qualify the procedure with the application instance name so that it acts on the instance you are renaming:
+
+   Copy code
+
+   ```
+   CALL <old_application_name>.PUBLIC.PAUSE_CONNECTOR();
+   ```
+2. Rename the application instance. The new name must be unique in your account:
+
+   Copy code
+
+   ```
+   ALTER APPLICATION <old_application_name> RENAME TO <new_application_name>;
+   ```
+3. [Resume](#label-servicenow-connector-resume-connector-v2) the connector. Use the new application instance name,
+   because the old name no longer exists:
+
+   Copy code
+
+   ```
+   CALL <new_application_name>.PUBLIC.RESUME_CONNECTOR();
+   ```
+
+After renaming the application instance, keep the following in mind:
+
+- Other objects created during installation, such as the connector warehouse, the secret and its schema, and the external
+  access and security integrations, keep their original names. Don’t rename them, or the destination database and schema,
+  because the connector references them by name.
+- The Snowsight object browser keeps querying the old name and returns errors until you refresh it.
+- After you resume the connector, verify that ingestion continues by querying the
+  [views for monitoring the connector](/connectors/servicenow/monitoring#label-monitoring-the-servicenow-connector-v2).
+
 ## Exporting the connector state
 
 It’s possible to export a snapshot of the current connector state and configuration. The snapshot with the exported connector state is useful when

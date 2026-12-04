@@ -22,22 +22,25 @@ Copy code
 ```
 ALTER DATA MOVEMENT POLICY [ IF EXISTS ] <name> RENAME TO <new_name>
 
-ALTER DATA MOVEMENT POLICY [ IF EXISTS ] <name> SET ENFORCE_RULES = ( <rule_name> [ , <rule_name> , ... ] )
+ALTER DATA MOVEMENT POLICY [ IF EXISTS ] <name> SET
+  [ ENFORCE_RULES = ( <rule_name> [ , <rule_name> , ... ] ) ]
+  [ ALERT_RULES = ( <rule_name> [ , <rule_name> , ... ] ) ]
+  [ COMMENT = '<string_literal>' ]
 
-ALTER DATA MOVEMENT POLICY [ IF EXISTS ] <name> SET ALERT_RULES = ( <rule_name> [ , <rule_name> , ... ] )
+ALTER DATA MOVEMENT POLICY [ IF EXISTS ] <name> ADD
+  [ ENFORCE_RULES = ( <rule_name> [ , <rule_name> , ... ] ) ]
+  [ ALERT_RULES = ( <rule_name> [ , <rule_name> , ... ] ) ]
 
-ALTER DATA MOVEMENT POLICY [ IF EXISTS ] <name> ADD ENFORCE_RULES = ( <rule_name> [ , <rule_name> , ... ] )
+ALTER DATA MOVEMENT POLICY [ IF EXISTS ] <name> REMOVE
+  [ ENFORCE_RULES = ( <rule_name> [ , <rule_name> , ... ] ) ]
+  [ ALERT_RULES = ( <rule_name> [ , <rule_name> , ... ] ) ]
 
-ALTER DATA MOVEMENT POLICY [ IF EXISTS ] <name> ADD ALERT_RULES = ( <rule_name> [ , <rule_name> , ... ] )
-
-ALTER DATA MOVEMENT POLICY [ IF EXISTS ] <name> REMOVE ENFORCE_RULES = ( <rule_name> [ , <rule_name> , ... ] )
-
-ALTER DATA MOVEMENT POLICY [ IF EXISTS ] <name> REMOVE ALERT_RULES = ( <rule_name> [ , <rule_name> , ... ] )
-
-ALTER DATA MOVEMENT POLICY [ IF EXISTS ] <name> SET COMMENT = '<string_literal>'
-
-ALTER DATA MOVEMENT POLICY [ IF EXISTS ] <name> UNSET COMMENT
+ALTER DATA MOVEMENT POLICY [ IF EXISTS ] <name> UNSET
+  { ENFORCE_RULES | ALERT_RULES | COMMENT } [ , ... ]
 ```
+
+In the `SET`, `ADD`, and `REMOVE` forms, specify at least one property. You can specify more than one property in a single
+statement.
 
 ## Parameters
 
@@ -69,7 +72,8 @@ ALTER DATA MOVEMENT POLICY [ IF EXISTS ] <name> UNSET COMMENT
     When an object is renamed, other objects that reference it must be updated with the new name.
 
 `SET ...`
-:   Replaces the entire contents of the specified rule list, the comment, or both for the data movement policy:
+:   Replaces the entire contents of the specified rule lists, the comment, or any combination of these for the data movement
+    policy:
 
     `ENFORCE_RULES = ( rule_name [ , rule_name , ... ] )`
     :   Replaces the current `ENFORCE_RULES` list with the specified data movement rules. These rules block a data movement operation
@@ -83,25 +87,27 @@ ALTER DATA MOVEMENT POLICY [ IF EXISTS ] <name> UNSET COMMENT
     :   Adds a comment or overwrites the existing comment for the data movement policy.
 
 `ADD ...`
-:   Adds the specified data movement rules to the `ENFORCE_RULES` or `ALERT_RULES` list without replacing the rules already in the
-    list:
+:   Adds the specified data movement rules to the `ENFORCE_RULES` list, the `ALERT_RULES` list, or both lists without replacing the
+    rules already in the lists:
 
     - `ENFORCE_RULES = ( rule_name [ , rule_name , ... ] )`
     - `ALERT_RULES = ( rule_name [ , rule_name , ... ] )`
 
 `REMOVE ...`
-:   Removes the specified data movement rules from the `ENFORCE_RULES` or `ALERT_RULES` list without affecting the other rules in the
-    list:
+:   Removes the specified data movement rules from the `ENFORCE_RULES` list, the `ALERT_RULES` list, or both lists without
+    affecting the other rules in the lists:
 
     - `ENFORCE_RULES = ( rule_name [ , rule_name , ... ] )`
     - `ALERT_RULES = ( rule_name [ , rule_name , ... ] )`
 
-    A REMOVE operation succeeds only if the rule is currently in the specified list.
+    A REMOVE operation succeeds only if each specified rule is currently in the specified list.
 
 `UNSET ...`
-:   Resets the comment to its default:
+:   Resets the specified properties to their defaults. You can unset more than one property in a single statement:
 
-    - `COMMENT`
+    - `ENFORCE_RULES` - Removes all rules from the `ENFORCE_RULES` list.
+    - `ALERT_RULES` - Removes all rules from the `ALERT_RULES` list.
+    - `COMMENT` - Removes the comment.
 
     To unset multiple properties or parameters with a single ALTER statement, separate each property or parameter with a comma.
 
@@ -134,7 +140,10 @@ For general information about roles and privilege grants for performing SQL acti
   list unchanged.
 - A data movement rule can’t appear in both `ENFORCE_RULES` and `ALERT_RULES` at the same time, and each list can include at most
   one rule per data movement type.
-- A data movement policy that’s attached to a tag or the account can’t be left empty by a SET or REMOVE operation.
+- A data movement policy that’s attached to a tag or the account can’t be left with both the `ENFORCE_RULES` and `ALERT_RULES`
+  lists empty by a SET, REMOVE, or UNSET operation.
+- Rule names are resolved the same way as in [CREATE DATA MOVEMENT POLICY](/sql-reference/sql/create-data-movement-policy): a name without a database or
+  schema is resolved in the current database and schema.
 - If you want to see the current definition of the policy, run the [DESCRIBE DATA MOVEMENT POLICY](/sql-reference/sql/desc-data-movement-policy) command or
   [GET\_DDL](/sql-reference/functions/get_ddl) function.
 - Regarding metadata:
@@ -154,6 +163,16 @@ ALTER DATA MOVEMENT POLICY hr_pii_dmp
   SET ENFORCE_RULES = (hr_pii_copy_guard, hr_agent_guard);
 ```
 
+Replace the `ENFORCE_RULES` list and the comment in one statement:
+
+Copy code
+
+```
+ALTER DATA MOVEMENT POLICY hr_pii_dmp
+  SET ENFORCE_RULES = (hr_pii_copy_guard)
+      COMMENT = 'Block unloads of PII data';
+```
+
 Add a rule to the `ENFORCE_RULES` list without replacing the existing rules:
 
 Copy code
@@ -170,6 +189,14 @@ Copy code
 ```
 ALTER DATA MOVEMENT POLICY hr_pii_dmp
   REMOVE ALERT_RULES = (hr_pii_copy_alert);
+```
+
+Remove all rules from the `ALERT_RULES` list and remove the comment:
+
+Copy code
+
+```
+ALTER DATA MOVEMENT POLICY hr_pii_dmp UNSET ALERT_RULES, COMMENT;
 ```
 
 Rename a data movement policy:

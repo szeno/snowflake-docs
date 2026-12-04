@@ -382,6 +382,13 @@ When operating DMP at scale:
 - Promote changes through environments. Validate representative workloads in non-production environments before production rollout.
 - Use DMP with other governance controls, such as masking policies and row access policies, and Data Exfiltration Trust Center detections for defense-in-depth protection.
 
+## Monitor policy violations in the Trust Center
+
+If you enable the Trust Center [Data Security scanner package](/user-guide/trust-center/overview#label-data-security-scanner-package),
+the [Data Movement Policy Events scanner](/user-guide/trust-center/overview#label-trust-center-data-movement-policy-events-scanner)
+reports users who ran data movement operations that violated data movement policies. The detection has High severity
+if any event was blocked, or Medium severity if all events were allowed with an alert.
+
 ## Cloning
 
 When a schema or database is cloned, data movement rules and policies are cloned as schema objects. However, cloned policies start with no rule associations: their `ENFORCE_RULES` and `ALERT_RULES` lists are empty. You must explicitly add rules to a cloned policy before attaching it.

@@ -33,7 +33,12 @@ The function returns a scalar value with a TIMESTAMP\_LTZ data type.
 
 Calling this function manually in a SELECT query returns the same value as the [CURRENT\_TIMESTAMP](/sql-reference/functions/current_timestamp) function.
 
-## Example
+You can call this function in the body of a custom DMF. You can’t call it in the FILTER clause of a DMF association.
+For more information, see [Apply data quality checks to a subset of rows](/user-guide/data-quality-filter).
+
+## Examples
+
+### Create a custom freshness DMF
 
 Create a custom data metric function to determine the data freshness on a table in the last hour:
 
@@ -61,3 +66,37 @@ Call the data metric function manually:
 > The statement returns `True` if there are updates to the table in the last hour (60 minutes).
 >
 > The statement returns `False` if there were no updates to the table in the last hour.
+
+### Measure the freshness of a TIMESTAMP\_NTZ column
+
+The [FRESHNESS](/sql-reference/functions/dmf_freshness) system DMF doesn’t support TIMESTAMP\_NTZ columns. To measure the
+freshness of a TIMESTAMP\_NTZ column, create a custom DMF that converts the scheduled time to TIMESTAMP\_NTZ.
+
+A TIMESTAMP\_NTZ value has no time zone, so convert the scheduled time to the time zone that your data represents. If you
+convert to a different time zone, the result is off by the difference between the two time zones and can be negative.
+
+The following example assumes that the values in the column represent UTC. It returns the number of seconds since the most
+recent value in the column:
+
+> Copy code
+>
+> ```
+> CREATE OR REPLACE DATA METRIC FUNCTION data_freshness_ntz(
+>   ARG_T TABLE (ARG_C TIMESTAMP_NTZ))
+>   RETURNS NUMBER AS
+>   'SELECT TIMESTAMPDIFF(
+>      second,
+>      MAX(ARG_C),
+>      CONVERT_TIMEZONE(''UTC'', SNOWFLAKE.CORE.DATA_METRIC_SCHEDULED_TIME())::TIMESTAMP_NTZ)
+>    FROM ARG_T';
+> ```
+
+Associate the data metric function with a table so that it runs on the table’s schedule. To set the schedule, see
+[Adjust the schedule for DMFs](/user-guide/data-quality-working#label-data-quality-schedule).
+
+> Copy code
+>
+> ```
+> ALTER TABLE hr.tables.empl_info
+>   ADD DATA METRIC FUNCTION data_freshness_ntz ON (last_updated);
+> ```

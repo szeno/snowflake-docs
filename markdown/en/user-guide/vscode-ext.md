@@ -2,7 +2,7 @@
 
 The Snowflake [Visual Studio Code](https://code.visualstudio.com/) (VS Code) extension enables you to write and execute Snowflake SQL statements directly in VS Code. The extension also integrates with [Snowpark Python](/developer-guide/snowpark/python/index) to provide debugging, syntax highlighting, and autocomplete features for SQL in Python code.
 
-You can either install the VS Code extension from the Visual Studio marketplace or download and install the `.vsix` file.
+You can either install the VS Code extension from the Visual Studio marketplace or download and install the `.vsix` file. To use the extension in Cursor, install it from Open VSX. For more information, see [Install the extension in Cursor from Open VSX](#label-vscode-ext-install-cursor).
 
 ## Install the VS Code extension from Visual Studio Marketplace
 
@@ -13,6 +13,16 @@ You can either install the VS Code extension from the Visual Studio marketplace 
 
    ![The Snowflake certification location. Snowflake certification is a check mark within a blue circle.](/static/images/vsc/vsc-snowflake-certified.png)
 3. Select **Install**.
+
+## Install the extension in Cursor from Open VSX
+
+Cursor installs extensions from the [Open VSX](https://open-vsx.org/) registry instead of the Visual Studio Marketplace. The Snowflake Extension for Visual Studio Code is published on Open VSX as [`snowflake.snowflake-vsc`](https://open-vsx.org/extension/snowflake/snowflake-vsc).
+
+1. In Cursor, open the **Extensions** view.
+2. Search for **Snowflake**, and then select the **Snowflake** extension published by Snowflake.
+3. Select **Install**.
+
+If your network blocks Open VSX, download the `.vsix` file from the Open VSX listing, and then install it from the file as described in the next section.
 
 ## Install the VS Code extension from a .vsix file
 

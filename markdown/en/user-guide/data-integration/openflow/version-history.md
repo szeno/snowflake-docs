@@ -6,6 +6,45 @@ To apply the latest updates to your deployment, runtimes, or connectors, see [Ma
 
 Show entries for:DeploymentRuntime / ConnectorControl Plane
 
+## December 2, 2026
+
+### Control Plane Core 0.143.0
+
+- Fixed an issue where an in-place SPCS cluster upgrade that ran longer than expected marked the deployment as failed although nothing had failed.
+- Security patches and dependency upgrades.
+
+### Data Plane Service 0.143.0
+
+- Fixed an issue where a runtime that was actively sending data to Snowflake could be auto-suspended as idle.
+- Security patches and dependency upgrades.
+
+### Runtime Operator 0.89.0
+
+- Improved runtime availability during node maintenance: multi-replica runtimes now prefer to be spread across existing infrastructure nodes, when possible.
+
+### Ingress Controller 2026.11.20-2
+
+- Fixed Openflow runtime login failures for customers whose proxy puts the end user’s IP in `X-Forwarded-For`.
+
+### Control Plane UI 0.103.0
+
+- Dialog headers now handle long data plane, runtime, and parameter context names without overflowing.
+- Security patches and dependency upgrades.
+
+### Data Plane UI 0.32.0
+
+- Security patches and dependency upgrades.
+
+### SPCS Data Plane Agent 1.62.0
+
+- Security patches and dependency upgrades.
+
+### AWS Data Plane Agent 1.82.0
+
+- Fixed an intermittent issue where creating or upgrading a deployment could fail while waiting for the Let’s Encrypt ingress certificate.
+- Improved reliability of agent upgrades.
+- Security patches and dependency upgrades.
+
 ## December 1, 2026
 
 ### Runtime Server 2026.12.1.10

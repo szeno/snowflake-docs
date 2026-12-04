@@ -209,7 +209,7 @@ evaluation, and deployment.
 Create a weekly pipeline: refresh features, retrain, deploy if better
 ```
 
-For more information, see [Create pipelines](/developer-guide/snowflake-ml/create-pipelines-deploy).
+For more information, see [MLOps on Snowflake](/developer-guide/snowflake-ml/mlops).
 
 ### Trace data and model lineage
 

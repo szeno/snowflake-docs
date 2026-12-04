@@ -689,6 +689,7 @@ in [AI\_COMPLETE with documents](/user-guide/snowflake-cortex/ai-complete-docume
 | `grok-4.6` | 500,000 | .jpg, .jpeg, .png | [[F1]](#citation-F1) | 20 |
 | `grok-4.7` | 500,000 | .jpg, .jpeg, .png | [[F1]](#citation-F1) | 20 |
 | `kimi-k3` | 1,000,000 | .jpg, .jpeg, .png, .webp, .gif | [[F1]](#citation-F1) | 20 |
+| `kimi-k3.1-pro` | 1,048,576 | .jpg, .jpeg, .png, .webp, .gif | [[F1]](#citation-F1) | 20 |
 | `mistral-large3` | 256,000 | .jpg, .jpeg, .png, .webp, .gif | [[F1]](#citation-F1) | 20 |
 | `qwen3-vl-235b-a22b` | 128,000 | .jpg, .jpeg, .png, .webp, .gif | [[F1]](#citation-F1) | 20 |
 | `voyage-multimodal-3` | 32,768 | .jpg, .png, .pg, .gif, .bmp | 10 MB | 5 |

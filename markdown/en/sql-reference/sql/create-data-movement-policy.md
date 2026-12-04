@@ -83,6 +83,8 @@ For general information about roles and privilege grants for performing SQL acti
 - A data movement rule can’t appear in both `ENFORCE_RULES` and `ALERT_RULES` at the same time.
 - Each list can include at most one rule per data movement type.
 - A `UI_DOWNLOAD` rule can only be included in `ENFORCE_RULES`, not in `ALERT_RULES`.
+- A rule name in `ENFORCE_RULES` or `ALERT_RULES` can include the database and schema of the rule, for example
+  `mydb.myschema.my_rule`. A name without a database or schema is resolved in the current database and schema.
 - If you want to update an existing data movement policy and need to see the current definition of the policy, run the
   [DESCRIBE DATA MOVEMENT POLICY](/sql-reference/sql/desc-data-movement-policy) command or [GET\_DDL](/sql-reference/functions/get_ddl) function. The GET\_DDL output
   includes the `ENFORCE_RULES` and `ALERT_RULES` lists.

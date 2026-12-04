@@ -114,6 +114,18 @@ ALTER EXTERNAL ACCESS INTEGRATION <eai_name> SET
 Use [DESCRIBE INTEGRATION](/sql-reference/sql/desc-integration) to see which network
 rules an EAI already references.
 
+## Check where stable egress IP addresses are available
+
+If your source system restricts inbound connections by IP address, you can allow the Snowflake egress IP address
+ranges returned by [SYSTEM$GET\_SNOWFLAKE\_EGRESS\_IP\_RANGES](/sql-reference/functions/system_get_snowflake_egress_ip_ranges). Stable egress IP addresses
+cover Openflow - Snowflake Deployments, and they’re generally available on AWS Commercial and Azure deployments. For the current
+list of supported deployments, and for how to choose which ranges to allow on Azure, see
+[Securing ingress of Snowflake requests with egress IP addresses](/user-guide/egress-ip/network-egress).
+
+Allowing Snowflake stable egress IP ranges is one method for connecting Openflow
+on SPCS to private data sources. For alternatives such as Data Connectivity Proxy (DCP)
+and outbound private connectivity, see [Set up Openflow - Snowflake Deployment: Connect to private data sources](/user-guide/data-integration/openflow/setup-openflow-spcs-dcp).
+
 ## Next steps
 
 1. Associate an external access integration with your runtime:

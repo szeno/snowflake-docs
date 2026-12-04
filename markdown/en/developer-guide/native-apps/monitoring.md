@@ -29,7 +29,7 @@ Note
 
 `APPLICATION_STATE` centralizes health and upgrade state. The `ENABLED_TELEMETRY_EVENT_DEFINITIONS`
 column lists the [event definitions](/developer-guide/native-apps/event-definition) each installed app
-has enabled. Log, trace, metric, and lifecycle event data stay in each consumer’s event table and, if
+has enabled. Log, trace, metric, and event data stay in each consumer’s event table and, if
 the consumer shares them, are inserted into the provider’s event account in the same region. To route
 shared events from
 multiple regions to a central location, see [Configure centralized event sharing for an app](/developer-guide/native-apps/event-central).
@@ -94,48 +94,94 @@ For the full column reference, including `UPGRADE_STATE`, `DISABLEMENT_REASONS`,
 
 ## Monitor application lifecycle events
 
-Snowflake emits *application lifecycle events* (records with `RECORD_TYPE = 'EVENT'`) that complement the
+Snowflake emits *Native App lifecycle events* (records with `RECORD_TYPE = 'EVENT'`) that complement the
 `APPLICATION_STATE` view. While `APPLICATION_STATE` shows the current snapshot of every consumer instance,
 lifecycle events give you the full per-instance event stream so you can replay history, build alerts, and
 correlate state changes.
 
-Supported lifecycle events:
+Snowflake emits events for these kinds of changes:
 
-- `upgrade_state` changes: every version transition across all instances, including `QUEUED`, `UPGRADING`,
-  `COMPLETE`, `QUEUED_RETRY`, `FAILED`, `DISABLED`, and `QUEUED_DELAYED`.
-- `health_status` updates: when an instance reports `OK`, `FAILED`, or `PAUSED` via
+- Upgrade state changes: when the
+  [installation or upgrade state](/sql-reference/data-sharing-usage/application-state-view#label-app-state-view-application-version-upgrade-states)
+  of an app instance changes.
+- Health status updates: when an app instance reports `OK`, `PAUSED`, or `FAILED` by calling
   [SYSTEM$REPORT\_HEALTH\_STATUS](/sql-reference/functions/system_report_health_status).
-- `auto_grant` changes: when consumers grant or revoke privileges (for example, `CREATE COMPUTE POOL`,
-  `CREATE WAREHOUSE`) to the app.
+- Auto-grant changes: when Snowflake grants privileges to the app or revokes them during an installation or
+  upgrade, based on the privileges the app version requests (for example, `CREATE COMPUTE POOL`,
+  `CREATE WAREHOUSE`). For more information, see [Configure the privileges required by an app](/developer-guide/native-apps/requesting-auto-privs).
 
-Common use cases:
+### Supported lifecycle events
+
+All lifecycle events have a `RECORD_TYPE` of `EVENT` and a `SCOPE:name` of `snow.application.lifecycle`.
+The `RECORD:name` field identifies the kind of event, the `VALUE` column identifies the state that changed, and
+`RECORD:severity_text` gives the severity of the event. For more information about the columns, see
+[Event table columns](/developer-guide/logging-tracing/event-table-columns).
+
+By default, Snowflake Native App lifecycle events are not logged. To record them, set
+[`log_event_level`](/developer-guide/native-apps/manifest-reference#label-manifest-configuration-log-event-level)
+in the manifest. Snowflake records an event when its severity is the same as or more severe than that level. For
+example, `WARN` records only the `WARN` and `ERROR` events.
+
+The following table lists the lifecycle events that Snowflake emits. For what each upgrade state means, see
+[Application version upgrade states](/sql-reference/data-sharing-usage/application-state-view#label-app-state-view-application-version-upgrade-states).
+
+| RECORD:name | RECORD:severity\_text | VALUE |
+| --- | --- | --- |
+| `application.state_change` | `INFO` | `upgrade_state`: `INSTALLING`, `QUEUED`, `QUEUED_DELAYED`, `UPGRADING`, or `COMPLETE` |
+| `application.state_change` | `ERROR` | `upgrade_state`: `QUEUED_RETRY`, `FAILED`, `INSTALL_FAILED`, or `DISABLED` |
+| `application.state_change` | `INFO` | `health_status`: `OK` |
+| `application.state_change` | `WARN` | `health_status`: `PAUSED` |
+| `application.state_change` | `ERROR` | `health_status`: `FAILED` |
+| `application.auto_grant_change` | `INFO` | `action`: `granted` or `revoked` |
+
+Expand
+
+Show lessSee more
+
+An `application.state_change` event reports either an upgrade state or a health status. Check which key is in `VALUE`
+to tell them apart.
+
+The following table describes the keys in the `VALUE` column. Every `VALUE` field is a string. To compare a field as a
+number, cast it, for example `VALUE:upgrade_attempt::NUMBER`.
+
+| Key | RECORD:name | Description |
+| --- | --- | --- |
+| `upgrade_state` | `application.state_change` | The new upgrade state. |
+| `upgrade_attempt`, `target_upgrade_version`, `target_upgrade_patch`, `upgrade_failure_reason`, `disablement_reasons` | `application.state_change`, with `upgrade_state` | Included when they apply. They correspond to the same-named columns of the [APPLICATION\_STATE view](/sql-reference/data-sharing-usage/application-state-view). |
+| `health_status` | `application.state_change` | The health status that the app reported. |
+| `action` | `application.auto_grant_change` | Whether Snowflake granted or revoked the privileges. |
+| `privileges` | `application.auto_grant_change` | A string that contains a JSON array of the privilege names that changed. |
+
+Expand
+
+Show lessSee more
+
+Example `VALUE` for an `application.auto_grant_change` event:
+
+Copy code
+
+```
+{
+  "action": "granted",
+  "privileges": "[\"EXECUTE TASK\",\"EXECUTE MANAGED TASK\"]"
+}
+```
+
+### Use lifecycle events
+
+Use lifecycle events for the following tasks:
 
 - **Catch failing upgrades early.** Watch for `upgrade_state` transitions to `FAILED` or `QUEUED_RETRY` and
   alert on the failure reason before consumers open a support case.
 - **Detect health regressions across the fleet.** Stream `health_status` transitions from `OK` to `FAILED`
   into your alerting tool to triage instance-by-instance.
-- **Audit privilege changes.** When a consumer revokes `CREATE COMPUTE POOL` or another privilege, the
-  `auto_grant` event lands in your event table within seconds; use it to tell support what changed.
+- **Audit privilege changes.** When a new app version requests or drops a privilege such as
+  `CREATE COMPUTE POOL`, the `application.auto_grant_change` event shows which privileges Snowflake granted or
+  revoked during the installation or upgrade. Use it to tell support what changed.
 - **Reconstruct an incident timeline.** Lifecycle events are timestamped, so you can correlate an upgrade attempt
-  with a subsequent health failure and a consumer privilege revocation.
+  with a subsequent health failure and a privilege change.
 
-Example `VALUE` for an `auto_grant` event:
-
-Copy code
-
-```
-VALUE = {
-  "action": "REVOKED",
-  "privileges": ["CREATE COMPUTE POOL", "CREATE WAREHOUSE"]
-}
-```
-
-By default, lifecycle events are not logged. With
-[BCR bundle 2026\_02](/release-notes/bcr-bundles/2026_02/bcr-2232) enabled, set
-[LOG\_EVENT\_LEVEL](/sql-reference/parameters#label-log-event-level) in the manifest to control which severity of lifecycle events is
-recorded (`TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`, `FATAL`, or `OFF`). Each level includes records
-from all lower levels. If the BCR bundle is disabled, the `log_level` property controls which lifecycle events
-are recorded instead.
+### Query lifecycle events
 
 CoCo prompt: “From my native app event table, show every upgrade\_state, health\_status, and auto\_grant change in
 the last 7 days, grouped by consumer account.”

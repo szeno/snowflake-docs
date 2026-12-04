@@ -29,6 +29,17 @@ The connector downloads the entire table in a single run when it recognizes the 
 To ensure data consistency, the connector reloads tables after 72 hours, (Note that the exact reload time is dependent on the connector ingestion schedule).
 Updates in BigQuery made after 72 hours since table creation, won’t be reflected in Snowflake. Such tables can be reloaded manually, using one of the [RELOAD\_PROPERTY](/connectors/google/gard/gard-connector-setting-up-data#label-reloading-property-procedures) procedures.
 
+## Daily tables not yet available in BigQuery
+
+If a daily or user data table is not yet visible in BigQuery, the connector records each attempt in `CONNECTOR_STATS` with the `DATA_NOT_FOUND` status and checks for the table again on each ingestion run.
+The connector keeps checking, with no fixed time limit, until it ingests a later table of the same export type for the property. After that, it doesn’t go back for the skipped table.
+This behavior can’t be changed.
+When the connector loads historical data, it skips a missing table after the first attempt.
+
+If Google delivers a skipped table later, for example after an export outage, the connector doesn’t ingest it automatically.
+To load it, use one of the [RELOAD\_PROPERTY](/connectors/google/gard/gard-connector-setting-up-data#label-reloading-property-procedures) procedures.
+For step-by-step instructions, see [Loading skipped daily tables](/connectors/google/gard/gard-connector-troubleshooting#label-gard-connector-loading-skipped-tables).
+
 ## Fresh Daily table ingestion
 
 After every successful ingestion run of the connector, reloads are continuously created to reload the table for up to 96 hours, 24 hours on the day the

@@ -394,6 +394,9 @@ Show lessSee more
 The OBJECT\_VIEWER, USAGE\_VIEWER, GOVERNANCE\_VIEWER, and SECURITY\_VIEWER roles have the SELECT privilege to query Account Usage
 views in the shared SNOWFLAKE database. Use the following table to determine which database role has access to a view.
 
+The [USAGE\_ADMIN](/sql-reference/snowflake-db-roles#label-snowflake-db-roles-usage-admin) role can also query every view that the table lists for
+`USAGE_VIEWER`, except for the `COMPUTE_POOLS` view.
+
 | View | Database Role |
 | --- | --- |
 | [ACCESS\_HISTORY view](/sql-reference/account-usage/access_history) | GOVERNANCE\_VIEWER |

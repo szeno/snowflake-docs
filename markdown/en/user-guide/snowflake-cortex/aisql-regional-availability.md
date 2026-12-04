@@ -29,6 +29,8 @@ against it.
 - **Google Gemini** (`gemini-4-carbon`, Public Preview; `gemini-4-argon`): Google’s most capable Gemini models in Snowflake Cortex,
   suited for advanced reasoning and multimodal tasks. `gemini-4-carbon` has a 1,048,576-token context window and up to
   32,768 output tokens. `gemini-4-argon` has a 1,048,576-token context window.
+- **Moonshot AI Kimi** (`kimi-k3.1-pro`, Public Preview): a multimodal model for reasoning, coding, and agentic tasks,
+  with a 1,048,576-token context window and up to 65,536 output tokens.
 - **OpenAI GPT Astra** (`openai-gpt-6-astra`): OpenAI’s most capable model, suited for complex,
   demanding reasoning work.
 - **OpenAI GPT Sol** (`openai-gpt-6-sol`, `openai-gpt-5.6-sol`): OpenAI’s frontier models for
@@ -279,6 +281,7 @@ In the AWS Europe West 1 (Ireland) region:
 |  | `gemini-3.1-pro` | 1,000,000 | 64,000 |
 |  | `gemini-3.1-flash-lite` | 1,000,000 | 64,000 |
 |  | `grok-4.7` | 500,000 | 65,536 |
+|  | `kimi-k3.1-pro` | 1,048,576 | 65,536 |
 |  | `glm-5.3` | 1,000,000 | 128,000 |
 |  | `qwen3-32b` | 128,000 | 8,192 |
 |  | `qwen3-next-80b-a3b` | 128,000 | 8,192 |

@@ -48,6 +48,17 @@ If you enable the `Include Formatted Values` parameter, each destination table a
 ### Limitations
 
 - Only tables with enabled change tracking can be replicated
+- Elastic tables are supported, with the same change tracking requirement as standard tables. For more
+  information about elastic tables, partitions, and time to live, see
+  [Elastic tables](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/elastic-tables)
+  in the Microsoft documentation. The following limitations apply to elastic tables:
+
+  - The primary key must be unique across all partitions. If rows in different partitions
+    (`partitionid` values) share a primary key, the connector replicates only one of them.
+  - Rows that Dataverse removes when their time to live (`ttlinseconds`) expires aren’t replicated as
+    deletes. They remain in the destination table with `_SNOWFLAKE_DELETED` set to `FALSE`.
+  - String columns that use the JSON format are replicated as `VARCHAR` columns that contain the JSON text.
+    To query the JSON values, use [PARSE\_JSON](/sql-reference/functions/parse_json).
 - Schema of destination tables is discovered from the database metadata
   through REST APIs. Whenever new columns are added to the table, they
   appear in the destination table. Changes and removals of columns are
@@ -56,6 +67,8 @@ If you enable the `Include Formatted Values` parameter, each destination table a
   apply.
 - Supported set of column types is limited by set of types supported by
   [Snowpipe Streaming](/user-guide/snowpipe-streaming/snowpipe-streaming-table-support#label-snowpipe-streaming-supported-java-data-types).
+- Integer columns are replicated as `NUMBER`, decimal and currency columns as `FLOAT`, which can lose
+  precision, and date and time columns as `VARCHAR` in ISO 8601 format.
 - Each instance of the connector supports a single schedule. If you need
   multiple schedules, then you need to install multiple instances of the
   connector.

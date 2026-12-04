@@ -68,7 +68,7 @@ refresh.
 | Scalar aggregates | Fully recalculates the aggregate when any input changes. | Avoid in performance-critical tables. Consider grouping by a constant instead. |
 | GROUP BY | Recalculates aggregates for every grouping key that contains changes. When the GROUP BY is the top-level operator and the definition exposes the grouping keys and aggregates in supported form, Snowflake reuses the previously computed state. | Cluster base tables by grouping keys. Avoid compound expressions in keys. Make the aggregate top-level by splitting dynamic tables if possible. See [Optimize aggregations](#label-dynamic-tables-refresh-optimization-aggregations). |
 | DISTINCT | Equivalent to GROUP BY ALL. When the DISTINCT is the top-level operator and the definition has a supported shape, Snowflake reuses the previously computed state. | Locality-sensitive. Cluster base tables by the distinct keys. Move the DISTINCT subquery into its own dynamic table and perform any outer operation such as a join in a downstream dynamic table. See [Remove duplicates efficiently](#label-dynamic-tables-refresh-optimization-deduplication). |
-| Window functions | Recalculates the function for every partition that contains changes. | Always include PARTITION BY. Cluster base tables by partition keys. See [Optimize window functions](#label-dynamic-tables-refresh-optimization-windows). |
+| Window functions | Recalculates the function for every partition that contains changes. When a LEAD or LAG is the top-level operator and the definition exposes the partition and order keys in supported form, Snowflake reuses the previously computed state. | Always include PARTITION BY. Cluster base tables by partition keys. Make LEAD and LAG top-level by splitting dynamic tables if possible. See [Optimize window functions](#label-dynamic-tables-refresh-optimization-windows). |
 | INNER JOIN | Joins changes from each side with the other table. | Performs well when one side is small or changes infrequently. Cluster the less-frequently-changing side. See [Optimize joins](#label-dynamic-tables-refresh-optimization-joins). |
 | OUTER JOIN | Combines inner join logic with NOT EXISTS queries for NULL computation. | Most locality-sensitive operator. See [Optimize joins](#label-dynamic-tables-refresh-optimization-joins). |
 | LATERAL FLATTEN | Applies flatten to changed rows only. | Performs well. Cost scales linearly with changes. |
@@ -404,8 +404,12 @@ multiple bin rows.
 
 ### Optimize window functions
 
-Snowflake recalculates [window functions](/sql-reference/functions-window) for every partition
-that contains changes. Optimize them the same way as GROUP BY.
+#### Cluster base tables by partition keys
+
+Unless the
+[optimization for top-level LEAD and LAG](#label-dynamic-tables-refresh-optimization-top-level-lead-lag)
+can be used, Snowflake recalculates [window functions](/sql-reference/functions-window) for
+every partition that contains changes. Optimize them the same way as GROUP BY.
 
 Key requirements:
 
@@ -414,7 +418,7 @@ Key requirements:
 - Cluster base tables by partition keys.
 - Keep changes to fewer than [five percent](/user-guide/dynamic-tables/refresh-modes#label-dynamic-tables-refresh-no-5-percent-rule) of partitions.
 
-#### Problem: Window function without partition clustering
+##### Problem: Window function without partition clustering
 
 The base table isn’t clustered by the partition key:
 
@@ -433,7 +437,7 @@ AS
   FROM daily_sales;
 ```
 
-#### Solution: Cluster by the partition key
+##### Solution: Cluster by the partition key
 
 Cluster the base table by the window function’s partition key:
 
@@ -453,6 +457,126 @@ AS
     RANK() OVER (PARTITION BY region ORDER BY amount DESC) AS sales_rank
   FROM daily_sales;
 ```
+
+#### Benefit from top-level LEAD and LAG
+
+When a [LEAD](/sql-reference/functions/lead) or [LAG](/sql-reference/functions/lag) window
+function appears at the top-level projection of a dynamic table, Snowflake can maintain it
+incrementally by reusing the values already stored in the dynamic table instead of
+recomputing the function over every row of every impacted partition. This optimization is
+applied automatically when the definition meets the requirements listed in this section.
+
+For example, the following definitions qualify for this optimization:
+
+- `SELECT customer_id, order_ts, amount, LAG(amount) OVER (PARTITION BY customer_id ORDER BY order_ts) FROM raw_orders`
+- `SELECT customer_id, order_ts, COALESCE(LAG(amount) OVER (PARTITION BY customer_id ORDER BY order_ts), 0) FROM raw_orders`
+- `SELECT region_id + 1, order_ts, amount, LAG(amount) OVER (PARTITION BY region_id + 1 ORDER BY order_ts) FROM raw_orders`
+
+The optimization is applied only when a dynamic table is created or recreated. If your
+existing dynamic table already qualifies, recreate it with `CREATE OR REPLACE` to benefit
+from the optimization. `CREATE OR ALTER` is not sufficient.
+
+The optimization supports a single `LEAD` or `LAG` with a `PARTITION BY` clause. Window
+functions without `PARTITION BY`, and definitions with more than one window function,
+including several `LEAD` or `LAG` functions, prevent it.
+
+When the SELECT list does not directly expose a `PARTITION BY` or `ORDER BY` key, or a column
+that the window function or an expression wrapping it reads, Snowflake can account for it
+automatically on re-creation for the following data types:
+`BIGINT`, `BOOLEAN`, `BYTEINT`, `DATE`, `DATETIME`, `DEC`, `DECFLOAT`, `DECIMAL`, `DOUBLE`,
+`DOUBLE PRECISION`, `FLOAT`, `FLOAT4`, `FLOAT8`, `INT`, `INTEGER`, `INTERVAL`, `IPADDRESS`,
+`LONG`, `NUMBER`, `NUMERIC`, `REAL`, `SMALLINT`, `TIME`, `TIMESTAMP`, `TIMESTAMP WITH LOCAL TIME ZONE`, `TIMESTAMP WITH TIME ZONE`, `TIMESTAMP WITHOUT TIME ZONE`, `TIMESTAMPLTZ`,
+`TIMESTAMPNTZ`, `TIMESTAMPTZ`, `TIMESTAMP_LTZ`, `TIMESTAMP_NTZ`, `TIMESTAMP_TZ`, `TINYINT`,
+and `UUID`. For other data types, select the keys and columns themselves explicitly rather
+than relying on automatic support.
+
+If a dynamic table does not qualify for this optimization with its current definition, the
+following adjustments can make it qualify:
+
+- If a filter or a `QUALIFY` on the window function result, or another operator such as a
+  join, sits above the window function, move the window function into its own dynamic table
+  and perform the filter or join in a downstream dynamic table, as shown in the example
+  below. A filter that Snowflake can evaluate before the window function, such as a filter on
+  a `PARTITION BY` key, does not prevent the optimization.
+- If a `PARTITION BY` or `ORDER BY` key is a single column, or an expression over a single
+  column that preserves distinct values and, for an `ORDER BY` key, also their order, such as
+  `customer_id + 1`, select the column explicitly if its data type is not among the supported
+  data types listed above. For example, `PARTITION BY customer_id + 1` with `customer_id`
+  being an `INT` requires selecting neither `customer_id + 1` nor `customer_id`, because
+  Snowflake accounts for `customer_id` automatically, while `PARTITION BY product_name` with
+  `product_name` being a `VARCHAR` requires selecting `product_name`.
+- If a `PARTITION BY` or `ORDER BY` key is an expression that combines several columns, can
+  map different values to the same result, or, for an `ORDER BY` key, can change the order of
+  values, select the expression itself, whatever its data type. For example,
+  `PARTITION BY FLOOR(customer_id / 2)`, `PARTITION BY region_id + customer_id`, and
+  `ORDER BY 1 - order_ts` require selecting `FLOOR(customer_id / 2)`,
+  `region_id + customer_id`, and `1 - order_ts`, respectively.
+- If the window function’s arguments, or an expression wrapping the window function, read a
+  column whose data type is not among the supported data types listed above, select that
+  column explicitly. For example, `LAG(UPPER(product_name))` and
+  `COALESCE(LAG(amount) OVER (...), product_name)` require selecting `product_name`.
+
+Note
+
+`PARTITION BY` and `ORDER BY` keys with non-binary collations or `TIMESTAMP_TZ` are not
+supported by the optimization, even when they are selected.
+
+##### Problem: A filter sits above the window function
+
+This definition keeps only the orders whose amount changed from the customer’s previous
+order. The filter on the `LAG` result sits above the window function, so the window function
+does not appear at the top-level projection. Snowflake cannot apply the optimization:
+
+Copy code
+
+```
+CREATE OR REPLACE DYNAMIC TABLE dt_amount_changes
+  TARGET_LAG = '1 hour'
+  WAREHOUSE = transform_wh
+AS
+  SELECT customer_id, order_ts, amount, previous_amount
+  FROM (
+    SELECT
+      customer_id,
+      order_ts,
+      amount,
+      LAG(amount) OVER (PARTITION BY customer_id ORDER BY order_ts) AS previous_amount
+    FROM raw_orders
+  )
+  WHERE amount IS DISTINCT FROM previous_amount;
+```
+
+##### Solution: Split the window function and the filter into two dynamic tables
+
+Move the window function into its own top-level dynamic table, then apply the filter in a
+downstream dynamic table that consumes it:
+
+Copy code
+
+```
+CREATE OR REPLACE DYNAMIC TABLE dt_orders_with_previous_amount
+  TARGET_LAG = DOWNSTREAM
+  WAREHOUSE = transform_wh
+AS
+  SELECT
+    customer_id,
+    order_ts,
+    amount,
+    LAG(amount) OVER (PARTITION BY customer_id ORDER BY order_ts) AS previous_amount
+  FROM raw_orders;
+
+CREATE OR REPLACE DYNAMIC TABLE dt_amount_changes
+  TARGET_LAG = '1 hour'
+  WAREHOUSE = transform_wh
+AS
+  SELECT customer_id, order_ts, amount, previous_amount
+  FROM dt_orders_with_previous_amount
+  WHERE amount IS DISTINCT FROM previous_amount;
+```
+
+The first dynamic table has the `LAG` at the top-level projection and exposes its keys and
+argument, so Snowflake can apply the optimization. The second dynamic table handles the
+filter and consumes the precomputed results.
 
 ### Remove duplicates efficiently
 

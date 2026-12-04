@@ -115,7 +115,7 @@ Your local application can use the following Snowflake clients to authenticate w
 | Node.js | v2.1.0 | Set `authenticator: 'oauth_authorization_code'` in the connection options. |
 | ODBC | v3.9.0 | - For Linux and macOS, set `authenticator=oauth_authorization_code` in the `odbc.ini` file. - For Windows, in the ODBC Data Source Administrator tool, edit the DSN for Snowflake and set Authenticator to   `oauth_authorization_code`. |
 | Python | v3.16.0 | Pass `AUTHENTICATOR=OAUTH_AUTHORIZATION_CODE` to the `snowflake.connector.connect()` function. |
-| Snowflake CLI | v3.8.1 | Add the `authenticator = "OAUTH_AUTHORIZATION_CODE"` option to the connection definition. |
+| Snowflake CLI | v3.8.1 (v3.33.0 or later recommended) | Add the following options to the connection definition:  Copy code  ``` authenticator = "OAUTH_AUTHORIZATION_CODE" oauth_scope = "refresh_token" oauth_enable_refresh_tokens = true client_store_temporary_credential = true ```  Only `authenticator` is required to sign in. The other three options let later commands reuse your sign-in without prompting. For a complete example, see [Create your first connection](/developer-guide/snowflake-cli/connecting/configure-connections#label-snowcli-oauth-local). |
 | SnowSQL | v1.4.0 | Add the `authenticator = "OAUTH_AUTHORIZATION_CODE"` parameter in the configuration file. |
 
 Expand

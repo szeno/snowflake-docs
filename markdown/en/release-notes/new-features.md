@@ -13,6 +13,13 @@ If you have questions about any of these features, contact
 
 ## Upcoming (or in progress) server releases
 
+- [10.43 Release Notes (Preview)](/release-notes/2026/10_43)
+
+  - [Security updates](/release-notes/2026/10_43#security-updates)
+
+    - [Feature policy creation and alteration rules (General availability)](/release-notes/2026/10_43#feature-policy-creation-and-alteration-rules-general-availability)
+  - [Release notes change log](/release-notes/2026/10_43#release-notes-change-log)
+
 ## Recent server releases
 
 - [10.41 Release Notes: Nov 08, 2026 - Nov 12, 2026](/release-notes/2026/10_41)
@@ -46,7 +53,12 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 ## Recent feature updates
 
 - [Dec 8, 2026: HTTP rules for external access integrations (Preview)](/release-notes/2026/other/2026-12-08-http-rules-preview)
+- [Dec 4, 2026: Optima Clustering automatic clustering key selection (General availability)](/release-notes/2026/other/2026-12-04-optima-clustering-key-selection-ga)
 - [Dec 4, 2026: Snowflake Postgres read replicas follow authentication changes on the leader](/release-notes/2026/other/2026-12-04-postgres-read-replica-authentication)
+- [Dec 03, 2026: CREATE OR ALTER and DCM Projects DEFINE for AI functions (General availability)](/release-notes/2026/other/2026-12-03-dcm-define-ai-function-ga)
+- [Dec 3, 2026: Snowflake Data Clean Rooms updates](/release-notes/2026/other/2026-12-03-dcr)
+- [Dec 03, 2026: Moonshot AI Kimi K3.1 Pro model (Preview)](/release-notes/2026/other/2026-12-03-kimi-k31-pro-preview)
+- [Dec 3, 2026: Data Movement Policy Events scanner in the Trust Center (General availability)](/release-notes/2026/other/2026-12-03-trust-center-data-movement-policy-events-scanner-ga)
 - [Dec 2, 2026: CoCo Desktop v2.1.2](/release-notes/2026/other/2026-12-02-coco-desktop-v2-1-2)
 - [Dec 1, 2026: Migrate Tableau and Power BI dashboards from Horizon Catalog connectors on Azure (Preview)](/release-notes/2026/other/2026-12-01-dashboards-connected-bi-migration-azure-preview)
 - [Dec 1, 2026: Violation actions for data quality checks (Preview)](/release-notes/2026/other/2026-12-01-data-quality-violation-actions)
@@ -134,13 +146,5 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 - [Go Driver (v2.4.0)](/release-notes/clients-drivers/golang-2026)
 - [Python Connector (v5.2.0)](/release-notes/clients-drivers/python-connector-2026)
 - [Snowflake ML Python (v2.8.0)](/release-notes/clients-drivers/snowpark-ml-2026)
-- [Nov 3, 2026: On-demand table creation for catalog-linked databases (General availability)](/release-notes/2026/other/2026-11-03-cld-on-demand-table-creation)
-- [Nov 3, 2026: CoCo Desktop v1.24.0](/release-notes/2026/other/2026-11-03-coco-desktop-v1-24-0)
-- [Nov 03, 2026: Snowflake CoCo for Microsoft Excel and Snowflake CoCo for Google Sheets (Preview)](/release-notes/2026/other/2026-11-03-coco-excel-sheets-preview)
-- [Nov 3, 2026: Cortex AI Gateway inference, observability, and cost management (General availability)](/release-notes/2026/other/2026-11-03-cortex-ai-gateway-ga)
-- [Nov 3, 2026: Delta Direct: Structured type evolution (General availability)](/release-notes/2026/other/2026-11-03-delta-direct-structured-type-evolution)
-- [Nov 03, 2026: Google Gemini 4 Argon model (General availability)](/release-notes/2026/other/2026-11-03-gemini-4-argon-ga)
-- [Nov 3, 2026: Access roles for Snowflake Postgres token authentication (Preview)](/release-notes/2026/other/2026-11-03-postgres-token-access-roles-preview)
-- [Nov 3, 2026: Streamlit in Snowflake container runtime in AWS government regions (General availability)](/release-notes/2026/other/2026-11-03-sis-container-runtime-gov-ga)
 
 For earlier feature updates, see [Feature updates earlier in 2026](/release-notes/feature-releases-2026).

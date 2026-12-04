@@ -1,5 +1,245 @@
 # SnowConvert AI - Recent Release Notes
 
+## Version 2.56.0 (December 3, 2026)
+
+### CLI
+
+#### New Features
+
+- Added the `--engine rust` option to `scai code add` and `scai code convert` for Teradata, Oracle, and BigQuery, which produces the same assessment reports as the default engine.
+- Added the `--druidtimeepochmillis` option to `scai code convert`.
+
+#### Improvements
+
+- Enabled large-file chunking for Oracle, Teradata, BigQuery, PostgreSQL, and Redshift.
+- Improved the error reported when the operating system terminates a `scai` run so that it names the signal instead of reporting a bare exit code of `-1`.
+- Split sqlcmd scripts on `GO` separators before deploying them to the source.
+
+#### Bug Fixes
+
+- Fixed an issue where `scai code add` failed with `CVT0008` on RHEL 8.
+- Fixed an issue where `scai code add` failed with `ADD0031` on an invalid `.dtsx` file.
+- Fixed an issue where ETL deployment reported success when no objects were created in Snowflake.
+- Fixed an issue where piped JSON input larger than 64 KiB was truncated by the `aim` CLI.
+- Fixed an issue where assessment messages reported inconsistent object totals.
+
+### Desktop App
+
+#### Improvements
+
+- Split the assessment HTML report into section pages, improved its performance, and kept the PDF as a short shareable summary.
+- Replaced the Workload Inventory cards with a table and added per-object-type totals to effort estimates in the assessment report and dashboard.
+- Added wave planning, ETL package and workflow details with a DAG view, and EWI code links to the assessment dashboard.
+- Redesigned the dynamic SQL report around the EWI catalog.
+- Raised the Object Lineage object limit, collapsed selected roots, and narrowed the side panel.
+- Simplified live progress in the AIM chat and collapsed background tasks by default.
+- Displayed the orchestrator’s **Action needed** box in the AIM **Chat** tab.
+
+#### Bug Fixes
+
+- Fixed an issue where **See in lineage** did nothing in an assessment object’s details.
+- Fixed an issue where **Download ZIP** in the Conversion Issues Report failed after the HTML report was downloaded.
+- Fixed an issue where the Feedback form text box did not accept input while an object’s details dialog was open.
+- Fixed an issue where inbox search did not find escalation cards by text or ID.
+- Fixed an issue where connection settings stayed locked after the agent stopped.
+- Fixed an issue where AIM offered to stop a healthy conversion only because it was slow.
+- Fixed a stuck **Register code** step, a stale **Waiting for your answer** header, and a question box that could not be closed.
+- Fixed an issue where AIM switched to autonomous mode before setup questions were finished.
+- Fixed an issue where the **Background tasks** panel showed cancelled tasks as running.
+- Fixed an issue where AIM selected the Snowflake target connection without asking.
+- Fixed an issue where project creation stopped at a locked empty-directory check.
+
+### Conversion Engine
+
+#### New Features
+
+##### General
+
+- Added conversion of `CREATE DATABASE ... AS SNAPSHOT OF` to `CLONE`.
+
+##### Oracle
+
+- Added rerouting of `USER_INDEXES`, `ALL_INDEXES`, and `DBA_INDEXES` to `INFORMATION_SCHEMA.INDEXES`.
+- Added translation of single-literal `DBMS_SCHEDULER.ENABLE` calls to `ALTER TASK ... RESUME`.
+- Added support for `ALTER TYPE ... MODIFY ELEMENT TYPE`, folded into the collection `CREATE` in the same file.
+- Added conversion of `SYS.AQ$_JMS_MESSAGE` table columns to a structured `OBJECT`.
+
+##### SQL Server
+
+- Added conversion of `SCHEMA_ID('name')` catalog comparisons to schema-name lookups.
+
+##### Teradata
+
+- Added routing of BTEQ `.EXPORT` with a `DDNAME` destination through the stage unload.
+- Added conversion of `CAST(col AS JSON).JSONExtractValue` member paths to `GET_PATH`.
+- Added support for reading `DBC.PartitioningConstraintsV` as an empty partitioning-constraint relation.
+- Added conversion of literal `REGEXP_SPLIT_TO_TABLE` calls.
+- Changed BTEQ `.SET RECORDMODE OFF` to be commented out with `SSC-FDM-TD0100` instead of `SSC-EWI-0073`.
+
+##### Druid
+
+- Added support for reading the native-query time column as epoch milliseconds with `--druidTimeEpochMillis`.
+
+#### Improvements
+
+##### Oracle
+
+- Improved conversion of `NUMTODSINTERVAL` date differences and date shifts.
+- Lifted `COUNT` functions guarded by `WHEN OTHERS THEN RETURN` to SQL UDFs.
+- Lowered pipelined bare `LOOP` functions to recursive-CTE table functions.
+- Converted `PRIOR`-less `CONNECT BY` over a multi-row source to a re-joined recursive CTE.
+- Captured `REF CURSOR` function results at call sites and returned rows as a table.
+- Converted `SYS.ODCIVARCHAR2LIST` locals and parameters to `ARRAY`.
+- Resolved `%TYPE` anchored to `USER_TABLES.TABLE_NAME` and `USER_TAB_PARTITIONS.PARTITION_NAME` to `VARCHAR(128)`.
+- Converted `GOTO` to a loop-tail label into `CONTINUE`.
+- Converted `U`-prefixed Unicode string literals to Snowflake literals.
+- Added support for package `$IF` conditional compilation.
+
+##### RedShift
+
+- Truncated explicit casts to `VARCHAR(n)` to match Redshift behavior.
+- Folded ASCII case in `ILIKE`, matched `CHAR(n)` `LEN` and `OCTET_LENGTH`, and marked `UPPER` case mapping.
+- Converted `REGEXP_REPLACE` `$n` replacement backreferences and the `\y` escape in literal POSIX match patterns.
+- Preserved Redshift `SUBSTRING` semantics when the start position can be `0` or below.
+
+##### SQL Server
+
+- Converted fixed `sys.databases`, `sys.tables`, `sys.columns`, `sys.indexes`, and `sys.default_constraints` catalog columns and the `DB_ID()` database filter.
+- Redirected legacy `sysobjects` and `sysindexes` row-count lookups to `INFORMATION_SCHEMA.TABLES`.
+- Emitted `FLOAT` and `BIT` scalar UDFs that read aggregates, and scalar UDFs with `STRING_SPLIT`-filled table variables, as SQL functions where exact.
+- Ran balanced transaction pairs in runtime-built dynamic SQL as a single Snowflake Scripting block.
+- Converted table-valued parameter reads with an absent table type to `ARRAY` and `FLATTEN`.
+- Converted index and constraint existence guards in procedures.
+- Converted multi-class `LIKE` patterns to `RLIKE`.
+- Converted ODBC `LIKE { ESCAPE }` to Snowflake `ESCAPE`.
+- Removed the linked-server part of four-part table names.
+- Converted argument-free, runtime-named dynamic `EXEC` without `SSC-EWI-0021`.
+
+##### Teradata
+
+- Rendered `FORMAT` pictures on result-set columns, unresolved operands, and enclosing `CHAR`/`VARCHAR` casts instead of emitting `SSC-EWI-TD0025` or `SSC-EWI-0033`.
+- Converted qualified multi-aggregate `PIVOT` projections.
+- Converted `EXPAND ON` with a fixed-length `BY` interval over native `PERIOD`.
+- Converted supported `TD_JSONSHRED` root relations and the `DATE`-period form of `TD_NORMALIZE_OVERLAP_MEET`.
+- Converted `CONTINUE` handlers based on whether their block executes a statement.
+- Rewrote `REGEXP_INSTR` non-capturing groups to plain groups.
+- Commented out BTEQ `.SET FORMAT OFF`, `.SET SUPPRESS OFF`, `.SET PAGELENGTH`, `.SET HEADING`, `.SET UNDERLINE`, `.SET FOOTING`, `.SET DEFAULTS`, and no-limit `.SET RETLIMIT` with `SSC-FDM-TD0100` instead of `SSC-EWI-0073`.
+- Removed BTEQ `RELEASE MLOAD`, `TIMEMSG`, `.MESSAGEOUT`, and `.SET ERROROUT` with `SSC-FDM-0027`.
+- Wrote BTEQ `.SET NULL` as `NULL_IF` in `REPORT` exports.
+- Unloaded `LOCKING SELECT` requests in BTEQ `.EXPORT` windows.
+
+##### SSIS
+
+- Converted conditionals in Execute SQL `SqlStatementSource` expressions.
+
+#### Bug Fixes
+
+##### Oracle
+
+- Fixed parsing of unaliased `UNPIVOT` followed by `JOIN`, `CREATE INDEX ... LOCAL`, generalized invocation (`SELF AS supertype`) in type bodies, row movement in nested table storage, `IS JSON FORMAT OSON` check constraints, `BULK COLLECT INTO` collection element fields, JSON post-arguments, and `ORACLE_LOADER` `RECORDS` and `INTEGER EXTERNAL(len)` options.
+- Fixed conversion of bare calls to functions demoted to procedures.
+- Fixed cursor records for parameterized and `FETCH` cursors to use Oracle’s field names.
+- Fixed `CAST(... AS DATE)` operands so they resolve as `DATE` in date arithmetic.
+- Fixed an exception when converting `xmltype.extract`.
+
+##### RedShift
+
+- Fixed `ADD COLUMN`, `DROP SCHEMA CASCADE`, `APPROXIMATE PERCENTILE_DISC`, and `MERGE REMOVE DUPLICATES` conversions.
+- Fixed `REGEXP_SUBSTR` to return an empty string when there is no match.
+- Fixed `LISTAGG` to skip empty-string values and return `NULL` for `NULL`-only or empty input.
+- Fixed parsing of `GRANT` with the `RULE` privilege and of `TRAN` as an identifier.
+
+##### SQL Server
+
+- Fixed `UPDATE` through a CTE so it correlates with its base rows, and kept non-binary `WHERE` clauses instead of failing.
+- Fixed parsing of `COMMIT WORK`, `BEGIN TRAN ... WITH MARK`, `CREATE USER ... WITHOUT LOGIN`, `DROP ROUTE`, `ALTER ASSEMBLY`, `CREATE FULLTEXT CATALOG`, and the `CONTAINS` full-text predicate.
+- Fixed `ISNULL` of a `DATETIME` value with a numeric fallback.
+- Fixed computed columns to declare sized `VARCHAR` for character concatenations.
+- Fixed an exception when a parse-recovered column appeared next to an unsupported computed column, and when converting `CONVERT`.
+- Fixed elastic-query external tables and linked-server procedure calls to be flagged with `SSC-EWI-0021`.
+- Fixed `OPEN` and `CLOSE SYMMETRIC KEY` to be marked with `SSC-EWI-TS0259`, and direct `sp_addlinkedserver` calls to be commented out with `SSC-FDM-0027`.
+- Fixed bracketed identifiers containing `N` or `U&` before a quote.
+- Fixed missing-reference counts treating differently cased or bracketed database names as separate catalogs.
+
+##### Teradata
+
+- Fixed `scai code add` failing with `CVT0008` for same-named objects in different databases with unqualified names.
+- Fixed a nondeterministic exception in `IN` predicates during large workload runs.
+- Fixed an exception on dynamic `DELETE` with a blank table variable.
+- Fixed local `PREPARE` cursor capture and `OPEN` timing.
+- Fixed BTEQ files with `ERRORLEVEL` under active remapping, bare `OUT` arguments in `CALL`s to unknown procedures, and stray `;` statements.
+- Fixed parsing of bare `$` column names, `National` as a column name, hexadecimal literal suffixes, and the `JSON_PUBLISH` table operator.
+
+##### SSIS
+
+- Fixed CopyFile and MoveFile tasks into a folder-valued variable so they copy into the folder.
+
+##### General
+
+- Fixed the code unit registry registering views over procedure temporary tables as standalone deployable units and duplicating units for the same file.
+- Fixed top-level code unit fields when using `--displacedatabaseasschema`.
+
+### Data Validation
+
+#### New Features
+
+- Added migration of PostgreSQL tables to Iceberg tables over `cloud_direct` (v2 compatible, v3 compatible, and v3 native), with setup available in `generate-config` and AIM.
+- Added support for connecting to Oracle over TCPS/TLS or with a wallet, so Oracle Autonomous Database no longer fails with `CNX0025`.
+- Added Iceberg targets for Azure Synapse in data migration setup, including the `SNOWFLAKE_MANAGED` storage lane and `FULL_INGEST`.
+- Added the prestaged ingest strategy to load user-extracted bucket files into native Snowflake tables, including watch mode from S3 events.
+- Added BigQuery support in worker setup and Iceberg `generate-config`, and a BigQuery `EXPORT DATA` doctor check.
+- Added a stored procedure to create data migration, validation, and re-validation workflows.
+
+#### Improvements
+
+- Improved data extraction speed for SQL Server, Azure Synapse, Teradata, Oracle, PostgreSQL, and DB2, with faster partition checksums for Oracle and DB2.
+- Improved L3 date and time normalization speed for Teradata, SQL Server, and Azure Synapse.
+- Enabled existing-target adoption on DB2.
+- Mapped native bare Oracle and Teradata `NUMBER` to `DECFLOAT`.
+- Displayed columns skipped in metrics validation on the dashboard.
+- Added an L3 key uniqueness check from source catalog metadata in data doctor, and displayed the reason the Snowflake target connection failed.
+- Accepted a suspended compute pool that auto-resumes in orchestrator and worker setup.
+- Shut down the orchestrator when stuck work blocks idle shutdown with no progress for hours.
+- Streamed validation result details so status no longer holds row and cell results in memory.
+- Changed text-fallback precision at L1 to produce a warning instead of a failure.
+- Displayed the latest workflow in the Streamlit dashboard.
+
+#### Bug Fixes
+
+- Fixed Teradata checksums failing with error 3794 on tables with more than 64 columns and with error 2652 on tables being loaded.
+- Fixed stored checksum baselines so they keep matching after the checksum formula change.
+- Fixed data validation hanging at **Evaluate L1 result** on large tables.
+- Fixed the length `SUM` metric failing on `nvarchar` columns that contain emoji.
+- Fixed lossy-number columns turning row-hash differences into `POSSIBLE_MISMATCH`, and false cell differences on rows that are equal ignoring case.
+- Fixed a validation workflow staying in **Running** status after every table reported results.
+- Fixed data migration marking a table as completed while the target held 0 rows.
+- Fixed the direct validation workflow to use the bound default database as its target database.
+- Fixed metadata statements not being retried after Snowflake returned HTTP 503.
+- Fixed orchestrator planning queries hanging and failing with `000004` on connector 5.x in Snowpark Container Services.
+- Fixed Snowflake named-connection credentials to resolve through the secrets resolver, and added support for a key-pair passphrase variable.
+- Fixed `includeCountDistinct` having no effect.
+- Fixed BCP with Windows Authentication in the worker configuration file, and preserved `use_bcp` in SQL Server worker configurations.
+- Replaced `FORMAT()` with `CONVERT()` in SQL Server datetime extraction.
+- Preserved SQL Server computed columns in converted tables.
+
+### Others
+
+#### Testing Framework
+
+##### Improvements
+
+- Added cancellation of a test case’s `CALL` in `scai test validate` at a configurable time limit or when the job is cancelled.
+
+##### Bug Fixes
+
+- Fixed `scai test capture` failing with “Password is empty” on a password connection.
+
+#### Code Unit Registry
+
+##### New Features
+
+- Added an opt-in `skip_flush` write option for batch writes.
+
 ## Version 2.54.2 (November 19, 2026)
 
 ### CLI

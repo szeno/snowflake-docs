@@ -1,107 +1,113 @@
-# Manage packages in notebooks on Container Runtime
+# Use Container Runtime
 
-Snowflake Notebooks on Container Runtime currently support common `pip` commands and workflows for managing packages. This includes the following common workflows:
+[Snowflake Container Runtime](/developer-guide/snowflake-ml/container-runtime-ml) is a preconfigured, versioned environment for machine learning that runs on CPU or GPU compute pools. You can run code on Container Runtime from two places:
 
-- Use a package spec, such as a `requirements.txt` file, to set up a notebook environment.
-- View all packages installed in a notebook environment.
-- Uninstall packages.
-- Export a package spec that captures the current notebook environment.
-- Update packages in the notebook environment.
+- **Notebooks in Workspaces:** Every notebook cell runs on Container Runtime.
+- **A local IDE:** Your code runs on your machine until you submit it to Container Runtime as an [ML Job](/developer-guide/snowflake-ml/ml-jobs/overview).
 
-In addition to these workflows, Notebooks on Container Runtime supports other `pip` workflows.
+In both cases, Container Runtime includes Snowflake ML and popular open source frameworks, and you can install additional Python packages when your workflow needs them.
 
-## Prerequisite
+## Preinstalled packages
 
-Ensure that an external access integration (EAI) for PyPI is set up in the notebook or that Artifact Repository is active in the Snowflake account. For more information about PyPI EAI, see [Enable external access integrations in Snowsight](/user-guide/ui-snowsight/notebooks-external-access#label-notebooks-enable-eai-ui). For information about Artifact Repository, see [Artifact Repository overview](/developer-guide/udf/python/udf-python-packages#label-python-udfs-pypi).
+Container Runtime includes the following Snowflake packages, along with popular open source data science and machine learning packages:
 
-## View all packages installed in a notebook environment
+- **Snowflake ML** (`snowflake-ml-python`) for feature engineering, modeling, and the Model Registry, plus distributed data loading, training, and hyperparameter optimization.
+- **Snowpark** (`snowflake-snowpark-python`) for DataFrame pipelines.
+- **Snowpark Connect** (`snowpark-connect`) for running Spark-style workloads against Snowflake.
 
-- To view a full list of the packages currently installed in the notebook environment and their respective versions, from a notebook cell, run the following command:
+For the full list of packages in each runtime version, see [Snowflake Container Runtime release notes](/developer-guide/container-runtime/release-notes).
 
-  Copy code
+## Use Container Runtime in Notebooks in Workspaces
 
-  ```
-  !pip freeze
-  ```
+[Notebooks in Workspaces](/user-guide/ui-snowsight/notebooks-in-workspaces/notebooks-in-workspaces-overview) run on Container Runtime, so you can explore data and train models interactively on Snowflake compute.
 
-## Install individual packages in your notebook environment
+### Configure Container Runtime for a notebook
 
-You can modify your notebook’s Python environment by installing individual packages using inline `pip` commands in your notebook cells.
+When you run a notebook in Workspaces, the notebook connects to a Snowflake-managed notebook service, which hosts the notebook kernel and runs your code. When you create the service, you configure the following settings:
 
-- To install a package, from a notebook cell, run the following command:
+- **Container Runtime version:** The runtime version determines the Python version and the preinstalled packages. For the Python version and packages in each runtime, see [Snowflake Container Runtime release notes](/developer-guide/container-runtime/release-notes).
+- **Compute pool:** The service runs on one node of the compute pool that you select. To train on GPUs, select a GPU compute pool.
+- **External access integrations:** Optional. Lets the notebook reach endpoints outside Snowflake, such as external package repositories.
 
-  Copy code
+All notebooks and Python files connected to the same service share the compute resources on that node. If a notebook needs dedicated resources, create a separate notebook service for it.
 
-  ```
-  !pip install <package_name>
-  ```
+To scale training across multiple nodes, use Container Runtime 2.3 or later. For more information, see [Compute setup for Snowflake Notebooks in Workspaces](/user-guide/ui-snowsight/notebooks-in-workspaces/notebooks-in-workspaces-compute-setup).
 
-## Install packages from a package spec to set up a notebook environment
+### Install additional packages in a notebook
 
-You can modify your notebook’s Python environment using a package spec, such as a `requirements.txt` file, to install your desired packages. The following example shows how to install packages from a `requirements.txt` file stored locally. You can also install packages from a `requirements.txt` file stored in an internal or external stage.
+To install a package that isn’t in the runtime, run `pip install` in a Python cell or in the notebook terminal. To install pinned versions from a `requirements.txt` file, run the following command:
 
-1. Upload the `requirements.txt` file to the notebook.
-   For information about the `requirements.txt` file, see [Requirements File Format](https://pip.pypa.io/en/stable/reference/requirements-file-format/).
-2. To install all of the packages, from a notebook cell, run the following command:
+Copy code
 
-   Copy code
+```
+!pip install -r requirements.txt
+```
 
-   ```
-   !pip install -r requirements.txt
-   ```
+Note
 
-## Update package versions in the notebook environment
+If a package version that you install conflicts with the supported versions of the preinstalled packages, the Python environment might break. Validate compatibility before you install.
 
-1. From a notebook cell, run one of the following commands that corresponds to the version of the package you want to update to:
+Where `pip` gets the package depends on how your account is set up:
 
-   - Latest version:
+| Source | Use when |
+| --- | --- |
+| Files in a workspace or stage | You have `.whl` or `.py` files to install or import, for example, private packages or shared utilities. |
+| [Artifact repositories](/user-guide/ui-snowsight/notebooks-in-workspaces/notebooks-in-workspaces-artifact-repositories) (preview) | You want packages from the Snowflake-managed PyPI repository or another package repository, with package policy enforcement. |
+| [External access integrations](/developer-guide/external-network-access/external-network-access-overview) | You need to reach external package repositories, such as PyPI, an internal PyPI server, or GitHub. |
+| [Custom runtime images](/developer-guide/snowflake-ml/custom-runtime-images) (preview) | You need full control over the container environment, such as system-level dependencies or a standard image for all notebooks. |
 
-     Copy code
+Expand
 
-     ```
-     !pip install <package_name> --upgrade
-     ```
-   - Specific version:
+Show lessSee more
 
-     Copy code
+For examples of each option, see [Managing packages and runtime](/user-guide/ui-snowsight/notebooks-in-workspaces/notebooks-in-workspaces-packages-runtime).
 
-     ```
-     !pip install <package_name> --<version>
-     ```
-2. To confirm that the update is complete, when prompted, restart the notebook kernel.
+## Use Container Runtime from a local IDE
 
-## Uninstall packages from a notebook environment
+When you develop in a local IDE, such as CoCo Desktop, VS Code, or Cursor, your Python code runs on your machine. To run code on Container Runtime, submit it as an ML Job with the `@remote` decorator or the `submit_file` or `submit_directory` function. The job runs on the compute pool that you specify, and you manage it from your local code. For setup steps, see [Develop ML workflows locally](/developer-guide/snowflake-ml/develop-locally).
 
-Complete the following steps to uninstall all of the packages that you installed using a package spec in the notebook environment.
+### Select a runtime version for a job
 
-1. Verify that a `requirements.txt` file exists in the notebook environment.
-2. From a cell in the notebook, run the following command:
+By default, a job runs on the latest Container Runtime version available on your compute pool. To use a specific version, pass the full version string in the `runtime_environment` argument:
 
-   Copy code
+Copy code
 
-   ```
-   !pip uninstall -r requirements.txt
-   ```
-3. To confirm that the packages were uninstalled, when prompted, restart the notebook kernel.
+```
+@remote("MY_COMPUTE_POOL", stage_name="payload_stage", session=session, runtime_environment="2.3.0")
+def train_model(data_table: str):
+    ...
+```
 
-## Export packages in your notebook environment as a package spec
+To run a job on a custom runtime image, use `runtime_environment="cre@<name>"`.
 
-You can export a package spec that captures the current state of the notebook environment. With this package spec, you can quickly replicate
-the notebook environment.
+### Install additional packages for a job
 
-1. From a cell in the notebook, run the following command:
+Most jobs work with the preinstalled packages. To install other packages, list them in the `pip_requirements` argument. The job installs them from one of the following sources:
 
-   Copy code
+- **External access integration:** The job reaches an external package index, such as PyPI. Pass the integration in the `external_access_integrations` argument. For more information, see [Using an External Access Integration](/developer-guide/snowflake-ml/ml-jobs/overview#label-snowflake-ml-jobs-eai).
+- **Artifact repository:** The job installs packages from a Snowflake artifact repository, without external network access. For more information, see [Using artifact repositories](/developer-guide/snowflake-ml/ml-jobs/overview#label-snowflake-ml-jobs-artifact-repositories).
 
-   ```
-   !pip list --format=freeze <filename>.txt
-   ```
-2. To upload the file to a stage, run the following command:
+If you specify both, the job installs packages only from the artifact repositories.
 
-   Copy code
+Copy code
 
-   ```
-   session.file.put("<path to file>/<filename>.txt", "@mystage/prefix1")
-   ```
+```
+@remote(
+    "MY_COMPUTE_POOL",
+    stage_name="payload_stage",
+    pip_requirements=["custom-package"],
+    external_access_integrations=["PYPI_EAI"],
+    session=session,
+)
+def train_model():
+    ...
+```
 
-For more information about storing files in a stage, see [Store files in a Snowflake stage](/user-guide/ui-snowsight/notebooks-work-with-files#label-snowsight-file-stage).
+## Related topics
+
+- [Snowflake Container Runtime for machine learning](/developer-guide/snowflake-ml/container-runtime-ml)
+- [Development environments for Snowflake ML](/developer-guide/snowflake-ml/development-environments)
+- [Develop ML workflows locally](/developer-guide/snowflake-ml/develop-locally)
+- [Snowflake ML Jobs](/developer-guide/snowflake-ml/ml-jobs/overview)
+- [Compute setup for Snowflake Notebooks in Workspaces](/user-guide/ui-snowsight/notebooks-in-workspaces/notebooks-in-workspaces-compute-setup)
+- [Managing packages and runtime](/user-guide/ui-snowsight/notebooks-in-workspaces/notebooks-in-workspaces-packages-runtime)

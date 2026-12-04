@@ -61,7 +61,7 @@ CREATE [ OR REPLACE ]
     [ , outoflineConstraint [ ... ] ]
   )
 
-  [ CLUSTER BY ( <expr> [ , <expr> , ... ] ) ]
+  [ CLUSTER BY { ( <expr> [ , <expr> , ... ] ) | AUTO } ]
   [ ENABLE_SCHEMA_EVOLUTION = { TRUE | FALSE } ]
   [ DATA_RETENTION_TIME_IN_DAYS = <integer> ]
   [ MAX_DATA_EXTENSION_TIME_IN_DAYS = <integer> ]
@@ -638,6 +638,11 @@ For more information about backups, see [Backups for disaster recovery and immut
     tables.
 
     Before you specify a clustering key for a table, you should understand micro-partitions. For more information, see [Understanding Snowflake Table Structures](/user-guide/tables-micro-partitions).
+
+`CLUSTER BY AUTO`
+:   Enables automatic clustering key selection for the table. Snowflake chooses and applies the clustering key for you, and it can
+    adjust the key over time. The table uses Optima Clustering. For more information, see
+    [Automatic clustering key selection](/user-guide/tables-auto-reclustering#label-auto-clustering-key-selection).
 
 `ENABLE_SCHEMA_EVOLUTION = { TRUE | FALSE }`
 :   Enables or disables automatic changes to the table schema from data loaded into the table from source files, including:
@@ -1380,6 +1385,14 @@ Create a table with the same column definitions as another table, but with no ro
 > ```
 
 ### CREATE TABLE examples that set parameters and properties
+
+Create a table with automatic clustering key selection:
+
+> Copy code
+>
+> ```
+> CREATE TABLE auto_clustered_table (date TIMESTAMP_NTZ, id NUMBER, content VARIANT) CLUSTER BY AUTO;
+> ```
 
 Create a table with a multi-column clustering key:
 

@@ -223,6 +223,7 @@ To leave an ingestion option unchanged, omit the argument from the
 
 You can use the `REFRESH_VIEWS` procedure defined in the `PUBLIC` schema to trigger an on-demand refresh of the flattened views.
 The flattened views are refreshed automatically daily by default.
+Reloaded rows appear in existing views and columns without a refresh. If the data adds columns, or is the first data ingested for a property, refresh the views on demand to include the new columns or data.
 For more details about views see [Accessing data ingested by Snowflake Connector for Google Analytics Raw Data](/connectors/google/gard/gard-connector-accessing-data).
 
 Copy code

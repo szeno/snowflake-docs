@@ -64,6 +64,7 @@ Where:
 > clusteringAction ::=
 >   {
 >      CLUSTER BY ( <expr> [ , <expr> , ... ] )
+>    | CLUSTER BY AUTO
 >      /* RECLUSTER is deprecated */
 >    | RECLUSTER [ MAX_SIZE = <budget_in_bytes> ] [ WHERE <condition> ]
 >      /* { SUSPEND | RESUME } RECLUSTER is valid action */
@@ -526,6 +527,14 @@ Do not specify copy options using the CREATE STAGE, ALTER STAGE, CREATE TABLE, o
     Clustering keys are not intended or recommended for all tables; they typically benefit very large (that is, multi-terabyte) tables.
 
     Before you specify a clustering key for a table, please see [Understanding Snowflake Table Structures](/user-guide/tables-micro-partitions).
+
+`CLUSTER BY AUTO`
+:   Enables automatic clustering key selection for the table. Snowflake chooses and applies the clustering key for you, and it can
+    adjust the key over time. The table uses Optima Clustering.
+
+    You can’t change an existing clustering key to `AUTO`. If the table already has a clustering key, use `DROP CLUSTERING KEY` first.
+
+    For more information, see [Automatic clustering key selection](/user-guide/tables-auto-reclustering#label-auto-clustering-key-selection).
 
 `RECLUSTER ...`
 :   Deprecated

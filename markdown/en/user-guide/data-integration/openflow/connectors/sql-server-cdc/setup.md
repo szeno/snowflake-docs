@@ -735,6 +735,8 @@ Include the `:1433` port explicitly. For a `PRIVATE_HOST_PORT` network rule, if 
 
 Snowflake routes this registered hostname through the outbound private endpoint. In Azure, configure the PLS and its Standard Load Balancer or Direct Connect destination so that the backend route, health probe, SQL Server listener, and port forwarding deliver traffic for the same port.
 
+You can provision only one outbound private endpoint per Private Link Service. To connect to more than one SQL Server instance through the same PLS, register each additional hostname on the existing endpoint by calling [SYSTEM$ADD\_PRIVATELINK\_ENDPOINT\_HOSTNAME](/sql-reference/functions/system_add_privatelink_endpoint_hostname), and add each `<host>:<port>` to the network rule `VALUE_LIST`. For more information, see [Manage private connectivity endpoints: Azure](/user-guide/private-manage-endpoints-azure).
+
 This guidance applies to a customer-managed Azure PLS that fronts SQL Server. It doesn’t apply to a native Azure SQL Managed Instance private endpoint.
 
 To provision and approve the endpoint (`SYSTEM$PROVISION_PRIVATELINK_ENDPOINT` and the Azure-side approval), see [External network access and private connectivity on Microsoft Azure](/developer-guide/external-network-access/creating-using-private-azure) and [Private connectivity for outbound network traffic](/user-guide/private-connectivity-outbound).

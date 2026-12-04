@@ -59,7 +59,7 @@ ALTER DATA MOVEMENT RULE [ IF EXISTS ] <name> RENAME TO <new_name>
       the OWNERSHIP privilege on the object) also owns the target schema.
 
 `SET ...`
-:   Specifies one or more properties to set for the data movement rule:
+:   Specifies the property to set for the data movement rule. You can set one property in each statement:
 
     `MAX_ROWS AS () RETURNS INTEGER -> ( expression )`
     :   SQL expression body that returns an INTEGER, which sets the maximum number of rows that the movement type can move.
@@ -121,6 +121,14 @@ For general information about roles and privilege grants for performing SQL acti
   Customers should ensure that no personal data (other than for a User object), sensitive data, export-controlled data, or other regulated data is entered as metadata when using the Snowflake service. For more information, see [Metadata fields in Snowflake](/sql-reference/metadata).
 
 ## Examples
+
+Set a comment on an existing rule:
+
+Copy code
+
+```
+ALTER DATA MOVEMENT RULE hr_pii_copy_limit SET COMMENT = 'Row cap for HR unloads';
+```
 
 Lower the row limit on an existing rule:
 

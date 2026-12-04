@@ -60,6 +60,8 @@ Expand
 
 Show lessSee more
 
+In this view, charges for [premium views](/user-guide/organization-accounts-premium-views#label-org-account-views-cost) appear with the `ORGANIZATION_USAGE` service type. For these rows, the ROWS column is the total number of records processed to generate premium views for the organization during the month.
+
 ## Usage notes
 
 - Latency for the view may be up to 15 minutes.

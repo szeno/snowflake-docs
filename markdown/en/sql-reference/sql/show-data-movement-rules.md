@@ -38,6 +38,7 @@ SHOW DATA MOVEMENT RULES [ LIKE '<pattern>' ]
                                 <schema_name>
                               }
                          ]
+                         [ LIMIT <rows> ]
 ```
 
 ## Parameters
@@ -86,6 +87,12 @@ SHOW DATA MOVEMENT RULES [ LIKE '<pattern>' ]
     - If no database is currently in use, the command returns the objects you have privileges to view in your account. This has the
       same effect as specifying `IN ACCOUNT`.
 
+`LIMIT rows`
+:   Optionally limits the maximum number of rows returned. The actual number of rows returned might be less than the specified limit. For
+    example, the number of existing objects is less than the specified limit.
+
+    Default: No value (no limit is applied to the output).
+
 ## Output
 
 The output of the command includes the following columns, which describe the properties and metadata of the object:
@@ -96,9 +103,9 @@ The output of the command includes the following columns, which describe the pro
 | `name` | VARCHAR | Name of the rule. |
 | `database_name` | VARCHAR | Database in which the rule is stored. |
 | `schema_name` | VARCHAR | Schema in which the rule is stored. |
-| `movement_type` | VARCHAR | Movement type the rule applies to. |
-| `owner` | VARCHAR | Name of the role that owns the rule. |
 | `comment` | VARCHAR | Comment for the rule, if any. |
+| `type` | VARCHAR | Movement type the rule applies to, for example `COPY_INTO_EXTERNAL_STAGE`. |
+| `owner` | VARCHAR | Name of the role that owns the rule. |
 | `owner_role_type` | VARCHAR | Type of the role that owns the rule. |
 
 Expand
@@ -150,4 +157,21 @@ Copy code
 USE DATABASE mydb;
 
 SHOW DATA MOVEMENT RULES;
+```
+
+```
++-------------------------------+--------------------+---------------+-------------+-----------------------+--------------------------+-----------+-----------------+
+| created_on                    | name               | database_name | schema_name | comment               | type                     | owner     | owner_role_type |
+|-------------------------------+--------------------+---------------+-------------+-----------------------+--------------------------+-----------+-----------------|
+| 2026-08-19 09:15:42.123 -0700 | HR_PII_COPY_GUARD  | MYDB          | PUBLIC      |                       | COPY_INTO_EXTERNAL_STAGE | DMP_ADMIN | ROLE            |
+| 2026-08-19 09:16:07.456 -0700 | HR_SNOWSIGHT_LIMIT | MYDB          | PUBLIC      | Cap Snowsight results | SNOWSIGHT_UI             | DMP_ADMIN | ROLE            |
++-------------------------------+--------------------+---------------+-------------+-----------------------+--------------------------+-----------+-----------------+
+```
+
+List the data movement rules whose names start with `HR` in the `PUBLIC` schema of the `mydb` database:
+
+Copy code
+
+```
+SHOW DATA MOVEMENT RULES LIKE 'HR%' IN SCHEMA mydb.public;
 ```

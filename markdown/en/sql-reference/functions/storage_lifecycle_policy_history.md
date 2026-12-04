@@ -143,6 +143,12 @@ Expand
 
 Show lessSee more
 
+Note
+
+A policy execution is reported as a failure if any part of it doesn’t finish, for example if a task times out before completing. A failure can still be a partial success: if a task’s `STATE` is `FAILED` but its `ROWS_EXPIRED` or `ROWS_ARCHIVED` value is greater than zero, those rows were successfully expired or archived and that work was committed, even though the task’s overall state is `FAILED`.
+
+To determine how much work completed for a failed or timed-out execution, check the `ROWS_EXPIRED` and `ROWS_ARCHIVED` values for each task in the `EXECUTION_RESULT` column.
+
 Example `EXECUTION_RESULT` body:
 
 ```

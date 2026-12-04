@@ -104,14 +104,14 @@ Relationships are between objects designated as source and target in each row. T
 | `SOURCE_OBJECT_DOMAIN` | VARCHAR | The domain of the source object. Possible values include ‘COLUMN’, ‘TABLE’, ‘EXTERNAL\_TABLE’, ‘SEMANTIC\_VIEW’, ‘DATASET’, ‘MODEL’ (for ML models), ‘MODEL MONITOR’, ‘STAGE’, ‘INTEGRATION’, ‘STREAM’, ‘TASK’, ‘TASK\_GRAPH’, ‘CORTEX\_SEARCH\_SERVICE’, and ‘CORTEX\_AGENT’. |
 | `SOURCE_OBJECT_VERSION` | VARCHAR | The version of the source object, for versioned objects such as datasets and models. NULL if the source object is not versioned. |
 | `SOURCE_COLUMN_NAME` | VARCHAR | The name of the source column, if the source object is a column. NULL if the source object is not a column. |
-| `SOURCE_STATUS` | VARCHAR | The status of the source object. Possible values are ‘ACTIVE’ and ‘MASKED’. |
+| `SOURCE_STATUS` | VARCHAR | The status of the source object. Possible values are ‘ACTIVE’ and ‘MASKED’. ‘MASKED’ means that the current role can’t see the object. For details, see [Usage notes](#usage-notes). |
 | `TARGET_OBJECT_DATABASE` | VARCHAR | The database that contains the target object. |
 | `TARGET_OBJECT_SCHEMA` | VARCHAR | The schema that contains the target object. |
 | `TARGET_OBJECT_NAME` | VARCHAR | The unqualified name of the target object. |
 | `TARGET_OBJECT_DOMAIN` | VARCHAR | The domain of the target object. Possible values include ‘COLUMN’, ‘TABLE’, ‘EXTERNAL\_TABLE’, ‘SEMANTIC\_VIEW’, ‘DATASET’, ‘MODEL’ (for ML models), ‘MODEL MONITOR’, ‘STAGE’, ‘INTEGRATION’, ‘STREAM’, ‘TASK’, ‘TASK\_GRAPH’, ‘CORTEX\_SEARCH\_SERVICE’, and ‘CORTEX\_AGENT’. |
 | `TARGET_OBJECT_VERSION` | VARCHAR | The version of the target object, for versioned objects such as datasets and models. NULL if the target object is not versioned. |
 | `TARGET_COLUMN_NAME` | VARCHAR | The name of the target column, if the target object is a column. NULL if the target object is not a column. |
-| `TARGET_STATUS` | VARCHAR | The status of the target object. Possible values are ‘ACTIVE’ and ‘MASKED’. |
+| `TARGET_STATUS` | VARCHAR | The status of the target object. Possible values are ‘ACTIVE’ and ‘MASKED’. ‘MASKED’ means that the current role can’t see the object. For details, see [Usage notes](#usage-notes). |
 | `DISTANCE` | INTEGER | The distance of the target object from the source object in the lineage path. A direct relationship has a distance of 1. |
 | `PROCESS` | VARIANT | Provides details about how lineage between the source object and target object was established. For example, it might include the query ID of a SQL query or the name of a stored procedure that moved data from the source object to the target object. |
 | `SOURCE_DETAILS` | VARIANT | Additional details about the source object. See [Object details](#label-get-lineage-object-details). |
@@ -142,6 +142,14 @@ Show lessSee more
 - You will receive an error message if the object does not exist, if the object is not accessible to the current user,
   if the object does not support data lineage, or if the object is not in the specified domain.
 - The output table contains no rows if no lineage information is available for the specified object; this is not an error.
+- If the current role can’t see an object in the lineage path, the `SOURCE_STATUS` or `TARGET_STATUS` column for that
+  object is `'MASKED'`, and the database, schema, and name of the object are returned as `'***'`. Each masked object is
+  returned in its own row, so several rows can contain the same `***.***.***` name. To see a masked object, use a role
+  that has a privilege on the object, such as REFERENCES, and a privilege such as USAGE on its database and schema, or a
+  role that has the RESOLVE ALL privilege on the account. For more information, see
+  [Access control for lineage information](/user-guide/ui-snowsight-lineage#label-lineage-privileges). To exclude masked objects, filter on
+  `SOURCE_STATUS = 'ACTIVE'` and `TARGET_STATUS = 'ACTIVE'`. In impact analysis, masked rows still represent objects
+  that a change affects. Excluding them hides that impact, so ask a role that can see them to review the full result.
 - `GET_LINEAGE` returns at most 10 million rows, each row representing an edge (relationship) in the lineage graph.
   If there are more than 10 million rows in the output, the function silently truncates output to 10 million rows.
 - You can specify arguments either by position or by name, but not both in the same call. For an
@@ -169,7 +177,7 @@ SELECT
     TARGET_OBJECT_DATABASE,
     TARGET_OBJECT_SCHEMA,
     TARGET_OBJECT_NAME,
-    TARGET_STATUS,
+    TARGET_STATUS
 FROM TABLE (SNOWFLAKE.CORE.GET_LINEAGE('my_database.sch.table_a', 'TABLE', 'DOWNSTREAM', 2));
 ```
 

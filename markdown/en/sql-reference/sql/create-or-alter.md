@@ -102,6 +102,7 @@ For specific syntax, usage notes, and examples, see:
 
 **Database Objects:**
 
+> - [CREATE OR ALTER AI FUNCTION](/sql-reference/sql/create-ai-function#label-create-or-alter-ai-function-syntax)
 > - [CREATE OR ALTER APPLICATION ROLE](/sql-reference/sql/create-application-role#label-create-or-alter-app-role-syntax)
 > - [CREATE OR ALTER APPLICATION SERVICE](/sql-reference/sql/create-application-service#label-create-or-alter-application-service-syntax)
 > - [CREATE OR ALTER BACKUP POLICY](/sql-reference/sql/create-backup-policy#label-create-or-alter-backup-policy-syntax)

@@ -4,9 +4,10 @@ The request approval workflow allows consumers to request access to Internal Mar
 
 When setting up the request approval workflow, providers can choose to manage organizational listing access requests within Snowsight, or they can provide an email or a URL that consumers can use to request access to an organizational listing. Allowing consumers to manage their organizational listing access requests within Snowsight simplifies the request process and makes sure organizational listing access requests are processed quickly.
 
-All request approval workflow tasks are completed in Snowsight. As the functionality matures, programmatic options for managing the request approval workflow will become available.
+For discovery and access targets, out-of-band webhook notifications, and manifest fields, see
+[Request access workflow in the Internal Marketplace](/user-guide/collaboration/listings/organizational/request-access-workflow).
 
-The request approval workflow cannot be used to grant access to roles and users.
+The request access workflow grants access to roles, not individual users.
 
 ## Create a new organizational listing with a request approval workflow
 

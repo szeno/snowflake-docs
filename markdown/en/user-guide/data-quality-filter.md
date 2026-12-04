@@ -66,14 +66,14 @@ ALTER TABLE <table_name>
     [ SENSITIVITY = { 'LOW' | 'MEDIUM' | 'HIGH' } ]
 ```
 
-The `<predicate>` is any valid SQL scalar expression that can appear in a WHERE clause. It can
-reference columns in the table the DMF is associated with.
+The `<predicate>` is a boolean expression that can appear in a WHERE clause, with the restrictions listed in
+[Limitations](#label-data-quality-filter-limitations). It can reference columns in the table the DMF is associated with.
 
 ### Parameters specific to filtering
 
 | Parameter | Description |
 | --- | --- |
-| `FILTER ( predicate )` | A boolean expression that rows must satisfy to be included in the DMF evaluation. The expression can use column references, comparison operators, AND, OR, NOT, and scalar functions. Subqueries aren’t supported. |
+| `FILTER ( predicate )` | A boolean expression that rows must satisfy to be included in the DMF evaluation. The expression can use column references, comparison operators, AND, OR, NOT, and a limited set of functions, such as LIKE, RLIKE, TRIM, the CAST function (not the `::` operator), and DATEADD. Other common scalar functions, such as UPPER, COALESCE, CASE, and YEAR, aren’t supported. Subqueries aren’t supported. |
 
 Expand
 
@@ -119,6 +119,34 @@ ALTER TABLE customer_data
     ON (email)
     FILTER (status = 'ACTIVE')
     ADD EXPECTATION no_active_nulls (value = 0);
+```
+
+### Evaluate only recent rows
+
+A filter predicate can’t refer to the current or scheduled time. To evaluate only rows from a recent time window, apply the
+window in the body of a custom DMF by calling
+[DATA\_METRIC\_SCHEDULED\_TIME](/sql-reference/functions/dmf_data_metric_schedule_time). For example, the following DMF counts
+NULL values in a column, only for rows whose timestamp is within one day of the scheduled evaluation time:
+
+Copy code
+
+```
+CREATE OR REPLACE DATA METRIC FUNCTION governance.dmfs.null_count_past_day(
+  ARG_T TABLE (ARG_C VARCHAR, ARG_TS TIMESTAMP_LTZ))
+RETURNS NUMBER AS
+ 'SELECT COUNT_IF(ARG_C IS NULL)
+  FROM ARG_T
+  WHERE ARG_TS >= DATEADD(day, -1, SNOWFLAKE.CORE.DATA_METRIC_SCHEDULED_TIME())';
+```
+
+Associate the DMF with the `email` and `created_at` columns:
+
+Copy code
+
+```
+ALTER TABLE customer_data
+  ADD DATA METRIC FUNCTION governance.dmfs.null_count_past_day
+    ON (email, created_at);
 ```
 
 ## Modify or drop a filtered association
@@ -205,11 +233,11 @@ SELECT ref_entity_name,
 Example output:
 
 ```
-+-----------------+------------+----------------------+
-| REF_ENTITY_NAME | METRIC_NAME | FILTER_PREDICATE    |
-+-----------------+------------+----------------------+
-| CUSTOMER_DATA   | NULL_COUNT  | status = 'ACTIVE'   |
-+-----------------+------------+----------------------+
++-----------------+-------------+-------------------+
+| REF_ENTITY_NAME | METRIC_NAME | FILTER_PREDICATE  |
++-----------------+-------------+-------------------+
+| CUSTOMER_DATA   | NULL_COUNT  | status = 'ACTIVE' |
++-----------------+-------------+-------------------+
 ```
 
 The [DATA\_METRIC\_FUNCTION\_REFERENCES view](/sql-reference/account-usage/data_metric_function_references) view exposes the same
@@ -233,5 +261,10 @@ The [DATA\_METRIC\_FUNCTION\_REFERENCES view](/sql-reference/account-usage/data_
   separate associations if you need both row filtering and group-level results.
 - **Subqueries.** The filter predicate can’t contain subqueries (including `IN (SELECT ...)` or
   `EXISTS (...)`).
+- **Current and scheduled time.** The filter predicate can’t call CURRENT\_TIMESTAMP, CURRENT\_DATE, or
+  [DATA\_METRIC\_SCHEDULED\_TIME](/sql-reference/functions/dmf_data_metric_schedule_time). If it does, the statement fails
+  with the error `Invalid expression for system data metric DMF FILTER. Unsupported operation used in the expression.`
+  To evaluate only recent rows, such as rows from the past day, create a custom DMF that applies the time window in its body
+  instead. For an example, see [Evaluate only recent rows](#label-data-quality-filter-time-window).
 - **One action per MODIFY.** You can’t combine `FILTER` with `SUSPEND`, `RESUME`, `EXPECTATION`, or `SET` in
   the same `MODIFY` statement.

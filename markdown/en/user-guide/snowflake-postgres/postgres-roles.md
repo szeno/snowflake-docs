@@ -45,14 +45,16 @@ that include:
 In addition, `snowflake_admin` is a member of several Postgres built-in roles that grant monitoring and operational capabilities,
 including:
 
-- `pg_signal_backend`
-- `pg_use_reserved_connections`
+- `pg_checkpoint`
 - `pg_create_subscription`
+- `pg_monitor`
 - `pg_read_all_settings`
 - `pg_read_all_stats`
+- `pg_signal_backend`
 - `pg_stat_scan_tables`
-- `pg_monitor`
-- `snowflake_admin_group`
+- `pg_use_reserved_connections`
+
+`snowflake_admin` is also a member of the Snowflake-managed `snowflake_admin_group` role.
 
 ### The `application` role
 
@@ -207,8 +209,8 @@ Examples of operations that are restricted include:
 - Accessing or altering Snowflake-managed system databases or schemas used by the service.
 - Accessing or altering the Snowflake Postgres instance filesystem.
 - Directly modifying system catalog tables.
-- Creating more than 64 roles in the instance.
-- Creating more than 32 databases in the instance.
+- Creating more than 1,024 roles in the instance (default limit).
+- Creating more than 100 databases in the instance (default limit).
 - Accessing the Postgres [generic file access functions](https://www.postgresql.org/docs/current/functions-admin.html#FUNCTIONS-ADMIN-GENFILE)
   that permit filesystem access.
 

@@ -541,8 +541,9 @@ dashboard. For more information, see
 [Monitoring](/developer-guide/snowflake-ml/feature-store/monitoring#label-fs-monitoring-stream-ingest).
 
 Data ingested via streaming API is simultaneously written into the offline store in Snowflake
-via a dual-write path. As with batch feature views, you can use the offline data for training or
-batch inference.
+via a dual-write path. You don’t need a separate job to move the data: stream feature views
+automatically write each ingested event to the offline store as well as the online store. As
+with batch feature views, you can use the offline data for training or batch inference.
 
 ![Stream feature view architecture](/static/images/streamFV_diagram.png)
 

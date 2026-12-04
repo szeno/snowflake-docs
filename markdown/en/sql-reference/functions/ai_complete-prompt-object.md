@@ -47,6 +47,7 @@ AI_COMPLETE(
     - `gemini-4-hydrogen`
     - `glm-5.3`
     - `grok-4.7`
+    - `kimi-k3.1-pro`
     - `llama3.1-8b`
     - `llama3.3-70b`
     - `mistral-large3`
@@ -91,6 +92,7 @@ AI_COMPLETE(
     - `gemini-4-argon`
     - `gemini-4-carbon`
     - `gemini-4-hydrogen`
+    - `kimi-k3.1-pro`
     - `openai-gpt-5`
     - `openai-gpt-5-mini`
     - `openai-gpt-5-nano`

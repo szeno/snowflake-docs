@@ -179,6 +179,7 @@ The command output provides table properties and metadata in the following colum
 | `is_immutable` | `Y` if the table was created with the [READ ONLY](/sql-reference/sql/create-table#label-create-table-read-only) property; `N` otherwise. |
 | `is_interactive` | `Y` if the table is an [interactive table](/user-guide/interactive); `N` otherwise. |
 | `error_logging` | `ON` if [error logging](/user-guide/data-engineering/error-logging) is turned on for the table; `OFF` otherwise. |
+| `is_cluster_by_auto` | `Y` if Snowflake automatically chose the clustering key for the table; `N` if the clustering key was specified explicitly. For details, see [Automatic clustering key selection](/user-guide/tables-auto-reclustering#label-auto-clustering-key-selection). |
 
 Expand
 

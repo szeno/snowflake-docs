@@ -40,7 +40,8 @@ ADAPTIVE refresh typically does not reinitialize in these cases:
 
 - Expensive operators in the definition. If the dynamic table’s definition uses Cortex AI functions, user-defined
   functions (UDFs), or external functions, the heuristic typically skips reinitialization because the cost of re-executing
-  those operators across all rows outweighs the benefit of a fresh build.
+  those operators across all rows outweighs the benefit of a fresh build. To avoid repeated AI function calls, see
+  [Use AI functions in dynamic tables](/user-guide/dynamic-tables/ai-functions).
 - Simple definitions. Dynamic tables whose definitions contain only projections, filters, or sorts typically do not
   trigger reinitialization because incremental refresh is efficient for these patterns.
 

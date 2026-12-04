@@ -37,10 +37,12 @@ organization_targets:
   - # Required
 support_contact: "<support email address>"
   - # Required
-approver_contact: "<approver email address>"
-  - # Required when the organization_targets includes the organization_targets.discovery field
+approver_contact: "<approver email address or URL>"
+  - # Required when discovery is specified, unless request_approval_config_name is set
 request_approval_type:
   - # Optional. Can be REQUEST_AND_APPROVE_IN_SNOWFLAKE or REQUEST_AND_APPROVE_OUTSIDE_SNOWFLAKE.
+request_approval_config_name: "<internal marketplace configuration name>"
+  - # Optional. Use with REQUEST_AND_APPROVE_OUTSIDE_SNOWFLAKE instead of approver_contact.
 locations:
   - # Optional list of regions to share into.
 auto_fulfillment:
@@ -432,9 +434,18 @@ support_contact: "support@exampledomain.com"
 
 ### `approver_contact`
 
-The email address for the listing approver.
+The email address or URL for the listing approver.
 
-**Required** when the `discovery` field is specified.
+**Required** when the `discovery` field is specified and either of the following is true:
+
+- `request_approval_type` is `REQUEST_AND_APPROVE_IN_SNOWFLAKE`.
+- `request_approval_type` is `REQUEST_AND_APPROVE_OUTSIDE_SNOWFLAKE` and you don’t set
+  `request_approval_config_name`.
+
+When `request_approval_type` is `REQUEST_AND_APPROVE_OUTSIDE_SNOWFLAKE` and
+`request_approval_config_name` is set, `approver_contact` is optional. For out-of-band approval,
+specify `approver_contact` or `request_approval_config_name`. See
+[Request access workflow in the Internal Marketplace](/user-guide/collaboration/listings/organizational/request-access-workflow).
 
 > Copy code
 >
@@ -454,11 +465,28 @@ Define whether approval requests and approvals will happen inside or outside of 
 
 The value for external listings is always `NULL`.
 
+For how to configure each approval type, see
+[Request access workflow in the Internal Marketplace](/user-guide/collaboration/listings/organizational/request-access-workflow).
+
 > Copy code
 >
 > ```
 > . . .
 >   request_approval_type: "REQUEST_AND_APPROVE_IN_SNOWFLAKE"
+> . . .
+> ```
+
+### `request_approval_config_name`
+
+Name of an Internal Marketplace configuration with `config_type` set to `request_approval_notification`.
+Use with `REQUEST_AND_APPROVE_OUTSIDE_SNOWFLAKE` instead of `approver_contact` when your
+organization publishes a notification integration configuration.
+
+> Copy code
+>
+> ```
+> . . .
+>   request_approval_config_name: "RAW_INTEGRATION"
 > . . .
 > ```
 

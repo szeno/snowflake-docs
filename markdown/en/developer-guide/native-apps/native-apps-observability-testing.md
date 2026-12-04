@@ -65,8 +65,8 @@ Run through this checklist before publishing a new version, patch, or change to 
   status appears in
   [APPLICATION\_STATE](/sql-reference/data-sharing-usage/application-state-view) within the 55-minute report
   window.
-- **Lifecycle events emitted:** with `LOG_EVENT_LEVEL` set to `INFO` (or stricter), upgrade and health events
-  show up in the event table with `SCOPE.name = 'snow.application.lifecycle'`.
+- **Lifecycle events emitted:** with `LOG_EVENT_LEVEL` set to `INFO`, `DEBUG`, or `TRACE`, upgrade and health events
+  show up in the event table with `SCOPE:name = 'snow.application.lifecycle'`.
 
 For a deeper end-to-end monitoring workflow once the app is in production, see
 [Monitor a native app](/developer-guide/native-apps/monitoring).

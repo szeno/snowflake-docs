@@ -112,6 +112,12 @@ Consider the following information when you work with storage lifecycle policies
     archived data in your source account isn’t available in the target account.
   - After failover to a target account, Snowflake pauses storage lifecycle policy execution in the original primary account. After failback to the original primary account, Snowflake resumes policy execution.
   - Snowflake never automatically runs secondary storage lifecycle policies on secondary tables, even after failover. However, you can use secondary policies in a target account by attaching them to *new* tables. For those new tables, Snowflake runs the policies.
+- **Data sharing**: You can attach storage lifecycle policies to tables in a direct share, before or after you add the tables to
+  the share. The policies run in your account, so rows they expire or archive are no longer visible to consumers. Consumers can’t
+  see or manage the policies or their history, and they can’t access archived data. Only the table owner in the provider account
+  can use CREATE TABLE … FROM ARCHIVE OF.
+
+  Storage lifecycle policies aren’t supported on tables in listings that use auto-fulfillment.
 - **Cloning**: Snowflake doesn’t automatically apply storage lifecycle policies to cloned tables. If you apply a storage lifecycle policy to
   a table in a clone group, Snowflake archives rows only from that specific table. The policy doesn’t affect clones. This creates copies of the data in both the standard and archive
   storage tiers, and you pay for storage in each tier. For cost information, see [Billing for storage lifecycle policies](/user-guide/storage-management/storage-lifecycle-policies-billing).
@@ -121,8 +127,10 @@ Consider the following information when you work with storage lifecycle policies
 
   - All object types other than standard Snowflake tables, transient tables, interactive tables that don’t auto-refresh, and
     [dynamic tables](/user-guide/dynamic-tables/storage-lifecycle-policies).
-  - Write once read many (WORM) backups, which are immutable backups that can’t be modified after creation.
-  - Both provider and consumer tables shared through Snowflake data sharing.
+  - Write once read many (WORM) snapshots, which are immutable snapshots that can’t be modified after creation.
+  - Tables in a database created from a share (consumer side). Consumers can’t attach storage lifecycle policies to shared tables,
+    and storage lifecycle policies can’t be granted to a share.
+  - Tables in listings that use auto-fulfillment.
   - Native Apps.
   - User-defined functions (UDFs) with external access and external functions.
   - Python, Java, or Scala UDFs.

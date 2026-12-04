@@ -147,7 +147,9 @@ To create and configure a VPC endpoint in your AWS VPC environment, complete the
 
 1. In your Snowflake account, use the ACCOUNTADMIN system role to call the
    [SYSTEM$GET\_PRIVATELINK\_CONFIG](/sql-reference/functions/system_get_privatelink_config) function, and then record the `privatelink-vpce-id` value.
-2. In your AWS environment, create a VPC endpoint by using the `privatelink-vpce-id` value from the previous step.
+2. In your AWS environment, create a VPC endpoint by using the `privatelink-vpce-id` value from the previous step. Select a subnet in
+   each of at least two Availability Zones so that the endpoint stays reachable if one Availability Zone is impaired. For more
+   information, see [Plan for Availability Zone failures](#label-aws-privatelink-az-failures).
 
    Note
 
@@ -158,6 +160,51 @@ To create and configure a VPC endpoint in your AWS VPC environment, complete the
    For complete instructions, see the step-by-step setup procedure for [configuring cross-region connectivity](https://aws.amazon.com/blogs/networking-and-content-delivery/introducing-cross-region-connectivity-for-aws-privatelink/) in the AWS documentation.
 
    For instructions that describe how to find the region name of your account, see [Find the cloud-provider’s name of the region for your account](#label-find-csp-region-name).
+
+   #### Plan for Availability Zone failures
+
+   A VPC endpoint has one network interface, with one private IP address, in each subnet that you select for the endpoint. Each subnet is in
+   a single Availability Zone (AZ). If the endpoint has a subnet in only one AZ, an AWS issue in that AZ makes Snowflake unreachable through
+   the endpoint until AWS resolves the issue.
+
+   To keep connecting to Snowflake through a single-AZ failure, Snowflake recommends the following:
+
+   - **Create the endpoint in multiple AZs.** Select a subnet in each of at least two AZs, and preferably in every AZ where you run
+     Snowflake clients. You can create the endpoint only in AZs where the Snowflake endpoint service is available. After Snowflake
+     authorizes your AWS account, you can list those AZs by calling
+     [DescribeVpcEndpointServices](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DescribeVpcEndpointServices.html) with
+     the `privatelink-vpce-id` value. The response lists each AZ by its name in your AWS account and by its AZ ID. To add subnets to an existing endpoint, see [Add or remove subnets](https://docs.aws.amazon.com/vpc/latest/privatelink/interface-endpoints.html#add-remove-subnets) in the AWS
+     documentation.
+   - **Point Snowflake host names at the Regional DNS name of the endpoint.** When you create the CNAME records described in
+     [Configure your VPC network](#label-aws-pl-additional-cname-records), use the Regional DNS name of the endpoint, for example
+     `vpce-0123456789abcdef0-abcdefgh.vpce-svc-0123456789abcdef0.us-west-2.vpce.amazonaws.com`. For the formats of the Regional and zonal DNS
+     names, see [DNS hostnames](https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-access-aws-services.html#interface-endpoint-dns-hostnames)
+     in the AWS documentation. This name resolves to the IP addresses of the endpoint’s network interfaces in all of its AZs. Don’t point Snowflake
+     host names at a zonal DNS name of the endpoint, and don’t create A records for a single endpoint IP address, because either one sends
+     all connections to a single AZ.
+   - **Use clients that retry on another address.** Some clients and drivers, such as the Snowflake Go and Python drivers, try each IP
+     address that DNS returns before they fail a connection, which lets them reconnect through a healthy AZ. Clients that cache a single resolved IP address keep failing until the cached
+     address expires or the client restarts. Make sure that your clients, operating systems, and DNS resolvers honor the TTL of DNS records
+     instead of caching addresses indefinitely.
+
+   ##### Steer traffic away from an impaired AZ
+
+   If AWS reports an issue in one AZ and your clients don’t fail over on their own, you can stop sending traffic to that AZ in either of
+   the following ways:
+
+   - Remove the subnet in the impaired AZ from the endpoint, only if the endpoint has subnets in at least one other AZ. AWS requires at
+     least one subnet on the endpoint. Removing a subnet drops established connections through its network interface. The Regional DNS
+     name of the endpoint then stops returning the IP address in that AZ. Add the subnet back after AWS resolves the issue.
+   - Temporarily point your CNAME records at the zonal DNS name of the endpoint in a healthy AZ. For the format of zonal DNS names, see
+     [DNS hostnames](https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-access-aws-services.html#interface-endpoint-dns-hostnames)
+     in the AWS documentation.
+     Point the records back at the Regional DNS name after AWS resolves the issue.
+
+   AWS maps AZ names, such as `ap-northeast-2b`, to physical AZs independently for each AWS account, so the same AZ name can refer to
+   different physical AZs in different accounts. AWS Health identifies an impaired AZ by its AZ ID, such as `apne2-az2`, which is the same in
+   every account. To find which of your endpoint’s subnets is in the impaired AZ, compare the AZ ID of each subnet rather than its AZ name.
+   For more information, see [AZ IDs for your AWS resources](https://docs.aws.amazon.com/ram/latest/userguide/working-with-az-ids.html) in
+   the AWS documentation.
 3. In your AWS environment, authorize a security group of services that connect the Snowflake outgoing connection to port `443` and
    `80` of the VPCE CIDR (Classless Inter-Domain Routing).
 
@@ -221,7 +268,8 @@ Copy code
 ### Configure your VPC network
 
 To access Snowflake by using an AWS PrivateLink endpoint, you must create Canonical Name (CNAME) records in your DNS to resolve the appropriate
-endpoint values from the [SYSTEM$GET\_PRIVATELINK\_CONFIG](/sql-reference/functions/system_get_privatelink_config) function to the DNS name of your VPC endpoint.
+endpoint values from the [SYSTEM$GET\_PRIVATELINK\_CONFIG](/sql-reference/functions/system_get_privatelink_config) function to the Regional DNS name of your VPC endpoint.
+For more information, see [Plan for Availability Zone failures](#label-aws-privatelink-az-failures).
 
 The values to obtain from the output of SYSTEM$GET\_PRIVATELINK\_CONFIG depend on which Snowflake features you access using private
 connectivity. For a description of the possible values, see [Return values](/sql-reference/functions/system_get_privatelink_config#label-get-privatelink-config-output).

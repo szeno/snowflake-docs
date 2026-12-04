@@ -12,11 +12,12 @@ or materialized views.
 | Incremental processing of changed data | **Preferred** (declarative) | **Preferred** (procedural) | No |
 | Single-table query acceleration | Possible | Possible | **Preferred** |
 | Procedural logic (stored procedures, IF/ELSE, loops) | No | **Preferred** | No |
-| MERGE or complex upsert patterns | No | **Preferred** | No |
+| MERGE or complex upsert patterns | Possible (single-statement MERGE in a [custom incremental dynamic table](/user-guide/dynamic-tables/custom-incrementalization)) | **Preferred** | No |
 | External function calls or API integrations | No | **Preferred** | No |
 | Always-current data with no lag | No (minimum TARGET\_LAG setting is 1 minute) | Possible (tasks run on a schedule; not zero-lag) | **Preferred** |
 | Transparent query acceleration (optimizer rewrites queries to use the precomputed result) | No | No | **Preferred** |
 | Custom scheduling or strict orchestration control | Possible (manual trigger only; no CRON or cascade) | **Preferred** | No |
+| Pipeline that calls AI functions and must avoid repeated calls | **Preferred** (custom incremental dynamic table; see [Use AI functions in dynamic tables](/user-guide/dynamic-tables/ai-functions)) | Possible | No |
 | Pipeline using UDFs, UDTFs, or Snowpark | Possible (scalar UDFs and UDTFs with explicit column lists; Snowpark not supported) | **Preferred** | No |
 
 Expand
@@ -39,9 +40,18 @@ pipelines with joins, aggregations, or window functions.
 ### If you need procedural logic or custom orchestration, use streams and tasks
 
 Streams and tasks give you full control over the pipeline logic. Use them when your pipeline needs
-stored procedures, MERGE operations, external function calls, custom retry logic, or explicit scheduling
-with CRON expressions. For more information, see [Introduction to streams](/user-guide/streams-intro) and
+stored procedures, multi-statement MERGE logic, external function calls, custom retry logic, or explicit
+scheduling with CRON expressions. For more information, see [Introduction to streams](/user-guide/streams-intro) and
 [Introduction to tasks](/user-guide/tasks-intro).
+
+### If your pipeline calls AI functions, use a custom incremental dynamic table
+
+AI function calls may cost significantly more than most SQL operations. For more information, see
+[Cost considerations for Cortex AI Functions](/user-guide/snowflake-cortex/aisql-cost). For a dynamic table that calls
+[AI functions](/user-guide/snowflake-cortex/aisql), set `REFRESH_MODE = CUSTOM_INCREMENTAL` and call the
+function from a `MERGE INTO SELF` or `INSERT INTO SELF` refresh statement. Snowflake then calls the function
+only for new rows and for rows whose AI input changed. For examples and guidelines, see
+[Use AI functions in dynamic tables](/user-guide/dynamic-tables/ai-functions).
 
 ### If you need single-table query acceleration, use materialized views
 
@@ -102,8 +112,10 @@ use materialized views. If you need sub-minute freshness with custom logic, use 
 
 ### You need MERGE or complex upsert patterns
 
-Dynamic tables use a declarative model and don’t support MERGE statements. If your pipeline relies
-on upsert logic with compound keys, use streams and tasks.
+SELECT-based dynamic tables use a declarative model and don’t support MERGE statements. If you can express your
+logic as a single `MERGE` or `INSERT` statement, use a
+[custom incremental dynamic table](/user-guide/dynamic-tables/custom-incrementalization). If your pipeline
+relies on multi-statement upsert logic, use streams and tasks.
 
 ### You need surrogate key generation
 
@@ -146,5 +158,6 @@ After choosing your approach:
 - To understand how refresh modes work, see [Dynamic table refresh modes](/user-guide/dynamic-tables/refresh-modes).
 - To set up a multi-table pipeline, see [Set the target lag for a dynamic table](/user-guide/dynamic-tables/target-lag).
 - For queries supported in dynamic table definitions, see [Supported queries for dynamic tables](/user-guide/dynamic-tables/supported-queries).
+- If your pipeline calls AI functions, see [Use AI functions in dynamic tables](/user-guide/dynamic-tables/ai-functions).
 - If you chose streams and tasks, see [Introduction to streams](/user-guide/streams-intro) and [Introduction to tasks](/user-guide/tasks-intro).
 - If you chose materialized views, see [Working with Materialized Views](/user-guide/views-materialized).

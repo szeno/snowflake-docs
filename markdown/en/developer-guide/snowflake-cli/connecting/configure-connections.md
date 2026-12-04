@@ -2,9 +2,114 @@
 
 Before you can use Snowflake CLI, you must define a connection, which specifies how Snowflake CLI connects to Snowflake.
 
+Choose where to start:
+
+- **Setting up Snowflake CLI on your own computer for the first time:** follow [Create your first connection](#label-snowcli-oauth-local). It’s the recommended method.
+- **A CI/CD pipeline, service, or other job that runs without a person to sign in:** see [Choose an authentication method](#label-snowcli-auth-choose).
+- **Managing connections you already have** (list, test, remove, set a default): see [Manage or add your connections to Snowflake with the commands](#label-snowcli-snow-connection-command).
+
+## Create your first connection
+
+When you run Snowflake CLI on your own computer, the recommended authentication method is [Snowflake OAuth for local applications](/user-guide/oauth-local-applications). Snowflake CLI starts a browser-based sign-in with your identity provider and stores the resulting tokens in a credential store on your computer. Later commands reuse those tokens instead of prompting you to sign in again.
+
+### Before you begin
+
+- Snowflake CLI is installed on the computer where you’ll run it. Version 3.33.0 or later is recommended. See [Installing Snowflake CLI](/developer-guide/snowflake-cli/installation).
+- You can sign in interactively. This method doesn’t work for unattended jobs, such as CI/CD pipelines. On a remote server or SSH session without a browser, you might need to copy the sign-in link from the terminal into a browser.
+- You know your [account identifier](/user-guide/admin-account-identifier) in the `<orgname>-<account_name>` format and your Snowflake user name.
+- Your account has the built-in `SNOWFLAKE$LOCAL_APPLICATION` security integration, and an administrator hasn’t disabled it. Snowflake is still rolling out this integration to all accounts. To check whether your account has it, see [Using Snowflake OAuth for local applications](/user-guide/oauth-local-applications).
+
+### Add the connection
+
+Add the following connection to your `config.toml` file. To find the file, run `snow --info` and read `default_config_file_path`, or see [Location of the `.toml` configuration file](/developer-guide/snowflake-cli/connecting/configure-cli#label-cli-config-locations). On most computers it’s `~/.snowflake/config.toml`.
+
+Copy code
+
+```
+[connections.myconnection]
+account = "myorganization-myaccount"
+user = "JDOE"
+authenticator = "OAUTH_AUTHORIZATION_CODE"
+oauth_scope = "refresh_token"
+oauth_enable_refresh_tokens = true
+client_store_temporary_credential = true
+```
+
+Replace `myorganization-myaccount` and `JDOE` with your account identifier and user name. Don’t add `oauth_client_id`, `oauth_client_secret`, or `password`.
+
+To make this the default connection, run `snow connection set-default myconnection`.
+
+The following table describes the recommended set of parameters for signing in through the browser and having Snowflake CLI remember the sign-in between commands:
+
+| Parameter | Value | What it does |
+| --- | --- | --- |
+| `account` | Your account identifier | Identifies the account to sign in to. |
+| `user` | Your Snowflake user name | The user that signs in through the browser. |
+| `authenticator` | `"OAUTH_AUTHORIZATION_CODE"` | Selects the browser sign-in. With no `oauth_client_id`, Snowflake CLI uses the built-in `SNOWFLAKE$LOCAL_APPLICATION` integration. |
+| `oauth_scope` | `"refresh_token"` | Asks Snowflake to issue a refresh token along with the access token. Without it, the access token expires in 10 minutes by default, and the next command prompts you to sign in again. |
+| `oauth_enable_refresh_tokens` | `true` | Tells Snowflake CLI to use the refresh token to get a new access token when the current one expires, without prompting you to sign in. |
+| `client_store_temporary_credential` | `true` | Saves the tokens in the credential store on this computer so a later `snow` command can find them. Without it, every command starts a new sign-in. |
+
+Expand
+
+Show lessSee more
+
+You can also set the following optional parameters:
+
+| Parameter | Use it to |
+| --- | --- |
+| `role`, `warehouse`, `database`, `schema` | Set session defaults. If you set `role`, also add it to `oauth_scope`. See [Use a specific role](#label-snowcli-oauth-local-role). |
+| `host` | Connect to a specific host name, such as `myorganization-myaccount.snowflakecomputing.com`. You typically don’t need it, because Snowflake CLI builds the host from the account identifier. |
+
+Expand
+
+Show lessSee more
+
 Note
 
-On a laptop, sign in with [Snowflake OAuth for local applications](#label-snowcli-oauth-local). Snowflake CLI opens your browser. You do not create an OAuth client or paste a token.
+If a `connections.toml` file exists in the same directory as `config.toml`, Snowflake CLI reads connections from `connections.toml` only and ignores connections in `config.toml`. In that case, add the connection there, without the `connections.` prefix: `[myconnection]`. See [Define connections](#label-snowcli-define-connections).
+
+On macOS and Linux, Snowflake CLI requires restricted file permissions on `config.toml`. To set them, see [Define connections](#label-snowcli-define-connections).
+
+### Use a specific role
+
+If the connection also sets `role`, include that role in `oauth_scope`. A scope you set replaces the role scope Snowflake CLI would have added:
+
+Copy code
+
+```
+role = "MY_ROLE"
+oauth_scope = "refresh_token session:role:MY_ROLE"
+```
+
+### Test the connection
+
+Run the following command. The first time, Snowflake CLI opens a browser or prints a link to open. Sign in with your identity provider, and then return to the terminal.
+
+Copy code
+
+```
+snow connection test -c myconnection
+```
+
+```
++----------------------------------------------------------------------+
+| key             | value                                              |
+|-----------------+----------------------------------------------------|
+| Connection name | myconnection                                       |
+| Status          | OK                                                 |
+| Host            | myorganization-myaccount.snowflakecomputing.com    |
+| Account         | myorganization-myaccount                           |
+| User            | JDOE                                               |
+| Role            | ANALYST                                            |
+| Database        | not set                                            |
+| Warehouse       | not set                                            |
++----------------------------------------------------------------------+
+```
+
+Run the command again. If it doesn’t ask you to sign in again and the status is `OK`, the connection is set up correctly. From now on, any `snow` command that uses this connection signs in without prompting until the refresh token expires. An account administrator controls that period with `OAUTH_REFRESH_TOKEN_VALIDITY`. See [Using Snowflake OAuth for local applications](/user-guide/oauth-local-applications).
+
+## Connection parameter precedence
 
 Snowflake CLI uses the following precedence hierarchy to determine which value to use when a connection parameter is defined in multiple locations:
 
@@ -21,15 +126,18 @@ For improved security, Snowflake strongly recommends using either `SNOWFLAKE_CON
 
 ## Define connections
 
-Connection definitions are stored in the `[connections]` section of the `config.toml` file, similar to the following block of code:
+Connection definitions are stored in the `[connections]` section of the `config.toml` file, similar to the following block of code. This example uses [Snowflake OAuth for local applications](#label-snowcli-oauth-local), the recommended method when you run Snowflake CLI on your own computer:
 
 Copy code
 
 ```
 [connections.myconnection]
-account = "myaccount"
+account = "myorganization-myaccount"
 user = "jondoe"
-password = "password"
+authenticator = "OAUTH_AUTHORIZATION_CODE"
+oauth_scope = "refresh_token"
+oauth_enable_refresh_tokens = true
+client_store_temporary_credential = true
 warehouse = "my-wh"
 database = "my_db"
 schema = "my_schema"
@@ -45,7 +153,7 @@ Copy code
 default_connection_name = "myconnection"
 
 [connections.myconnection]
-account = "myaccount"
+account = "myorganization-myaccount"
 ...
 ```
 
@@ -87,6 +195,8 @@ Note
 
 If you need to add a connection for Snowflake Open Catalog, see [Create a Snowflake CLI connection for Open Catalog](https://other-docs.snowflake.com/opencatalog/sso-configure-open-catalog#create-a-snowflake-cli-connection-for-open-catalog) in the
 Open Catalog documentation. You might need to add this connection for tasks like configuring Open Catalog to use SSO.
+
+The prompts in this section lead to password authentication unless you enter a different authenticator. To set up browser sign-in on your own computer, follow [Create your first connection](#label-snowcli-oauth-local). The `snow connection add` command can’t set `oauth_scope` or `oauth_enable_refresh_tokens`, so you must add those two parameters to the configuration file.
 
 To create a new connection and add it to the [configuration file](/developer-guide/snowflake-cli/connecting/configure-cli#label-cli-config-locations), do the following:
 
@@ -470,9 +580,9 @@ If you use the `SNOWFLAKE_PRIVATE_KEY_RAW` environment variable, you should not 
 
 ## Choose an authentication method
 
-A connection that includes a password uses password authentication. For a person using Snowflake CLI on their own computer, use Snowflake OAuth for local applications instead. The other methods on this page are for a key pair, a token you already have, your own OAuth client, a service, or an identity provider you configure yourself.
+A connection that includes a password uses password authentication. For interactive use on your own computer, use [Snowflake OAuth for local applications](#label-snowcli-oauth-local) instead. The other methods on this page are for a key pair, a token you already have, your own OAuth client, a service, or an identity provider you configure yourself.
 
-- [Sign in with Snowflake OAuth for local applications](#label-snowcli-oauth-local)
+- [Snowflake OAuth for local applications](#label-snowcli-oauth-local) (recommended for interactive use on your own computer)
 - [Use a private key file for authentication](#label-snowcli-private-key)
 - [Use an OAuth access token from a file](#label-snowcli-oauth)
 - [Use your own OAuth client (authorization code)](#label-snowcli-oauth-code-flow)
@@ -483,43 +593,6 @@ A connection that includes a password uses password authentication. For a person
 - [Use an external browser](#label-snowcli-externalbrowser)
 - [Use PAT (Programmatic Access Token)](#label-snowcli-pat)
 - [Use workload identity federation (WIF)](#label-snowcli-wif)
-
-### Sign in with Snowflake OAuth for local applications
-
-Snowflake CLI opens your browser, you sign in with your identity provider, and Snowflake CLI uses Snowflake’s built-in local application. You do not create a security integration or set a client ID.
-
-The computer running Snowflake CLI must be able to open a browser. This sign-in does not work for a service, or for a remote session that has no browser. An account administrator can disable the built-in integration. See [Using Snowflake OAuth for local applications](/user-guide/oauth-local-applications).
-
-Add a connection like the following:
-
-Copy code
-
-```
-[connections.myconnection]
-account = "my_account"
-user = "jdoe"
-warehouse = "my_wh"
-authenticator = "OAUTH_AUTHORIZATION_CODE"
-oauth_scope = "refresh_token"
-oauth_enable_refresh_tokens = true
-client_store_temporary_credential = true
-```
-
-Leave out `oauth_client_id` and `oauth_client_secret`.
-
-The access token from the browser expires quickly. The last three parameters let the next `snow` command sign in again without opening the browser:
-
-- `oauth_scope = "refresh_token"` asks Snowflake to issue a refresh token along with the access token.
-- `oauth_enable_refresh_tokens = true` tells Snowflake CLI to exchange that refresh token for a new access token when the current one expires.
-- `client_store_temporary_credential = true` saves both tokens in the credential store on this computer, so a later command can find them. On macOS that store is Keychain. On Windows it is Credential Manager. On Linux it is the system keyring. Without a keyring, Snowflake CLI opens the browser again.
-
-If the connection also sets `role`, include that role in `oauth_scope`. A scope you set replaces the role scope Snowflake CLI would have added:
-
-Copy code
-
-```
-oauth_scope = "refresh_token session:role:MY_ROLE"
-```
 
 ### Use a private key file for authentication
 
@@ -568,7 +641,7 @@ If your private key is passphrase-protected, set the `PRIVATE_KEY_PASSPHRASE` en
 
 ### Use an OAuth access token from a file
 
-Use this when you already have an OAuth access token. For browser sign-in on a laptop, use [Sign in with Snowflake OAuth for local applications](#label-snowcli-oauth-local) instead.
+Use this when you already have an OAuth access token. To sign in interactively, use [Snowflake OAuth for local applications](#label-snowcli-oauth-local) instead.
 
 To connect with a token file, you can do either of the following:
 
@@ -593,7 +666,7 @@ To connect with a token file, you can do either of the following:
 
 ### Use your own OAuth client (authorization code)
 
-Use this when the account requires your own OAuth client ID and client secret. For Snowflake’s built-in local application, use [Sign in with Snowflake OAuth for local applications](#label-snowcli-oauth-local) instead. For more information about this flow and its parameters, see [Enable the OAuth 2.0 Authorization Code flow](/developer-guide/python-connector/python-connector-connect#label-python-oauth-code-flow) in the Snowflake Connector for Python documentation.
+Use this when the account requires your own OAuth client ID and client secret. For Snowflake’s built-in local application, use [Snowflake OAuth for local applications](#label-snowcli-oauth-local) instead. For more information about this flow and its parameters, see [Enable the OAuth 2.0 Authorization Code flow](/developer-guide/python-connector/python-connector-connect#label-python-oauth-code-flow) in the Snowflake Connector for Python documentation.
 
 Add a connection definition to your `config.toml` file similar to the following:
 
@@ -612,11 +685,11 @@ oauth_enable_refresh_tokens = true
 client_store_temporary_credential = true
 ```
 
-`refresh_token` in `oauth_scope`, plus `oauth_enable_refresh_tokens` and `client_store_temporary_credential`, are what let a later command skip the browser. See [Sign in with Snowflake OAuth for local applications](#label-snowcli-oauth-local).
+`refresh_token` in `oauth_scope`, plus `oauth_enable_refresh_tokens` and `client_store_temporary_credential`, let a later command reuse your sign-in without prompting. See [Snowflake OAuth for local applications](#label-snowcli-oauth-local).
 
 ### Use the OAuth 2.0 Client Credentials flow
 
-Use this for a service that signs in as itself. There is no person and no browser. For a laptop, use [Sign in with Snowflake OAuth for local applications](#label-snowcli-oauth-local) instead. For more information about this flow and its parameters, see [Enable the OAuth 2.0 Client Credentials flow](/developer-guide/python-connector/python-connector-connect#label-python-oauth-client-flow) in the Snowflake Connector for Python documentation.
+Use this for a service that signs in as itself. There is no person to sign in. For interactive sign-in, use [Snowflake OAuth for local applications](#label-snowcli-oauth-local) instead. For more information about this flow and its parameters, see [Enable the OAuth 2.0 Client Credentials flow](/developer-guide/python-connector/python-connector-connect#label-python-oauth-client-flow) in the Snowflake Connector for Python documentation.
 
 Add a connection definition to your `config.toml` file similar to the following:
 

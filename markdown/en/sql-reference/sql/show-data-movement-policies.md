@@ -6,7 +6,7 @@ This feature requires Enterprise Edition (or higher). To inquire about upgrading
 [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support).
 
 Lists the [data movement policies](/user-guide/data-movement-policies) for which you have access privileges. The command
-returns the creation date, database and schema names, owner, and any available comments.
+returns the creation date, database and schema names, kind, owner, and any available comments.
 
 You can use this command to list objects in the current database and schema for the session, a specified database or schema, or
 your entire account.
@@ -38,6 +38,8 @@ SHOW DATA MOVEMENT POLICIES [ LIKE '<pattern>' ]
                                    <schema_name>
                                  }
                             ]
+                            [ STARTS WITH '<name_string>' ]
+                            [ LIMIT <rows> ]
 ```
 
 ## Parameters
@@ -86,6 +88,23 @@ SHOW DATA MOVEMENT POLICIES [ LIKE '<pattern>' ]
     - If no database is currently in use, the command returns the objects you have privileges to view in your account. This has the
       same effect as specifying `IN ACCOUNT`.
 
+`STARTS WITH 'name_string'`
+:   Optionally filters the command output based on the characters that appear at the beginning of
+    the object name. The string must be enclosed in single quotes and is case sensitive.
+
+    For example, the following strings return different results:
+
+    `... STARTS WITH 'B' ...`
+    `... STARTS WITH 'b' ...`
+
+    Default: No value (no filtering is applied to the output)
+
+`LIMIT rows`
+:   Optionally limits the maximum number of rows returned. The actual number of rows returned might be less than the specified limit. For
+    example, the number of existing objects is less than the specified limit.
+
+    Default: No value (no limit is applied to the output).
+
 ## Output
 
 The output of the command includes the following columns, which describe the properties and metadata of the object:
@@ -96,9 +115,11 @@ The output of the command includes the following columns, which describe the pro
 | `name` | VARCHAR | Name of the policy. |
 | `database_name` | VARCHAR | Database in which the policy is stored. |
 | `schema_name` | VARCHAR | Schema in which the policy is stored. |
+| `kind` | VARCHAR | Kind of the policy. The value is always `DATA_MOVEMENT_POLICY`. |
 | `owner` | VARCHAR | Name of the role that owns the policy. |
 | `comment` | VARCHAR | Comment for the policy, if any. |
 | `owner_role_type` | VARCHAR | Type of the role that owns the policy. |
+| `options` | VARCHAR | Policy-specific options. For data movement policies, the value is an empty string. |
 
 Expand
 
@@ -149,4 +170,20 @@ Copy code
 USE DATABASE mydb;
 
 SHOW DATA MOVEMENT POLICIES;
+```
+
+```
++-------------------------------+------------+---------------+-------------+----------------------+-----------+----------------------------+-----------------+---------+
+| created_on                    | name       | database_name | schema_name | kind                 | owner     | comment                    | owner_role_type | options |
+|-------------------------------+------------+---------------+-------------+----------------------+-----------+----------------------------+-----------------+---------|
+| 2026-08-19 09:15:42.123 -0700 | HR_PII_DMP | MYDB          | PUBLIC      | DATA_MOVEMENT_POLICY | DMP_ADMIN | PII guardrails for HR data | ROLE            |         |
++-------------------------------+------------+---------------+-------------+----------------------+-----------+----------------------------+-----------------+---------+
+```
+
+List the data movement policies whose names start with `HR_`:
+
+Copy code
+
+```
+SHOW DATA MOVEMENT POLICIES STARTS WITH 'HR_' LIMIT 10;
 ```

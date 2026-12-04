@@ -41,10 +41,30 @@ If you’re missing data from a particular day, you can query the `CONNECTOR_STA
 Copy code
 
 ```
-SELECT * FROM CONNECTOR_STATS WHERE PROPERTY_ID = '<property_name>' AND BIG_QUERY_TABLE = 'events_<date>' ORDER BY RUN_START_TIME DESC;
+SELECT * FROM CONNECTOR_STATS WHERE PROPERTY_ID = '<property_id>' AND BIG_QUERY_TABLE = 'events_<date>' ORDER BY RUN_START_TIME DESC;
 ```
 
 The result will show all attempts to download a particular table from BigQuery’s dataset for a particular property, with the latest one at the top. The `STATUS` column will show the outcome, and for any failed attempt, the `ERROR_MESSAGES` column will detail what happened.
+
+## Loading skipped daily tables
+
+The connector stops checking for a missing daily or user data table after it ingests a later table of the same export type for the property. If Google delivers a skipped table afterward, for example, after an export outage, the connector doesn’t ingest it automatically. Reload the table manually.
+For more information, see [Daily tables not yet available in BigQuery](/connectors/google/gard/gard-connector-data-ingestion-model#label-gard-connector-daily-tables-not-available).
+
+To load the skipped days:
+
+1. Confirm that the connector recorded the `DATA_NOT_FOUND` status for the table, as described in [Checking current ingestion status](#label-gard-connector-troubleshooting-ingestion-status). For user data tables, the BigQuery table name starts with `users_` or `pseudonymous_users_` instead of `events_`.
+2. Reload the skipped days for the affected export type:
+
+   Copy code
+
+   ```
+   CALL RELOAD_PROPERTY('<property_id>', '<export_type>', '<first_date>'::DATE, '<last_date>'::DATE);
+   ```
+
+   Set `<export_type>` to `DAILY`, `USERS`, or `PSEUDONYMOUS_USERS`. For more information about the reload procedures, see [Reloading already ingested data](/connectors/google/gard/gard-connector-setting-up-data#label-reloading-property-procedures).
+
+Existing views show the reloaded rows automatically, because they filter on `INGESTION_COMPLETE`. If the reloaded table is the first data ingested for the property, or it adds columns, call `REFRESH_VIEWS` or wait for the next daily refresh to include the new columns or data in the flattened views. For more information, see [Managing the Snowflake Connector for Google Analytics Raw Data](/connectors/google/gard/gard-connector-managing).
 
 ## Downloading connector logs
 
