@@ -10,6 +10,33 @@ Snowflake uses semantic versioning for PHP PDO Driver for Snowflake updates.
 
 See [PHP PDO Driver for Snowflake](/developer-guide/php-pdo/php-pdo-driver) for documentation.
 
+## Version 4.4.0 (Dec 3, 2026)
+
+### New features and updates
+
+- Added support for the `SNOWFLAKE_MIN_TLS_VERSION` and `SNOWFLAKE_TLS_CIPHERS` environment variables. They apply to the driver’s HTTP connections, the cloud storage (S3) connections, and the AWS STS connections. Invalid values cause the connection to fail with a bad connection parameters error.
+  - `SNOWFLAKE_MIN_TLS_VERSION` sets the minimum TLS version. Accepted values are `1.2`, `1.3`, `TLSv1.2`, and `TLSv1.3` (case-insensitive). You can’t enable protocols older than TLS 1.2.
+  - `SNOWFLAKE_TLS_CIPHERS` is a colon-separated allowlist of cipher suites. Names that start with `TLS_` are TLS 1.3 suites (`TLS_AES_128_GCM_SHA256`, `TLS_AES_256_GCM_SHA384`, and `TLS_CHACHA20_POLY1305_SHA256`). Other names are TLS 1.2 suites in OpenSSL format (for example, `ECDHE-RSA-AES256-GCM-SHA384` or `ECDHE-ECDSA-CHACHA20-POLY1305`). If you specify suites for only one TLS generation, the other generation keeps its defaults. The driver rejects a list that leaves an enabled TLS generation with no usable suite.
+- Updated Apache Arrow to v22.0.0.
+- Updated Curl to v8.23.0.
+- Updated OpenSSL to v3.5.9.
+- Upgraded libsnowflakeclient to version 2.13.0.
+
+### Changes
+
+- Changed the cached credential key (MFA token, ID token, OAuth token, and DPoP token) to a versioned format. The key includes the host and port, the username, and, for OAuth and DPoP, the IdP URL and role. This change fixes cache collisions between accounts, roles, or ports that shared a key.
+  - The driver doesn’t reuse tokens cached by earlier versions, so users must authenticate again once after upgrading.
+  - On Linux, the file credential cache is now named `credential_cache_v2.json`. You can override the name by setting the `SF_TEMPORARY_CREDENTIAL_CACHE_FILE_NAME` environment variable to a plain file name without path separators.
+
+### Bug fixes
+
+- Hardened the Linux file credential cache. The driver now validates the cache file (it must be a regular file, owned by the current user, with mode `0600`) before writing to it, and refuses symlinks and files with looser permissions. The driver creates directories with mode `0700`. If `SF_TEMPORARY_CREDENTIAL_CACHE_DIR` is set but unusable, the driver now returns an error instead of falling back to `XDG_CACHE_HOME` or `HOME`.
+- Fixed issues in processes that fork after the driver is initialized (for example, under PHP-FPM). The driver now starts the CRL cache cleanup thread on first CRL use, and forked child processes no longer try to join a thread they don’t own or inherit a locked cache mutex.
+- Fixed a use-after-free error and a data race in the CRL verification callbacks.
+- Fixed a data race caused by the CRL cache cleanup thread reading environment variables while other threads modify them.
+- The driver now writes CRL cache files atomically, so processes that share the cache directory never read a partially written CRL. The driver also removes stale `sf_crl_tmp_*` files older than one hour that were left behind by terminated writers.
+- Fixed AWS Workload Identity Federation to resolve the STS endpoint by using AWS SDK partition rules, so partitions such as ISO and the European Sovereign Cloud get the correct host. An explicit `wif_host` setting still takes precedence. The signed `GetCallerIdentity` URL now keeps the `/` path for endpoints that have no path.
+
 ## Version 4.3.1 (Oct 21, 2026)
 
 ### New features and updates

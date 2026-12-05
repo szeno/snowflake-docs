@@ -4,7 +4,6 @@ This topic contains the types of usage that can incur costs in Snowflake.
 
 | Service type | Usage statement name | Description | Category | Unit |
 | --- | --- | --- | --- | --- |
-| AGENT\_CODE\_EXECUTION | AGENT CODE EXECUTION | Active code execution session time used by agents to run code in a sandboxed environment. | Compute | Credits |
 | AI\_FUNCTIONS | AI FUNCTIONS | Cortex AI functions invoked from SQL, including COMPLETE and other LLM-backed functions. | AI and Machine Learning | AI Credits |
 | AI\_INFERENCE | AI INFERENCE | Credit-based usage for running AI models via the Cortex REST API. | AI and Machine Learning | AI Credits |
 | AI\_INFERENCE\_TOOLS | AI INFERENCE TOOLS | Credit-based usage for inference AI tool calls invoked by AI workloads. | AI and Machine Learning | AI Credits |
@@ -30,6 +29,7 @@ This topic contains the types of usage that can incur costs in Snowflake.
 | CORTEX\_CODE\_CLI\_SUBSCRIPTION | CORTEX CODE: CLI (SUBSCRIPTION) | Self-service Cortex Code command-line interface subscription. | AI and Machine Learning | N/A |
 | CORTEX\_SEARCH | CORTEX SEARCH | Managed retrieval service for semantic and hybrid search over Snowflake data. | AI and Machine Learning | AI Credits |
 | CORTEX\_SENSE | CORTEX SENSE | AI processing that builds and refreshes Cortex Contexts using inference and embedding. | AI and Machine Learning | AI Credits |
+| CORTEX\_TOOLS | CORTEX TOOLS BASELINE | AI credits for baseline Cortex tool calls executed by Cortex agents. | AI and Machine Learning | AI Credits |
 | DATA\_QUALITY\_MONITORING | DATA QUALITY MONITORING | Serverless compute for data quality monitoring and metrics. | Management and Governance | Credits |
 | DATA\_TRANSFER | DATA TRANSFER | Network egress charges for data transferred out of Snowflake. | Networking | TiB |
 | EGRESS\_COST\_OPTIMIZER | EGRESS COST OPTIMIZER | Service that optimizes and reduces data egress costs. | Management and Governance | TiB-Months |
@@ -65,7 +65,7 @@ This topic contains the types of usage that can incur costs in Snowflake.
 | SNOWFLAKE\_APP\_RUNTIME | SNOWFLAKE APP RUNTIME | Compute used to build and host Snowflake Application Services on managed compute pools. | Compute | Credits |
 | SNOWFLAKE\_APP\_RUNTIME\_PREVIEW | SNOWFLAKE APP RUNTIME PREVIEW | Compute and memory used to preview Snowflake App Runtime on Workspaces. | Compute | Credits |
 | SNOWFLAKE\_APP\_RUNTIME\_SERVERLESS | SNOWFLAKE APP RUNTIME SERVERLESS | Compute and memory used to build and host Snowflake Application Services on serverless compute. | Compute | Credits |
-| SNOWFLAKE\_COCO | SNOWFLAKE COCO | AI-powered coding assistant consumption billed via canonical Cortex Code events. | AI and Machine Learning | AI Credits |
+| SNOWFLAKE\_COCO | SNOWFLAKE COCO | AI-powered coding assistant usage from Snowflake CoCo interfaces, such as automations, Slack, and mobile. Usage from the CLI, Snowsight, and the desktop app is currently reported under SNOWFLAKE\_COCO\_CLI, SNOWFLAKE\_COCO\_SNOWSIGHT, and SNOWFLAKE\_COCO\_DESKTOP, and is planned to move into this service type later. | AI and Machine Learning | AI Credits |
 | SNOWFLAKE\_COCO\_CLI | SNOWFLAKE COCO: CLI | AI-powered coding assistant accessed via the command-line interface for local development. | AI and Machine Learning | AI Credits |
 | SNOWFLAKE\_COCO\_DESKTOP | SNOWFLAKE COCO: DESKTOP | AI-powered coding assistant accessed through the desktop app. | AI and Machine Learning | AI Credits |
 | SNOWFLAKE\_COCO\_SNOWSIGHT | SNOWFLAKE COCO: SNOWSIGHT | AI-powered coding assistant accessed through the browser-based IDE in Snowsight. | AI and Machine Learning | AI Credits |

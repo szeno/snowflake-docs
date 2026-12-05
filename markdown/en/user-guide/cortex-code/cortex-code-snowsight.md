@@ -483,6 +483,23 @@ Expand
 
 Show lessSee more
 
+## Use CoCo on mobile
+
+[Preview Feature](/release-notes/preview-features) — Open
+
+Available to all accounts.
+
+CoCo is available as a mode in the Snowflake mobile app on iOS and Android, so you can keep
+working on CoCo sessions away from your laptop. For download, sign-in, and what the app shows, see
+[Snowflake mobile app](/user-guide/snowflake-cortex/snowflake-cowork#label-snowflake-mobile-app).
+
+If you previously installed the standalone Snowflake CoCo app, delete it and install Snowflake.
+
+The following aren’t supported on mobile:
+
+- MCP server connections
+- Remote Control
+
 ## Legal notices
 
 Where your configuration of Cortex Code uses a model provided on the

@@ -191,7 +191,7 @@ For more information and examples, see the following sections:
 The following are limitations for Budgets:
 
 - Instances of the BUDGET class can’t be [replicated](/user-guide/account-replication-intro) to target accounts.
-- An account can contain a maximum of 100 custom budgets.
+- An account can contain a maximum of 1,000 custom budgets.
 - Currently, Budgets does not support monitoring costs for [Hybrid tables](/user-guide/tables-hybrid).
 - The following account-level parameters must be unset or set to the default value:
 

@@ -141,6 +141,7 @@ To read the contents of a file, you can:
 - [Statically specify the file path and name with the IMPORTS clause](#label-reading-file-from-python-udf), then read it from the UDF’s home
   directory. This can be useful when a file name is static, consistent within the function, and you know the file name in advance.
 - [Dynamically specify the file and read its contents with SnowflakeFile](#label-reading-file-from-python-udf-snowflakefile). You might do this if you need to access a file during computation.
+- [Pass a FILE value to the UDF](#label-udf-python-file-argument) and read the file’s metadata and contents in the handler.
 
 #### Reading a statically-specified file using IMPORTS
 
@@ -488,6 +489,99 @@ Copy code
 ```
 SELECT extract_sentiment('I am writing to express my interest in a recent posting made.');
 ```
+
+#### Passing a FILE value to a UDF
+
+A UDF can take an argument of the [FILE data type](/sql-reference/data-types-unstructured#label-data-types-file). The
+handler receives the argument as a `FileMetadata` object from the `snowflake.snowpark.files` module. You can use its
+properties to inspect the file before reading it, and pass the object to `SnowflakeFile.open` to read the file’s contents.
+`FileMetadata` and passing it to `SnowflakeFile.open` require `snowflake-snowpark-python` 1.50.0 or later.
+
+`FileMetadata` provides the following properties, which correspond to the FILE fields. A property is `None` when the
+FILE value doesn’t contain the field.
+
+- `stage`
+- `relative_path`
+- `stage_file_url`
+- `scoped_file_url`
+- `content_type`
+- `size`
+- `etag`
+- `last_modified`
+
+`FileMetadata` is a subclass of `dict`, so you can also read the fields by their uppercase keys. For example,
+`file["CONTENT_TYPE"]` or `file.get("SCOPED_FILE_URL")`.
+
+The following example finds candidate near-duplicate images in an image catalog. The handler uses the content type and
+size to skip unsuitable files, opens the file as a binary stream, and computes a perceptual hash with the
+[Pillow](https://pypi.org/project/pillow/) and [ImageHash](https://pypi.org/project/ImageHash/) packages. The result
+includes the file’s ETag so that you can trace each hash back to the file it was computed from.
+
+Copy code
+
+```
+CREATE OR REPLACE FUNCTION image_phash(image_file FILE)
+  RETURNS STRING
+  LANGUAGE PYTHON
+  RUNTIME_VERSION = '3.14'
+  PACKAGES = ('snowflake-snowpark-python', 'imagehash', 'pillow')
+  HANDLER = 'image_phash'
+AS
+$$
+import imagehash
+from PIL import Image
+from snowflake.snowpark.files import FileMetadata, SnowflakeFile
+
+MAX_BYTES = 20 * 1024 * 1024  # Example limit: 20 MiB
+
+def image_phash(file: FileMetadata) -> str:
+    content_type = file.content_type
+    if not content_type or not content_type.startswith("image/"):
+        return f"rejected: content_type={content_type}"
+    if file.size is None or file.size > MAX_BYTES:
+        return f"rejected: size={file.size}"
+
+    with SnowflakeFile.open(file, "rb", require_scoped_url=False) as stream:
+        with Image.open(stream) as image:
+            phash = str(imagehash.phash(image))
+    return f"etag={file.etag}; phash={phash}"
+$$;
+```
+
+Create a table of FILE values from the files on a stage that has a
+[directory table](/user-guide/data-load-dirtables), and then call the UDF on each file:
+
+Copy code
+
+```
+CREATE OR REPLACE TABLE image_catalog AS
+  SELECT ROW_NUMBER() OVER (ORDER BY relative_path) AS image_id,
+         TO_FILE('@images', relative_path) AS image_file
+    FROM DIRECTORY(@images);
+
+SELECT image_id, image_phash(image_file) AS image_fingerprint
+  FROM image_catalog;
+```
+
+Images with the same or similar hashes are candidate near-duplicates.
+
+Note
+
+By default, `SnowflakeFile.open` requires a scoped URL. The FILE values in this example’s table are created from a stage
+and relative path, so they don’t contain a scoped URL, and the handler passes `require_scoped_url=False`. Stage paths
+suit FILE values that you store in a table, because a scoped URL gives access for only 24 hours.
+
+With `require_scoped_url=False`, the handler reads the file with the stage privileges of the UDF owner, not with the
+caller’s scoped URL access. Make sure that the owner has access to the stage.
+
+If you pass the UDF FILE values created from scoped URLs, for example
+`TO_FILE(BUILD_SCOPED_FILE_URL(@images, relative_path))` in the same query, you can omit `require_scoped_url`. For more
+information about how access differs between scoped URLs and stage file URLs, see the
+[FILE data type usage notes](/sql-reference/data-types-unstructured#usage-notes).
+
+A UDF that returns FILE can return an existing `FileMetadata` object, such as its argument. To create a new file, the
+UDF must return STRING and use `SnowflakeFile.open_new_result`, as described in
+[Writing files from Snowpark Python UDFs and UDTFs](/developer-guide/snowpark/python/creating-udfs#label-snowpark-python-udf-write-files).
 
 ### Importing directories and repositories
 

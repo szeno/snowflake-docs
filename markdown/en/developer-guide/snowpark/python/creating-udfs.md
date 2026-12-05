@@ -336,6 +336,7 @@ To read the contents of a file, your Python code can:
 
 - [Read a statically-specified file](#label-snowpark-python-udf-read-files-import) by importing a file and then reading it from the UDF’s home directory.
 - [Read a dynamically-specified file with SnowflakeFile](#label-snowpark-python-udf-read-files-snowflakefile). You might do this if you need to access a file during computation.
+- [Pass a FILE value to the UDF](#label-snowpark-python-udf-file-argument) and read the file’s metadata and contents in the handler.
 
 ### Reading Statically-Specified Files
 
@@ -444,6 +445,11 @@ Copy code
 ```
 session.sql("select get_file_length(build_scoped_file_url(@my_stage, 'example-file.txt'));")
 ```
+
+### Passing a FILE value to a UDF
+
+A UDF can take an argument of the [FILE data type](/sql-reference/data-types-unstructured#label-data-types-file), and the handler receives it as a
+`FileMetadata` object. For details and an example, see [Passing a FILE value to a UDF](/developer-guide/udf/python/udf-python-examples#label-udf-python-file-argument).
 
 ## Writing files from Snowpark Python UDFs and UDTFs
 

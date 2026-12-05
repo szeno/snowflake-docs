@@ -51,12 +51,14 @@ The following parameters are not supported in Snowpark pandas: `ambiguous`, `non
 
 1. **Avoid unsupported parameters**: Modify your code to not use these parameters if they are not essential.
 2. **Use `.to_pandas()` for full compatibility**: If you need these parameters, convert to native pandas first:
-   .. code-block:: python
 
+   Copy code
+
+   ```
    # Convert to native pandas when unsupported parameters are needed
-
-   native\_df = df.to\_pandas()
-   result = native\_df.tz\_localize(…) # Use all parameters
+   native_df = df.to_pandas()
+   result = native_df.tz_localize(...)  # Use all parameters
+   ```
 3. **Split the operation**: Perform supported operations in Snowpark pandas, then use native pandas only for the unsupported functionality.
 
 **Timezone handling difference**: N if timezone format is not supported. Only timezones listed in pytz.all\_timezones are supported. For example, UTC is supported but UTC+/-<offset>, such as, UTC+09:00 is not supported.

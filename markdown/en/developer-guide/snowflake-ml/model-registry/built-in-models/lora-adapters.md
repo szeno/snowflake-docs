@@ -13,7 +13,7 @@ An adapter version stores adapter weights only. The base version still holds the
 
 ## Log an adapter
 
-:class:`~snowflake.ml.model.PeftAdapter` takes a `base_model` (`ModelVersion`) and exactly one source:
+`PeftAdapter` takes a `base_model` (`ModelVersion`) and exactly one source:
 
 - `adapter_path`: a local directory.
 - `adapter`: an in-memory `peft.PeftModel`. Requires `peft`.

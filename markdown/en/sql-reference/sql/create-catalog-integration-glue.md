@@ -10,7 +10,7 @@ When you create a catalog integration for AWS Glue, you must complete additional
 trust relationship between Snowflake and the Glue Data Catalog. For information, see [Configure a catalog integration for AWS Glue](/user-guide/tables-iceberg-configure-catalog-integration-glue).
 
 See also:
-:   [ALTER CATALOG INTEGRATION](/sql-reference/sql/alter-catalog-integration) , [DROP CATALOG INTEGRATION](/sql-reference/sql/drop-catalog-integration) , [SHOW CATALOG INTEGRATIONS](/sql-reference/sql/show-catalog-integrations), [DESCRIBE CATALOG INTEGRATION](/sql-reference/sql/desc-catalog-integration)
+:   [ALTER CATALOG INTEGRATION](/sql-reference/sql/alter-catalog-integration) , [DROP CATALOG INTEGRATION](/sql-reference/sql/drop-catalog-integration) , [SHOW CATALOG INTEGRATIONS](/sql-reference/sql/show-catalog-integrations), [DESCRIBE CATALOG INTEGRATION](/sql-reference/sql/desc-catalog-integration), [SYSTEM$SET\_CATALOG\_INTEGRATION](/sql-reference/functions/system_set_catalog_integration)
 
 ## Syntax
 
@@ -173,6 +173,7 @@ For general information about roles and privilege grants for performing SQL acti
           FROM $1
           WHERE "catalog_name" = 'my_catalog_integration_1';
   ```
+- To migrate an existing externally managed Iceberg table from a Glue catalog integration to an Iceberg REST catalog integration, use [SYSTEM$SET\_CATALOG\_INTEGRATION](/sql-reference/functions/system_set_catalog_integration). You can also use it to roll back to Glue.
 - Regarding metadata:
 
   Attention

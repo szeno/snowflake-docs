@@ -8,7 +8,7 @@ The following additional options can be used in the `options` dictionary when yo
 | Option | Description |
 | --- | --- |
 | `target_methods` | A list of the names of the methods available on the model object. CatBoost models have the following target methods by default, assuming the method exists: `predict`, `predict_proba`. |
-| `enable_explainability` | Whether to enable explainability for the model using SHAP. Defaults to `True`. When enabled, an `explain` method will be available on the logged model. |
+| `enable_explainability` | Whether to enable explainability for the model using SHAP. Defaults to `False`. When enabled, an `explain` method will be available on the logged model. |
 | `cuda_version` | The version of the CUDA runtime to be used when deploying to a platform with GPU; defaults to 11.8. If manually set to `None`, the model cannot be deployed to a platform having a GPU. |
 
 Expand
@@ -64,6 +64,7 @@ model_ref = reg.log_model(
     model_name="my_catboost_classifier",
     version_name="v1",
     sample_input_data=cal_X_test,
+    options={"enable_explainability": True},
 )
 
 # Make predictions
@@ -118,20 +119,4 @@ model_ref = reg.log_model(
 
 # Make predictions
 result_df = model_ref.run(cal_X_test[-10:], function_name="predict")
-```
-
-### Disabling Explainability
-
-If you do not need explainability features, you can disable them during logging to reduce model size and dependencies:
-
-Copy code
-
-```
-model_ref = reg.log_model(
-    model=classifier,
-    model_name="my_catboost_classifier_no_explain",
-    version_name="v1",
-    sample_input_data=cal_X_test,
-    options={"enable_explainability": False},
-)
 ```

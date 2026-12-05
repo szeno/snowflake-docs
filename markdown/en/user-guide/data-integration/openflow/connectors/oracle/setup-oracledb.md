@@ -298,7 +298,7 @@ and [Data Guard or standby capture (optional)](#label-oracle-standby-setup).
 
 Important considerations for replication scope:
 
-- If a table is included in the XStream Outbound filtering rules command, it won’t be replicated.
+- If a table isn’t included in the XStream Outbound server filtering rules, it won’t be replicated.
 - A table or schema included here must also be defined in the connector parameters for it to be replicated.
   You can include an entire schema in the server filtering rules and later, in the connector parameters,
   specify only certain tables within that schema for replication.

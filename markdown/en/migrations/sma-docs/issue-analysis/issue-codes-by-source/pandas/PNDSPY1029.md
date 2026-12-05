@@ -56,11 +56,13 @@ The parameter `bins` is not supported in Snowpark pandas. If your code uses this
 1. **Remove the parameter**: If the parameter is not essential for your use case, simply remove it from the function call.
 2. **Use default behavior**: The function will work with default values for the unsupported parameter.
 3. **Post-process with native pandas**: If the parameter is critical, collect the result using `.to_pandas()` and apply the operation with native pandas:
-   .. code-block:: python
 
+   Copy code
+
+   ```
    # Convert to native pandas for unsupported parameter
-
-   result = df.to\_pandas().value\_counts(bins=value)
+   result = df.to_pandas().value_counts(bins=value)
+   ```
 
 ## Additional recommendations
 

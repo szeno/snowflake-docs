@@ -531,7 +531,31 @@ You can use Cortex Search to query an AI assistant for employees to chat with th
 HR information, such as onboarding, code of conduct, team processes, and organization policies.
 Using response filters, you can also allow HR team members to query employee contracts while adhering to access controls configured in SharePoint.
 
-PythonREST API
+SQLPythonREST API
+
+Run the following in a [SQL worksheet](/user-guide/ui-snowsight-worksheets-gs#label-snowsight-worksheets-create-file) to query the Cortex Search service with files ingested from SharePoint.
+Select the database as your application instance name and schema as **Cortex**.
+
+Replace the following:
+
+- `application_instance_name`: Name of your database and connector application instance.
+- `user_emailID`: Email ID of the user who you want to filter the responses for.
+
+Copy code
+
+```
+SELECT PARSE_JSON(
+     SNOWFLAKE.CORTEX.SEARCH_PREVIEW(
+          '<application_instance_name>.cortex.search_service',
+          '{
+             "query": "What is my vacation carry over policy?",
+             "columns": ["chunk", "web_url"],
+             "filter": {"@contains": {"user_emails": "<user_emailID>"} },
+             "limit": 1
+          }'
+     )
+ )['results'] AS results
+```
 
 Run the following code in a [Python worksheet](/user-guide/ui-snowsight-worksheets-gs#label-snowsight-worksheets-create) to query the
 Cortex Search service with files ingested from SharePoint.

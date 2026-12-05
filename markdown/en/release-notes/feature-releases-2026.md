@@ -5,8 +5,10 @@ This topic lists the feature updates that occurred earlier in 2026.
 For more recent feature updates, see [Snowflake server release notes and feature updates](/release-notes/new-features).
 
 - [Dec 8, 2026: HTTP rules for external access integrations (Preview)](/release-notes/2026/other/2026-12-08-http-rules-preview)
+- [Dec 4, 2026: Faster SCD Type 2 pipelines with Dynamic Tables](/release-notes/2026/other/2026-12-04-dynamic-tables-scd-type-2-lead-lag)
 - [Dec 4, 2026: Optima Clustering automatic clustering key selection (General availability)](/release-notes/2026/other/2026-12-04-optima-clustering-key-selection-ga)
 - [Dec 4, 2026: Snowflake Postgres read replicas follow authentication changes on the leader](/release-notes/2026/other/2026-12-04-postgres-read-replica-authentication)
+- [Dec 4, 2026: Snowflake App Runtime in Snowflake Native Apps (Preview)](/release-notes/2026/other/2026-12-04-snowflake-app-runtime-in-native-apps-preview)
 - [Dec 03, 2026: CREATE OR ALTER and DCM Projects DEFINE for AI functions (General availability)](/release-notes/2026/other/2026-12-03-dcm-define-ai-function-ga)
 - [Dec 3, 2026: Snowflake Data Clean Rooms updates](/release-notes/2026/other/2026-12-03-dcr)
 - [Dec 03, 2026: Moonshot AI Kimi K3.1 Pro model (Preview)](/release-notes/2026/other/2026-12-03-kimi-k31-pro-preview)
@@ -48,7 +50,6 @@ For more recent feature updates, see [Snowflake server release notes and feature
 - [Nov 18, 2026: Schema detection and evolution for structured types (General availability)](/release-notes/2026/other/2026-11-18-structured-type-inference)
 - [Nov 17, 2026: Auto mode in Snowflake CoCo (Preview)](/release-notes/2026/other/2026-11-17-coco-auto-mode-preview)
 - [Nov 17, 2026: CoCo Desktop v2.0.0](/release-notes/2026/other/2026-11-17-coco-desktop-v2-0-0)
-- [Nov 17, 2026: Data governance policy inheritance for Cortex Search (Public Preview)](/release-notes/2026/other/2026-11-17-cortex-search-data-governance-inheritance-preview)
 - [Nov 17, 2026: Cross-Cloud Auto-Fulfillment for Native Apps that share Iceberg tables](/release-notes/2026/other/2026-11-17-native-apps-iceberg-laf)
 - [Nov 16, 2026: AI\_COMPLETE adds support for Twelve Labs Pegasus 1.5 (General availability)](/release-notes/2026/other/2026-11-16-ai-complete-pegasus-1-5-preview)
 - [Nov 16, 2026: Cortex AI Function Optimization for more efficient AI implementations (General availability)](/release-notes/2026/other/2026-11-16-ai-function-optimization-ga)

@@ -24,3 +24,8 @@ CREATE OR REPLACE CATALOG INTEGRATION tabular_catalog_int
   )
   ENABLED = TRUE;
 ```
+
+## Next steps
+
+After you configure a catalog integration for Tabular, you can [create a catalog-linked database](/user-guide/tables-iceberg-catalog-linked-database).
+Specify the name of your catalog integration as the catalog when you create your catalog-linked database.

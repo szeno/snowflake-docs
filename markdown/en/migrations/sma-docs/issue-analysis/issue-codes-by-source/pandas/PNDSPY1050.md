@@ -58,11 +58,13 @@ The parameter `method is ignored` is not supported in Snowpark pandas. If your c
 1. **Remove the parameter**: If the parameter is not essential for your use case, simply remove it from the function call.
 2. **Use default behavior**: The function will work with default values for the unsupported parameter.
 3. **Post-process with native pandas**: If the parameter is critical, collect the result using `.to_pandas()` and apply the operation with native pandas:
-   .. code-block:: python
 
+   Copy code
+
+   ```
    # Convert to native pandas for unsupported parameter
-
-   result = df.to\_pandas().expanding(method is ignored=value)
+   result = df.to_pandas().expanding(method is ignored=value)
+   ```
 
 **Behavioral note**: N if axis = 1.
 

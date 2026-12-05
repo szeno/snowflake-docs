@@ -347,6 +347,7 @@ This topic provides a list of all DDL and DML commands, as well as the SELECT co
 | [DESCRIBE APPLICATION](/sql-reference/sql/desc-application) | Displays information about a Snowflake Native App. |
 | [DESCRIBE APPLICATION PACKAGE](/sql-reference/sql/desc-application-package) | Displays information about an application package. |
 | [DESCRIBE APPLICATION SERVICE](/sql-reference/sql/desc-application-service) | Describes the properties of an [Application Service](/sql-reference/sql/create-application-service), including the deployed package and version and lifecycle state. |
+| [DESCRIBE ARTIFACT](/sql-reference/sql/desc-artifact) | Describes a [Snowflake Artifact](/user-guide/snowflake-artifacts) without returning its content. |
 | [DESCRIBE ARTIFACT REPOSITORY](/sql-reference/sql/desc-artifact-repository) | Describes the properties of an [artifact repository](/sql-reference/sql/create-artifact-repository), including its type, owning role, and creation time. |
 | [DESCRIBE AUTHENTICATION POLICY](/sql-reference/sql/desc-authentication-policy) | Describes the properties of an [authentication policy](/user-guide/authentication-policies). |
 | [DESCRIBE AVAILABLE LISTING](/sql-reference/sql/desc-available-listing) | Describes the columns in the listings that are available to the user who runs the command. |
@@ -444,6 +445,7 @@ This topic provides a list of all DDL and DML commands, as well as the SELECT co
 | [DROP APPLICATION PACKAGE](/sql-reference/sql/drop-application-package) | Removes an application package from the system in the Native Apps Framework. |
 | [DROP APPLICATION ROLE](/sql-reference/sql/drop-application-role) | Removes the specified application role from the system. |
 | [DROP APPLICATION SERVICE](/sql-reference/sql/drop-application-service) | Removes the specified [Application Service](/sql-reference/sql/create-application-service) from the current or specified schema and stops its containers. |
+| [DROP ARTIFACT](/sql-reference/sql/drop-artifact) | Permanently removes a [Snowflake Artifact](/user-guide/snowflake-artifacts). |
 | [DROP ARTIFACT REPOSITORY](/sql-reference/sql/drop-artifact-repository) | Removes the specified [artifact repository](/sql-reference/sql/create-artifact-repository) from the current or specified schema. |
 | [DROP AUTHENTICATION POLICY](/sql-reference/sql/drop-authentication-policy) | Removes an [authentication policy](/user-guide/authentication-policies) from the system. |
 | [DROP BACKUP POLICY](/sql-reference/sql/drop-backup-policy) | Deletes a [backup](/user-guide/backups) policy. |
@@ -556,10 +558,12 @@ This topic provides a list of all DDL and DML commands, as well as the SELECT co
 | **G** |  |
 | [GET](/sql-reference/sql/get) | Downloads data files from one of the following [internal stage](/user-guide/data-load-overview#label-data-load-overview-internal-stages) types to a local directory or folder on a client machine. |
 | [GRANT APPLICATION ROLE](/sql-reference/sql/grant-application-role) | Assigns an application role to an account role, another application role, an application, or a user. |
+| [GRANT and REVOKE privileges on an artifact](/sql-reference/sql/grant-artifact) | Grants or revokes `READ` and `WRITE` on a [Snowflake Artifact](/user-guide/snowflake-artifacts). |
 | [GRANT CALLER](/sql-reference/sql/grant-caller) | Grants [caller grants](/developer-guide/restricted-callers-rights#label-restricted-callers-rights-about-grants) to a role. |
 | [GRANT DATABASE ROLE](/sql-reference/sql/grant-database-role) | Assigns a database role to an [account role, another database role](/user-guide/security-access-control-overview#label-access-control-overview-role-types), or a user. |
 | [GRANT DATABASE ROLE … TO SHARE](/sql-reference/sql/grant-database-role-share) | Grants a database role to a share. |
 | [GRANT OWNERSHIP](/sql-reference/sql/grant-ownership) | Transfers ownership of an object or all objects of a specified type in a schema from one role to another role. |
+| [GRANT OWNERSHIP ON ARTIFACT](/sql-reference/sql/grant-ownership-artifact) | Transfers ownership of a [Snowflake Artifact](/user-guide/snowflake-artifacts) to another role or user. |
 | [GRANT <privileges> … TO ROLE](/sql-reference/sql/grant-privilege) | Grants one or more access privileges on a securable object to a role or database role. |
 | [GRANT <privileges> … TO APPLICATION](/sql-reference/sql/grant-privilege-application) | Grants one or more access privileges on a securable object to an application. |
 | [GRANT <privileges> … TO APPLICATION ROLE](/sql-reference/sql/grant-privilege-application-role) | Grants one or more access privileges on a securable schema-level object to an application role. |
@@ -603,6 +607,7 @@ This topic provides a list of all DDL and DML commands, as well as the SELECT co
 | [SHOW APPLICATION SERVICES](/sql-reference/sql/show-application-services) | Lists the [Application Services](/sql-reference/sql/create-application-service) for which you have access privileges. |
 | [SHOW APPLICATIONS](/sql-reference/sql/show-applications) | Lists the Snowflake Native Apps that you have access privileges for across your entire account. |
 | [SHOW ARTIFACT REPOSITORIES](/sql-reference/sql/show-artifact-repositories) | Lists the [artifact repositories](/sql-reference/sql/create-artifact-repository) for which you have access privileges. |
+| [SHOW ARTIFACTS](/sql-reference/sql/show-artifacts) | Lists the [Snowflake Artifacts](/user-guide/snowflake-artifacts) that the executing roles can inspect. |
 | [SHOW AUTHENTICATION POLICIES](/sql-reference/sql/show-authentication-policies) | Lists [authentication policy](/user-guide/authentication-policies) information, including the creation date, database and schema names, owner, and any available comments. |
 | [SHOW AVAILABLE LISTINGS](/sql-reference/sql/show-available-listings) | Lists the listings that are available to the user who runs the command. |
 | [SHOW AVAILABLE OFFERS](/sql-reference/sql/show-available-offers) | Lists the [offers](/user-guide/collaboration/listings/pricing-plans-offers/pricing-plans-and-offers#label-listings-offers) that are available to the user who runs the command. |

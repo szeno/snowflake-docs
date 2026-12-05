@@ -298,7 +298,7 @@ Copy code
 ```
 SELECT PARSE_JSON(
   SNOWFLAKE.CORTEX.SEARCH_PREVIEW(
-    '<openflow_db>.<openflow_schema>.<<SLACK_CORTEX_SEARCH>',
+    '<openflow_db>.<openflow_schema>.<slack_cortex_search>',
     '{
       "query": "What is my vacation carry over policy?",
       "columns": ["text","channel","ts","username"],
@@ -318,7 +318,32 @@ SELECT PARSE_JSON(
 You can use Cortex Search to query an AI assistant for employees to chat about the latest Slack posts. The messages
 that are searched can come from informative Slack channels such as general or it-help.
 
-PythonREST API
+SQLPythonREST API
+
+Run the following in a [SQL worksheet](/user-guide/ui-snowsight-worksheets-gs#label-snowsight-worksheets-create-file) to query the Cortex Search service over messages ingested from Slack.
+
+Replace the following:
+
+- `cortex_db`: Name of the database containing the cortex search service, specified by the *Destination Database* parameter.
+- `cortex_schema`: Name of the schema containing the cortex search service, specified by the *Destination Schema* parameter.
+- `cortex_search_service_name`: Name of the cortex search service, specified by the *Cortex Search Name* parameter.
+- `user_emailID`: Email ID of the user who you want to filter the responses for.
+
+Copy code
+
+```
+SELECT PARSE_JSON(
+     SNOWFLAKE.CORTEX.SEARCH_PREVIEW(
+          '<cortex_db>.<cortex_schema>.<cortex_search_service_name>',
+          '{
+             "query": "What is my vacation carry over policy?",
+             "columns": ["text", "channel", "ts", "username"],
+             "filter": {"@contains": {"memberemails": "<user_emailID>"} },
+             "limit": 1
+          }'
+     )
+ )['results'] AS results
+```
 
 Run the following code in a [Python worksheet](/user-guide/ui-snowsight-worksheets-gs#label-snowsight-worksheets-create) to query the
 Cortex Search service over messages ingested from Slack

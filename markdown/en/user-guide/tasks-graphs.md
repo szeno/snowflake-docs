@@ -420,11 +420,12 @@ For example, the following diagram shows a task graph that is scheduled to run e
 
 ### Task graph timeouts
 
-When [USER\_TASK\_TIMEOUT\_MS](/sql-reference/parameters#label-user-task-timeout-ms) is set in the root task, the timeout applies to the entire task graph.
+[USER\_TASK\_TIMEOUT\_MS](/sql-reference/parameters#label-user-task-timeout-ms) applies only to the task that it’s set on, whether that task is a root task, a child task, or a
+finalizer task. Each task in a task graph times out independently, based on its own value. There’s no timeout for the task graph as a
+whole.
 
-When [USER\_TASK\_TIMEOUT\_MS](/sql-reference/parameters#label-user-task-timeout-ms) is set in a child task or finalizer task, the timeout applies to only that task.
-
-When [USER\_TASK\_TIMEOUT\_MS](/sql-reference/parameters#label-user-task-timeout-ms) is set in both the root task and a child task, the child task timeout overrides the root task timeout for that child task.
+A task that doesn’t set the parameter uses the value set at the schema, database, or account level, or the default value. For more
+information, including the default value and the range of allowed values, see [USER\_TASK\_TIMEOUT\_MS](/sql-reference/parameters#label-user-task-timeout-ms).
 
 ### Considerations
 

@@ -46,11 +46,13 @@ This element has partial support in Snowpark pandas. General recommendations:
 1. **Test with sample data**: Verify the operation works as expected with a subset of your data
 2. **Check parameters**: Review which parameters are supported in the [Snowpark pandas documentation](https://docs.snowflake.com/en/developer-guide/snowpark/reference/python/latest/modin/supported/index)
 3. **Fallback option**: If exact pandas behavior is required:
-   .. code-block:: python
 
+   Copy code
+
+   ```
    # Convert to native pandas for full compatibility
-
-   result = df.to\_pandas().dropna(…)
+   result = df.to_pandas().dropna(...)
+   ```
 4. **Consider SQL alternative**: For complex operations, Snowflake SQL may offer better performance
 
 ## Additional recommendations

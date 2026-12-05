@@ -75,6 +75,7 @@ SP1 or later; builds before 2016 SP1 require the Enterprise or Developer edition
   capture instance already tracks. The connector still reflects the latest value of the new column in
   the destination table after the connector switches to the new capture instance.
 - The connector doesn’t support the truncate table operation. `TRUNCATE` statements on the source are ignored, and the corresponding row deletions are not applied to the destination table.
+- Snowflake doesn’t allow certain words as column names, even when they are enclosed in double quotes, such as `LOCALTIME`. For the list of words, see [Reserved & limited keywords](/sql-reference/reserved-keywords). If a source column name maps to one of these words, the affected table will fail to replicate. With case-insensitive **Snowflake Object Identifier Resolution** (the default), the connector uppercases every column name, so names like `localTime` fail too. With case-sensitive resolution, only the exact uppercase names fail. To avoid the problem, rename the column in the source, exclude it from replication, or set **Snowflake Object Identifier Resolution** to case-sensitive before you start the connector.
 - Each replicated table must have only one capture instance when replication starts, because
   the connector creates a second capture instance during a schema transition and SQL Server
   allows at most two capture instances per table. Drop any extra capture instances before you

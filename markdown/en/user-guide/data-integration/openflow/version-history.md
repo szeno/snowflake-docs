@@ -6,6 +6,29 @@ To apply the latest updates to your deployment, runtimes, or connectors, see [Ma
 
 Show entries for:DeploymentRuntime / ConnectorControl Plane
 
+## December 3, 2026
+
+### Runtime Server 2026.12.3.10
+
+- Applied security patches and dependency upgrades.
+
+### Runtime Extensions 2026.12.3.10
+
+- **Behavior change:** Hazelcast: Removed the Hazelcast controller services (`EmbeddedHazelcastCacheManager`, `ExternalHazelcastCacheManager`, and `HazelcastMapCacheClient`), deprecated in Apache NiFi, from the Openflow runtime. Flows using them must be migrated to another map cache implementation before upgrading.
+- Veeva Vault (Private Preview): Added authentication to Veeva Vault without a stored password, using Snowflake Workload Identity Federation through a Microsoft Entra ID application trusted by a Vault OAuth 2.0 / OpenID Connect profile. Related connector changes will come in a future release.
+- CDC PostgreSQL (GA): Added `PostgreSQLConnectionService`, with a bundled PostgreSQL JDBC driver, for connecting to PostgreSQL servers with TLS. Related connector changes will come in a future release.
+- CDC PostgreSQL (GA): Fixed the PostgreSQL connector failing a table when a `DATE` column holds a year of 1000000 or later (up to PostgreSQL’s maximum, 5874897-12-31). These values are replaced with 9999-12-31, the same as other dates after Snowflake’s maximum.
+- CDC MySQL (GA): Fixed a memory leak in `CaptureChangeMySQL`, which registered a new JDBC driver on every connection and never released it.
+- BigQuery (Public Preview): Fixed active read streams not being closed when their read sessions expire.
+
+#### Gen 2 Connectors
+
+- CDC SQL Server (Private Preview): Fixed SQL Server connectors failing to snapshot partitioned tables when the configured Snowflake user has no default role.
+
+#### Gen 1 Connectors
+
+- CDC SQL Server 0.66.0, SQL Server CDC 0.60.0 (GA): Fixed SQL Server connectors failing to snapshot partitioned tables when the configured Snowflake user has no default role.
+
 ## December 2, 2026
 
 ### Control Plane Core 0.143.0

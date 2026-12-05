@@ -43,7 +43,7 @@ see [Logging models with background data](#label-snowpark-model-registry-model-e
 
 ## Supported model types
 
-This preview release supports the following Python-native model packages.
+Model explainability supports the following Python-native model packages.
 
 - XGBoost
 - CatBoost
@@ -56,8 +56,15 @@ The following Snowpark ML modeling classes from `snowflake.ml.modeling` are supp
 - LightGBM
 - Scikit-learn
 
-Explainability is available by default for the above models logged using Snowpark ML 1.6.2 and later. The
-implementation uses the [SHAP library](https://pypi.org/project/shap/).
+Explainability is available for the above models logged using Snowpark ML 1.6.2 and later. You must opt in by setting
+the `enable_explainability` option to `True` when you log the model, as described in
+[Enabling explainability](#enabling-explainability). The implementation uses the
+[SHAP library](https://pypi.org/project/shap/).
+
+Note
+
+In `snowflake-ml-python` versions earlier than 1.47.0, explainability was enabled by default for supported models.
+Starting with version 1.47.0, `enable_explainability` defaults to `False` for all model types.
 
 ## Logging models with background data
 
@@ -75,7 +82,7 @@ explanations, and all models (including tree-based models) can be explained more
 data.
 
 You can provide up to 1,000 rows of background data when logging a model by passing it in the `sample_input_data`
-parameter, as shown below.
+parameter, and enabling explainability with the `enable_explainability` option, as shown below.
 
 Note
 
@@ -91,6 +98,7 @@ mv = reg.log_model(
     version_name="explain_v0",
     conda_dependencies=["snowflake-ml-python"],
     sample_input_data = xs, # xs will be used as background data
+    options= {"enable_explainability": True}
 )
 ```
 
@@ -154,7 +162,7 @@ mv_new = reg.log_model(
     version_name="explain_v0",
     conda_dependencies=["snowflake-ml-python"],
     sample_input_data = xs,
-    options={"relax_version": False}
+    options={"relax_version": False, "enable_explainability": True}
 )
 ```
 
@@ -163,7 +171,8 @@ mv_new = reg.log_model(
 Models that were logged in the registry using a version of Snowpark ML older than 1.6.2 do not have the explainability
 feature. Since model versions are immutable, you must create a new model version to add explainability to an existing
 model. You can use `ModelVersion.load` to retrieve the Python object representing the model’s implementation, then log
-that to the registry as a new model version. Be sure to pass your background data as `sample_input_data`. This
+that to the registry as a new model version. Be sure to pass your background data as `sample_input_data` and set
+the `enable_explainability` option to `True`. This
 approach is shown below.
 
 Important
@@ -182,14 +191,16 @@ mv_new = reg.log_model(
     model_name="model_with_explain_enabled",
     version_name="explain_v0",
     conda_dependencies=["snowflake-ml-python"],
-    sample_input_data = xs
+    sample_input_data = xs,
+    options= {"enable_explainability": True}
 )
 ```
 
-## Logging models without explainability
+## Enabling explainability
 
-Explainability is enabled by default if the model supports it. To log a model version in the registry without
-explainability, pass `False` for the `enable_explainability` option when logging the model, as shown here.
+Explainability is off by default. To log a model version with explainability, pass `True` for the
+`enable_explainability` option when logging the model and provide `sample_input_data`, as shown here. The model must be
+a supported model type.
 
 Copy code
 
@@ -200,6 +211,6 @@ mv = reg.log_model(
     version_name="explain_v0",
     conda_dependencies=["snowflake-ml-python"],
     sample_input_data = xs,
-    options= {"enable_explainability": False}
+    options= {"enable_explainability": True}
 )
 ```

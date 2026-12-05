@@ -57,12 +57,14 @@ The following parameters are not supported in Snowpark pandas: `limit`, `freq`.
 
 1. **Avoid unsupported parameters**: Modify your code to not use these parameters if they are not essential.
 2. **Use `.to_pandas()` for full compatibility**: If you need these parameters, convert to native pandas first:
-   .. code-block:: python
 
+   Copy code
+
+   ```
    # Convert to native pandas when unsupported parameters are needed
-
-   native\_df = df.to\_pandas()
-   result = native\_df.pct\_change(…) # Use all parameters
+   native_df = df.to_pandas()
+   result = native_df.pct_change(...)  # Use all parameters
+   ```
 3. **Split the operation**: Perform supported operations in Snowpark pandas, then use native pandas only for the unsupported functionality.
 
 ## Additional recommendations

@@ -59,12 +59,14 @@ The following parameters are not supported in Snowpark pandas: `copy`, `level`, 
 
 1. **Avoid unsupported parameters**: Modify your code to not use these parameters if they are not essential.
 2. **Use `.to_pandas()` for full compatibility**: If you need these parameters, convert to native pandas first:
-   .. code-block:: python
 
+   Copy code
+
+   ```
    # Convert to native pandas when unsupported parameters are needed
-
-   native\_df = df.to\_pandas()
-   result = native\_df.align(…) # Use all parameters
+   native_df = df.to_pandas()
+   result = native_df.align(...)  # Use all parameters
+   ```
 3. **Split the operation**: Perform supported operations in Snowpark pandas, then use native pandas only for the unsupported functionality.
 
 **NULL/NaN handling difference**: N for MultiIndex, for deprecated parameters method, limit, fill\_axis, broadcast\_axis, or if fill\_value is not default of np.nan.

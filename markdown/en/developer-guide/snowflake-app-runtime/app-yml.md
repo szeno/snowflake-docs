@@ -408,7 +408,9 @@ Names of [external access integrations](/developer-guide/external-network-access
 that the **running** app service uses to reach external hosts (for example,
 third-party APIs or [Snowflake Postgres](/user-guide/snowflake-postgres/about)
 instances). External access integrations are account-level objects, so
-each entry is the name of an existing integration.
+each entry is the name of an existing integration. Apps on
+[serverless compute](/developer-guide/snowflake-app-runtime/serverless) can’t
+connect to Snowflake Postgres yet.
 
 Copy code
 

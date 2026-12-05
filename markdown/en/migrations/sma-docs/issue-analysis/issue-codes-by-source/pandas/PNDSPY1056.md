@@ -50,11 +50,13 @@ The parameter `observed is ignored since Categoricals are not implemented yet` i
 1. **Remove the parameter**: If the parameter is not essential for your use case, simply remove it from the function call.
 2. **Use default behavior**: The function will work with default values for the unsupported parameter.
 3. **Post-process with native pandas**: If the parameter is critical, collect the result using `.to_pandas()` and apply the operation with native pandas:
-   .. code-block:: python
 
+   Copy code
+
+   ```
    # Convert to native pandas for unsupported parameter
-
-   result = df.to\_pandas().groupby(observed is ignored since Categoricals are not implemented yet=value)
+   result = df.to_pandas().groupby(observed is ignored since Categoricals are not implemented yet=value)
+   ```
 
 **Behavioral note**: Y, support axis == 0 and by is column label or Series from the current DataFrame, or a pd.Grouper object; otherwise N. If a pd.Grouper object is passed, then only the default values of the sort, closed, label, and convention arguments are supported. The origin argument currently supports “start\_day” and “start”. Note that supported functions are agg, count, cumcount, cummax, cummin, cumsum, first, last, max, mean, median, min, quantile, shift, size, std, sum, and var. Otherwise N.
 

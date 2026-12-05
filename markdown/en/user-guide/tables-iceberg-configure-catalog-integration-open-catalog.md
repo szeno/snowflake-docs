@@ -54,3 +54,8 @@ CREATE OR REPLACE CATALOG INTEGRATION my_open_catalog_int
 Note
 
 To check your authentication configuration, see [Check a configuration for OAuth](/user-guide/tables-iceberg-configure-catalog-integration-rest-check-config#label-tables-iceberg-rest-catalog-integration-verify-oauth).
+
+## Next steps
+
+After you configure a catalog integration for Open Catalog, you can [create a catalog-linked database](/user-guide/tables-iceberg-catalog-linked-database).
+Specify the name of your catalog integration as the catalog when you create your catalog-linked database.

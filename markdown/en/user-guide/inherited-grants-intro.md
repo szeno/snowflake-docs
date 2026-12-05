@@ -229,8 +229,8 @@ boundary and the role hierarchy.
 every database in the account, including databases created later and objects inside
 [personal databases](/user-guide/personal-databases).
 
-Personal databases are private workspaces that each user owns. An account-scope inherited grant reaches into them
-without any grant being issued on the individual database, so a statement such as:
+Personal databases are private workspaces that each user owns. An account-scope inherited grant applies to objects in
+them without any grant being issued on the individual object, so a statement such as:
 
 Copy code
 
@@ -240,8 +240,10 @@ GRANT INHERITED SELECT ON ALL TABLES
   TO ROLE analyst;
 ```
 
-gives `analyst` read access to tables in every user’s personal database, and to every personal database created
-afterward.
+gives `analyst` the `SELECT` privilege on tables in every user’s personal database, and in every personal database
+created afterward. As with any inherited grant, querying those tables still requires authorization to resolve the
+database and schema; see
+[Required container privileges](/user-guide/inherited-grants-using#label-inherited-grants-using-container-privileges).
 
 Before using `ACCOUNT` scope, confirm that the grantee should have the privilege on objects in every current and future
 database. If the requirement applies to a known set of databases, issue a database-level or schema-level inherited

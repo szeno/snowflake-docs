@@ -7,7 +7,7 @@ The following additional options can be used in the `options` dictionary when yo
 | Option | Description |
 | --- | --- |
 | `target_methods` | A list of the names of the methods available on the model object. Models derived from the scikit-learn API (e.g. `LGBMClassifier`) have the following target methods by default, assuming the method exists: `predict`, `predict_proba`. Models derived from the native API (e.g. `Booster`) have the `predict` method by default. |
-| `enable_explainability` | Whether to enable explainability for the model using SHAP. Defaults to `True`. When enabled, an `explain` method will be available on the logged model. |
+| `enable_explainability` | Whether to enable explainability for the model using SHAP. Defaults to `False`. When enabled, an `explain` method will be available on the logged model. |
 | `cuda_version` | The version of the CUDA runtime to be used when deploying to a platform with GPU; defaults to 11.8. If manually set to `None`, the model cannot be deployed to a platform having a GPU. |
 
 Expand
@@ -62,6 +62,7 @@ model_ref = reg.log_model(
     model_name="my_lightgbm_classifier",
     version_name="v1",
     sample_input_data=cal_X_test,
+    options={"enable_explainability": True},
 )
 
 # Make predictions

@@ -10,7 +10,7 @@ The Snowflake Model Registry supports any Hugging Face model defined as a
 Use one of the following methods to log a Hugging Face model to the Model Registry:
 
 1. Import and deploy a model from Hugging Face using Snowsight. See [Import and deploy models from an external service](/developer-guide/snowflake-ml/model-registry/snowsight-ui#label-model-import-external) for instructions.
-2. Create a :class:`snowflake.ml.model.models.huggingface.TransformersPipeline` instance and call `~snowflake.ml.registry.Registry.log_model`:
+2. Create a `snowflake.ml.model.models.huggingface.TransformersPipeline` instance and call `snowflake.ml.registry.Registry.log_model`:
 
    Copy code
 
@@ -132,7 +132,7 @@ The `sample_input_data` argument to `log_model` is ignored for Hugging Face mode
 when logging a Hugging Face model that is not in the preceding list so that the registry knows the signatures of the target
 methods.
 
-To see the inferred signature, call the `~snowflake.ml.model.ModelVersion.show_functions` method. This signature gives you the required types and column names for model function input, as well as the format of its output. The following example shows the signature for the model `bigscience/bloom-560m` with a task of `text-generation`:
+To see the inferred signature, call the `snowflake.ml.model.ModelVersion.show_functions` method. This signature gives you the required types and column names for model function input, as well as the format of its output. The following example shows the signature for the model `bigscience/bloom-560m` with a task of `text-generation`:
 
 ```
 {'name': '__CALL__',
@@ -993,7 +993,7 @@ By providing the `snowflake.ml.model.openai_signatures.OPENAI_CHAT_SIGNATURE` si
 
 To use this version as the base for [LoRA adapters](/developer-guide/snowflake-ml/model-registry/built-in-models/lora-adapters),
 log it with `OPENAI_CHAT_WITH_PARAMS_SIGNATURE` instead, so callers can select an adapter with `model`. Log the
-adapters themselves with :class:`~snowflake.ml.model.PeftAdapter`.
+adapters themselves with `PeftAdapter`.
 
 Note
 

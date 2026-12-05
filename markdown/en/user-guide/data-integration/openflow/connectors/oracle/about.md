@@ -367,6 +367,7 @@ The following limitations apply to the Openflow Connector for Oracle:
   affected row so the change can be reconciled manually.
 - The connector doesn’t support the truncate table operation. `TRUNCATE` statements on the source are ignored, and the corresponding row deletions are not applied to the destination table.
 - `DATE`, `TIMESTAMP`, `TIMESTAMP WITH TIME ZONE`, and `TIMESTAMP WITH LOCAL TIME ZONE` values outside the Snowflake range are replaced with a placeholder. For more information, see [Date and time values outside Snowflake limits](#label-oracle-out-of-range-date-time).
+- Snowflake doesn’t allow certain words as column names, even when they are enclosed in double quotes, such as `LOCALTIME`. For the list of words, see [Reserved & limited keywords](/sql-reference/reserved-keywords). If a source column name maps to one of these words, the affected table will fail to replicate. With case-insensitive **Object Identifier Resolution** (the default), the connector uppercases every column name, so names like `localTime` fail too. With case-sensitive resolution, only the exact uppercase names fail. To avoid the problem, rename the column in the source, exclude it from replication, or set **Object Identifier Resolution** to case-sensitive before you start the connector. If case-sensitive resolution is used, rename the column in the source to a quoted name, for example `ALTER TABLE t RENAME COLUMN localtime TO "localtime";`.
 
 ## How the connector works
 

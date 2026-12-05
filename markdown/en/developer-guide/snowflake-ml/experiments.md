@@ -16,7 +16,24 @@ Creating an experiment requires the CREATE EXPERIMENT privilege on the schema wh
 
 First, create an experiment. This requires an existing database and schema, used to store run information.
 
-Snowsight
+PythonSnowsight
+
+Experiment support is available in the `snowflake.ml.experiment.ExperimentTracking` class. Use the `set_experiment(name: Optional[str])` method to both open an experiment with the given name and set it to the active experiment context for logs and artifacts. Experiments which don’t exist yet are created.
+
+The following example shows how to create or open an experiment named `My_Experiment` in the active database and schema and set it as the active experiment, using an existing `session`:
+
+Copy code
+
+```
+from snowflake.ml.experiment import ExperimentTracking
+
+exp = ExperimentTracking(session=session)
+exp.set_experiment("My_Experiment")
+```
+
+Important
+
+The `ExperimentTracking` class is a singleton, and only one run can be active at any time. Experiments and runs are not thread-safe and should only be modified from the thread where `ExperimentTracking` instance was configured.
 
 1. In the navigation menu, select **AI & ML** » **Experiments**.
 2. Select **New Experiment**.
@@ -43,7 +60,26 @@ You can autolog training information for XGBoost, LightGBM, or Keras models duri
 
 The following example shows how to configure your experiment’s callbacks for each supported model trainer and then start a basic training run to log artifacts.
 
-LightGBMKeras
+XGBoostLightGBMKeras
+
+Copy code
+
+```
+# exp: ExperimentTracking
+
+from xgboost import XGBClassifier
+
+from snowflake.ml.experiment.callback.xgboost import SnowflakeXgboostCallback
+from snowflake.ml.model.model_signature import infer_signature
+
+sig = infer_signature(X, y)
+callback = SnowflakeXgboostCallback(
+    exp, model_name="name", model_signature=sig
+)
+model = XGBClassifier(callbacks=[callback])
+with exp.start_run("my_run"):
+    model.fit(X, y, eval_set=[(X, y)])
+```
 
 Copy code
 
@@ -208,7 +244,32 @@ per logged metric, while `list_params` includes a `run_name` column and one stri
 Because the results are Snowpark DataFrames, you can join, filter, and sort them using Snowpark expressions, or convert
 them to pandas for local analysis.
 
-pandas
+Snowparkpandas
+
+Copy code
+
+```
+from snowflake.ml.experiment import ExperimentTracking
+from snowflake.snowpark import functions as F
+
+exp = ExperimentTracking(session)
+exp.set_experiment("my_experiment")
+
+run_names = ["RUN_1", "RUN_2"]
+
+metrics = exp.list_metrics()
+params  = exp.list_params()
+runs    = metrics.join(params, on='"run_name"')
+
+results = runs.filter(
+  (F.col('"run_name"').isin(run_names))
+  & (F.col('"loss"') > 0.3)
+  & (F.col('"f1 score"') < 0.5)
+  & (F.col('"model"').like("GPT%"))
+)
+
+results.show()
+```
 
 Copy code
 
@@ -246,7 +307,17 @@ single_run_metrics = exp.list_metrics(run_name="RUN_1")
 
 At any time during or after a run, you can retrieve artifacts. The following example shows how to list a run’s available artifacts in the `logs` path, and download the `logs/log0.txt` artifact for the run `my_run` in the experiment `my_experiment` to the local directory `/tmp`:
 
-SQL
+PythonSQL
+
+Copy code
+
+```
+# exp: ExperimentTracking
+exp.set_experiment("my_experiment")
+
+exp.list_artifacts("my_run", artifact_path="logs")
+exp.download_artifacts("my_run", artifact_path="logs/log0.txt", target_path="/tmp")
+```
 
 Copy code
 
@@ -259,7 +330,14 @@ GET snow://experiment/my_experiment/versions/my_run/logs/log0.txt file:///tmp;
 
 After finishing an experiment, you can remove it and all of its associated run artifacts. The following example removes the experiment `my_experiment`:
 
-SQL
+PythonSQL
+
+Copy code
+
+```
+# exp: ExperimentTracking
+exp.delete_experiment("my_experiment")
+```
 
 Copy code
 
@@ -269,7 +347,15 @@ DROP EXPERIMENT my_experiment;
 
 You can also remove an individual run from an experiment. The following example removes the run `my_run` from the experiment `my_experiment`:
 
-SQL
+PythonSQL
+
+Copy code
+
+```
+# exp: ExperimentTracking
+exp.set_experiment("my_experiment")
+exp.delete_run("my_run")
+```
 
 Copy code
 

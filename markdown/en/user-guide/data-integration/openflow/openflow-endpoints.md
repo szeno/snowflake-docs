@@ -228,7 +228,7 @@ Snowflake recommends starting with the [ListenHTTP](/user-guide/data-integration
 3. Configure the processor:
    - **Settings > Name**: Give the processor a descriptive name, such as `ListenHTTP for Foo data`.
    - **Properties > Base Path**: Select **Set empty string** so the processor accepts requests sent to the endpoint URL.
-   - **Properties > Listening Port**: Choose an integer between `1024` and `65535` that is not already used by another Listen processor on the same runtime and is not one of the Openflow-reserved ports: `3448`, `8443`, `8444`, `8445`, or `52020`.
+   - **Properties > Listening Port**: Choose an integer between `1024` and `65535` that is not already used by another Listen processor on the same runtime and is not one of the Openflow-reserved ports: `3448`, `8443`, `8444`, `8445`, `32020`, or `52020`.
    - **Properties > SSL Context Service**: Create an `OpenflowRuntimeSSLContextProvider` service, enable it, and select it for the processor.
 4. Connect the Listen processor to the rest of your flow logic.
 5. Start the process group.

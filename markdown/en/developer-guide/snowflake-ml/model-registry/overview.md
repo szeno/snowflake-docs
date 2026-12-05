@@ -717,8 +717,8 @@ You can also modify a model version’s metrics (which are stored as metadata) i
 ### Retrieving model explanations
 
 The model registry can explain a model’s results, telling you which input features contribute most to predictions, by calculating
-[Shapley values](https://towardsdatascience.com/the-shapley-value-for-ml-models-f1100bff78d1). This preview feature is available by default in all
-model views created in Snowflake 8.31 and later through the underlying model’s `explain` method. You can call `explain` from SQL or via a model view’s
+[Shapley values](https://towardsdatascience.com/the-shapley-value-for-ml-models-f1100bff78d1). To use this feature, set the `enable_explainability`
+option to `True` when you log the model. The model version then has an `explain` method. You can call `explain` from SQL or via a model version’s
 `run` method in Python.
 
 For details on this feature, see [Model Explainability](/developer-guide/snowflake-ml/model-registry/model-explainability).

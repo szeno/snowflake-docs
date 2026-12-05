@@ -517,6 +517,16 @@ If your organization requires Kubernetes-level labels or annotations for complia
 policy enforcement, validate whether AWS-level tagging satisfies your control requirements before you
 deploy Openflow BYOC. Kubernetes-level tagging customization is not currently supported.
 
+To use these tags in AWS cost reports, activate the tag keys as cost allocation tags in the AWS
+Billing and Cost Management console. See
+[Activating user-defined cost allocation tags](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/activating-tags.html)
+in the AWS documentation.
+
+Runtimes run as pods on the shared EKS worker nodes, so a runtime doesn’t map to its own EC2
+instance. Stack tags let you attribute infrastructure cost to a deployment, but not to an individual
+runtime. To see the Snowflake credits that each runtime uses, see
+[Openflow BYOC cost and scaling considerations](/user-guide/data-integration/openflow/cost-byoc).
+
 ### Add or change tags on an existing deployment
 
 To add tags to a deployment that already exists, apply the tags directly to the Openflow agent EC2 instance

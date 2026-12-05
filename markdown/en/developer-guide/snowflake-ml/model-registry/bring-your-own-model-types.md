@@ -182,7 +182,7 @@ output_df = mv.run(input_df)
 Use the `code_paths` parameter in [Registry.log\_model](https://docs.snowflake.com/developer-guide/snowpark-ml/reference/latest/api/registry/snowflake.ml.registry.Registry#snowflake.ml.registry.Registry.log_model) to
 package Python code, such as helper modules, utilities, and configuration files with your model. You can import this code just as you would locally.
 
-You can either provide string paths to copy files or directories, or :class:`~snowflake.ml.model.CodePath` objects. The objects provide more control over which subdirectories or files are included, and the import paths that will be used by the model.
+You can either provide string paths to copy files or directories, or `CodePath` objects. The objects provide more control over which subdirectories or files are included, and the import paths that will be used by the model.
 
 ### Using string paths
 
@@ -202,7 +202,7 @@ mv = reg.log_model(
 
 ### Using CodePath with filter
 
-Use the :class:`~snowflake.ml.model.CodePath` class when you want to package only part of a directory tree
+Use the `CodePath` class when you want to package only part of a directory tree
 or control the import paths used by your model.
 
 Copy code

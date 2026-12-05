@@ -2,7 +2,7 @@
 
 The Cortex Agent code execution tool is a built-in tool that enables an agent to execute code during a conversation. With access to a code execution tool enabled, your agents can execute scripts to process data, perform calculations, and produce visualizations. By default, the code execution tool runs in a sandboxed, isolated environment that can only access data in the current agent session.
 
-You enable the code execution tool by configuring it in an agent specification. The agent then decides during orchestration when to generate and run code based on the user’s query. The code execution tool is also used when executing Python scripts as part of an agent skill.
+On accounts where [sandbox by default](#sandbox-by-default) is on, every agent request gets a sandbox, and you don’t need to configure anything. On other accounts, you enable the code execution tool by configuring it in an agent specification. In both cases, the agent decides during orchestration when to generate and run code based on the user’s query. The code execution tool is also used when executing Python scripts as part of an agent skill.
 
 There are two tool types that provide code execution capabilities:
 
@@ -37,9 +37,62 @@ SELECT * FROM TABLE(RESULT_SCAN('<query_id>'));
 
 Sandbox code can’t query tables, views, or semantic views, call Cortex AI functions, or run DDL or DML.
 
+## Sandbox by default
+
+When the account parameter `CORTEX_AGENT_SANDBOX_DEFAULT_ON` is `TRUE`, every Cortex Agent request gets a sandbox, whether or not the agent specification includes the `code_execution` tool. This behavior change is described in [Cortex Agents get a sandbox by default (Pending)](/release-notes/bcr-bundles/un-bundled/bcr-agent-sandbox-default-on). While the parameter is `FALSE`, agents get a sandbox only when `code_execution` is in their specification, and `sandbox_config` is ignored.
+
+The sandbox is the same one the `code_execution` tool uses, with the same tools, the same [permission policy](#sandbox-permission-policy), and the same limits on [SQL in the sandbox](#sql-in-the-sandbox).
+
+If the sandbox can’t start, the agent continues without code execution, and the response includes a warning.
+
+### User workspace
+
+Whether the sandbox mounts the user’s default workspace depends on how the agent is called and whether the agent has the `code_execution` tool:
+
+| How the agent is called | Agent has `code_execution` | Agent has no `code_execution` |
+| --- | --- | --- |
+| [CoWork](/user-guide/snowflake-cortex/snowflake-cowork) (including Agent Studio and Slack) | Mounted. The `mount_user_default_workspace` setting has no effect. | Mounted. The `mount_user_default_workspace` setting has no effect. |
+| Cortex Agents API (including MCP and SQL function calls) | Mounted. Set `mount_user_default_workspace: false` to turn it off. | Not mounted. Set `mount_user_default_workspace: true` to turn it on. |
+
+Expand
+
+Show lessSee more
+
+On the Cortex Agents API, `mount_user_default_workspace` takes precedence over the `code_execution` tool: `true` mounts the workspace and `false` doesn’t, whether or not the agent has `code_execution`. The workspace is mounted only if the API request also includes a thread ID.
+
+When the workspace isn’t mounted, the sandbox still runs, but files the agent writes don’t persist, and the agent can’t present files to the user for download.
+
+### The `sandbox_config` section
+
+Use the `sandbox_config` section of the agent specification to configure the sandbox. All keys are optional:
+
+Copy code
+
+```
+sandbox_config:
+  mount_user_default_workspace: true
+  artifact_repositories:
+    - SNOWFLAKE.SNOWPARK.PYPI_SHARED_REPOSITORY
+```
+
+| Key | Type | Description |
+| --- | --- | --- |
+| `mount_user_default_workspace` | Boolean | Whether to mount the user’s default workspace. See [User workspace](#user-workspace) for how this interacts with the way the agent is called. |
+| `artifact_repositories` | Array of strings | Artifact repositories the sandbox can install packages from. See [Adding libraries through Artifact Repository](#adding-libraries-through-artifact-repository). An empty list means no repository, and it overrides repositories set under `code_execution`. |
+
+Expand
+
+Show lessSee more
+
+Snowflake rejects an agent specification that contains `sandbox_config` when `CORTEX_AGENT_SANDBOX_DEFAULT_ON` is `FALSE` (error code 399511). Other keys in `sandbox_config`, values of the wrong type, and blank repository names are rejected too.
+
+Precedence is per field: a key that’s set in `sandbox_config` overrides the same key under the `code_execution` tool. Settings that `sandbox_config` doesn’t have, such as `external_access_integrations`, `permission_policy`, and `disabled_skills`, stay under `code_execution`.
+
+You can also pass `sandbox_config` in an agent run request. Keys in the request override the same keys in the agent specification. If the request contains `sandbox_config` while the parameter is `FALSE`, the run continues and the response includes a warning that `sandbox_config` wasn’t applied.
+
 ## Enabling the code execution tool
 
-To use the code execution tool with a Cortex Agent, the agent must have the code execution tool specified in its tools.
+On accounts where [sandbox by default](#sandbox-by-default) is off, the agent must have the code execution tool specified in its tools to get a sandbox. On accounts where it’s on, the tool is optional: add it when you need `external_access_integrations`, `permission_policy`, or `disabled_skills`, or to mount the user workspace for Cortex Agents API calls without setting `mount_user_default_workspace`.
 
 Important
 
@@ -83,7 +136,7 @@ tool_resources:
   code_execution:
 ```
 
-If configuring an agent through the UI, the Code Execution tool toggle for an agent adds the required fields specified previously. New agents created through the UI have this toggle switched on by default.
+In Agent Studio, what you see depends on `CORTEX_AGENT_SANDBOX_DEFAULT_ON`. While it is `FALSE`, the Code Execution tool toggle adds the required fields specified previously, and new agents created through the UI have the toggle switched on by default. While it is `TRUE`, Agent Studio shows a Sandbox Configuration section instead of the toggle, and you configure the sandbox through the `sandbox_config` section of the agent specification. See [Sandbox by default](#sandbox-by-default).
 
 For full information on the agent specification format and instructions on how to modify an existing agent’s specification, see [Create and manage agents](/user-guide/snowflake-cortex/cortex-agents-manage).
 
@@ -140,7 +193,17 @@ The default execution environment for the code execution tool uses Python 3.12, 
 
 ## Adding libraries through Artifact Repository
 
-You can use Snowflake’s default PyPI [Artifact Repository](/developer-guide/udf/python/udf-python-packages) to install PyPI packages in the code execution tool environment with support for package policies. Add the `artifact_repositories` key to the `code_execution` resources in your agent specification, as a list containing an entry for `SNOWFLAKE.SNOWPARK.PYPI_SHARED_REPOSITORY`:
+You can use Snowflake’s default PyPI [Artifact Repository](/developer-guide/udf/python/udf-python-packages) to install PyPI packages in the code execution tool environment with support for package policies. Add the `artifact_repositories` key to the `sandbox_config` section of your agent specification, as a list containing an entry for `SNOWFLAKE.SNOWPARK.PYPI_SHARED_REPOSITORY`:
+
+Copy code
+
+```
+sandbox_config:
+  artifact_repositories:
+    - SNOWFLAKE.SNOWPARK.PYPI_SHARED_REPOSITORY
+```
+
+On accounts where [sandbox by default](#sandbox-by-default) is off, set it under the `code_execution` tool instead:
 
 Copy code
 
@@ -150,6 +213,8 @@ tool_resources:
     artifact_repositories:
       - SNOWFLAKE.SNOWPARK.PYPI_SHARED_REPOSITORY
 ```
+
+When both are set, `sandbox_config` is used. The sandbox uses one repository: if the list has more than one entry, the sandbox ignores the extra entries and the response includes a warning.
 
 To access the PyPI repository, you must also assign the role `SNOWFLAKE.PYPI_REPOSITORY_USER` to the owner of the Cortex Agent.
 
@@ -165,3 +230,4 @@ Cortex Agent code execution tool is subject to the following known limitations:
 - **No owner’s rights support**: Calls to agents that use owner’s rights don’t support code execution. See [Enabling the code execution tool](#enabling-the-code-execution-tool).
 - **No table access in the sandbox**: Sandbox SQL is limited to RESULT\_SCAN on queries the agent already ran. See [SQL in the sandbox](#sql-in-the-sandbox). The sandbox can still call Snowflake REST API endpoints that don’t operate on a securable object, such as the Cortex Agent run and thread APIs, but its session is granted no data access, so those calls can’t reach your data either.
 - **Limited stage access**: The sandbox can only read and write the workspace stage mounted into it, not arbitrary stages in your account.
+- **`sandbox_config` and `code_toolset_all`**: The `sandbox_config` section applies to the `code_execution` tool and to the sandbox that agents get by default. It doesn’t apply to agents that use the `code_toolset_all` tool type.

@@ -52,11 +52,13 @@ The parameter `axis other than 0 is not implemented.` is not supported in Snowpa
 1. **Remove the parameter**: If the parameter is not essential for your use case, simply remove it from the function call.
 2. **Use default behavior**: The function will work with default values for the unsupported parameter.
 3. **Post-process with native pandas**: If the parameter is critical, collect the result using `.to_pandas()` and apply the operation with native pandas:
-   .. code-block:: python
 
+   Copy code
+
+   ```
    # Convert to native pandas for unsupported parameter
-
-   result = df.to\_pandas().apply(axis other than 0 is not implemented.=value)
+   result = df.to_pandas().apply(axis other than 0 is not implemented.=value)
+   ```
 
 **NULL/NaN handling difference**: Y if the following are true, otherwise N: - func is a callable that always returns either a pandas DataFrame, a pandas Series, or objects that are neither DataFrame nor Series. - grouping on axis=0 - Not applying transform to a dataframe with a non-unique index - Not applying func that returns two dataframes that have different labels for the column at a given position - Not applying func that returns two dataframes that have different names for a given index label - Not applying func that returns two Series that have different labels for the row at a given position - Not applying func that returns two Series that have different names - Not grouping by an “external” by, i.e. an object that is not a label for a column or level of the dataframe.
 

@@ -48,9 +48,43 @@ and waiting on data teams for answers. Snowflake CoWork solves this with the fol
   access only to Snowflake CoWork, making sure users only interact with the data experiences built
   for them.
 
-### Snowflake CoWork Mobile App (iOS)
+### Snowflake mobile app
 
-The Snowflake CoWork mobile app for iOS is available on the [App Store](https://apps.apple.com/us/app/snowflake-intelligence/id6755540372). The app supports the same features as the web app, so you can ask questions about your data, continue conversations, and review results from anywhere. It supports chat, agents, file and image attachments, voice input, citations, and role and warehouse selection, extending the core experience to mobile in a secure, touch-first format.
+The Snowflake mobile app is available on iOS, including iPad, and on Android. It includes Snowflake CoWork and, for CoCo users, CoCo. Android support is in Public Preview. Snowflake CoWork on iOS is generally available.
+
+On mobile, Snowflake CoWork supports chat, agents, file and image attachments, voice input, citations, and role and warehouse selection. For CoCo on mobile, including what isn’t supported, see [Use CoCo on mobile](/user-guide/cortex-code/cortex-code-snowsight#label-use-coco-on-mobile).
+
+#### Get the app
+
+Download the app from the [App Store](https://apps.apple.com/us/app/snowflake-cowork/id6755540372) or [Google Play](https://play.google.com/store/apps/details?id=com.snowflake.ai).
+
+#### Sign in
+
+Enter your account identifier and sign in the same way you do in Snowsight, including SSO. You can also scan the sign-in QR code in Snowsight.
+
+#### Who sees what
+
+The app shows the same products that you have on the web. Installing the app doesn’t grant new access.
+
+| If you have this on web | You see this in the app |
+| --- | --- |
+| Snowflake CoWork only | Snowflake CoWork |
+| CoCo only | CoCo |
+| CoCo and a Snowflake CoWork object set up for you | Both |
+
+Expand
+
+Show lessSee more
+
+If you see both, switch between them from the dropdown at the top of the side menu.
+
+#### Sessions
+
+Chats and CoCo sessions are stored with your account, so they also appear in Snowsight. Signing out of the app clears locally cached chats, artifacts, and credentials from the device.
+
+#### For administrators
+
+Access follows the same access you have on the web. Existing roles, row access policies, and column-level security apply the same way they do in Snowsight. Billing uses the same consumption model as other Snowflake CoWork and CoCo surfaces. There’s no separate charge for mobile. To turn off CoCo on mobile for an account, contact Snowflake Support. You can also manage installs through your mobile device management (MDM) tool.
 
 ### Additional UI options
 

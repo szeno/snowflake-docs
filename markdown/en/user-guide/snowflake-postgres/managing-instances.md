@@ -93,6 +93,11 @@ will proceed as soon as the replacement instance is ready.
 Alternatively, you can use an APPLY ON ‘<timestamp>’ clause to specify a future date or timestamp up to three days from the current
 for the maintenance failover to proceed.
 
+Note
+
+If your instance does not have a maintenance window set and you do not use an APPLY IMMEDIATELY or APPLY ON ‘timestamp’ clause, the
+maintenance failover will proceed as if APPLY IMMEDIATELY were used.
+
 If you plan to decrease the storage size of your instance, please note that we currently allow the resize to be greater than or equal to 1.4x
 the current disk usage to reduce alerting and immediate resizing up.
 

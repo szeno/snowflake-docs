@@ -361,24 +361,28 @@ END;
 ## UNKNOWN status of LogMiner session
 
 The LogMiner status is `UNKNOWN`, which means that archived logs that LogMiner depended
-on were deleted. You can confirm this by querying `V$ARCHIVED_LOG` and checking for rows
-where the DELETED column has the value `YES`.
+on were deleted.
 
 **Solution**
 
 Recreate the XStream outbound server. For more information, see [Problems occur with the XStream outbound server](#label-recreate-xstream-outbound-server).
 
-## WAITING FOR REDO status of XStream capture
+## XStream capture is waiting for archived redo logs
 
-The XStream capture status shows
-`WAITING FOR REDO: FILE NA, THREAD 1, SEQUENCE 47, SCN 0x0000000000190ac4`.
-This means LogMiner is waiting for an archived log file that isn’t available because it
-was deleted. You can confirm this by querying `V$ARCHIVED_LOG` and checking for rows
-where the DELETED column has the value `YES`.
+A `WAITING FOR REDO` capture status can appear during normal operation, when capture has
+caught up and is waiting for the next redo log file. This state is usually brief, and you
+don’t need to take any action.
+
+If the status includes `FILE NA`, for example
+`WAITING FOR REDO: FILE NA, THREAD 1, SEQUENCE 47, SCN 0x0000000000190ac4`, a redo log
+that capture already registered was purged. The LogMiner session status is also `UNKNOWN`.
 
 **Solution**
 
-Recreate the XStream outbound server. For more information, see [Problems occur with the XStream outbound server](#label-recreate-xstream-outbound-server).
+Recreate the XStream outbound server. Restoring the deleted redo log file doesn’t recover
+capture from this state. After you recreate the outbound server, re-snapshot all
+replicated tables, because the changes in the purged redo logs aren’t captured. For more
+information, see [Problems occur with the XStream outbound server](#label-recreate-xstream-outbound-server).
 
 ## XStream capture rules are incorrect
 
@@ -410,6 +414,16 @@ This query returns:
 - `STATUS`: The current status of the capture process (for example, `ENABLED`,
   `DISABLED`, `ABORTED`).
 - `ERROR_MESSAGE`: Any error message associated with the capture process.
+
+## Error ORA-01341 or ORA-00447: streams pool limit exceeded
+
+The XStream capture process can abort when it exceeds the Oracle Streams pool. Openflow
+reconnects to the outbound server, but it doesn’t receive any data because the capture
+process stays disabled.
+
+**Solution**
+
+Increase the Streams pool according to the requirements in [Enable XStream and supplemental logging](/user-guide/data-integration/openflow/connectors/oracle/setup-oracledb#label-enable-xstream-and-supplemental-logging), then recreate the XStream outbound server and re-snapshot the affected tables.
 
 ## Error ORA-21560: argument last\_position is null, invalid, or out of range
 

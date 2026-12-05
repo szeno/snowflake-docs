@@ -61,6 +61,7 @@ Show lessSee more
 - The connector supports common source table schema changes during replication, such as adding, dropping, and renaming columns. See [Schema changes](#label-database-schema-changes) for the full list and a few unsupported change types.
 - When using incremental replication without snapshots, if a row was inserted before incremental replication started, any subsequent update to that row will produce a destination row with missing values in VARCHAR, VARIANT, BINARY, and ARRAY columns.
 - The connector doesn’t support the truncate table operation. `TRUNCATE` statements on the source are ignored, and the corresponding row deletions are not applied to the destination table.
+- Snowflake doesn’t allow certain words as column names, even when they are enclosed in double quotes, such as `LOCALTIME`. For the list of words, see [Reserved & limited keywords](/sql-reference/reserved-keywords). If a source column name maps to one of these words, the affected table will fail to replicate. With case-insensitive **Object Identifier Resolution**, the connector uppercases every column name, so names like `localTime` fail too. With case-sensitive resolution, only the exact uppercase names fail. To avoid the problem, rename the column in the source, exclude it from replication, or set **Object Identifier Resolution** to case-sensitive before you start the connector.
 
 Note
 

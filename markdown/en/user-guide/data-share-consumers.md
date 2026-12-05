@@ -48,6 +48,8 @@ To view Snowflake Marketplace listings that have been imported to a database and
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
 2. In the navigation menu, select **Marketplace** » **Snowflake Marketplace**.
 
+For more information, see [Explore listings](/collaboration/consumer-listings-exploring).
+
 Execute a [SHOW SHARES](/sql-reference/sql/show-shares) or [DESCRIBE SHARE](/sql-reference/sql/desc-share) statement.
 
 For example, using SQL:

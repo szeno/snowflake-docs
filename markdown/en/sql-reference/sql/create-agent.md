@@ -143,6 +143,12 @@ CREATE [ OR REPLACE ] [ SECURE ] AGENT [ IF NOT EXISTS ] <name>
         <resource_key>: '<resource_value>'
         ...
       ...
+
+    sandbox_config:
+      mount_user_default_workspace: <true | false>
+      artifact_repositories:
+        - <artifact_repository_name>
+        ...
     ```
 
     The following table describes the key-value pairs in this object:
@@ -154,6 +160,7 @@ CREATE [ OR REPLACE ] [ SECURE ] AGENT [ IF NOT EXISTS ] <name>
     | `instructions` | [AgentInstructions](/user-guide/snowflake-cortex/cortex-agents-rest-api#label-snowflake-agent-object-agentinstructions) | Optional instructions for the agent’s behavior, including response, orchestration, and sample questions. |
     | `tools` | array of [Tool](/user-guide/snowflake-cortex/cortex-agents-rest-api#label-snowflake-agent-object-tool) | An optional list of tools available for the agent to use. Each tool includes a `tool_spec` with type, name, description, and input schema. Tools may have a corresponding configuration in `tool_resources`. |
     | `tool_resources` | map of [ToolResource](/user-guide/snowflake-cortex/cortex-agents-rest-api#label-snowflake-agent-object-toolresource) | An optional configuration for each tool referenced in the tools array. Keys must match the name of the respective tool. |
+    | `sandbox_config` | object | An optional configuration for the agent’s sandbox, with the keys `mount_user_default_workspace` (Boolean) and `artifact_repositories` (array of artifact repository names). Requires the account parameter `CORTEX_AGENT_SANDBOX_DEFAULT_ON` to be `TRUE`; otherwise creating or altering an agent with `sandbox_config` fails (error 399511). For details, see [The sandbox\_config section](/user-guide/snowflake-cortex/cortex-agents-code-execution-tool#label-sandbox-config-section). |
     | `mcp_servers` | array of objects | An optional list of MCP servers whose tools the agent can use. Each entry has a `server_spec` with the fully qualified `name` of an MCP server object. For details, see [MCP Connectors](/user-guide/snowflake-cortex/cortex-agents-mcp-connectors). |
 
     Expand

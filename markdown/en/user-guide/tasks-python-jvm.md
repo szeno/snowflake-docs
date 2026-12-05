@@ -12,7 +12,22 @@ about UDFs, see [User-defined functions overview](/developer-guide/udf/udf-overv
 
 The following examples in Python and Java create a function that adds one to the input value.
 
-Java
+PythonJava
+
+Copy code
+
+```
+CREATE OR REPLACE FUNCTION addone(i int)
+  RETURNS int
+  LANGUAGE python
+  RUNTIME_VERSION = '3.8'
+  HANDLER = 'addone_py'
+  AS
+    $$
+    def addone_py(i):
+      return i+1
+    $$;
+```
 
 Copy code
 
@@ -33,7 +48,16 @@ CREATE OR REPLACE FUNCTION add_one(i int)
 
 The following examples create `my_task2` that adds one to the return value of `my_task1`.
 
-Java
+PythonJava
+
+Copy code
+
+```
+CREATE OR REPLACE TASK IF NOT EXISTS my_task2
+  AFTER my_task1
+  AS
+    SELECT addone(SYSTEM$GET_PREDECESSOR_RETURN_VALUE());
+```
 
 Copy code
 
@@ -53,7 +77,26 @@ executing SQL statements. For more information about stored procedures, see
 The following examples in Python and Java accept a table name and role name to return a filtered table with rows that match the specified
 role.
 
-Java
+PythonJava
+
+Copy code
+
+```
+CREATE OR REPLACE PROCEDURE filterByRole(tableName VARCHAR, role VARCHAR)
+  RETURNS TABLE(id NUMBER, name VARCHAR, role VARCHAR)
+  LANGUAGE PYTHON
+  RUNTIME_VERSION = '3.8'
+  PACKAGES = ('snowflake-snowpark-python')
+  HANDLER = 'filter_by_role'
+  AS
+    $$
+    from snowflake.snowpark.functions import col
+
+    def filter_by_role(session, table_name, role):
+      df = session.table(table_name)
+      return df.filter(col("role") == role)
+    $$;
+```
 
 Copy code
 
@@ -80,7 +123,16 @@ CREATE OR REPLACE PROCEDURE filter_by_role(table_name VARCHAR, role VARCHAR)
 
 The following examples create `task2` that calls the stored procedure with the table returned from task1 and the role of `dev`.
 
-Java
+PythonJava
+
+Copy code
+
+```
+CREATE OR REPLACE TASK IF NOT EXISTS my_task2
+  AFTER my_task1
+  AS
+    CALL filterByRole(SYSTEM$GET_PREDECESSOR_RETURN_VALUE(), 'dev');
+```
 
 Copy code
 

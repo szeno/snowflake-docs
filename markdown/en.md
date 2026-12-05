@@ -50,15 +50,15 @@ Learn about the applications and tools that you can use to access Snowflake](/en
 
 [user guide
 
-Working with Virtual Warehouses
+Snowflake CoCo
 
-Learn how to create and manage warehouses, which are used to process queries](/en/user-guide/warehouses)
+Use the Snowflake AI agent in Snowsight, the CLI, or the desktop app for data engineering, analytics, and machine learning](/en/user-guide/cortex-code/cortex-code)
 
 [user guide
 
-Databases, Tables and Views
+Cortex Agents
 
-Learn how to create and manage databases, tables, and views for storing and accessing your data](/en/guides-overview-db)
+Build AI agents that reason over your structured and unstructured data, and connect them to clients through MCP](/en/user-guide/snowflake-cortex/cortex-agents)
 
 [user guide
 
@@ -74,11 +74,11 @@ Basic information and instructions for first-time users of Snowflake.
 
 [Getting a Trial Account](/en/user-guide/admin-trial-account)
 
-[Snowflake in 20 Minutes](/en/user-guide/getting-started-tutorial)
+[Snowflake in 20 Minutes](/en/user-guide/tutorials/snowflake-in-20minutes)
 
 [Key Concepts and Architecture](/en/user-guide/intro-key-concepts)
 
-[Connecting to Snowflake](/en/guides-overview-connecting)
+[Account identifiers](/en/user-guide/admin-account-identifier)
 
 [See all](/en/user-guide-getting-started)
 
@@ -88,9 +88,9 @@ Instructions on performing various Snowflake operations.
 
 [Understanding & Using Time Travel](/en/user-guide/data-time-travel)
 
-[Working with Temporary and Transient Tables](/en/user-guide/tables-temp-transient)
+[Dynamic tables](/en/user-guide/dynamic-tables/overview)
 
-[Working with Materialized Views](/en/user-guide/views-materialized)
+[Semantic views](/en/user-guide/views-semantic/overview)
 
 [About Snowflake Openflow](/en/user-guide/data-integration/openflow/about)
 
@@ -104,9 +104,9 @@ Write applications that extend Snowflake, act as a client, or act as an integrat
 
 [Snowpark API](/en/developer-guide/snowpark/index)
 
-[User-defined Functions (UDFs) and Stored Procedures](/en/developer-guide/extensibility)
+[Snowflake CLI](/en/developer-guide/snowflake-cli/index)
 
-[Drivers](/en/developer-guide/drivers)
+[Snowflake-managed MCP server](/en/user-guide/snowflake-cortex/cortex-agents-mcp)
 
 [See all](/en/developer)
 
@@ -120,7 +120,7 @@ Reference for SQL data types, SQL commands, SQL functions, SQL classes, scriptin
 
 [SQL Functions](/en/sql-reference-functions)
 
-[SQL Classes](/en/sql-reference-classes)
+[Parameters](/en/sql-reference/parameters)
 
 [Snowflake Scripting](/en/sql-reference-snowflake-scripting)
 
@@ -132,7 +132,7 @@ Tutorials to help you learn the basics of using Snowflake
 
 [Snowflake in 20 Minutes](/en/user-guide/tutorials/snowflake-in-20minutes)
 
-[Bulk Loading from a Local File System](/en/user-guide/data-load-local-file-system)
+[Getting started with dbt Projects on Snowflake](/en/user-guide/tutorials/dbt-projects-on-snowflake-getting-started-tutorial)
 
 [Bulk Loading from Amazon S3 Using COPY](/en/user-guide/data-load-s3)
 
@@ -147,6 +147,8 @@ Overview of the new features, enhancements, and important fixes introduced in th
 [Behavior change log](/en/release-notes/behavior-changes)
 
 [Snowflake connector, driver, and library monthly releases](/en/release-notes/clients-drivers/monthly-releases)
+
+[All release notes](/en/release-notes/all-release-notes)
 
 [See all](/en/release-notes/new-features)
 
@@ -172,7 +174,7 @@ On June 2nd, 2025
 
 Snowpipe Streaming with High-Performance Architecture
 
-Snowflake is pleased to announce the preview of the Snowpipe Streaming high-performance architecture. This next-generation implementation delivers significantly enhanced throughput and optimized streaming performance with a predictable, throughput-based pricing model.](/en/user-guide/snowpipe-streaming-high-performance-overview)
+Snowflake is pleased to announce the preview of the Snowpipe Streaming high-performance architecture. This next-generation implementation delivers significantly enhanced throughput and optimized streaming performance with a predictable, throughput-based pricing model.](/en/user-guide/snowpipe-streaming/snowpipe-streaming-high-performance-overview)
 
 [generally available
 

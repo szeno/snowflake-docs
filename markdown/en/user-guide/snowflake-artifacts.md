@@ -24,7 +24,7 @@ The following privileges control access to an individual artifact:
 
 - `OWNERSHIP` grants control of the artifact, including deletion and the ability to transfer ownership. Each artifact has one owner role. By default, the owner is the personal role of the user who created it.
 - `READ` allows viewing the artifact’s content.
-- `WRITE` allows viewing and publishing updates to the artifact. It doesn’t grant access to the workspace source file. It also permits inspecting the artifact with `DESCRIBE ARTIFACT` and `SHOW ARTIFACTS` when those SQL commands are available.
+- `WRITE` allows viewing and publishing updates to the artifact. It doesn’t grant access to the workspace source file. It also permits inspecting the artifact with `DESCRIBE ARTIFACT` and `SHOW ARTIFACTS`.
 
 In the sharing dialog, **Can view** grants `READ`. **Can publish** for HTML reports and **Can edit** for dashboards grant `WRITE` on the artifact; neither grants access to a Workspaces source file.
 
@@ -89,6 +89,10 @@ REVOKE READ
   FROM ROLE analytics_team;
 ```
 
+These statements manage artifact grants, not source-data access. To grant a privilege, use the owning role, a role with that privilege `WITH GRANT OPTION`, or a role with account-level `MANAGE GRANTS`. A revoke removes grants made by an active role, or any matching grant when the caller has account-level `MANAGE GRANTS`. In accounts enforcing managed access, the corresponding artifact-family `MANAGE ACCESS` privilege or account-level `MANAGE GRANTS` is also required. `GRANT WRITE` creates a `WRITE` grant, which allows reading the artifact; it doesn’t create a separate `READ` grant. Use [`SYSTEM$SHOW_ARTIFACT_GRANTS`](/sql-reference/functions/system_show_artifact_grants) to inspect recorded grants.
+
+For syntax and usage notes, see [GRANT and REVOKE privileges on an artifact](/sql-reference/sql/grant-artifact).
+
 ### Ownership transfer
 
 Ownership can be transferred to another role or to a user’s personal role through the artifact’s **Share** dialog. When you transfer ownership through the dialog, all current grants remain active.
@@ -102,11 +106,15 @@ GRANT OWNERSHIP ON ARTIFACT "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
   TO ROLE analytics_team COPY CURRENT GRANTS;
 ```
 
-For artifact ownership transfer, `COPY CURRENT GRANTS` is the default and preserves existing `READ` and `WRITE` grants and any enabled link-sharing setting. The owner can instead replace `COPY CURRENT GRANTS` with `REVOKE CURRENT GRANTS` to remove existing `READ` and `WRITE` grants and disable that setting. The new owner receives `OWNERSHIP`. Link-sharing settings don’t bypass account-wide controls or source-data access checks.
+For artifact ownership transfer, `COPY CURRENT GRANTS` is the default and preserves existing `READ` and `WRITE` grants. The owner can instead replace it with `REVOKE CURRENT GRANTS` to remove existing `READ` and `WRITE` grants. The new owner receives `OWNERSHIP`.
+
+For syntax and access requirements, see [`GRANT OWNERSHIP ON ARTIFACT`](/sql-reference/sql/grant-ownership-artifact).
 
 ### Deletion
 
-Deletion requires `OWNERSHIP`. Dropped artifacts can’t be restored with `UNDROP`, including by administrators. For the lifecycle of saved charts and shared conversations, see [Lifecycle and access changes](/user-guide/snowflake-cortex/snowflake-cowork/artifacts#label-artifact-lifecycle).
+Deletion requires `OWNERSHIP`. You can use `DROP ARTIFACT` with the artifact’s unique identifier; `WRITE` alone isn’t sufficient. Dropped artifacts can’t be restored with `UNDROP`, including by administrators. For the lifecycle of saved charts and shared conversations, see [Lifecycle and access changes](/user-guide/snowflake-cortex/snowflake-cowork/artifacts#label-artifact-lifecycle).
+
+See [`DROP ARTIFACT`](/sql-reference/sql/drop-artifact) for the SQL syntax.
 
 ## Administrative capabilities
 
@@ -127,23 +135,21 @@ Turning sharing off blocks access; it isn’t a substitute for revoking the gran
 
 ### Inspect artifacts and grants
 
-Coming soon: SQL administration
+Artifact administration SQL is rolling out separately from artifact authoring and sharing. Availability of individual commands can vary by account during rollout.
 
-The artifact-specific SQL commands and function in this section aren’t yet available. SQL administration has a separate rollout from the artifact authoring and sharing workflows.
+Use the following SQL interfaces to inspect artifacts:
 
-Administrators can use the following SQL interfaces when they become available:
+- [`SHOW ARTIFACTS`](/sql-reference/sql/show-artifacts) lists artifacts and their identifiers. It can omit non-discoverable artifacts for non-administrative roles, and large accounts can exceed its scan limit even with `LIMIT`.
+- [`DESCRIBE ARTIFACT`](/sql-reference/sql/desc-artifact) inspects an artifact’s properties by identifier.
+- [`SYSTEM$SHOW_ARTIFACT_GRANTS`](/sql-reference/functions/system_show_artifact_grants) inspects the grants recorded on an artifact by identifier. Call it with `SELECT SYSTEM$SHOW_ARTIFACT_GRANTS('<uuid>')`; there is no `SHOW GRANTS ON ARTIFACT` command.
 
-- `SHOW ARTIFACTS` lists artifacts and their identifiers.
-- `DESCRIBE ARTIFACT` inspects an artifact’s properties.
-- `SYSTEM$SHOW_ARTIFACT_GRANTS` inspects the `OWNERSHIP`, `READ`, and `WRITE` grants recorded on an artifact. It returns JSON containing each grant’s privilege, grantee role, grantor role, grant option, and creation timestamp.
+The grant output lists recorded grants, not every user with effective access, and doesn’t include source-data permissions. Artifact grants aren’t included in [SHOW GRANTS](/sql-reference/sql/show-grants) output.
 
-The grant output lists role grants, not every user with effective access, and doesn’t include source-data permissions or link-sharing settings. Artifact grants aren’t included in [SHOW GRANTS](/sql-reference/sql/show-grants) output.
-
-These interfaces return metadata, not content. Reference artifacts by their unique identifier, not their display title. An artifact link contains its identifier, but the URL path differs between Snowsight and Snowflake CoWork. The identifier is also available through `SHOW ARTIFACTS` when that command is available.
+These interfaces return metadata, not content. Reference artifacts by their unique identifier, not their display title. An artifact link contains its identifier, but the URL path differs between Snowsight and Snowflake CoWork. The identifier is also available in the `id` column of `SHOW ARTIFACTS`.
 
 ## Limitations and considerations
 
-- Artifact administration SQL manages existing artifacts; it doesn’t create artifacts or edit their content.
+- These SQL commands manage existing artifacts; they don’t create artifacts or edit their content.
 - Possessing an artifact link doesn’t replace the applicable access checks.
 - Availability and supported authoring surfaces depend on the artifact type.
 

@@ -52,11 +52,13 @@ The parameter `axis other than 0 is not implemented.` is not supported in Snowpa
 1. **Remove the parameter**: If the parameter is not essential for your use case, simply remove it from the function call.
 2. **Use default behavior**: The function will work with default values for the unsupported parameter.
 3. **Post-process with native pandas**: If the parameter is critical, collect the result using `.to_pandas()` and apply the operation with native pandas:
-   .. code-block:: python
 
+   Copy code
+
+   ```
    # Convert to native pandas for unsupported parameter
-
-   result = df.to\_pandas().aggregate(axis other than 0 is not implemented.=value)
+   result = df.to_pandas().aggregate(axis other than 0 is not implemented.=value)
+   ```
 
 **Behavioral note**: See agg.
 

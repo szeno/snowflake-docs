@@ -268,6 +268,7 @@ SELECT SYSTEM$TYPEOF('a');
 | [SYSTEM$SHOW\_EVENT\_SHARING\_ACCOUNTS](/sql-reference/functions/system_show_event_sharing_accounts) |  |
 | [SYSTEM$SHOW\_MOVE\_ORGANIZATION\_ACCOUNT\_STATUS](/sql-reference/functions/system_show_move_organization_account_status) |  |
 | [SYSTEM$SHOW\_OAUTH\_CLIENT\_SECRETS](/sql-reference/functions/system_show_oauth_client_secrets) |  |
+| [SYSTEM$SHOW\_ORGANIZATION](/sql-reference/functions/system_show_organization) |  |
 | [SYSTEM$SHOW\_SENSITIVE\_DATA\_MONITORED\_ENTITIES](/sql-reference/functions/system_show_sensitive_data_monitored_entities) |  |
 | [SYSTEM$STREAM\_BACKLOG](/sql-reference/functions/system_stream_backlog) | This function is a [table function](/sql-reference/functions-table). |
 | [SYSTEM$STREAM\_GET\_TABLE\_TIMESTAMP](/sql-reference/functions/system_stream_get_table_timestamp) |  |

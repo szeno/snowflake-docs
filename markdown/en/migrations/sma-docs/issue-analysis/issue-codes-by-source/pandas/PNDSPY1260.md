@@ -51,12 +51,14 @@ The following parameters are not supported in Snowpark pandas: `orient`, `typ`, 
 
 1. **Avoid unsupported parameters**: Modify your code to not use these parameters if they are not essential.
 2. **Use `.to_pandas()` for full compatibility**: If you need these parameters, convert to native pandas first:
-   .. code-block:: python
 
+   Copy code
+
+   ```
    # Convert to native pandas when unsupported parameters are needed
-
-   native\_df = df.to\_pandas()
-   result = native\_df.read\_json(…) # Use all parameters
+   native_df = df.to_pandas()
+   result = native_df.read_json(...)  # Use all parameters
+   ```
 3. **Split the operation**: Perform supported operations in Snowpark pandas, then use native pandas only for the unsupported functionality.
 
 **Behavioral note**: P: - if ndjson files are passed - Supported parameters are compression and encoding.

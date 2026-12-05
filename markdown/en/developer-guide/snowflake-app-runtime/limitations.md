@@ -81,11 +81,25 @@ These limits apply to
   available, and neither are the `--type metric` and `--type lifecycle`
   options of `snow app events`. See
   [Serverless app logs](/developer-guide/snowflake-app-runtime/observability#label-snowflake-app-runtime-observability-serverless-logs).
+- A serverless deploy fails if the new version doesn’t pass its
+  [health check](/developer-guide/snowflake-app-runtime/app-yml#label-snowflake-app-runtime-app-yml-health-check)
+  within one minute. The app goes back to the last version that passed.
+- A serverless app’s `url_prefix` must be unique within the account and
+  region. Changing it changes the app’s URL. See
+  [`url_prefix`](/developer-guide/snowflake-app-runtime/app-yml#label-snowflake-app-runtime-app-yml-serverless-url).
+- Serverless apps can’t connect to
+  [Snowflake Postgres](/user-guide/snowflake-postgres/about) yet, even when an
+  [external access integration](/developer-guide/snowflake-app-runtime/app-yml#label-snowflake-apps-manifest-external-access-integrations)
+  allows the host. Outbound HTTP and HTTPS work.
 - An existing Application Service keeps its compute type. To move an app to
   serverless compute, deploy a new service. See
   [Move an existing app to serverless compute](/developer-guide/snowflake-app-runtime/serverless#label-snowflake-app-runtime-serverless-switch).
 - Local state doesn’t survive a suspend or a restart. See
   [Design for ephemeral compute](/developer-guide/snowflake-app-runtime/serverless#label-snowflake-app-runtime-serverless-state-caching).
+- Serverless apps don’t support private connectivity yet, such as AWS
+  PrivateLink, Azure Private Link, or Google Cloud Private Service Connect.
+  This applies both to users reaching an app and to an app reaching other
+  services.
 
 ## Workspaces preview
 

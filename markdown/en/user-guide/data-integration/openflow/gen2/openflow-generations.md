@@ -64,6 +64,23 @@ can see deployments, operate runtimes, or manage connectors using `GRANT USAGE` 
 existing gen 1 deployment and its runtimes, then
 [Migrate a gen 1 connector to gen 2](/user-guide/data-integration/openflow/gen2/migrate-connector) for the connectors running on them.
 
+## Cost of migrating to gen 2
+
+Migrating doesn’t change how Openflow compute is billed. Keep the following in mind when you plan a
+migration:
+
+- **Runtime compute:** Gen 1 and gen 2 runtimes are billed the same way. On a Snowflake deployment,
+  cost depends on the runtime size and the compute pool instance family it uses. On a BYOC
+  deployment, cost depends on the vCPUs that active runtimes use. See
+  [Openflow Snowflake Deployment cost and scaling considerations](/user-guide/data-integration/openflow/cost-spcs) and
+  [Openflow BYOC cost and scaling considerations](/user-guide/data-integration/openflow/cost-byoc).
+- **Deployments:** Migration converts your existing gen 1 deployment and its runtimes in place, so
+  you don’t run a second deployment. Deployment and runtime migration happens together as one step and takes very little time. If you create a new gen 2 deployment next to your gen 1
+  deployment instead, each deployment incurs its own fixed management cost until you remove the one
+  you no longer need. See
+  [Reducing Openflow credit consumption](/user-guide/data-integration/openflow/cost-spcs#label-openflow-spcs-reducing-costs).
+- **Connectors:** Connector migration is a separate step from deployment and runtime migration. Applying the migrated connector stops the old connector and starts the new one, so connector downtime is very short. The connector’s component state is copied to the new gen 2 connector, so a CDC connector doesn’t need a new snapshot as long as the source retains its change logs for the whole downtime window. If the change logs expire first, the connector needs a new snapshot, and the snapshot incurs warehouse and ingestion cost again. See [Before you migrate](/user-guide/data-integration/openflow/gen2/migrate-connector#label-openflow-migrate-connector-prereqs).
+
 ## Comparison by resource type
 
 ### Deployments

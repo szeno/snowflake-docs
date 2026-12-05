@@ -49,9 +49,8 @@ As a database administrator, perform the following tasks:
    - **Primary key**: The connector uses primary key columns as the identity key and requires the table’s REPLICA IDENTITY to be set to `DEFAULT`.
    - **Unique index (for tables without a primary key)**: Use a unique index that meets the requirements in [Configure replica identity for tables without a primary key](#label-postgres-configure-replica-identity-using-index) as the identity key. You must run `ALTER TABLE <table_name> REPLICA IDENTITY USING INDEX <index_name>` before enabling replication.
 7. For tables without a primary key, see [Configure replica identity for tables without a primary key](#label-postgres-configure-replica-identity-using-index).
-8. Create a user for the connector. The connector requires a user with the `REPLICATION` attribute and permissions
-   To prevent specific columns from leaving the PostgreSQL server, grant `SELECT` on only the columns you want to replicate. See [Exclude columns from the PostgreSQL connector](/user-guide/data-integration/openflow/connectors/postgres/security#label-postgres-security-exclude-columns).
-   To keep specific columns on the PostgreSQL server, grant `SELECT` on only those columns. See [Exclude columns from the PostgreSQL connector](/user-guide/data-integration/openflow/connectors/postgres/security#label-postgres-security-exclude-columns).
+8. Create a user for the connector. The connector requires a user with the `REPLICATION` attribute and permissions to `SELECT` from every replicated table. Create that user with a password to enter into the connector’s configuration.
+   To prevent specific columns from leaving the PostgreSQL server, grant `SELECT` on only the columns you want to replicate, and create a publication that lists the same columns. Publication column lists require PostgreSQL 15 or later. See [Exclude columns from the PostgreSQL connector](/user-guide/data-integration/openflow/connectors/postgres/security#label-postgres-security-exclude-columns).
    For more information on replication security, see [Security](https://www.postgresql.org/docs/current/logical-replication-security.html).
 
 #### Configure wal\_level

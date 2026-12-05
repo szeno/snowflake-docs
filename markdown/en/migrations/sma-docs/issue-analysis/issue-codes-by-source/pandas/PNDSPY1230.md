@@ -50,11 +50,13 @@ The parameter `cache is ignored` is not supported in Snowpark pandas. If your co
 1. **Remove the parameter**: If the parameter is not essential for your use case, simply remove it from the function call.
 2. **Use default behavior**: The function will work with default values for the unsupported parameter.
 3. **Post-process with native pandas**: If the parameter is critical, collect the result using `.to_pandas()` and apply the operation with native pandas:
-   .. code-block:: python
 
+   Copy code
+
+   ```
    # Convert to native pandas for unsupported parameter
-
-   result = df.to\_pandas().to\_datetime(cache is ignored=value)
+   result = df.to_pandas().to_datetime(cache is ignored=value)
+   ```
 
 **Data type consideration**: N: - if format is None or not supported in Snowflake - or if params exact, infer\_datetime\_format is given - or origin == “julian” - or arg is DataFrame and data type is not int - or arg is Series and data type is string.
 

@@ -49,7 +49,7 @@ CREATE [ OR REPLACE ] DATA MOVEMENT RULE [ IF NOT EXISTS ] <name>
     - `COPY_INTO_INTERNAL_STAGE` - Rows unloaded to an internal stage with [COPY INTO <location>](/sql-reference/sql/copy-into-location).
     - `SNOWSIGHT_UI` - Rows returned to the Snowsight worksheet results grid.
     - `AGENT_ACCESS` - Rows accessed by an agent.
-    - `UI_DOWNLOAD` - Rows downloaded via the **Download** button in Snowsight (workspace results pane, notebook cells, and Query History). Does not apply to all download surfaces; for example, downloads in Streamlit apps, notebooks in the Visual Studio Code extension, the **Export as HTML** option in workspaces, and CoWork are not covered.
+    - `UI_DOWNLOAD` - Rows downloaded via the **Download** button in Snowsight (workspace results pane, notebook cells, Query History, and query results in Snowflake CoWork). Does not apply to all download surfaces; for example, downloads in Streamlit apps, notebooks in the Visual Studio Code extension, and the **Export as HTML** option in workspaces are not covered.
     - `PROGRAMMATIC_FETCH` - Rows fetched programmatically, for example through a driver or connector.
 
 `MAX_ROWS AS () RETURNS INTEGER -> ( expression )`

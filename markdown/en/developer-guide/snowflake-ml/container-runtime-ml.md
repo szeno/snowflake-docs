@@ -43,7 +43,7 @@ multiple cores or GPUs. Once loaded, the data can be processed using open source
 APIs, including the distributed versions that are described below. These APIs are found in the `snowflake.ml.data`
 namespace.
 
-The :class:`snowflake.ml.data.data_connector.DataConnector` class connects Snowpark DataFrames or Snowflake ML Datasets to
+The `snowflake.ml.data.data_connector.DataConnector` class connects Snowpark DataFrames or Snowflake ML Datasets to
 TensorFlow or PyTorch DataSets or Pandas DataFrames. Instantiate a connector using one of the following class methods:
 
 > - `DataConnector.from_dataframe <snowflake.ml.data.data_connector.DataConnector.from_dataframe>`: Accepts a Snowpark DataFrame.
@@ -117,9 +117,9 @@ For more information on these APIs, see the [API reference](https://docs.snowfla
 
 ### XGBoost
 
-The primary XGBoost class is :class:`snowflake.ml.modeling.distributors.xgboost.XGBEstimator`. Related classes include:
+The primary XGBoost class is `snowflake.ml.modeling.distributors.xgboost.XGBEstimator`. Related classes include:
 
-- :class:`snowflake.ml.modeling.distributors.xgboost.XGBScalingConfig`
+- `snowflake.ml.modeling.distributors.xgboost.XGBScalingConfig`
 
 For an example of working with this API, see the
 [XGBoost on GPU](https://github.com/Snowflake-Labs/sfguide-getting-started-with-container-runtime-apis/blob/main/XGBoost_on_GPU_Quickstart.ipynb)
@@ -127,9 +127,9 @@ example notebook in the Snowflake Container Runtime GitHub repository.
 
 ### LightGBM
 
-The primary LightGBM class is :class:`snowflake.ml.modeling.distributors.lightgbm.LightGBMEstimator`. Related classes include:
+The primary LightGBM class is `snowflake.ml.modeling.distributors.lightgbm.LightGBMEstimator`. Related classes include:
 
-- :class:`snowflake.ml.modeling.distributors.lightgbm.LightGBMScalingConfig`
+- `snowflake.ml.modeling.distributors.lightgbm.LightGBMScalingConfig`
 
 For an example of working with this API, see the
 [LightGBM on GPU](https://github.com/Snowflake-Labs/sfguide-getting-started-with-container-runtime-apis/blob/main/LightGBM_on_GPU_Quickstart.ipynb)
@@ -139,10 +139,10 @@ example notebook in the Snowflake Container Runtime GitHub repository.
 
 The primary PyTorch class is `snowflake.ml.modeling.distributors.pytorch.PyTorchDistributor`. Related classes and functions include:
 
-- :class:`snowflake.ml.modeling.distributors.pytorch.WorkerResourceConfig`
-- :class:`snowflake.ml.modeling.distributors.pytorch.PyTorchScalingConfig`
-- :class:`snowflake.ml.modeling.distributors.pytorch.Context`
-- :class:`snowflake.ml.modeling.distributors.pytorch.get_context`
+- `snowflake.ml.modeling.distributors.pytorch.WorkerResourceConfig`
+- `snowflake.ml.modeling.distributors.pytorch.PyTorchScalingConfig`
+- `snowflake.ml.modeling.distributors.pytorch.Context`
+- `snowflake.ml.modeling.distributors.pytorch.get_context`
 
 For an example of working with this API, see the
 [PyTorch on GPU](https://github.com/Snowflake-Labs/sfguide-getting-started-with-container-runtime-apis/blob/main/PyTorch_on_GPU_Quickstart.ipynb)

@@ -57,7 +57,7 @@ For more information, see [Budgets roles and privileges](/user-guide/budgets#lab
   [search path](/sql-reference/snowflake-db-classes#label-update-search-path).
 - [Replication](/user-guide/account-replication-intro) is supported only for instances
   of the [CUSTOM\_CLASSIFIER](/sql-reference/classes/custom_classifier) class.
-- An account can contain a maximum of 100 custom budgets.
+- An account can contain a maximum of 1,000 custom budgets.
 
 ## Examples
 
