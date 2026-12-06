@@ -11,6 +11,32 @@ Use these symptoms and resolutions when a Data Connectivity Proxy (DCP) agent or
 **Resolution:** Regenerate the token using `SYSTEM$GENERATE_DATA_CONNECTIVITY_PROXY_BOOTSTRAP_TOKEN` and write the output (not a PAT) to
 the credentials file.
 
+## Agent fails to bootstrap: blocked by network policy
+
+**Symptom:** The agent can’t bootstrap or reconnect and reports `network policy denied`. DESCRIBE on the DCP object shows
+`BOOTSTRAP_FAILURE_REASON` = `DCP_BOOTSTRAP_NETWORK_POLICY_BLOCKED`, and
+[DCP\_CLIENT\_EVENT\_HISTORY](/user-guide/data-connectivity-proxy-monitor#label-dcp-event-history) has a `BOOTSTRAP` row with that `REASON`.
+
+**Cause:** The agent’s public source IP address isn’t allowed by the network policy that applies to the DCP object: the policy attached to
+the DCP object, or the account-level network policy if none is attached. For details, see
+[Which network policy applies](/user-guide/data-connectivity-proxy-security#label-dcp-network-policy-precedence).
+
+**Resolution:**
+
+1. Check which policy applies. If the `NETWORK_POLICY` column in the DESCRIBE output is empty, the account-level policy applies:
+
+   Copy code
+
+   ```
+   DESCRIBE DATA CONNECTIVITY PROXY my_dcp_client;
+   SHOW PARAMETERS LIKE 'NETWORK_POLICY' IN ACCOUNT;
+   ```
+2. Find the public egress IP address of the agent host. If the host is behind NAT, a firewall, or a cloud NAT gateway, use that device’s
+   public address.
+3. Add the address to that policy, or attach a DCP-specific policy that allows it. See
+   [Allow the agent’s IP addresses](/user-guide/data-connectivity-proxy-security#label-dcp-network-policy-allowlist).
+4. Restart the agent, or wait for its next bootstrap attempt.
+
 ## TLS handshake fails: certificate doesn’t match the DCP hostname
 
 **Symptom:** DNS for `dcp.<org>-<account>.<region>.<cloud>.snowflake.com` resolves and TCP to port 443 succeeds, but the TLS handshake

@@ -290,6 +290,7 @@ For more recent releases and feature updates, see [Snowflake server release note
 
 - [Dec 8, 2026: HTTP rules for external access integrations (Preview)](/release-notes/2026/other/2026-12-08-http-rules-preview)
 - [Dec 4, 2026: Faster SCD Type 2 pipelines with Dynamic Tables](/release-notes/2026/other/2026-12-04-dynamic-tables-scd-type-2-lead-lag)
+- [Dec 4, 2026: Hybrid table support for Google Cloud (General availability)](/release-notes/2026/other/2026-12-04-hybrid-tables-gcp-ga)
 - [Dec 4, 2026: Optima Clustering automatic clustering key selection (General availability)](/release-notes/2026/other/2026-12-04-optima-clustering-key-selection-ga)
 - [Dec 4, 2026: Snowflake Postgres read replicas follow authentication changes on the leader](/release-notes/2026/other/2026-12-04-postgres-read-replica-authentication)
 - [Dec 4, 2026: Snowflake App Runtime in Snowflake Native Apps (Preview)](/release-notes/2026/other/2026-12-04-snowflake-app-runtime-in-native-apps-preview)

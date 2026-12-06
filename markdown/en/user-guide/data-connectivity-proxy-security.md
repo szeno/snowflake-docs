@@ -79,15 +79,60 @@ Write the new token to the credentials file as described in
 
 ## Network policy enforcement
 
-A network policy on the DCP object is optional. Use one only if you want a DCP-specific policy that restricts which source IPs can connect
-to the DCP control plane:
+Network policies restrict which source IP addresses a DCP agent can connect from. Snowflake checks the agent’s public source IP address
+when the agent bootstraps and when it connects to the relay. If the address isn’t allowed, the connection is rejected.
+
+### Which network policy applies
+
+For each DCP object, Snowflake enforces exactly one network policy:
+
+1. If a network policy is attached to the DCP object, that policy applies.
+2. Otherwise, the account-level network policy applies.
+
+If neither exists, agent connections aren’t restricted by source IP address. The DCP-attached policy replaces the account-level policy for
+that DCP object; the two policies aren’t combined. A user-level network policy has no effect on DCP agent connections.
+
+Both the `ALLOWED_IP_LIST` and `BLOCKED_IP_LIST` properties and IPv4 network rules
+(`ALLOWED_NETWORK_RULE_LIST` and `BLOCKED_NETWORK_RULE_LIST`) apply. Agents connect to Snowflake over the public internet, so
+private-connectivity rules (for example, rules of type `AWSVPCEID`) never match an agent connection. If your account-level policy allows only
+private connectivity, attach a DCP-specific policy that allows the agent’s public egress IP addresses.
+
+### Allow the agent’s IP addresses
+
+Before you start an agent in an account that has a network policy, add the public egress IP addresses of the agent host to the policy that
+applies to its DCP object. If the agent reaches the internet through NAT, a firewall, or a cloud NAT gateway, use that device’s public IP
+address, not the host’s private address.
+
+To use a policy for the agent that is separate from the account-level policy, create a network policy for the agent and attach it to the DCP
+object:
 
 Copy code
 
 ```
+CREATE NETWORK RULE dcp_agent_egress
+  TYPE = IPV4
+  MODE = INGRESS
+  VALUE_LIST = ('203.0.113.10', '198.51.100.0/28');
+
+CREATE NETWORK POLICY dcp_agent_policy
+  ALLOWED_NETWORK_RULE_LIST = ('dcp_agent_egress');
+
 ALTER DATA CONNECTIVITY PROXY my_dcp_client
-  SET NETWORK_POLICY = my_network_policy;
+  SET NETWORK_POLICY = dcp_agent_policy;
 ```
+
+To return to the account-level policy, unset the DCP-attached policy:
+
+Copy code
+
+```
+ALTER DATA CONNECTIVITY PROXY my_dcp_client UNSET NETWORK_POLICY;
+```
+
+You can’t drop, rename, or replace a network policy while it’s attached to an active DCP object. Unset it from the DCP object first.
+
+If an agent is rejected by a network policy, see
+[Agent fails to bootstrap: blocked by network policy](/user-guide/data-connectivity-proxy-troubleshoot#label-dcp-ts-network-policy-blocked).
 
 For more information about creating network policies, see [Controlling network traffic with network policies](/user-guide/network-policies).
 
