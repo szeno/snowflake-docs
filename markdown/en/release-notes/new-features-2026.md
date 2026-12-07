@@ -9,6 +9,12 @@ For more recent releases and feature updates, see [Snowflake server release note
 
 ## Server releases earlier in 2026
 
+- [10.43 Release Notes: Dec 01, 2026 - Dec 04, 2026](/release-notes/2026/10_43)
+
+  - [Security updates](/release-notes/2026/10_43#security-updates)
+
+    - [Feature policy creation and alteration rules (General availability)](/release-notes/2026/10_43#feature-policy-creation-and-alteration-rules-general-availability)
+  - [Release notes change log](/release-notes/2026/10_43#release-notes-change-log)
 - [10.41 Release Notes: Nov 08, 2026 - Nov 12, 2026](/release-notes/2026/10_41)
 
   - [Native App Framework updates](/release-notes/2026/10_41#native-app-framework-updates)

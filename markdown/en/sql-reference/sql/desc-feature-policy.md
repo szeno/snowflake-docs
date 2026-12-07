@@ -48,7 +48,7 @@ The `property` column can include the following properties of a feature policy:
 | `owner_role_type` | The type of role that owns the object: ROLE or DATABASE\_ROLE |
 | `comment` | A description of the feature policy. |
 | `blocked_object_types_for_creation` | The list of objects that the feature policy blocks for creation. |
-| `policy_definition` | The YAML body for [conditional creation rules](/user-guide/feature-policies#label-feature-policy-rules), if one is set on the policy. Empty when the policy has no body. |
+| `policy_definition` | The YAML body for [conditional rules](/user-guide/feature-policy-rules), if one is set on the policy. Empty when the policy has no body. |
 
 Expand
 

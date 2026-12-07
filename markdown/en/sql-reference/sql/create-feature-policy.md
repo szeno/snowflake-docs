@@ -75,13 +75,20 @@ CREATE [ OR REPLACE ] FEATURE POLICY [ IF NOT EXISTS ] <name>
     Default: No value
 
 `AS $$ ... $$`
-:   Optional YAML body that defines [conditional creation rules](/user-guide/feature-policies#label-feature-policy-rules).
-    The body can include `blocked_creation_rules` and an optional `conditions` list.
+:   Optional YAML body that defines [conditional rules](/user-guide/feature-policy-rules).
+    The body can include the following keys:
+
+    - `blocked_creation_rules`: Rules that apply to `CREATE` and `CREATE OR ALTER`
+      statements.
+    - `blocked_creation_alteration_rules`: Rules that also apply to standalone
+      `ALTER` statements.
+    - `conditions`: Optional. Named expressions that rules can reference.
+
     Each rule can include an optional `error_message` that Snowflake shows to the user
     when the rule blocks a statement. For more information, see
-    [Custom error messages](/user-guide/feature-policies#label-feature-policy-rules-error-message).
+    [Custom error messages](/user-guide/feature-policy-rules#label-feature-policy-rules-error-message).
     For syntax, supported object types, and examples, see
-    [Feature policy rules](/user-guide/feature-policies#label-feature-policy-rules).
+    [Feature policy rules](/user-guide/feature-policy-rules).
 
 ## Access control requirements
 
@@ -153,4 +160,21 @@ A `block_when` expression can read request attributes through the `$` variable s
 as shown, or through the equivalent
 `SYS_CONTEXT('SNOWFLAKE$REQUEST', 'GET_OBJECT_PROPERTY', 'IS_TEMPORARY') = 'TRUE'`. For the
 available properties and the differences between the two forms, see
-[Available context](/user-guide/feature-policies#label-feature-policy-rules-available-context).
+[Available context](/user-guide/feature-policy-rules#label-feature-policy-rules-available-context).
+
+The following example creates a feature policy that blocks any `ALTER TASK` statement that
+changes a task’s warehouse, while still allowing `CREATE TASK`:
+
+Copy code
+
+```
+CREATE FEATURE POLICY lock_task_warehouse
+  AS $$
+    blocked_creation_alteration_rules:
+      - object_type: TASK
+        block_when: >
+          $REQUEST_OPERATION = 'ALTER'
+          AND SYS_CONTEXT('SNOWFLAKE$REQUEST', 'IS_OBJECT_PROPERTY_PRESENT', 'WAREHOUSE')
+        error_message: "A task's warehouse can't be changed after the task is created."
+  $$;
+```

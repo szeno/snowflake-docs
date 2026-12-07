@@ -16,4 +16,4 @@ CREATE FEATURE POLICY require_permanent_tables
   $$;
 ```
 
-For more information, see [Custom error messages](/user-guide/feature-policies#label-feature-policy-rules-error-message).
+For more information, see [Custom error messages](/user-guide/feature-policy-rules#label-feature-policy-rules-error-message).

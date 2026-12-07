@@ -86,11 +86,11 @@ ALTER FEATURE POLICY [ IF EXISTS ] <name> UNSET TAG <tag_name> [ , ... ]
     :   String (literal) that specifies a comment for the feature policy.
 
 `AS $$ ... $$`
-:   YAML body that defines [conditional creation rules](/user-guide/feature-policies#label-feature-policy-rules).
+:   YAML body that defines [conditional rules](/user-guide/feature-policy-rules).
     Replaces any existing policy body. You can use this clause with `SET` or as a
     standalone clause. For syntax and examples, see
-    [Feature policy rules](/user-guide/feature-policies#label-feature-policy-rules) and
-    [Modify or remove a policy body](/user-guide/feature-policies#label-feature-policy-rules-modify).
+    [Feature policy rules](/user-guide/feature-policy-rules) and
+    [Modify or remove a policy body](/user-guide/feature-policy-rules#label-feature-policy-rules-modify).
 
 `UNSET`
 :   Specifies one (or more) properties to unset for the feature policy.
@@ -167,7 +167,7 @@ $$;
 
 The `block_when` expression uses the `$` variable shorthand. For the available properties
 and the equivalent `SYS_CONTEXT` form, see
-[Available context](/user-guide/feature-policies#label-feature-policy-rules-available-context).
+[Available context](/user-guide/feature-policy-rules#label-feature-policy-rules-available-context).
 
 The following example removes the YAML body but keeps any blocked object types:
 

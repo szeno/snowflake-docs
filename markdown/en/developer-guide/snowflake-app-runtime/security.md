@@ -394,7 +394,7 @@ With this configuration, `CREATE APPLICATION SERVICE` and `CREATE ARTIFACT REPOS
 succeed only in `my_app_db`. Attempts in any other database fail.
 
 For conditional rules (for example, blocking apps only in a specific
-schema), see [Feature policy rules](/user-guide/feature-policies#label-feature-policy-rules).
+schema), see [Feature policy rules](/user-guide/feature-policy-rules#label-feature-policy-rules).
 
 ### Restricting app creation in personal databases
 

@@ -13,15 +13,21 @@ If you have questions about any of these features, contact
 
 ## Upcoming (or in progress) server releases
 
-- [10.43 Release Notes (Preview)](/release-notes/2026/10_43)
+- [10.44 Release Notes (Preview)](/release-notes/2026/10_44)
+
+  - [Snowflake Cortex updates](/release-notes/2026/10_44#snowflake-cortex-updates)
+
+    - [CoCo observability reader role (Preview)](/release-notes/2026/10_44#coco-observability-reader-role-preview)
+  - [Release notes change log](/release-notes/2026/10_44#release-notes-change-log)
+
+## Recent server releases
+
+- [10.43 Release Notes: Dec 01, 2026 - Dec 04, 2026](/release-notes/2026/10_43)
 
   - [Security updates](/release-notes/2026/10_43#security-updates)
 
     - [Feature policy creation and alteration rules (General availability)](/release-notes/2026/10_43#feature-policy-creation-and-alteration-rules-general-availability)
   - [Release notes change log](/release-notes/2026/10_43#release-notes-change-log)
-
-## Recent server releases
-
 - [10.41 Release Notes: Nov 08, 2026 - Nov 12, 2026](/release-notes/2026/10_41)
 
   - [Native App Framework updates](/release-notes/2026/10_41#native-app-framework-updates)
@@ -41,12 +47,6 @@ If you have questions about any of these features, contact
 
     - [CoCo Admin in Snowsight (Preview)](/release-notes/2026/10_40#coco-admin-in-snowsight-preview)
   - [Release notes change log](/release-notes/2026/10_40#release-notes-change-log)
-- [10.38 Release Notes: Oct 17, 2026 - Oct 22, 2026](/release-notes/2026/10_38)
-
-  - [SQL updates](/release-notes/2026/10_38#sql-updates)
-
-    - [IPADDRESS data type (Preview)](/release-notes/2026/10_38#ipaddress-data-type-preview)
-  - [Release notes change log](/release-notes/2026/10_38#release-notes-change-log)
 
 For earlier server releases, see [Server releases earlier in 2026](/release-notes/weekly-releases-2026).
 
@@ -137,8 +137,5 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 - [Nov 09, 2026: Skill recommendations and suggestions to create and share skills in CoCo](/release-notes/2026/other/2026-11-09-coco-skill-recommendations)
 - [Snowflake CLI (v3.33.0)](/release-notes/clients-drivers/snowflake-cli-2026)
 - [SnowSQL (v1.5.5)](/release-notes/clients-drivers/snowsql-2026)
-- [Nov 06, 2026: Anthropic Claude 5.5 and OpenAI GPT-6 models (General availability)](/release-notes/2026/other/2026-11-06-claude-5-5-openai-gpt-6-ga)
-- [.NET Driver (v6.5.0)](/release-notes/clients-drivers/dotnet-2026)
-- [SnowSQL (v1.4.7)](/release-notes/clients-drivers/snowsql-2026)
 
 For earlier feature updates, see [Feature updates earlier in 2026](/release-notes/feature-releases-2026).
