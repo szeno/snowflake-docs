@@ -21,6 +21,16 @@ SHOW CALLER GRANTS
 
     Use the singular form of `object_type`, for example, `TABLE` or `WAREHOUSE`.
 
+    For database roles, specify `DATABASE ROLE`. You can use the fully qualified name,
+    `database_name.database_role_name`, or the relative name,
+    `database_role_name`. If you use the relative name, Snowflake uses the database in the session to resolve
+    the database role. This matches [`SHOW GRANTS ON DATABASE ROLE`](/sql-reference/sql/show-grants).
+
+    For application roles in the `SNOWFLAKE` database, specify `APPLICATION ROLE`. You can use the fully qualified name,
+    `SNOWFLAKE.application_role_name`, or the relative name,
+    `application_role_name`. If you use the relative name, Snowflake uses the current application in the
+    session to resolve the application role. This matches [`SHOW GRANTS ON APPLICATION ROLE`](/sql-reference/sql/show-grants).
+
 `TO ROLE <owner_name>` or `TO DATABASE ROLE <owner_name>`
 :   Specifies an executable owner, which lists all caller grants that have been granted to that owner.
 
@@ -37,10 +47,10 @@ The output of the command includes the following columns, which describe the pro
 | Column | Description |
 | --- | --- |
 | `created_on` | Date and time when the caller grant was granted. |
-| `privilege` | Privilege that executables owned by `grantee_name` can run with. |
-| `granted_on` | Type of object that is subject to the caller grant, regardless of whether it was granted directly on an object or on all objects of that type. |
-| `name` | If the caller grant was granted directly on a specific object, specifies the name of the object. |
-| `is_inherited` | If `TRUE`, the caller grant was granted to all objects of a certain type using a GRANT INHERITED CALLER or GRANT ALL INHERITED CALLER PRIVILEGES statement.  If `FALSE`, the caller grant was granted directly on the `name` object. |
+| `privilege` | Privilege that executables owned by `grantee_name` can run with.  For a caller grant created by [`GRANT CALLER DATABASE ROLE`](/sql-reference/sql/grant-caller), the value is `USAGE`. That matches a database role grant in [`SHOW GRANTS TO ROLE`](/sql-reference/sql/show-grants) and `SHOW GRANTS ON DATABASE ROLE`.  For a caller grant created by `GRANT CALLER APPLICATION ROLE`, the value is also `USAGE`. That matches an application role grant in `SHOW GRANTS TO ROLE` and `SHOW GRANTS ON APPLICATION ROLE`. |
+| `granted_on` | Type of object that is subject to the caller grant, regardless of whether it was granted directly on an object or on all objects of that type.  For a caller grant created by `GRANT CALLER DATABASE ROLE`, the value is `DATABASE_ROLE`.  For a caller grant created by `GRANT CALLER APPLICATION ROLE`, the value is `APPLICATION_ROLE`. |
+| `name` | If the caller grant was granted directly on a specific object, specifies the name of the object.  For a caller grant created by `GRANT CALLER DATABASE ROLE`, specifies the name of the shared database role.  For a caller grant created by `GRANT CALLER APPLICATION ROLE`, specifies the name of the application role. |
+| `is_inherited` | If `TRUE`, the caller grant was granted to all objects of a certain type using a GRANT INHERITED CALLER or GRANT ALL INHERITED CALLER PRIVILEGES statement.  If `FALSE`, the caller grant was granted directly on the `name` object, including caller grants created by `GRANT CALLER DATABASE ROLE` and `GRANT CALLER APPLICATION ROLE`. |
 | `inherited_from` | If the caller grant was granted to all objects of a certain type using a GRANT INHERITED CALLER or GRANT ALL INHERITED CALLER PRIVILEGES statement, indicates the level at which it was granted. One of `ACCOUNT`, `DATABASE`, or `SCHEMA`. |
 | `inherited_from_database` | If `inherited_from` is a database (including an application or application package), specifies the name of the database. If `inherited_from` is a schema, specifies the name of the database that contains the schema. |
 | `inherited_from_schema` | If `inherited_from` is a schema, specifies the name of the schema. |
@@ -81,6 +91,15 @@ For general information about roles and privilege grants for performing SQL acti
   in the GRANT statement. For more information, see [List caller grants](/developer-guide/restricted-callers-rights#label-restricted-callers-rights-list).
 - When a user executes SHOW CALLER GRANTS, the results only contain objects to which they have at least one privilege. For more information,
   see [Conditional output](/developer-guide/restricted-callers-rights#label-rcr-list-conditional-output).
+- To list caller grants created by `GRANT CALLER DATABASE ROLE`, use `SHOW CALLER GRANTS TO ...` for the executable owner, or
+  `SHOW CALLER GRANTS ON DATABASE ROLE ...` for the shared database role. Each of those rows matches a database role grant in
+  `SHOW GRANTS TO ROLE` or `SHOW GRANTS ON DATABASE ROLE`: `privilege` is `USAGE`, `granted_on` is `DATABASE_ROLE`, and
+  `name` is the shared database role. For more information, see [Caller grants for shared database roles](/developer-guide/restricted-callers-rights#label-restricted-callers-rights-shared-database-roles).
+- To list caller grants created by `GRANT CALLER APPLICATION ROLE`, use `SHOW CALLER GRANTS TO ...` for the executable owner, or
+  `SHOW CALLER GRANTS ON APPLICATION ROLE ...` for the application role. Each of those rows matches an application role grant
+  in `SHOW GRANTS TO ROLE` or `SHOW GRANTS ON APPLICATION ROLE`: `privilege` is `USAGE`, `granted_on` is `APPLICATION_ROLE`,
+  and `name` is the application role. For more information, see
+  [Application roles in the SNOWFLAKE database](/developer-guide/restricted-callers-rights#label-restricted-callers-rights-snowflake-application-roles).
 
 - The command doesn’t require a running warehouse to execute.
 - The command only returns objects for which the current user’s current role has been granted at least one access privilege.
@@ -127,6 +146,34 @@ List all of the caller grants that have been granted to the database role `db.ow
 >
 > ```
 > SHOW CALLER GRANTS TO DATABASE ROLE db.owner_role;
+> ```
+
+List caller grants granted to `rcr_owner`, including caller grants for shared database roles and for application roles
+in the `SNOWFLAKE` database. A caller database role grant appears with `privilege` `USAGE` and `granted_on`
+`DATABASE_ROLE`. A caller application role grant appears with `privilege` `USAGE` and `granted_on` `APPLICATION_ROLE`.
+Those values match the corresponding grants in [SHOW GRANTS](/sql-reference/sql/show-grants).
+
+> Copy code
+>
+> ```
+> SHOW CALLER GRANTS TO ROLE rcr_owner;
+> ```
+
+List caller grants on the shared database role `imported_db.shared_dbr`. You can also specify the relative name
+(`shared_dbr`) when `imported_db` is the current database.
+
+> Copy code
+>
+> ```
+> SHOW CALLER GRANTS ON DATABASE ROLE imported_db.shared_dbr;
+> ```
+
+List caller grants on the `SNOWFLAKE.PROFILER_USER` application role.
+
+> Copy code
+>
+> ```
+> SHOW CALLER GRANTS ON APPLICATION ROLE SNOWFLAKE.PROFILER_USER;
 > ```
 
 List caller grants held by `finance_analyst` and by every role in its hierarchy:

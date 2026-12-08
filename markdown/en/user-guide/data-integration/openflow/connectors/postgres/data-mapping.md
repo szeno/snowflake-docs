@@ -66,7 +66,7 @@ Show lessSee more
 
 Note
 
-For types with default size limits (8 MB / 16 MB) in this table, it is possible to raise these limits. For details, see [Oversized values](/user-guide/data-integration/openflow/connectors/postgres/about#label-postgres-oversized-values).
+To replicate values larger than the default size limits (8 MB / 16 MB) in this table, use **Prune Row**. For details, see [Oversized values](/user-guide/data-integration/openflow/connectors/postgres/about#label-postgres-oversized-values).
 
 Note
 

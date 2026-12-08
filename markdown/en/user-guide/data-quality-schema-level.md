@@ -229,8 +229,8 @@ ALTER SCHEMA my_schema
 
 You can use the following view and function to determine which objects are associated with a DMF:
 
-- [DATA\_QUALITY\_MONITORING\_RESULTS](/sql-reference/local/data_quality_monitoring_results) view in the ACCOUNT\_USAGE schema.
-- [DATA\_QUALITY\_MONITORING\_RESULTS](/sql-reference/functions/data_quality_monitoring_results) table function.
+- [DATA\_METRIC\_FUNCTION\_REFERENCES](/sql-reference/account-usage/data_metric_function_references) view in the ACCOUNT\_USAGE schema.
+- [DATA\_METRIC\_FUNCTION\_REFERENCES](/sql-reference/functions/data_metric_function_references) table function.
 
 The view and the output of the function contain a column `level`, which has the following possible values:
 

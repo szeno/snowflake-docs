@@ -30,6 +30,16 @@ and creates a new dbt project object or updates the live version of an existing 
         type: snowflake
   ```
 
+The command uploads every file in the project folder (the `--source` directory, or the current directory if you omit `--source`) except
+files and folders whose names start with a dot, such as `.git` and `.env`. To leave out other folders or files, pass `--exclude <path>`
+once for each path, or pass `--exclude-gitignore` to skip the files matched by the `.gitignore` file in the project root.
+These options require Snowflake CLI 3.35.0 or later.
+
+When `snow dbt deploy` runs in GitHub Actions, Snowflake CLI automatically captures the repository URL, commit, and branch in the dbt
+project object’s deployment metadata. For other CI runners, explicitly pass `--git-url`, `--git-commit`, and `--git-branch`. Use the
+repository’s web URL without a username, password, or access token. You can inspect this metadata in the `last_deployed_from` column
+returned by [SHOW DBT PROJECTS](/sql-reference/sql/show-dbt-projects) or [DESCRIBE DBT PROJECT](/sql-reference/sql/desc-dbt-project).
+
 The following examples illustrate how to use the `snow dbt deploy` command:
 
 Warning
@@ -69,6 +79,29 @@ Don’t use `--force` unless you intentionally want to recreate the dbt project 
   ```
   snow dbt deploy jaffle_shop --dbt-version '1.12.3'
   ```
+- Deploy a project named `jaffle_shop`, pull in an `env.yml` file from a separate directory, and set the default environment for compilation and later executions:
+
+  Copy code
+
+  ```
+  snow dbt deploy jaffle_shop --source /path/to/dbt/directory \
+    --env-file-dir /path/to/env/directory \
+    --default-env prod
+  ```
+
+  The `--env-file-dir` flag points the CLI at an `env.yml` file elsewhere in your repo (similar to `--profiles-dir`) and pulls it into the deployed object, overwriting the object’s root `env.yml` if one already exists. The `--default-env` flag sets the environment used for compilation and subsequent executions. These flags require Snowflake CLI 3.28.0 or later. For more information, see [Use SQL environment variables and private Git packages](/user-guide/data-engineering/dbt-projects-on-snowflake-environment-variables).
+- Deploy a project named `jaffle_shop` without uploading the files matched by the `.gitignore` file in the project root or the `docs`
+  and `integration_tests` folders:
+
+  Copy code
+
+  ```
+  snow dbt deploy jaffle_shop --exclude-gitignore --exclude docs --exclude integration_tests
+  ```
+
+  If your `.gitignore` file lists `profiles.yml` or `dbt_projects_profiles.yml`, the command still uploads the profile file used for the
+  deployment, along with `dbt_project.yml`. Ensure that credentials are excluded from the profile file. Leave `account` and `user` as
+  placeholder strings.
 
 ## Deploy a dbt project object using Snowsight
 

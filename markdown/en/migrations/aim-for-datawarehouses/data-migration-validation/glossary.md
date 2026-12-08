@@ -114,7 +114,7 @@ Snowflake feature for running containerized services in your account. See [Deplo
 
 ## Sync strategy
 
-How a workflow decides which source rows to extract on each run and how they land in the target. The strategies are **none** (extract every row and append it), **full-replace** (extract every row and delete each partition’s target rows before loading), **watermark** (extract rows above the last stored value of a monotonically increasing column), and **checksum** (re-extract only partitions whose checksum changed). Data migration uses all four. Data validation uses **none**, **watermark**, and **checksum** for [incremental validation](../manual-migration/data-validation-configuration-reference#incremental-validation). See [Choosing a synchronization strategy](../manual-migration/data-migration-configuration-reference#choosing-a-synchronization-strategy).
+How a workflow decides which source rows to extract on each run and how they land in the target. The strategies are **none** (extract every row and append it), **full-replace** (extract every row and empty the target before loading), **watermark** (extract rows above the last stored value of a monotonically increasing column), and **checksum** (re-extract only partitions whose checksum changed). Data migration uses all four. Data validation uses **none**, **watermark**, and **checksum** for [incremental validation](../manual-migration/data-validation-configuration-reference#incremental-validation). See [Choosing a synchronization strategy](../manual-migration/data-migration-configuration-reference#choosing-a-synchronization-strategy).
 
 ## Task / task queue
 

@@ -22,7 +22,7 @@ If the Parquet files are already on a stage, set `sourceDataStage` and omit `ext
 
 ## Supported extraction strategies
 
-Iceberg loads are supported from Amazon Redshift, SQL Server, Teradata, Azure Synapse, Oracle, and Google BigQuery. `extraction.strategy` decides who writes the Parquet and where it lands.
+Iceberg loads are supported from Amazon Redshift, SQL Server, Teradata, Azure Synapse, Oracle, Google BigQuery, and IBM DB2. `extraction.strategy` decides who writes the Parquet and where it lands.
 
 | Strategy | Source | Who writes the Parquet | Destination |
 | --- | --- | --- | --- |
@@ -30,14 +30,14 @@ Iceberg loads are supported from Amazon Redshift, SQL Server, Teradata, Azure Sy
 | `write_nos` | Teradata | Teradata `WRITE_NOS` | Amazon S3, Azure Blob, or GCS |
 | `cet_as` | SQL Server, Azure Synapse | `CREATE EXTERNAL TABLE AS SELECT` on the source | Azure Blob |
 | `export_data` | Google BigQuery | BigQuery `EXPORT DATA` | GCS |
-| `cloud_direct` | SQL Server, Azure Synapse, Teradata, Oracle | The Worker reads rows from the source and writes Parquet | Amazon S3, Azure Blob, or GCS |
+| `cloud_direct` | SQL Server, Azure Synapse, Teradata, Oracle, IBM DB2 | The Worker reads rows from the source and writes Parquet | Amazon S3, Azure Blob, or GCS |
 | `regular` | Oracle, SQL Server with `use_bcp = false` | The Worker reads rows from the source and writes Parquet | The external stage |
 
 Expand
 
 Show lessSee more
 
-Prefer the source-engine strategy when the source has one: `unload` for Amazon Redshift, `write_nos` for Teradata, `cet_as` for SQL Server and Azure Synapse, and `export_data` for Google BigQuery. Use `cloud_direct` when that source-engine path is not available.
+Prefer the source-engine strategy when the source has one: `unload` for Amazon Redshift, `write_nos` for Teradata, `cet_as` for SQL Server and Azure Synapse, and `export_data` for Google BigQuery. Use `cloud_direct` when that source-engine path is not available. IBM DB2 has no source-engine path, so it always uses `cloud_direct`.
 
 Every Iceberg extract requires `extraction.externalStage`, unless the table sets `sourceDataStage`. Each source accepts only these strategies, and configuration validation rejects any other:
 
@@ -45,6 +45,7 @@ Every Iceberg extract requires `extraction.externalStage`, unless the table sets
 | --- | --- |
 | Azure Synapse (dedicated and serverless) | `cet_as` or `cloud_direct` |
 | Google BigQuery | `export_data` |
+| IBM DB2 | `cloud_direct` only, with `storageMode: compatible`. `regular` and `storageMode: native` are rejected. |
 | Oracle | `regular` or `cloud_direct`. `dbms_cloud` is not supported for Iceberg. |
 | SQL Server | `cet_as`, `cloud_direct`, or `regular` with `use_bcp = false` |
 
@@ -74,6 +75,7 @@ When `tableType` is `"iceberg"` and you omit the profile fields, AIM DMV uses sp
 | `externalEngineAccess` | `false` | Set to `true` when Spark, Trino, or another engine must read the same files. Allowed with `storageMode: compatible`. Rejected with `storageMode: native`. |
 | `postLoadOptimize` | Derived | Defaults to `true` for `ADD_FILES_COPY` and `false` for `FULL_INGEST`. When enabled, it turns on data compaction after the first load. |
 | `targetFileSize` | Unset | Optional target size: `AUTO`, `16MB`, `32MB`, `64MB`, or `128MB`. `FULL_INGEST` defaults to `128MB`. |
+| `concurrentCommits` | `false` | When `false`, partition loads commit to the table one at a time. Set to `true` to let partition loads commit in parallel, which shortens loads of tables with many partitions. Snowpipe and upsert loads never wait. Migration only. |
 
 Expand
 
@@ -207,6 +209,8 @@ Amazon Redshift UNLOAD has its own Parquet encoding for a few types:
 Expand
 
 Show lessSee more
+
+For IBM DB2, `FLOAT`, `REAL`, `DOUBLE`, and `DOUBLE PRECISION` land as `DOUBLE`, and `DECFLOAT` and `GRAPHIC` land as `VARCHAR`. `VARGRAPHIC` and `LONG VARGRAPHIC` stay `BINARY`.
 
 `columnTypeMappings` still overrides a single source type when you need a different target type. See [ColumnTypeMapping and ColumnNameMapping models](../manual-migration/data-migration-configuration-reference#columntypemapping-model).
 
@@ -345,7 +349,7 @@ With `FULL_INGEST`, `targetFileSize` defaults to `128MB` and `postLoadOptimize` 
 
 Run validation after the migration. Declare the same profile on the validation workflow. If you omit `tableType` and `icebergConfig`, schema validation expects native Snowflake types and can disagree with the Iceberg table.
 
-Set `tableType` and `icebergConfig` on `defaultTableConfiguration` or on each table entry. On a validation workflow these fields are siblings of `fullyQualifiedName`. They are not nested under `target`, which is the migration workflow shape. Validation only needs the profile fields (`icebergSpec`, `storageMode`, and `loadMode`). It does not create the table or read `externalVolume`.
+Set `tableType` and `icebergConfig` on `defaultTableConfiguration` or on each table entry. On a validation workflow these fields are siblings of `fullyQualifiedName`. They are not nested under `target`, which is the migration workflow shape. Validation only needs the profile fields (`icebergSpec`, `storageMode`, and `loadMode`). `concurrentCommits` is a migration setting and is rejected on a validation workflow. It does not create the table or read `externalVolume`.
 
 Copy code
 
@@ -376,6 +380,8 @@ What each level does against this profile:
 - **Schema (L1)** checks names, types, and precision against the spec v2 types. Expected differences are widened integers, `FLOAT` and `REAL` as `DOUBLE`, and time, timestamps, and large character values as `VARCHAR`.
 - **Metrics (L2)** runs on Iceberg tables. A column that the profile stores as `VARCHAR` when its source type isn’t text is left out of the metrics query, unless a metric reads that text as the source type. Each column left out gets a `WARNING` row whose `EVALUATION_CRITERIA` names the reason: `NO_COMPARABLE_METRIC` when no metric reads the stored text, or `CAST_NOT_TOTAL` when the parser can’t read every source value. Results written by an earlier release show `FLATTENED_TO_VARCHAR` instead. Row validation still compares those columns.
 - **Rows (L3)** compares cells. Cell mismatches must not appear. A row-count or byte-size difference can be tolerated when the cells still match. Redshift `TIMESTAMP` and `TIMESTAMPTZ` are compared as the UTC ISO text UNLOAD wrote. Redshift `TIME`, `TIMETZ`, and `VARBYTE` source values are normalized to that same UNLOAD text. Semi-structured values stored as `VARCHAR` are compared as canonical JSON. Geospatial values stored as `VARCHAR` are compared as text.
+
+Schema, metrics, and row validation all run on Oracle Iceberg tables.
 
 Reuse the same L3 extract strategy and external stage you used for migration. See [L3 extraction](../manual-migration/data-validation-configuration-reference#l3-extraction).
 

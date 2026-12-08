@@ -76,10 +76,29 @@ INCREMENTAL:
 
 ## Authentication
 
-The connector authenticates with Veeva Vault using session-based authentication. You provide
-a service account username and password, and the connector obtains a session identifier from
-the Vault API auth endpoint. This session is reused across requests and is automatically
-refreshed when it expires.
+The connector authenticates to Veeva Vault with a Vault session. The **Veeva Vault Authentication Strategy**
+parameter controls how the connector obtains that session:
+
+VAULT\_SESSION (default):
+:   Uses the username and password of a Veeva Vault service account. The connector sends the credentials to the Vault
+    API auth endpoint and receives a session identifier.
+
+SNOWFLAKE\_WORKLOAD\_IDENTITY\_ENTRA:
+:   Uses [Workload Identity Federation](/user-guide/data-integration/openflow/security/workload-identity-federation)
+    through Microsoft Entra ID. This is a passwordless authentication mechanism. Each time the connector needs a new
+    session, it performs the following exchange:
+
+    1. Snowflake issues a short-lived token for a Snowflake secret of type `WORKLOAD_IDENTITY_FEDERATION`.
+    2. Microsoft Entra ID accepts that token as the client assertion of an Entra application that trusts the secret, and
+       returns an Entra access token.
+    3. Veeva Vault validates the Entra access token against a Vault OAuth 2.0 / OpenID Connect profile that trusts your
+       Entra tenant, and returns a session for the Vault user mapped to the Entra application.
+
+With both strategies, the session is reused across requests. When the session expires or becomes invalid, the
+connector obtains a new session and retries the request.
+
+For setup instructions for each strategy, see
+[Setting up the Openflow Connector for Veeva Vault](/user-guide/data-integration/openflow/connectors/veeva-vault/setup).
 
 For Snowflake authentication, the connector supports two strategies:
 
@@ -127,11 +146,12 @@ Ignore Column:
 ## Automatic retry handling
 
 The connector automatically retries failed API calls using an exponential backoff strategy.
-Retryable conditions include HTTP status codes 500, 502, 503, and 504,
+Retryable conditions include HTTP status codes 429, 500, 502, 503, and 504,
 as well as transient network errors.
 
 If a session expires or becomes invalid, the connector automatically re-authenticates and
-retries the request.
+retries the request. Authentication requests to Microsoft Entra ID and Veeva Vault are retried on transient errors,
+but a request rejected because of invalid credentials or configuration isn’t retried.
 
 ## Limitations
 
@@ -139,8 +159,9 @@ Consider the following limitations when using the connector:
 
 - Direct Data must be enabled on your Vault instance before using the connector.
   Contact your Veeva Vault administrator to enable this feature.
-- The connector authenticates using session-based username and password credentials. Other
-  authentication methods (such as OAuth) aren’t yet supported.
+- The connector authenticates to Veeva Vault with either a service account username and password, or Workload
+  Identity Federation through Microsoft Entra ID. Other identity providers and other Vault authentication methods
+  aren’t supported yet.
 - The connector replicates structured data from Direct Data files only. Document and
   attachment content (such as files stored in Veeva Vault) isn’t replicated.
 - The connector currently only performs an initial load of objects of type

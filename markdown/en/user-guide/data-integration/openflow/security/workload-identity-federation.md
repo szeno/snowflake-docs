@@ -36,7 +36,7 @@ behind the feature (the secret object, the trust relationship, and token issuanc
 ## Prerequisites
 
 - A Snowflake Deployment (SPCS) of Openflow with a runtime. See [Set up Openflow - Snowflake Deployment - Task overview](/user-guide/data-integration/openflow/setup-openflow-spcs).
-- Privileges to create secrets, network rules, and external access integrations in Snowflake.
+- Privileges to create secrets, network rules, and external access integrations in Snowflake. The examples in this topic use the `OPENFLOW_ADMIN` role. To create it, see [Set up and access Openflow](/user-guide/data-integration/openflow/setup-openflow-roles-login). The examples also use the `openflow_db.openflow_schema` schema, which `OPENFLOW_ADMIN` owns when you create it as described in [Set up Openflow - Snowflake Deployment: Core Snowflake](/user-guide/data-integration/openflow/setup-openflow-spcs-sf).
 - Administrative access to the target cloud provider to configure the trust relationship (AWS IAM, Microsoft Entra ID,
   or Google Cloud IAM).
 
@@ -48,7 +48,7 @@ specific database and schema.
 Copy code
 
 ```
-USE ROLE ACCOUNTADMIN;
+USE ROLE OPENFLOW_ADMIN;
 
 CREATE DATABASE IF NOT EXISTS wif_demo;
 CREATE SCHEMA IF NOT EXISTS wif_demo.secrets_schema;
@@ -184,7 +184,7 @@ Service (STS) endpoint used to exchange the token. The following example allows 
 Copy code
 
 ```
-USE ROLE SECURITYADMIN;
+USE ROLE OPENFLOW_ADMIN;
 
 USE DATABASE openflow_db;
 USE SCHEMA openflow_schema;
@@ -209,7 +209,7 @@ In the following example, replace `us-east-1` with your bucket region in each of
 Copy code
 
 ```
-USE ROLE SECURITYADMIN;
+USE ROLE OPENFLOW_ADMIN;
 USE DATABASE openflow_db;
 USE SCHEMA openflow_schema;
 
@@ -305,7 +305,7 @@ Key Vault:
 Copy code
 
 ```
-USE ROLE SECURITYADMIN;
+USE ROLE OPENFLOW_ADMIN;
 
 USE DATABASE openflow_db;
 USE SCHEMA openflow_schema;
@@ -447,7 +447,7 @@ following example allows access to Entra, AWS STS, and Amazon S3. Replace `<REGI
 Copy code
 
 ```
-USE ROLE SECURITYADMIN;
+USE ROLE OPENFLOW_ADMIN;
 USE DATABASE openflow_db;
 USE SCHEMA openflow_schema;
 
@@ -628,7 +628,7 @@ to Cloud Storage:
 Copy code
 
 ```
-USE ROLE SECURITYADMIN;
+USE ROLE OPENFLOW_ADMIN;
 
 USE DATABASE openflow_db;
 USE SCHEMA openflow_schema;

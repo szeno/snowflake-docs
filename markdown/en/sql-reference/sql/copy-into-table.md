@@ -447,11 +447,13 @@ Where:
 
     Note that the regular expression is applied differently to bulk data loads versus Snowpipe data loads.
 
-    - Snowpipe trims any path segments in the stage definition from the storage location and applies the regular expression to any remaining
-      path segments and filenames. To view the stage definition, execute the [DESCRIBE STAGE](/sql-reference/sql/desc-stage) command for the stage.
-      The URL property consists of the bucket or container name and zero or more path segments. For example, if the FROM location in a COPY
-      INTO *<table>* statement is `@s/path1/path2/` and the URL value for stage `@s` is `s3://mybucket/path1/`, then Snowpipe trims
-      `s3://mybucket/path1/path2/` from the storage location in the FROM clause and applies the regular expression to the remaining filenames in the path.
+    - Snowpipe trims the storage location in the `FROM` clause, including any path segments in the stage definition, and applies the regular
+      expression to the remaining path segments and filenames. To view the stage definition, run the [DESCRIBE STAGE](/sql-reference/sql/desc-stage) command for the stage.
+      The URL property consists of the bucket or container name and zero or more path segments. For example, if the `FROM` location in a COPY
+      INTO *<table>* statement is `@s/path2/` and the URL value for stage `@s` is `s3://mybucket/path1/`, then Snowpipe trims
+      `s3://mybucket/path1/path2/` from the storage location in the `FROM` clause and applies the regular expression to the remaining filenames in the path.
+      On Amazon S3, when [ALTER PIPE … REFRESH](/sql-reference/sql/alter-pipe) selects files for a pipe, it applies the regular expression to the full
+      path from the bucket root instead. For more information, see the [CREATE PIPE usage notes](/sql-reference/sql/create-pipe#usage-notes).
     - Bulk data load operations apply the regular expression to the entire storage location in the FROM clause.
 
     Note

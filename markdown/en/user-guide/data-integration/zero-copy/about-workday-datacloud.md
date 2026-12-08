@@ -34,7 +34,7 @@ The integration is not available in the following Snowflake deployments:
 - [Government regions](/user-guide/intro-regions#label-us-gov-regions)
 - The People’s Republic of China
 
-On the Workday side, Snowflake supports Workday Data Cloud on AWS only. Your Snowflake account doesn’t have to be on AWS or in the same region. The integration supports cross-cloud and cross-region connections.
+On the Workday side, Snowflake supports Workday Data Cloud on Amazon Web Services (AWS) and Google Cloud. Your Snowflake account doesn’t have to be on the same cloud platform or in the same region as Workday Data Cloud. The integration supports cross-cloud and cross-region connections.
 
 ## Prerequisites
 

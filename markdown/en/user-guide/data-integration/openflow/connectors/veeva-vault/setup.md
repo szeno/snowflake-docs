@@ -26,7 +26,7 @@ This topic describes the steps to set up the Openflow Connector for Veeva Vault.
 ## Set up Veeva Vault
 
 The connector uses Direct Data API to retrieve data. Before you can use the
-connector, your Vault administrator must complete the following tasks.
+connector, your Vault administrator must enable Direct Data.
 
 ### Enable Direct Data
 
@@ -39,19 +39,148 @@ in the Veeva Vault UI.
 
 For more information, see the [Direct Data API documentation](https://general.veevavault.dev/direct-data-api).
 
-### Create a service account
+## Set up Veeva Vault authentication
+
+The connector supports two authentication strategies, selected with the **Veeva Vault Authentication Strategy**
+parameter. Complete only the section for the strategy you choose:
+
+- [`VAULT_SESSION` (default)](#label-veeva-vault-auth-vault-session): The connector signs in with the username and
+  password of a Vault service account.
+- [`SNOWFLAKE_WORKLOAD_IDENTITY_ENTRA`](#label-veeva-vault-auth-wif-entra): The connector uses Workload Identity
+  Federation through Microsoft Entra ID. This is a passwordless authentication mechanism. This strategy requires
+  administrative access to Snowflake, to your Microsoft Entra ID tenant, and to your Vault.
+
+For an overview of both strategies, see [About the Openflow Connector for Veeva Vault](/user-guide/data-integration/openflow/connectors/veeva-vault/about).
+
+### Username and password
 
 Create a dedicated Veeva Vault user account for the connector. Refer to the
 [Direct Data API permissions documentation](https://general.veevavault.dev/direct-data-api/references/direct-data-permissions) for configuring
 this account.
 
-Record the username and password for this service account. You need these values when configuring the connector.
+Record the username and password for this service account. You need these values for the **Veeva Vault Username**
+and **Veeva Vault Password** parameters when you configure the connector.
 
 Note
 
 Snowflake recommends using a dedicated service account rather than a personal user account.
 This ensures that the connector continues to function if a personal account is disabled or
 its password is changed.
+
+### Workload Identity Federation with Microsoft Entra ID
+
+With this strategy, the connector obtains a short-lived token from Snowflake, exchanges it for a Microsoft Entra ID
+access token, and exchanges the Entra token for a Vault session. To set it up, complete the following tasks in order:
+
+1. [Create the Snowflake secret](#label-veeva-vault-wif-snowflake-secret).
+2. [Configure the Microsoft Entra ID application](#label-veeva-vault-wif-entra-app).
+3. [Configure Veeva Vault](#label-veeva-vault-wif-vault).
+4. [Allow the authentication endpoints](#label-veeva-vault-wif-network).
+
+For background on Workload Identity Federation in Openflow, see
+[Use Workload Identity Federation with Openflow](/user-guide/data-integration/openflow/security/workload-identity-federation).
+
+#### Create the Snowflake secret
+
+Snowflake recommends creating the secret in a dedicated schema of the destination database, which is the database set in
+the **Snowflake Database** parameter. Create a secret of type `WORKLOAD_IDENTITY_FEDERATION` in that schema. Then grant
+`USAGE` on the schema and on the secret to the role set in the **Snowflake Role** parameter. With the
+`SNOWFLAKE_MANAGED` strategy, this is the runtime’s execute-as role. With the `KEY_PAIR` strategy, it’s the role
+assigned to the Snowflake user in the **Snowflake Username** parameter. This role already has `USAGE` on the
+destination database. In the following example, the destination database is `VEEVA_DB`:
+
+Copy code
+
+```
+CREATE SCHEMA IF NOT EXISTS VEEVA_DB.SECRETS;
+
+CREATE SECRET VEEVA_DB.SECRETS.VEEVA_ENTRA_WIF
+    TYPE = WORKLOAD_IDENTITY_FEDERATION;
+
+GRANT USAGE ON SCHEMA VEEVA_DB.SECRETS TO ROLE OPENFLOW_<RUNTIME_NAME>_EXECUTE_AS_RL;
+GRANT USAGE ON SECRET VEEVA_DB.SECRETS.VEEVA_ENTRA_WIF TO ROLE OPENFLOW_<RUNTIME_NAME>_EXECUTE_AS_RL;
+
+DESC SECRET VEEVA_DB.SECRETS.VEEVA_ENTRA_WIF;
+```
+
+Record the following values:
+
+- The fully qualified name of the secret, for example `VEEVA_DB.SECRETS.VEEVA_ENTRA_WIF`. You need it for
+  the **Veeva Vault Snowflake WIF Secret** parameter.
+- The `workload_identity_federation_issuer` and `workload_identity_federation_subject` values from the `DESC SECRET`
+  output. You need them to configure the Entra application.
+
+For more information, see [Create the Snowflake secret](/user-guide/data-integration/openflow/security/workload-identity-federation#label-openflow-wif-snowflake-setup).
+
+#### Configure the Microsoft Entra ID application
+
+In the Microsoft Entra admin center, perform the following steps:
+
+1. Register a new application, for example `veeva-vault-openflow`. You don’t need a redirect URI, a client secret, or
+   API permissions.
+2. On the application overview page, record the **Directory (tenant) ID** and the **Application (client) ID**. You
+   need them for the **Veeva Vault Entra Tenant ID** and **Veeva Vault Entra Client ID** parameters, and for the Vault
+   configuration.
+3. Go to **Certificates & secrets** » **Federated credentials** and select **Add credential**. Configure the
+   credential:
+   - For the scenario, select **Other issuer**.
+   - For **Issuer**, enter the `workload_identity_federation_issuer` value of the Snowflake secret.
+   - For **Subject identifier**, enter the `workload_identity_federation_subject` value of the Snowflake secret.
+   - For **Audience**, keep `api://AzureADTokenExchange`. The connector requests the Snowflake token for this audience.
+   - Give the credential a name, and then select **Add**.
+
+The connector requests an Entra access token for the application itself (scope `<CLIENT_ID>/.default`). In that
+token, the `aud` and `appid` claims are both the application (client) ID. Veeva Vault uses these claims to validate the
+token and to identify the Vault user.
+
+#### Configure Veeva Vault
+
+Your Vault administrator performs the following steps in the Vault UI. For details about each setting, see the Veeva
+Vault documentation on [setting up OAuth 2.0 / OpenID Connect](https://general.veevavault.dev/library/guides/setting-up-oath)
+and on [configuring OAuth for Microsoft Entra ID API user accounts](https://platform.veevavault.help/en/gr/43329#configure-oauth-entra-api-user-accounts).
+
+1. **Create an OAuth 2.0 / OpenID Connect profile** that trusts your Entra tenant (**Admin** » **Settings** »
+   **OAuth 2.0 / OpenID Connect Profiles**):
+
+   - **Authorization Server Provider**: **Azure AD**.
+   - **AS Metadata URL**: `https://login.microsoftonline.com/<TENANT_ID>/.well-known/openid-configuration`. For Azure
+     Government, use the `https://login.microsoftonline.us` host.
+   - **Identity claim**: **Identity is in another claim**.
+   - **Claim**: `appid`, which contains the application (client) ID of the Entra application.
+   - **User ID type**: `Federated ID`.
+   - **Audience validation**: Enable audience validation. In the **Client Applications** mapping of the profile, add
+     an entry with the Entra application (client) ID as both the client ID and the audience.
+
+   After you save the profile, record its **Vault Session ID URL**, for example
+   `https://login.veevavault.com/auth/oauth/session/_00000000-0000-0000-0000-000000000000`. You need it for the
+   **Veeva Vault Session ID URL** parameter.
+2. **Create a security policy** of type Single Sign-on that uses the OAuth 2.0 / OpenID Connect profile you created
+   (**Admin** » **Settings** » **Security Policies**). Vault also requires a SAML profile on a Single Sign-on
+   security policy. The connector doesn’t use the SAML profile.
+3. **Create the integration user** for the connector (**Admin** » **Users & Groups** » **Vault Users**):
+
+   - **Security Policy**: the Single Sign-on security policy you created.
+   - **Federated ID**: the Entra application (client) ID.
+   - **Security Profile**: a profile that grants the Direct Data API permissions. See the
+     [Direct Data API permissions documentation](https://general.veevavault.dev/direct-data-api/references/direct-data-permissions).
+
+Note
+
+The Vault session belongs to the integration user whose Federated ID matches the `appid` claim of the Entra token.
+Use a dedicated user for the connector rather than a personal user account.
+
+#### Allow the authentication endpoints
+
+In addition to your Vault hostname, the connector calls the following endpoints during authentication:
+
+- The Microsoft Entra ID token endpoint host set in the **Veeva Vault Entra Authority Host** parameter, for example
+  `login.microsoftonline.com`, or `login.microsoftonline.us` for Azure Government.
+- The host of the **Veeva Vault Session ID URL** parameter, typically `login.veevavault.com`. The session exchange is
+  only available on this host, not on your Vault hostname.
+
+If you’re using Openflow - Snowflake Deployments, add these hosts to the network rule of the external access integration of the
+runtime. See [Veeva Vault](/user-guide/data-integration/openflow/setup-openflow-spcs-sf-allow-list#label-openflow-domains-used-by-openflow-connectors-veeva-vault). If you’re using Openflow - BYOC Deployments,
+allow TLS 443 egress to these hosts.
 
 ## Set up your Snowflake account
 
@@ -150,9 +279,15 @@ To configure the connector, perform the following steps:
 
 | Parameter | Description |
 | --- | --- |
-| Veeva Vault Base URL | Base URL for the Veeva Vault environment. Must be a valid URL including the protocol.  **Example:** `https://myvault.veevavault.com` |
-| Veeva Vault Username | Service account username for Veeva Vault authentication. |
-| Veeva Vault Password | Service account password for Veeva Vault authentication. Stored securely as a sensitive parameter. |
+| Veeva Vault Base URL | Base URL for the Veeva Vault environment. Must be an `https` URL.  **Example:** `https://myvault.veevavault.com` |
+| Veeva Vault Authentication Strategy | Strategy the connector uses to authenticate to Veeva Vault. Allowed values:   - `VAULT_SESSION` (default): Authenticate with the **Veeva Vault Username** and **Veeva Vault Password** parameters. - `SNOWFLAKE_WORKLOAD_IDENTITY_ENTRA`: Authenticate with Workload Identity Federation through Microsoft Entra ID. Requires the **Veeva Vault Entra Tenant ID**, **Veeva Vault Entra Client ID**, **Veeva Vault Session ID URL**, and **Veeva Vault Snowflake WIF Secret** parameters. Also uses the **Veeva Vault Entra Authority Host** parameter, which has a default value.   For setup instructions, see [Set up Veeva Vault authentication](#label-veeva-vault-authentication-setup). |
+| Veeva Vault Username | Service account username for Veeva Vault authentication. Only used when the authentication strategy is `VAULT_SESSION`. |
+| Veeva Vault Password | Service account password for Veeva Vault authentication. Stored securely as a sensitive parameter. Only used when the authentication strategy is `VAULT_SESSION`. |
+| Veeva Vault Entra Tenant ID | Directory (tenant) ID of the Microsoft Entra ID application trusted by the Vault OAuth 2.0 / OpenID Connect profile. Only used when the authentication strategy is `SNOWFLAKE_WORKLOAD_IDENTITY_ENTRA`. |
+| Veeva Vault Entra Client ID | Application (client) ID of the Microsoft Entra ID application that holds the federated credential for the Snowflake secret. This is also the Federated ID of the Vault integration user. Only used when the authentication strategy is `SNOWFLAKE_WORKLOAD_IDENTITY_ENTRA`. |
+| Veeva Vault Entra Authority Host | Microsoft Entra ID host that serves the token endpoint, as an `https` URL without a tenant or path. The tenant comes from the **Veeva Vault Entra Tenant ID** parameter. Only used when the authentication strategy is `SNOWFLAKE_WORKLOAD_IDENTITY_ENTRA`.  **Default:** `https://login.microsoftonline.com`. For Azure Government, use `https://login.microsoftonline.us`. |
+| Veeva Vault Session ID URL | Vault Session ID URL displayed on the Vault OAuth 2.0 / OpenID Connect profile. Must be an `https` URL. Only used when the authentication strategy is `SNOWFLAKE_WORKLOAD_IDENTITY_ENTRA`.  **Example:** `https://login.veevavault.com/auth/oauth/session/_00000000-0000-0000-0000-000000000000` |
+| Veeva Vault Snowflake WIF Secret | Fully qualified name of the Snowflake secret of type `WORKLOAD_IDENTITY_FEDERATION` that the Entra application trusts. The role that the connector uses in Snowflake must have `USAGE` on the secret. Only used when the authentication strategy is `SNOWFLAKE_WORKLOAD_IDENTITY_ENTRA`.  **Example:** `VEEVA_DB.SECRETS.VEEVA_ENTRA_WIF` |
 | Veeva Vault Ingestion Mode | Determines how Direct Data files are consumed. Allowed values:   - `SNAPSHOT_AND_INCREMENTAL` (default): Load the latest full archive first, then continue with incremental archives. - `SNAPSHOT`: Poll for the latest full archive only. - `INCREMENTAL`: Poll for incremental archives only. |
 | Veeva Vault Incremental Start Time | Optional starting timestamp for incremental polling. Only applicable when the ingestion mode is `INCREMENTAL`. If not set, incremental polling starts from the current time. Expected format: `yyyy-MM-dd'T'HH:mmZ`.  **Example:** `2025-01-15T08:30Z` |
 | Veeva Vault Include Audit Logs | Whether to also ingest Direct Data audit log files.  **Default:** `true` |
@@ -195,7 +330,13 @@ Show lessSee more
 ## Run the flow
 
 1. Right-click on an empty area of the canvas and select **Enable all Controller Services**.
-2. Right-click on the connector process group and select **Start**.
+
+   With the `VAULT_SESSION` strategy, the **Snowflake Workload Identity Token Provider** controller service stays
+   invalid and disabled, because the **Veeva Vault Snowflake WIF Secret** parameter isn’t set. This is expected. The
+   connector only uses that controller service with the `SNOWFLAKE_WORKLOAD_IDENTITY_ENTRA` strategy.
+2. Optional: In the configuration of the **Veeva Vault Client Service** controller service, select **Verify** to
+   confirm that the connector can reach your Vault and authenticate with the configured strategy.
+3. Right-click on the connector process group and select **Start**.
 
 The connector starts polling Veeva Vault for Direct Data files and loading data into
 Snowflake.

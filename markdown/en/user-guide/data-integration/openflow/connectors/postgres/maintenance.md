@@ -97,83 +97,55 @@ If the failure was caused by an issue in the source table such as a missing prim
    The archive table retains a copy of the destination table’s contents from immediately before the reload, as a safeguard. The connector does not read from or write to it again, so you can drop it at any time once the backup is no longer needed, typically after you confirm that the re-snapshot completed and the destination data is correct.
 5. Verify the restart: Check the **Table State Store** using the instructions given previously. The state of each table should appear with the status NEW, then transition to SNAPSHOT\_REPLICATION, and finally to INCREMENTAL\_REPLICATION.
 
-## Increase the oversized value limit
+## Replicate values larger than 16 MB
 
-By default, the connector replicates individual values up to 16 MB and marks any table that contains a larger value as permanently failed. If your Snowflake account has the `ENABLE_OPENFLOW_CDC_POSTGRESQL_SSV2` parameter set to `true`, the per-value limit can be raised from 16 MB to **128 MB**.
+By default, the connector replicates individual values up to 16 MB. To replicate larger values, set **Oversized Value Strategy** to **Prune Row**. **Prune Row** follows the Snowpipe Streaming limits for data types and rows and doesn’t use the per-value limit. For details, see [Oversized values](/user-guide/data-integration/openflow/connectors/postgres/about#label-postgres-oversized-values).
 
-Tip
-
-To replicate large values, set **Oversized Value Strategy** to **Prune Row** instead of raising the per-value limit. **Prune Row** follows the Snowpipe Streaming limits for data types and rows and doesn’t use the per-value limit. If you raised the per-value limit and use **Set Null**, switch to **Prune Row**. For details, see [Oversized values](/user-guide/data-integration/openflow/connectors/postgres/about#label-postgres-oversized-values).
-
-The rest of this section applies to the **Fail Table** and **Set Null** strategies.
+Most accounts support **Prune Row** without any extra configuration. If your account was intentionally configured to stay on earlier Snowpipe Streaming limits, contact Snowflake Support before you switch.
 
 Important
 
 The 128 MB limit applies in two ways: it’s both the maximum size of a single value and the maximum total size of a row. The connector adds metadata columns to every replicated row (`_SNOWFLAKE_UPDATED_AT`, `_SNOWFLAKE_INSERTED_AT`, `_SNOWFLAKE_DELETED`) that count toward the per-row limit, along with all other columns in the row. As a result, a single value can’t reach the full 128 MB in practice when the row includes other data.
 
-The increased limit doesn’t apply equally to all column types.
-
 Note
 
-In Snowflake, the maximum size for `BINARY` is **64 MB** (`BINARY(67108864)`), even when the increased size limits are enabled. Only `VARCHAR`, `VARIANT`, `ARRAY` and `OBJECT` columns can hold up to 128 MB.
+In Snowflake, the maximum size for `BINARY` is **64 MB** (`BINARY(67108864)`), even with **Prune Row** enabled. Only `VARCHAR`, `VARIANT`, `ARRAY`, and `OBJECT` columns can hold up to 128 MB.
 
-### Check whether the 128 MB limit is available
+### Revert a raised per-value limit
 
-You may not be able to verify the `ENABLE_OPENFLOW_CDC_POSTGRESQL_SSV2` parameter value by querying it. To check if it is enabled, see if the FlowFiles flow through the **Upload Rows via Snowpipe Streaming 2** processor (not through **Upload Rows via Snowpipe Streaming**).
+If you raised **Oversized Value Limit** to `128 MB` on a gen 1 connector, revert it before you upgrade the connector. Connectors that use **Prune Row** don’t need this customization, so they upgrade without extra steps.
 
-### Configure the processors
+1. Set **Oversized Value Strategy** to **Prune Row**. For details, see [PostgreSQL Destination Parameters](/user-guide/data-integration/openflow/connectors/postgres/setup#label-of-postgres-destination-parameters).
+2. Reset **Oversized Value Limit** to `16 MB` on both of the following processors:
 
-Update the **Oversized Value Limit** property to `128 MB` on both of the following processors:
+   - **Fetch Table Rows** (in the **Snapshot Load** group)
+   - **Read PostgreSQL CDC Stream** (in the **Incremental Load** group)
 
-- **Fetch Table Rows** (in the **Snapshot Load** group)
-- **Read PostgreSQL CDC Stream** (in the **Incremental Load** group)
+   For each processor:
 
-For each processor:
-
-1. Locate the processor in the flow. On the connector canvas, you can use the search box in the top-right corner to find processors by name.
-2. Right-click the processor and select **Configure**.
-3. Open the **Properties** tab.
-4. Set **Oversized Value Limit** to `128 MB`.
-5. Apply the change.
-
-For tables that are already being replicated and have destination columns narrower than `VARCHAR(134217728)` or `BINARY(67108864)`, see [Migrate existing tables](#label-of-postgres-migrate-oversized-value-tables).
-
-### Migrate existing tables
-
-The steps in [Increase the oversized value limit](#label-of-postgres-increase-oversized-value-limit) raise the limit for newly created destination tables. If a table is already being replicated and its destination column type is **not** `VARCHAR(134217728)` or `BINARY(67108864)`, but you now want to load values larger than the original 16 MB limit, you must manually widen the column type on **both** the journal and destination tables.
-
-Before you migrate, check the current destination column type, because it can vary depending on when the snapshot replication was performed.
-
-Warning
-
-You must stop replication for the affected table before altering its journal or destination tables. Altering these tables while replication is active can corrupt in-flight data.
-
-To migrate a table:
-
-1. Stop replication for the affected table by stopping the topmost processors of the **Snapshot Load** and **Incremental Load** groups until all queues are empty. For the equivalent stop procedure, see the substeps in [Reinstall the connector](#label-postgres-reinstall-connector).
-2. Widen the column on both the journal table and the destination table, according to the column type:
-   1. For **VARCHAR** columns, run a single `ALTER TABLE ... ALTER COLUMN ... SET DATA TYPE VARCHAR(134217728)` on both the journal and destination tables.
-   2. For **BINARY** columns, Snowflake doesn’t allow widening `BINARY` in place, so do the following on both the journal and destination tables:
-      1. Add a new column of type `BINARY(67108864)`.
-      2. Copy data from the original column into the new column.
-      3. Drop the original column and rename the new column to the original name.
-3. Restart replication by re-enabling the processors.
+   1. Locate the processor in the flow. On the connector canvas, you can use the search box in the top-right corner to find processors by name.
+   2. Right-click the processor and select **Configure**.
+   3. Open the **Properties** tab.
+   4. Set **Oversized Value Limit** to `16 MB`.
+   5. Apply the change.
 
 ### Performance considerations
 
-Raising the per-value limit increases the amount of data that the connector loads into memory and moves through the flow, which raises the load on both the runtime and the warehouse. Size the runtime and warehouse accordingly.
+Replicating large values increases the amount of data that the connector loads into memory and moves through the flow, which raises the load on both the runtime and the warehouse. Size the runtime and warehouse accordingly.
 
 During both snapshot and incremental replication, the queue in front of the **Upload Rows via Snowpipe Streaming 2** processor can fill with FlowFiles and trigger back pressure, which consumes a large amount of runtime disk space. For larger tables, use a Large runtime to provide additional storage. For guidance on choosing a size, see [Runtime sizing](/user-guide/data-integration/openflow/connectors/cdc-runtime-sizing#label-openflow-cdc-runtime-sizing).
 
 #### Snapshot replication
 
-During snapshot replication, the product of `fetchSize * rowSize * concurrentQueries` can’t exceed the heap size of the NiFi runtime, where:
+With the Standard snapshot fetch strategy, the product of `fetchSize * rowSize * concurrentQueries` can’t exceed the heap size of the NiFi runtime, where:
 
 - `fetchSize` is the number of rows fetched per query, set on the **Fetch Table Rows** processor (default: 100).
 - `rowSize` is the size of a single row being fetched.
-- `concurrentQueries` is the number of concurrent queries, set on the **Fetch Table Rows** processor (default: 2).
+- `concurrentQueries` is the number of tables snapshotted at once, set by **Concurrent Snapshot Queries** (default: 2).
 
-This memory requirement applies even when **Oversized Value Strategy** is set to **Set Null** or **Prune Row**, because the connector must load each oversized value into memory before it can replace the value with `NULL` or prune it.
+With the Adaptive strategy, which is the default, the connector limits the number of rows per fetch on its own. For more information, see [Choose a snapshot fetch strategy](#label-of-postgres-snapshot-fetch-strategy).
+
+The memory requirement applies even when **Oversized Value Strategy** is set to **Set Null** or **Prune Row**, because the connector must load each oversized value into memory before it can replace the value with `NULL` or prune it.
 
 If the source database contains many densely packed oversized values, consider excluding the affected column from replication before you start the snapshot. For example, if a column contains 1 GB values, loading even nine rows (~9 GB) can exhaust the heap and cause an out-of-memory error on a Medium runtime.
 
@@ -196,6 +168,55 @@ While a snapshot replication is in progress, only increase the number of channel
 #### Incremental replication
 
 When the source produces frequent changes to rows that contain large values, you might need a Large warehouse. With smaller warehouses, replicating many 8 MB rows can cause an out-of-memory error. By contrast, replicating 128 MB rows with continuous merges completes without warehouse errors, because the connector streams the data file by file through the **Upload Rows via Snowpipe Streaming 2** processor and the merge processes it gradually.
+
+## Choose a snapshot fetch strategy
+
+During snapshot replication, the connector copies the existing rows of each table from PostgreSQL to Snowflake. It reads the rows in batches, and the snapshot fetch strategy controls how many rows each request to PostgreSQL returns. This number affects both memory use and speed:
+
+- If requests return too many rows, a table with wide rows can use more memory than the runtime has, and the runtime restarts with an out-of-memory error. When the number of rows is fixed, the connector retries with the same number and can fail repeatedly.
+- If requests return too few rows, the snapshot needs many round trips to the source database, which slows it down, especially when the source database is far from the runtime.
+
+You can choose between two strategies:
+
+- **Adaptive** (default): The connector sets the number of rows for each table based on the rows that the table returns. It starts with requests of 10 rows and increases the number of rows per request as the snapshot of the table progresses. The number of rows is limited by **Max Fetch Bytes** divided by the size of the largest row that the connector has read from the table so far. As a result, tables with wide rows get fewer rows per request, which protects the runtime from running out of memory, and tables with narrow rows get more rows per request, which makes the snapshot faster. After a runtime restart, the connector starts again from 10 rows, so it doesn’t repeat the request size that caused an out-of-memory error. Adaptive needs no tuning.
+- **Standard**: Every request returns a fixed number of rows (100), regardless of the row width.
+
+To change the strategy, set the **Snapshot Fetch Strategy** parameter. For more information, see [Gen 2 parameters](/user-guide/data-integration/openflow/connectors/postgres/setup#label-postgres-gen2-parameters) for gen 2 and [PostgreSQL Ingestion Parameters](/user-guide/data-integration/openflow/connectors/postgres/setup#label-of-postgres-ingestion-parameters) for gen 1.
+
+### Compare the strategies
+
+The strategies differ in memory use and in speed.
+
+For memory use, Standard returns the same number of rows for every table, so the memory that a request needs grows with the row width. A number that works for narrow rows can exhaust a Small or Medium runtime on a table with wide rows. Adaptive limits the memory for one request by **Max Fetch Bytes**, so memory use doesn’t grow with the row width.
+
+For speed, each request is a round trip to the source database, and every round trip takes time, especially when the source database is far from the runtime. Standard reads rows at a steady rate from the first row to the last. Adaptive starts more slowly, and then reads much faster after the number of rows per request has grown.
+
+![A line chart of rows read from one table over time. Standard is a straight line because it reads at a constant rate. Adaptive starts more slowly while the number of rows per request grows, and then reads much faster and overtakes Standard. Smaller tables finish sooner with Standard. Larger tables finish sooner with Adaptive.](/static/images/openflow/openflow-postgres-snapshot-fetch-strategies.svg)
+
+As a result, Standard finishes smaller tables sooner, because Adaptive is still ramping up when the table ends. Adaptive finishes larger tables sooner, and the difference grows with the size of the table. With the default settings, narrow rows, and a source database that has high network latency, Adaptive becomes faster for tables of more than roughly 2 million rows. The actual size depends on the row width, the network latency, and **Max Fetch Bytes**. For example, with wide rows or a low **Max Fetch Bytes**, Adaptive can’t increase the number of rows per request as far, so it becomes faster only for larger tables. Use this number as a starting point and not as a threshold.
+
+Keep Adaptive when:
+
+- Your tables have wide rows, or row widths vary between tables. Adaptive limits each request by the size of the largest row, which protects the runtime from running out of memory without lowering the number of rows for every table.
+- Your largest tables have millions of rows. Adaptive needs far fewer round trips for these tables, which matters most when the source database is far from the runtime.
+
+Use Standard when:
+
+- Most of your rows are in smaller tables, such as many small tables. The ramp-up never pays off for these tables.
+- Your rows are narrow and you want requests of a constant, predictable size. For the memory this requires, see [Snapshot replication](#label-of-postgres-snapshot-replication-memory).
+
+### Adjust Max Fetch Bytes
+
+With Adaptive, **Max Fetch Bytes** (default 10 MB) is the approximate amount of data that one request for one table can load into memory. Each concurrent snapshot query can use up to this amount. To change it, set the **Max Fetch Bytes** parameter, which is available only when **Snapshot Fetch Strategy** is Adaptive.
+
+If Adaptive stays at a small number of rows per request, raise **Max Fetch Bytes** on a larger runtime. If snapshots still run out of memory, lower it or use a larger runtime.
+
+Keep the following in mind when you adjust it:
+
+- The connector measures row size before **Set Null** or **Prune Row** replace oversized values, so one oversized value keeps the number of rows per request low for the rest of that table’s snapshot.
+- The limit is based on rows that the connector has already read, so an unusually wide row can still use more memory than **Max Fetch Bytes** for that one request.
+- After a runtime restart, the number of rows per request starts again at 10 for every table and then increases again.
+- If other connectors run on the same runtime, they share its memory with the snapshot queries of this connector. In that case, lower **Max Fetch Bytes** so that the memory used by all concurrent snapshot queries of all the connectors stays within what the runtime has available. For more information, see .
 
 ## Enable error logging on an existing schema
 

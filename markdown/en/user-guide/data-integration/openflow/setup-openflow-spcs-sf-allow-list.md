@@ -354,6 +354,10 @@ The following domains are used by the SQL Server connector.
 The following domains are used by the Veeva Vault connector.
 
 - Customer-specific vault hostname.
+- When the **Veeva Vault Authentication Strategy** parameter is `SNOWFLAKE_WORKLOAD_IDENTITY_ENTRA`:
+  - The Microsoft Entra ID host set in the **Veeva Vault Entra Authority Host** parameter, for example
+    `login.microsoftonline.com`, or `login.microsoftonline.us` for Azure Government.
+  - The host of the URL set in the **Veeva Vault Session ID URL** parameter, typically `login.veevavault.com`.
 
 ### Workday
 

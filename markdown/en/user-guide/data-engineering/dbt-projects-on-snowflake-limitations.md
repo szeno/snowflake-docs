@@ -27,6 +27,13 @@ The following requirements, considerations, and limitations apply to dbt project
 >   Snowflake under the current account and user context.
 > - When you deploy a specific dbt project folder as a dbt project object, that folder can contain at most 100,000 files. This limit includes all files in the dbt project
 >   directory and subdirectories, including generated `target`, `dbt_packages`, and `logs` directories.
+> - When you deploy with Snowflake CLI, files and folders whose names start with a dot, such as `.git` and `.env`, aren’t uploaded. To exclude
+>   other files that the project doesn’t need, such as documentation, integration test folders, and generated `target` and `logs` folders,
+>   pass `--exclude <path>` once for each folder or file, or list them in your `.gitignore` file and pass `--exclude-gitignore`. Excluded
+>   files don’t count toward the 100,000-file limit. For more information, see
+>   [Deploy a dbt project object using Snowflake CLI](/user-guide/data-engineering/dbt-projects-on-snowflake-deploy#label-dbt-deploy-via-cli).
+> - When automatic compilation is enabled, the compile during deployment writes new `target` and `logs` folders to the dbt project object.
+>   These come from the compile, not from your upload, so they appear even when you exclude your local `target` and `logs` folders.
 > - Serverless tasks can’t be used to execute dbt project objects. When you create a task that executes the EXECUTE DBT PROJECT command, you must
 >   specify a user-managed warehouse.
 

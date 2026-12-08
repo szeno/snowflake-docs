@@ -105,7 +105,10 @@ A few things that trip people up with Workspaces:
 - **100,000 file limit when you deploy a dbt project object:** The limit applies to the individual
   dbt project folder you deploy, not to the workspace as a whole. It counts everything in that
   folder, including the `target/`, `dbt_packages/`, and `logs/` folders that dbt generates. Large
-  projects with big package trees can bump into this. Contact your account representative if your
+  projects with big package trees can bump into this. When you deploy with Snowflake CLI, files that you leave out with
+  `--exclude` or `--exclude-gitignore` aren’t uploaded and don’t count toward the limit. For more information, see
+  [Deploy a dbt project object using Snowflake CLI](/user-guide/data-engineering/dbt-projects-on-snowflake-deploy#label-dbt-deploy-via-cli).
+  Contact your account representative if your
   team has a project larger than this threshold.
 - **A `dbt_projects_profiles.yml` or `profiles.yml` file is required in each project folder** (covered in step 4).
 - **Public repos are read-only:** If you connect a public Git repo, you can pull but you can’t

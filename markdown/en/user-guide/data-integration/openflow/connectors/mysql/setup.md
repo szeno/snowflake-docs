@@ -83,21 +83,8 @@ As a database administrator, perform the following tasks:
 
    `log_replica_updates` allows the replica to write events received from its source to its own binary
    log, making those changes available to any databases that are replicating from it.
-5. (Optional) Enable GTID tracking for a gen 1 connector. If you want the connector to track its
-   replication position with Global Transaction Identifiers instead of binary log file positions,
-   enable GTIDs on the source server. There are prerequisites, including clearing transactions
-   without GTIDs out of the retained binary logs. See
-   [Prerequisites](/user-guide/data-integration/openflow/connectors/mysql/gtid#label-mysql-gtid-prerequisites)
-   in the GTID guide.
-
-   If the source is itself a replica, also confirm that
-   [replica\_preserve\_commit\_order](https://dev.mysql.com/doc/refman/8.4/en/replication-options-replica.html#sysvar_replica_preserve_commit_order)
-   is `ON`, which is the default in MySQL 8.4. The connector doesn’t support the out-of-order commits
-   that a multithreaded replica can produce when this setting is `OFF`.
-
-   GTID tracking lets replication survive a source server failover, and it supports transactions
-   larger than 4 GB. It’s available for MySQL sources and gen 1 connectors only. For what the
-   connector supports and how to turn it on, see
+5. Prepare the source if you want GTID tracking. GTID tracking lets replication survive a source server
+   failover, and it supports transactions larger than 4 GB. For how the connector switches and what it requires, see
    [Openflow Connector for MySQL: GTID-based replication](/user-guide/data-integration/openflow/connectors/mysql/gtid).
 6. Connect via SSL. If you’re planning to use an SSL connection to MySQL, prepare the root certificate for your database server.
    It is required during configuration.

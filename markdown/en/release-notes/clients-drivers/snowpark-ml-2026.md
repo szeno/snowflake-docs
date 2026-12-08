@@ -46,6 +46,101 @@ This example uses the library and signature for version 1.27.0 of the package. U
   Use the `imports` argument instead.
 - The `snowflake.ml.model.models.huggingface_pipeline.HuggingfacePipelineModel` class has been deprecated and will be removed in a future release.
 
+## Version 2.12.0 (2026-12-07)
+
+### New Features
+
+- Registry: Added support for logging NVIDIA Kumo Tabular (`sdm.models.KumoTabular` from the
+  `structured-data-models` package, Python 3.11+) built for a single task, classification or regression. As with
+  TabICL, a fitted model is served *bound*: pass its training frame as `sample_input_data` and `predict` runs as a
+  scalar function over the named feature columns. An unfitted model is served *unbound*: `predict` is a
+  partitioned table function whose input carries both the labeled context and the rows to score.
+- Registry: Logged `TabICLRegressor` models now also expose a `predict_quantiles` method that returns, for each
+  row, the predicted values at the quantile levels given by the `alphas` parameter (default `0.1` to `0.9` in steps
+  of `0.1`) as an array in the `QUANTILES` column. It is available for both bound and unbound (in-context-learning)
+  models, and `predict` is unchanged. Models logged with explicit `signatures` do not get the method.
+
+### Bug Fixes
+
+- Experiment Tracking: `end_run` now ends a paused run by setting it back to running first, instead of failing.
+
+### Behavior Changes
+
+- Experiment Tracking: `start_run` now warns and replaces the active run instead of raising an error.
+
+### Deprecations
+
+## Version 2.11.0 (2026-12-01)
+
+### New Features
+
+### Bug Fixes
+
+- Registry: Models logged with `enable_explainability=True` from XGBoost 3.1 or later now require `shap>=0.50.0`
+  in the model environment. Earlier shap releases fail to explain multi-class `XGBClassifier` models with
+  `could not convert string to float`. Logging such a model on Python 3.10 now raises an error, because shap 0.50.0
+  requires Python 3.11 or later. An explicit `shap` entry in `conda_dependencies` or `pip_requirements` is still
+  respected.
+- Registry: `ModelVersion.export(export_mode=...)` now accepts the case-insensitive strings `"model"` and `"full"`,
+  and `None` (the default model-only export), in addition to `ExportMode` members. Passing a string previously
+  failed with `'str' object has no attribute 'value'`.
+- Feature Store: Metadata for quoted names containing a single quote or a backslash, such as `"O'Neil"`, is now
+  stored as written. A single quote previously made the statement fail.
+- Feature Store: `get_feature_group` and loading a realtime feature view now work when a source feature view or
+  sliced column has a quoted mixed-case name, such as `"myFv"`.
+- Feature Store: Tiled feature views now reject an aggregation source column whose name contains characters
+  other than letters, digits, underscores, and dollar signs, and an output column that is not a valid
+  Snowflake identifier, when the feature view is defined or loaded. Such names previously produced invalid SQL.
+
+### Behavior Changes
+
+- Feature Store: Metadata stored by an earlier version for a quoted name containing a backslash is no longer found
+  under that name, and the reverse.
+- Feature Store: In declarative feature groups, an unquoted `myFg` no longer matches a deployed `"myFg"`; write
+  `"myFg"` to refer to it. YAML exported by an earlier version wrote `myFg` unquoted, so re-applying it now replaces
+  `"myFg"` with `MYFG`.
+
+### Deprecations
+
+## Version 2.10.0 (2026-11-16)
+
+### New Features
+
+- Model Monitoring: Added inference-table model monitors. Omit `source` on `ModelMonitorSourceConfig` to
+  monitor the model inference table. `ModelMonitor.describe` returns the DESC MODEL MONITOR row.
+
+### Bug Fixes
+
+- Registry: Deploying a model whose file names contain spaces or quotes (for example `bar plot.png`) no longer
+  fails with a `001003` SQL compilation error while the inference service downloads the model.
+
+### Behavior Changes
+
+### Deprecations
+
+## Version 2.9.0 (2026-11-09)
+
+### New Features
+
+### Bug Fixes
+
+- Registry: GPU packaging now adds `pytorch-gpu` when a model has a conda `pytorch` dependency, so
+  `log_model` does not require extra GPU conda deps and the image build cannot silently install a
+  CPU PyTorch wheel for a GPU service.
+- Feature Store: Offline reads (`read_feature_view(..., store_type=StoreType.OFFLINE)`) and online reads from a
+  hybrid table online store (`store_type=StoreType.ONLINE` with `OnlineStoreType.HYBRID_TABLE`) now accept
+  `feature_names` that name a case-sensitive column, such as `'"f1"'`, and `keys` values that contain a backslash.
+  Both previously produced malformed SQL, so the read failed or filtered on the wrong value. Online reads from a
+  Postgres online store were not affected.
+- Feature Store: Entity and feature view descriptions that contain a backslash are now stored as written; one
+  ending in a backslash previously made the statement fail.
+- Feature Store: Concurrent registers and deletes of streaming feature views no longer leave a stream source’s
+  reference count wrong or let a stream source that is still in use be deleted.
+
+### Behavior Changes
+
+### Deprecations
+
 ## Version 2.8.0 (2026-11-04)
 
 ### New Features

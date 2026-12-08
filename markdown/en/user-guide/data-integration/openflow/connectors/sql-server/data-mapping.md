@@ -59,7 +59,7 @@ Show lessSee more
 
 Note
 
-For types with default size limits (8 MB / 16 MB) in this table, it is possible to raise these limits. For details of the Openflow Connector for SQL Server (CDC), see [Oversized values](/user-guide/data-integration/openflow/connectors/sql-server-cdc/about#label-sql-server-cdc-oversized-values) and for Openflow Connector for SQL Server, see [Oversized values](/user-guide/data-integration/openflow/connectors/sql-server/about#label-sql-server-oversized-values).
+To replicate values larger than the default size limits (8 MB / 16 MB) in this table, use **Prune Row**. For details of the Openflow Connector for SQL Server (CDC), see [Oversized values](/user-guide/data-integration/openflow/connectors/sql-server-cdc/about#label-sql-server-cdc-oversized-values) and for Openflow Connector for SQL Server, see [Oversized values](/user-guide/data-integration/openflow/connectors/sql-server/about#label-sql-server-oversized-values).
 
 Note
 

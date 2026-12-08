@@ -8,63 +8,57 @@ Snowflake connectors are supported in every region where Snowflake Openflow is a
 
 [Snowflake Openflow on BYOC deployments](/user-guide/data-integration/openflow/about-byoc) are available to all accounts in AWS Commercial Regions only ([Commercial regions](/user-guide/intro-regions#label-na-general-regions)).
 
-Important
+The Openflow Connector for MySQL tracks its place in the CDC stream in one of two ways:
 
-GTID tracking is available for the gen 1 Openflow Connector for MySQL only. It isn’t available for gen 2 connectors:
-you turn GTID tracking on by setting a processor property, and the runtime canvas is read-only for
-gen 2 connectors. For an overview of the two generations, see
-[Openflow gen 1 and gen 2](/user-guide/data-integration/openflow/gen2/openflow-generations).
-
-By default, the Openflow Connector for MySQL records its place in the CDC stream as a binary log file name and a byte
-offset within that file. You can instead have the connector track its position with MySQL
-[Global Transaction Identifiers (GTIDs)](https://dev.mysql.com/doc/refman/8.4/en/replication-gtids.html),
-which identify each committed transaction independently of the binary log file it was written to.
+- **Binary log position.** A binary log file name and a byte position in that file. These identify
+  a place on the server that wrote them.
+- **GTID.** A MySQL
+  [Global Transaction Identifier](https://dev.mysql.com/doc/refman/8.4/en/replication-gtids.html),
+  which identifies the committed transaction itself.
 
 GTID tracking offers two advantages:
 
 - **Replication survives a source server failover.** A GTID identifies the same transaction on
   every server in a replication topology, so the connector can resume from the transaction where it
-  left off even after it reconnects to a different server. Binary log file names and byte offsets
-  are meaningful only on the single server that produced them.
+  left off after it reconnects to a different server.
 - **Large transactions are supported.** With binary log position tracking, a single transaction has
   to fit into a binary log message of no more than 4 GB. GTID tracking identifies transactions
-  directly rather than by their offset in a file, so that limit doesn’t apply.
+  directly, so that limit doesn’t apply.
 
-Switching to GTID tracking changes only how the connector records its position in the CDC stream.
-It doesn’t change which tables are replicated, how they’re mapped to Snowflake, or the state of any
-destination table.
+The connector moves between the two modes on its own from the source settings. For when GTID
+tracking is used, see [Prerequisites](#label-mysql-gtid-prerequisites). For what a switch does, see
+[How the connector switches](#label-mysql-gtid-switch).
 
 ## Prerequisites
 
-GTID tracking has to be enabled on the MySQL server before the connector can use it. Enabling it is
-a multi-step procedure, and the order of the steps matters. Follow
+GTID tracking requires all three of the following on the source. When they’re all true, the source
+qualifies for GTID tracking:
+
+- The source is MySQL. A MariaDB source uses binary log positions.
+- [`gtid_mode`](https://dev.mysql.com/doc/refman/8.4/en/replication-options-gtids.html#sysvar_gtid_mode)
+  is exactly `ON`. `ON_PERMISSIVE`, `OFF_PERMISSIVE`, and `OFF` don’t qualify.
+- [`replica_preserve_commit_order`](https://dev.mysql.com/doc/refman/8.4/en/replication-options-replica.html#sysvar_replica_preserve_commit_order)
+  is `ON`. GTID tracking requires this on every MySQL source, and it has been the default since
+  MySQL 8.0.27. For why it matters, see [Limitations](#label-mysql-gtid-limitations).
+
+Enabling `gtid_mode` is a multi-step procedure, and the order of the steps matters. Follow
 [Enabling GTID Transactions Online](https://dev.mysql.com/doc/refman/8.4/en/replication-mode-change-online-enable-gtids.html)
-in the MySQL documentation. It doesn’t require taking the server down.
+in the MySQL documentation. It doesn’t require taking the server down. Change `gtid_mode` one step
+at a time, and let the connector catch up between steps. Until `gtid_mode` is `ON`, the connector
+is still tracking by binary log position, so it can read transactions that were written without a
+GTID.
 
 Warning
 
-Once `gtid_mode` is `ON`, the connector can’t replicate a transaction that has no GTID. Before you
-switch the connector to GTID tracking, make sure the source no longer retains any binary logs
-written before you enabled GTIDs.
+Once `gtid_mode` is `ON`, GTID tracking assumes the source no longer retains any transaction that
+was written without a GTID. The first such transaction ends the connector’s binary log connection,
+and the connector keeps trying to read by GTID.
 
-Let the connector finish reading those binary logs while it’s still tracking binary log positions,
-then wait for the source to purge them. To confirm none are left, see [Check for transactions without GTIDs](#label-mysql-gtid-check-anonymous).
-
-The connector checks `gtid_mode` on the source when it starts, and its behavior depends on whether
-it has already recorded a GTID position:
-
-- If `gtid_mode` isn’t `ON` and the connector hasn’t recorded a GTID position yet, it keeps using
-  binary log positions and doesn’t switch to GTID tracking. Enable `gtid_mode` on MySQL, then
-  restart the connector.
-- If `gtid_mode` is turned off after the connector has already recorded a GTID position, the
-  connector keeps GTID tracking and replication stops. The connector never falls back to binary log
-  positions on its own. To resume replication, turn `gtid_mode` back on. If you need to move the
-  connector back to binary log tracking permanently, see [Revert to binary log tracking](#label-mysql-gtid-revert).
+Let the connector finish reading binary logs that contain those transactions while `gtid_mode` is
+still `OFF_PERMISSIVE` or `ON_PERMISSIVE`, then wait for the source to purge them before you set
+`gtid_mode` to `ON`. To confirm none are left, see [Check for transactions without GTIDs](#label-mysql-gtid-check-anonymous).
 
 ### Check for transactions without GTIDs
-
-Ensure *all* binary logs prior to the GTID setting have rolled. You can verify this by inspecting the
-oldest transactions retained by your binary logs.
 
 Transactions written before you enabled GTIDs appear in the binary log as `Anonymous_Gtid` events.
 They can only precede the first transaction that has a GTID, so the start of the oldest retained
@@ -86,140 +80,124 @@ binary log tells you whether any are left:
    ```
 3. Read the `Event_type` column, past the `Format_desc` and `Previous_gtids` header events:
 
-   - `Anonymous_Gtid` means the source still retains transactions without GTIDs. Don’t switch the
-     connector to GTID tracking yet.
+   - `Anonymous_Gtid` means the source still retains transactions without GTIDs.
    - `Gtid` means every retained transaction has a GTID.
 
-### Replica sources
+### Leave gtid\_purged to the server
 
-If the connector reads from a MySQL server that is itself a replica, that replica has to keep
-[replica\_preserve\_commit\_order](https://dev.mysql.com/doc/refman/8.4/en/replication-options-replica.html#sysvar_replica_preserve_commit_order)
-set to `ON`, which is the default in MySQL 8.4. The setting makes a multithreaded replica commit
-transactions in the order they appear in its relay log, which is what the connector relies on. For
-why it matters, see [Limitations](#label-mysql-gtid-limitations).
+Don’t set the `@@GLOBAL.gtid_purged` variable on MySQL manually. The server maintains it as it
+purges binary logs, and the connector relies on it to know which transactions the source still
+retains. A manually assigned value misrepresents the contents of the binary log, which can lead the
+connector to skip transactions that are still available.
+
+Warning
+
+Skipped transactions never reach Snowflake, and the connector has no way to detect that they were missed.
+
+## How the connector switches
+
+The connector decides the tracking mode only when it opens a binary log connection. A connection
+that is already open keeps its current mode until it drops.
+
+Lowering `gtid_mode` to `OFF_PERMISSIVE`, through `ON_PERMISSIVE`, makes MySQL close a GTID connection
+at the first transaction that has no GTID. That forces the reconnect, and the next connection can switch back to
+binary log positions. Raising `gtid_mode` through `ON_PERMISSIVE` doesn’t close a connection that
+is reading by file and position. The switch to GTID waits until the connector connects again.
+
+### On a new connector
+
+The first connection adopts GTID when the source qualifies, and binary log positions otherwise.
+Adopting a mode on this first connection leaves the schema generation unchanged.
+
+When the new connector adopts GTID, the starting position depends on `Starting Binlog Position`:
+
+- `Latest` starts just past the last transaction the source has executed, from `@@gtid_executed`.
+- `Earliest` starts at the oldest transaction the source still retains, from `@@gtid_purged`.
+
+### Switch to GTID tracking
+
+A connector that is tracking by binary log position switches on a later connection, once both of
+these are true:
+
+- The source qualifies.
+- The connector has recorded a GTID position.
+
+On a connector that is already running, that position is recorded at the start of the next retained
+binary log file.
+
+The switch starts a new schema generation for every table in snapshot or incremental replication,
+so each of those tables gets a new journal table the next time the connector captures a change to it.
+The connector keeps its binary log position and continues to advance it, so a later switch back can
+resume on the same server.
+
+Important
+
+A connector that has been tracking by binary log file and position switches to GTID after a runtime
+upgrade when the source already qualifies. That includes a connector that kept binary log position
+tracking while `gtid_mode` and `replica_preserve_commit_order` were already `ON`. That switch starts
+a new schema generation, so each replicated table gets a new journal table the next time the connector
+captures a change to it.
+
+### Switch back to binary log positions
+
+A connector that is tracking by GTID switches back on the next connection when all of these are true:
+
+- **The source stops qualifying.** `gtid_mode` is any value other than `ON`, or
+  `replica_preserve_commit_order` is off.
+- **The stored binary log position belongs to that server’s `server_id`.** A file and position identify
+  a place on the server that wrote them, so a position recorded on another server can’t be resumed.
+- **The connector has already read a transaction from that server.** Until it has, a failover leaves
+  the checkpoint unable to resume, and the connector refuses the connection instead.
+
+The connector resumes from the binary log position it reached under GTID, and it keeps the recorded GTID
+position. This switch also starts a new schema generation for every table in snapshot or incremental
+replication.
+
+### When replication stops instead of switching
+
+In two cases, the connector keeps GTID tracking and refuses the connection. **position.tracking.mode**
+stays `GTID_PREFERRED`.
+
+- **A GTID re-read is in progress** and the source stops qualifying. Keep `gtid_mode` at `ON` and
+  `replica_preserve_commit_order` at `ON` until the re-read finishes. The switch back to binary log
+  positions happens at the next connection after that, and the connector continues from the position
+  it has already reached.
+- **After a failover**, before the connector has read a transaction from the new server, and that
+  server doesn’t qualify. Turn both settings `ON` on the new server. After the connector has read a
+  transaction there, a later change to the settings can switch it to binary log positions.
+
+## See which tracking mode is active
+
+1. Navigate to the Openflow canvas.
+2. Open the **Incremental Load** process group.
+3. Right-click the topmost processor named **Read MySQL CDC Stream**, then select **View state**.
+4. Read **position.tracking.mode**:
+
+   - `GTID_PREFERRED` means the connector is tracking by GTID.
+   - `BINLOG_POSITION` means the connector is tracking by binary log file and position.
+
+## Re-read from the earliest position
+
+`Starting Binlog Position` applies whether the connector tracks by GTID or by binary log position.
+Setting it to `Earliest` on a running connector re-reads the stream. For the procedure and for how
+to tell when the re-read has finished, see
+[Specify the starting position of the CDC stream](/user-guide/data-integration/openflow/connectors/mysql/maintenance#label-mysql-connector-start-restart-incremental-load-from-earliest-available-binary-log-position).
+
+A re-read keeps the tracking mode it started with until it finishes. A re-read by GTID starts, and
+resumes after each reconnect, only while the source still holds every transaction the connector had
+read before the re-read started (`@@gtid_executed`). If the source no longer holds one of those
+transactions, the connector stops reading and retries on its next run. A later connection continues
+the re-read only when that server still holds them. When a failover has dropped them, retrying never
+finishes the re-read. For the case where a GTID re-read refuses to connect because the source stops
+qualifying, see [When replication stops instead of switching](#label-mysql-gtid-refused).
 
 ## Limitations
 
-- GTID tracking is available for MySQL sources only. MariaDB sources always use binary log position
-  tracking.
-- GTID tracking is available for the gen 1 connector only. See the
-  [connector generation requirement](/user-guide/data-integration/openflow/connectors/mysql/gtid#label-mysql-gtid-generation) at the top of this page.
 - The connector doesn’t support out-of-order transactions. When a multithreaded replica runs with
-  `replica_preserve_commit_order` set to `OFF`, it can commit transactions in a different order than
-  they appear in its relay log, which MySQL calls gaps in the sequence of executed transactions. The
-  connector’s GTID position only moves forward, so a transaction that commits behind the position it
-  has already reached isn’t replicated. Keep `replica_preserve_commit_order` set to `ON`.
-- Migration from binary log positions to GTIDs is automatic, but the reverse isn’t. Returning to
-  binary log tracking requires the manual procedure in [Revert to binary log tracking](#label-mysql-gtid-revert).
-
-## Enable GTID-based replication
-
-GTID tracking is controlled by a property on the **Read MySQL CDC Stream** processor rather than by a
-parameter in a parameter context, so you set it on the connector canvas:
-
-1. Confirm that `gtid_mode` is `ON` on the source server, and that the source no longer retains
-   binary logs containing transactions without GTIDs. See [Prerequisites](#label-mysql-gtid-prerequisites).
-2. Navigate to the Openflow canvas.
-3. Open the **Incremental Load** process group.
-4. Stop the topmost processor named **Read MySQL CDC Stream**. You have to stop a processor before
-   you can change its properties.
-5. Right-click the processor and select **Configure**.
-6. Open the **Properties** tab.
-7. Set **Position Tracking Mode** to `GTID Preferred`.
-8. Apply the change.
-9. Start the processor.
-
-The connector migrates itself from binary log positions to GTIDs. You don’t need to remove tables
-from replication, re-snapshot them, or change any other setting.
-
-Warning
-
-Don’t set the `@@GLOBAL.gtid_purged` variable on MySQL manually. The server maintains it as it purges
-binary logs, and the connector relies on it to know which transactions the source still retains. A
-manually assigned value misrepresents the contents of the binary log, which can lead the connector to
-skip transactions that are still available. Those changes never reach Snowflake, and the connector
-has no way to detect that they were missed.
-
-## Verify that the migration finished
-
-The connector doesn’t migrate at the moment you apply the property. It waits for a point in the CDC
-stream where it can verify that its current position covers everything MySQL has already purged,
-which is typically the next binary log file rotation. Until then it keeps replicating with binary log
-positions, so a migration that hasn’t completed yet isn’t a sign of a problem.
-
-To check whether the migration finished:
-
-1. Navigate to the Openflow canvas.
-2. Open the **Incremental Load** process group.
-3. Right-click the topmost processor named **Read MySQL CDC Stream**, then select **View state**.
-4. Look at the state entries:
-
-   - The migration has finished when **gtid.position** is present and the **binlog.position.dml**,
-     **binlog.position.ddl**, and **binlog.position.start** entries are gone.
-   - The migration is still pending while the **binlog.position** entries are present and
-     **gtid.position** is absent.
-
-After the migration, the connector rotates the schema generation of every replicated table, so each
-table gets a new journal table on its next DDL event. This is expected. For more information about
-journal tables, see
-[Track data changes in tables](/user-guide/data-integration/openflow/connectors/mysql/about#label-mysql-track-data-changes-in-tables).
-
-## Revert to binary log tracking
-
-Reverting to binary log tracking is a manual procedure. The tables stay in replication
-throughout, so you don’t need to remove them, re-add them, or snapshot them again. Clearing the
-processor state is what allows the revert, because it removes the GTID position that otherwise keeps
-the connector in GTID tracking. That leaves the connector with no position to resume from, so it
-replays the retained binary log for the tables still in replication.
-
-Warning
-
-This procedure re-reads the entire available binary log. While that’s in progress, the columns and
-data in the affected destination tables can be out of sync with their sources until all events have
-been re-processed and merged. For more information, see
-[Specify the starting position of the CDC stream](/user-guide/data-integration/openflow/connectors/mysql/maintenance#label-mysql-connector-start-restart-incremental-load-from-earliest-available-binary-log-position).
-
-1. Stop the connector. Right-click the connector’s process group and select **Stop**.
-2. Empty every queue in the connector. Right-click each connection that still shows a **Queued**
-   count and select **Empty queue**. The **Queued** value on the connector’s process group has to
-   reach zero before you continue.
-3. Clear the state of the **Read MySQL CDC Stream** processor. Right-click the processor, select
-   **View state**, then select **Clear state**. This removes the GTID position that otherwise keeps
-   the connector in GTID tracking.
-4. In the **MySQL Ingestion Parameters** context, change `Starting Binlog Position` from `Latest` to
-   `Earliest`.
-5. In the same context, set `Re-read Tables in State` to `Any active`, so that the re-read isn’t
-   restricted to newly added tables.
-6. Set **Position Tracking Mode** on the **Read MySQL CDC Stream** processor back to
-   `Binlog Position`, following the steps in [Enable GTID-based replication](#label-mysql-gtid-enable).
-7. Start the connector. Right-click the connector’s process group and select **Start**.
-8. Wait until the connector catches up with the binary log. See
-   [Check whether the connector caught up](#label-mysql-gtid-revert-catchup).
-9. Set `Re-read Tables in State` back to `New`, and `Starting Binlog Position` back to `Latest`.
-   Returning the position to `Latest` is also what clears the re-read bookkeeping, so the connector
-   can start another re-read later.
-
-### Check whether the connector caught up
-
-Compare the position the connector has reached against the current position on the source:
-
-1. Navigate to the Openflow canvas.
-2. Open the **Incremental Load** process group.
-3. Right-click the topmost processor named **Read MySQL CDC Stream**, then select **View state**.
-4. Note the value of **binlog.position.dml**, which is formatted as
-   `<binary-log-file>/<position>`.
-5. On the source server, get the current binary log position. The statement depends on the MySQL
-   version:
-
-   Copy code
-
-   ```
-   SHOW BINARY LOG STATUS;
-   ```
-
-   On MySQL 8.0, run `SHOW MASTER STATUS` instead. MySQL 8.4 removed that statement and replaced it
-   with `SHOW BINARY LOG STATUS`. Both report a `File` and a `Position`, and both require the
-   `REPLICATION CLIENT` privilege that the connector’s user already holds.
-6. Compare the two. The connector has caught up once **binlog.position.dml** reaches the file and
-   position that the source reports. Because the source keeps committing while the connector reads,
-   expect the two to stay close rather than match exactly.
+  `replica_preserve_commit_order` set to `OFF`, it can commit transactions in a different order
+  than they appear in its relay log, which MySQL calls gaps in the sequence of executed
+  transactions. The connector’s GTID position only moves forward, so a transaction that commits
+  behind the position it has already reached isn’t replicated. The connector requires
+  `replica_preserve_commit_order` to be `ON` before it will track by GTID.
+- Once `gtid_mode` is `ON`, retained binary logs must not contain transactions written without a
+  GTID. See [Check for transactions without GTIDs](#label-mysql-gtid-check-anonymous).

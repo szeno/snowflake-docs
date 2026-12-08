@@ -56,6 +56,7 @@ Show lessSee more
 | `intervalHandling` | `String` (`"interval"`, `"varchar"`) |  | How `INTERVAL` columns are compared. Defaults to `"interval"`, matching the target’s native interval type. See [INTERVAL data type handling](#interval-data-type-handling). |
 | `targetProfile` | `String` (`"aimv"`) |  | Teradata only. Set `"aimv"` when the targets are tables that AIM for Virtualization created and the migration used `targetProfile: "aimv"`. Case-insensitive. See [Validating AIM for Virtualization tables](#aim-for-virtualization-target-profile). |
 | `periodHandling` | `String` (`"period"`, `"varchar"`) |  | Teradata only. How `PERIOD` columns are compared. Defaults to `"period"`. See [PERIOD data type handling](#period-data-type-handling). |
+| `hashMd5Function` | `String` |  | Teradata only. The `HASH_MD5` UDF that row validation calls, as `FUNCTION` or `DATABASE.FUNCTION`, so one installation serves every source database. When omitted, `HASH_MD5` resolves in the Worker’s default database. Workflow level only. See [Validating Data from Teradata](../data-migration-validation/validate-teradata). |
 | `validationCustomNormalizationRules` | `Array` |  | Preferred, granular normalization overrides by data type, column, or column pattern. See [Customizing normalization and metrics](#customizing-normalization-and-metrics). |
 | `validationCustomNormalizations` | `Object` |  | Legacy, workflow-wide overrides for L2/L3 normalization SQL templates, keyed only by data type. See [Customizing normalization and metrics](#customizing-normalization-and-metrics). |
 | `validationCustomMetrics` | `Object` |  | Workflow-wide overrides for L2 metric definitions, by data type, by individual source column, or for every source column that matches a rule. See [Custom metrics](#custom-metrics-validationcustommetrics). |
@@ -203,9 +204,9 @@ When `validationConfiguration` is omitted, defaults are: schema validation and m
 | `includeLobColumnsInRowValidation` | `Boolean` | When `true`, L3 compares source LOB columns too (default `false`). See [LOB columns in L3](#lob-columns-in-l3). |
 | `continueOnFailure` | `Boolean` | Whether to continue to the next validation level after a failure. |
 | `maxFailedRowsNumber` | `Integer` | Cap on failed rows reported for L3 per partition and early-stop threshold (default **1000**). |
-| `excludeMetrics` | `Boolean` | When `true`, skips overflow-prone L2 aggregates: `avg`, `sum`, and `stddev` (default `false`). |
+| `excludeMetrics` | `Boolean` | When `true`, skips the overflow-prone `sum` aggregate, and any custom `avg` or `stddev` metric (default `false`). |
 | `includeCountDistinct` | `Boolean` | When `true`, adds the distinct-count L2 metric (default `false`). See [L2 distinct count](#l2-distinct-count). |
-| `applyMetricColumnModifier` | `Boolean` | When `true` (default), applies a platform overflow guard to aggregate metrics such as `sum` and `avg`. |
+| `applyMetricColumnModifier` | `Boolean` | When `true` (default), applies a platform overflow guard to aggregate metrics such as `sum`. |
 | `maxColumnsPerMetricsBatch` | `Integer` | Columns per L2 metrics query (default **50**). See [Wide tables](#wide-tables). |
 | `earlyStoppingForRowHashing` | `Boolean` | When `true`, stops remaining row-hash partitions once `maxFailedRowsNumber` mismatches are ingested (default `false`). |
 | `earlyStoppingForCellByCellComparison` | `Boolean` | When `true`, stops remaining cell drill-down partitions once `maxFailedRowsNumber` mismatches are ingested (default `true`). |
@@ -362,9 +363,9 @@ validationConfiguration:
 
 ### Validation levels and result codes
 
-**Schema validation (L1)** compares table name, column names, ordinal position, data types, character length, numeric precision and scale, nullability, and row count. Results use `SUCCESS`, `WARNING` (treated as a pass), or `FAILURE`.
+**Schema validation (L1)** compares table name, column names, ordinal position, data types, character length, numeric precision and scale, fractional-second scale, nullability, and row count. Results use `SUCCESS`, `WARNING` (treated as a pass), or `FAILURE`.
 
-**Metrics validation (L2)** compares row count, min, max, sum, average, null count, standard deviation, and variance (metrics vary by column type). Distinct count is added only when [`includeCountDistinct`](#l2-distinct-count) is `true`. Numeric comparisons honor `comparisonConfiguration.tolerance` (default `0.001`) and `relativeTolerance`; see [Comparison configuration](#comparison-configuration). Results use `SUCCESS`, `WARNING`, or `FAILURE`.
+**Metrics validation (L2)** compares row count and per-column aggregates that vary by column type: for example minimum, maximum, and sum for numbers, counts of positive, negative, and zero values for floating-point numbers, minimum, maximum, and total length and the count of empty values for text and binary values, and counts of true and false values for Booleans. Every type also counts `NULL` values. Distinct count is added only when [`includeCountDistinct`](#l2-distinct-count) is `true`. Numeric comparisons honor `comparisonConfiguration.tolerance` (default `0.001`) and `relativeTolerance`; see [Comparison configuration](#comparison-configuration). Results use `SUCCESS`, `WARNING`, or `FAILURE`.
 
 **Row validation (L3)** on Worker-based (non-Snowflake) workflows fingerprints each partition with MD5 row hashes, then drills into individual cells on mismatches. Snowflake-to-Snowflake L3 compares rows with SQL set-difference in the warehouse. Row-level `RESULT` values include:
 
@@ -703,6 +704,7 @@ Three rules apply:
 | `samplingThresholdRows` | `Integer` |  | Per-table override of the workflow-level `samplingThresholdRows`. See [Partition boundary sampling](#partition-boundary-sampling). |
 | `samplingTargetRows` | `Integer` |  | Per-table override of the workflow-level `samplingTargetRows`. |
 | `partitionByDate` | `String` (`"year"`, `"month"`, `"day"`) |  | Grain for calendar-aligned partitions. Validation checks the grain and requires exactly one column in `columnNamesToPartitionBy`, then ignores the field when it plans partitions. See [Partitioning](#partitioning). |
+| `partitionBoundaries` | `Array` |  | Split points that decide where the table is partitioned for L2 and L3, instead of `NTILE` on the target. Same rules as in data migration; give both workflows the same list to validate the migrated ranges. Set it on a table entry, not under `defaultTableConfiguration`. See [User-defined partition boundaries](./data-migration-configuration-reference#user-defined-partition-boundaries). |
 | `maxColumnsPerMetricsBatch` | `Integer` |  | Per-table override of the global `maxColumnsPerMetricsBatch`. See [Wide tables](#wide-tables). |
 | `maxColumnsPerCellBatch` | `Integer` |  | Columns per L3 cell comparison batch on the Worker (default 50). See [Wide tables](#wide-tables). |
 | `tableType` | `String` (`"native"`, `"iceberg"`) |  | Set `"iceberg"` when the target is an Iceberg table, so L1 expects Iceberg types. See [Validating spec v2 and spec v3 tables](../data-migration-validation/iceberg#validating-spec-v2-and-spec-v3-tables). |
@@ -966,6 +968,8 @@ Show lessSee more
 
 A rule with a source data type, both expressions, and no `targetDataType` behaves like `targetDataType: "*"`.
 
+The mapped target type is matched under the name the Snowflake catalog stores for it. For example, a `VARCHAR` source rule with both expressions normalizes Snowflake `TEXT` columns, and a `DECIMAL` rule normalizes `NUMBER` columns. A rule with only `sourceExpression` leaves the target column unchanged.
+
 When more than one rule could match the same column, AIM DMV ranks by selector, then by scope. `column` beats `columnPattern`, which beats a data type (`dataType`, `sourceDataType`, `targetDataType`, including `targetDataType: "*"`). Within the same selector, a table-level rule beats a workflow-level (global) rule. The order is: table `column`, workflow `column`, table `columnPattern`, workflow `columnPattern`, table data type, workflow data type, then the built-in template for that platform and type. A workflow `column` rule therefore beats a table `columnPattern` or data-type rule.
 
 Copy code
@@ -1063,7 +1067,7 @@ Control which metrics run with these related settings:
 | Setting | Default | Purpose |
 | --- | --- | --- |
 | `metricsValidation` | `true` | Enable or disable L2 entirely (global or per table). |
-| `excludeMetrics` | `false` | Skip overflow-prone aggregates: `avg`, `sum`, `stddev`. |
+| `excludeMetrics` | `false` | Skip the overflow-prone `sum` aggregate, and any custom `avg` or `stddev` metric. |
 | `includeCountDistinct` | `false` | Add the distinct-count metric. See [L2 distinct count](#l2-distinct-count). |
 | `applyMetricColumnModifier` | `true` | Apply platform overflow guards to aggregate metrics. |
 | `comparisonConfiguration.tolerance` | `0.001` | Absolute threshold for **numeric** L2 metric comparison only. |
@@ -1100,7 +1104,7 @@ The `column` value must match the table entry’s `fullyQualifiedName` plus the 
 
 Don’t use `columnSelectionList` with exclude mode on an index or primary-key column for this purpose. That path is rejected for index columns and would break L3. See [Column filtering with regex patterns](#column-filtering-with-regex-patterns).
 
-Example: skip length-based `avg` on a VARCHAR primary key while keeping `min`/`max` and L1/L3 on that key:
+Example: skip the length `sum` on a VARCHAR primary key while keeping `min`/`max` and L1/L3 on that key:
 
 Copy code
 
@@ -1113,7 +1117,7 @@ validationCustomMetrics:
   source:
     - column: public.orders_pk_metrics.order_id
       metrics:
-        - name: avg
+        - name: sum
   target: []
 tables:
   - fullyQualifiedName: public.orders_pk_metrics

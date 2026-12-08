@@ -505,7 +505,15 @@ Concurrent object executions are different from the `threads` profile setting. C
 
 ### File limit considerations
 
-A dbt project object supports up to 100,000 files. For very large projects approaching this limit, consider splitting into logical sub-projects. If your project still requires more capacity, contact your Snowflake account representative.
+A dbt project object supports up to 100,000 files. `snow dbt deploy` uploads every file in the project folder except files and folders whose names start with a dot, such as `.git` and `.env`. For very large projects approaching this limit, consider excluding files that dbt doesn’t need: pass `--exclude <path>` for folders such as documentation and setup scripts, or list build output folders such as `target/` and `logs/` in your `.gitignore` file and pass `--exclude-gitignore` to skip them:
+
+Copy code
+
+```
+snow dbt deploy my_project --exclude-gitignore --exclude docs --exclude setup
+```
+
+For more information, see [Deploy dbt project objects](/user-guide/data-engineering/dbt-projects-on-snowflake-deploy). If the project is still too large, consider splitting it into logical sub-projects. If your project still requires more capacity, contact your Snowflake account representative.
 
 For more details on current limitations, see [Limitations, requirements, and considerations for dbt Projects on Snowflake](/user-guide/data-engineering/dbt-projects-on-snowflake-limitations).
 

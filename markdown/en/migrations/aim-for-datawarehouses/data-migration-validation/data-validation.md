@@ -12,11 +12,13 @@ AIM DMV performs comparisons at three increasingly detailed levels:
 
 ### Schema validation (L1)
 
-Confirms that table structure is preserved: table name, column names, ordinal position, data types, character length, numeric precision and scale, nullability, and row count.
+Confirms that table structure is preserved: table name, column names, ordinal position, data types, character length, numeric precision and scale, fractional-second scale, nullability, and row count.
+
+When a target `TIME` or `TIMESTAMP` column keeps fewer fractional-second digits than the source, L1 reports a `WARNING` on the `DATETIME_PRECISION` criterion: digits past the target scale were truncated. SQL Server, Azure Synapse, Oracle, and Snowflake sources report this scale. Data migration logs the same case as a `DATA_MIGRATION_WARNING` when it loads into an existing target. Widen the target column’s scale to keep the extra digits.
 
 ### Metrics validation (L2)
 
-Compares aggregate statistics: row count, min, max, sum, average, null count, standard deviation, and variance (metrics vary by column type). Distinct count is opt-in; see [L2 distinct count](../manual-migration/data-validation-configuration-reference#l2-distinct-count).
+Compares aggregate statistics: row count, and per-column aggregates that vary by column type, for example minimum, maximum, and sum for numbers, counts of positive, negative, and zero values for floating-point numbers, minimum, maximum, and total length and the count of empty values for text and binary values, and counts of true and false values for Booleans. Every type also counts `NULL` values. Distinct count is opt-in; see [L2 distinct count](../manual-migration/data-validation-configuration-reference#l2-distinct-count).
 
 ### Row validation (L3)
 

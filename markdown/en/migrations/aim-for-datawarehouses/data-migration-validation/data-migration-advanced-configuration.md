@@ -125,11 +125,11 @@ Copy code
 Reload the CUSTOMERS table completely on every run so the target matches the source and nothing is duplicated
 ```
 
-The agent sets `synchronization.strategy: full-replace`. Each run extracts every partition and deletes that partition’s target rows before loading it, so a rerun overwrites the earlier load. For an Iceberg target, the agent leaves `full-replace` unset, because the orchestrator rejects it. A second `none` run fails when the Iceberg table already exists. A later `watermark` or `checksum` run reuses a Snowflake-managed Iceberg table after a completed run. See [Choosing a synchronization strategy](../manual-migration/data-migration-configuration-reference#choosing-a-synchronization-strategy) for the behavior of each strategy.
+The agent sets `synchronization.strategy: full-replace`. Each run empties the target table and then loads every partition, so a rerun overwrites the earlier load. For an Iceberg target, the agent leaves `full-replace` unset, because the orchestrator rejects it. A second `none` run fails when the Iceberg table already exists. A later `watermark` or `checksum` run reuses a Snowflake-managed Iceberg table after a completed run. See [Choosing a synchronization strategy](../manual-migration/data-migration-configuration-reference#choosing-a-synchronization-strategy) for the behavior of each strategy.
 
 Warning
 
-`full-replace` deletes every row in the target partition before loading it. Rows that you added to the target by hand, or that other processes wrote, are removed by the next run. Confirm that the target table belongs to the migration before you choose this strategy.
+`full-replace` removes every row in the target table before loading it. Rows that you added to the target by hand, or that other processes wrote, are removed by the next run. Confirm that the target table belongs to the migration before you choose this strategy.
 
 ## Running a migration on a schedule
 

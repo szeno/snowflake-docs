@@ -208,6 +208,34 @@ Response:
 }
 ```
 
+The following example uses `show_details => FALSE`, which is the default. The response is the parsed object that matches `response_format`, without the metadata wrapper:
+
+Copy code
+
+```
+SELECT AI_COMPLETE(
+    model => 'claude-sonnet-4-5',
+    prompt => 'Is the sky blue? Answer with a boolean.',
+    response_format => {
+        'type': 'json',
+        'schema': {
+            'type': 'object',
+            'properties': {'result': {'type': 'boolean'}},
+            'required': ['result']
+        }
+    },
+    show_details => FALSE
+);
+```
+
+Response:
+
+```
+{"result": true}
+```
+
+Setting `show_details => TRUE` returns the same value inside `structured_output[0].raw_message`, along with metadata such as `created`, `model`, and `usage`.
+
 ## Python example
 
 Note

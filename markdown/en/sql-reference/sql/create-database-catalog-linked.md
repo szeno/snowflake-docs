@@ -204,7 +204,8 @@ For general information about roles and privilege grants for performing SQL acti
 
 ## Usage notes
 
-- Supported only when you use a catalog integration for Iceberg REST (for example, Snowflake Open Catalog).
+- Supported when you use a catalog integration for Iceberg REST (for example, Snowflake Open Catalog) or a catalog integration
+  for the AWS Glue Data Catalog (`CATALOG_SOURCE = GLUE`).
 - To limit automatic table discovery to a specific set of namespaces, use the ALLOWED\_NAMESPACES parameter. You can also use the
   BLOCKED\_NAMESPACES parameter to block a set of namespaces.
 - Snowflake doesn’t sync remote catalog access control for users or roles.

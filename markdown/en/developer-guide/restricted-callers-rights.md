@@ -27,6 +27,84 @@ Some operations require a [high-level caller privilege](/developer-guide/restric
 in addition to the corresponding fine-grained caller grants. For details, see
 [Operations and the required high-level caller privilege](/developer-guide/restricted-callers-rights/high-level-caller-privileges#operations-and-the-required-high-level-caller-privilege).
 
+## Caller grants for shared database roles
+
+When a provider shares objects with your account, those objects live in an imported database, and you can’t grant a caller
+grant on them individually. You can grant an inherited caller grant on the whole imported database, but that covers every
+object of that type in the database.
+
+To be more selective, use a *shared database role* as the unit of the caller grant. The provider decides which shared objects
+each database role can access. In the consumer account, an administrator with the
+[MANAGE CALLER GRANTS](/user-guide/security-access-control-privileges) privilege grants a caller grant for that database
+role to the role that owns the executable.
+
+A caller grant for a shared database role lets an executable use that role, or a role in its hierarchy, on the caller’s
+behalf. It doesn’t give anyone new privileges. For an executable to perform an operation with one of those roles, both of
+the following must be true:
+
+- The caller can use the role, typically because they have the database role through [GRANT DATABASE ROLE](/sql-reference/sql/grant-database-role).
+- The owner of the executable has a caller grant for that database role.
+
+The executable can then perform any operation that the caller can perform with that database role or a role in its
+hierarchy. Privileges the caller has only through other roles aren’t included.
+
+The following example gives a caller access to the shared objects, then lets executables owned by `rcr_owner` use that same
+database role when they run with restricted caller’s rights:
+
+Copy code
+
+```
+-- The caller can use the shared database role outside the executable.
+GRANT DATABASE ROLE imported_db.shared_dbr TO ROLE caller_role;
+
+-- Executables owned by rcr_owner can use the same role on the caller's behalf.
+GRANT CALLER DATABASE ROLE imported_db.shared_dbr TO ROLE rcr_owner;
+```
+
+### Database roles in the SNOWFLAKE database
+
+The `SNOWFLAKE` database is an imported database, so its database roles work the same way. For example, to let an executable
+use the `CORTEX_USER` database role to call Cortex AI functions:
+
+Copy code
+
+```
+GRANT CALLER DATABASE ROLE SNOWFLAKE.CORTEX_USER TO ROLE rcr_owner;
+```
+
+Some operations also need an account-level privilege, which is a separate caller grant. Calling Cortex AI functions needs
+[USE AI FUNCTIONS](/user-guide/snowflake-cortex/aisql-privileges-and-access):
+
+Copy code
+
+```
+GRANT CALLER USE AI FUNCTIONS ON ACCOUNT TO ROLE rcr_owner;
+```
+
+### Application roles in the SNOWFLAKE database
+
+The `SNOWFLAKE` database is also an application, so some capabilities are exposed through application roles rather than
+database roles. You can grant a caller grant for those application roles the same way. For example, to let an executable
+use the `SNOWFLAKE.PROFILER_USER` application role on the caller’s behalf:
+
+Copy code
+
+```
+GRANT CALLER APPLICATION ROLE SNOWFLAKE.PROFILER_USER TO ROLE rcr_owner;
+```
+
+`GRANT CALLER APPLICATION ROLE` is supported only for application roles in the `SNOWFLAKE` database. Application roles in
+other apps aren’t supported. For those apps, grant caller grants on locally created objects in the consumer account.
+
+### Limitations
+
+- `GRANT CALLER DATABASE ROLE` is supported only for shared database roles, including database roles in the `SNOWFLAKE`
+  database. Database roles that aren’t shared aren’t supported.
+- `GRANT CALLER APPLICATION ROLE` is supported only for application roles in the `SNOWFLAKE` database. Application roles
+  in other apps aren’t supported.
+- Providers don’t put caller grants in a share. In the consumer account, run `GRANT CALLER DATABASE ROLE` after you import
+  the database.
+
 ## Executables that run with restricted caller’s rights
 
 The user who creates an executable defines whether the executable runs with owner’s rights, caller’s rights, or restricted caller’s rights.
@@ -61,14 +139,19 @@ to the role or database role that owns the executable.
 The GRANT statement that an administrator uses to grant a caller grant has different
 variations, depending on how you want to grant caller grants. The variations are as follows:
 
-- GRANT CALLER — Grant caller grants on a specific object. Each caller grant created by the statement allows the executable to
+- GRANT CALLER: Grant caller grants on a specific object. Each caller grant created by the statement allows the executable to
   run with a specified privilege.
-- GRANT ALL CALLER PRIVILEGES — Grant caller grants on a specific object. The caller grants created by the statement allow the
+- GRANT ALL CALLER PRIVILEGES: Grant caller grants on a specific object. The caller grants created by the statement allow the
   executable to run with all of the caller’s privileges.
-- GRANT INHERITED CALLER — Grant caller grants on all current and future objects of the same type when they share a common schema, database,
+- GRANT INHERITED CALLER: Grant caller grants on all current and future objects of the same type when they share a common schema, database,
   or account. Each caller grant created by the statement allows the executable to run with a specified privilege.
-- GRANT ALL INHERITED CALLER PRIVILEGES — Grant caller grants on all current and future objects of the same type when they share a common
+- GRANT ALL INHERITED CALLER PRIVILEGES: Grant caller grants on all current and future objects of the same type when they share a common
   schema, database, or account. The caller grants created by the statement allow the executable to run with all of the caller’s privileges.
+- GRANT CALLER DATABASE ROLE: Grant a caller grant for a shared database role. The executable can use that database role, or a
+  role in its hierarchy, on the caller’s behalf. For details, see [Caller grants for shared database roles](/developer-guide/restricted-callers-rights#label-restricted-callers-rights-shared-database-roles).
+- GRANT CALLER APPLICATION ROLE: Grant a caller grant for an application role in the `SNOWFLAKE` database. The executable can
+  use that application role, or a role in its hierarchy, on the caller’s behalf. For details, see
+  [Application roles in the SNOWFLAKE database](/developer-guide/restricted-callers-rights#label-restricted-callers-rights-snowflake-application-roles).
 
 A single GRANT statement can result in multiple caller grants being granted to the executable owner. For example, GRANT CALLER INSERT,
 SELECT … results in two caller grants, one for the INSERT privilege and another for the SELECT privilege. Similarly, a GRANT ALL INHERITED
@@ -124,18 +207,49 @@ Executables owned by `owner_role` that access the `my_db` database can run with 
 > GRANT ALL CALLER PRIVILEGES ON DATABASE my_db TO ROLE owner_role;
 > ```
 
+Executables owned by `owner_role` can use the shared database role `imported_db.shared_dbr`, or a role in its
+hierarchy, on the caller’s behalf. The caller must also have that database role.
+
+> Copy code
+>
+> ```
+> GRANT CALLER DATABASE ROLE imported_db.shared_dbr TO ROLE owner_role;
+> ```
+
+Executables owned by `owner_role` can use the `SNOWFLAKE.CORTEX_USER` database role on the caller’s behalf, which lets
+them call Cortex AI functions.
+
+> Copy code
+>
+> ```
+> GRANT CALLER DATABASE ROLE SNOWFLAKE.CORTEX_USER TO ROLE owner_role;
+> ```
+
+Executables owned by `owner_role` can use the `SNOWFLAKE.PROFILER_USER` application role, or a role in its hierarchy, on the
+caller’s behalf. The caller must also have that application role.
+
+> Copy code
+>
+> ```
+> GRANT CALLER APPLICATION ROLE SNOWFLAKE.PROFILER_USER TO ROLE owner_role;
+> ```
+
 ## Revoke a caller grant
 
 Administrators use a REVOKE statement to revoke privileges that were previously granted to an executable owner through a caller grant. This
 statement has different variations, depending on how you want to revoke caller grants.
 
-- REVOKE CALLER — Revoke specific privileges on a specific object.
-- REVOKE ALL CALLER PRIVILEGES — Revoke all privileges on a specific object. The executable will not be
+- REVOKE CALLER: Revoke specific privileges on a specific object.
+- REVOKE ALL CALLER PRIVILEGES: Revoke all privileges on a specific object. The executable will not be
   able to run with any privileges from the caller when it tries to access the object.
-- REVOKE INHERITED CALLER — Revoke caller grants on all current and future objects of the same type when they share a common schema, database,
+- REVOKE INHERITED CALLER: Revoke caller grants on all current and future objects of the same type when they share a common schema, database,
   or account. Only privileges in a specified list are revoked.
-- REVOKE ALL INHERITED CALLER PRIVILEGES — Revoke caller grants on all current and future objects of the same type when they share a common
+- REVOKE ALL INHERITED CALLER PRIVILEGES: Revoke caller grants on all current and future objects of the same type when they share a common
   schema, database, or account. All privileges are revoked; the executable will not be able to run with any privileges from the caller.
+- REVOKE CALLER DATABASE ROLE: Revoke a caller grant for a shared database role. The executable can no longer use that
+  database role, or a role in its hierarchy, on the caller’s behalf.
+- REVOKE CALLER APPLICATION ROLE: Revoke a caller grant for an application role in the `SNOWFLAKE` database. The executable
+  can no longer use that application role, or a role in its hierarchy, on the caller’s behalf.
 
 Executing a REVOKE INHERITED CALLER or REVOKE ALL INHERITED CALLER PRIVILEGES command does not revoke a caller grant
 that was granted on a specific object within the account, database, or schema using a GRANT CALLER statement. For example, if you granted a
@@ -162,15 +276,36 @@ Executables owned by `owner_role` can no longer run with the USAGE privilege whe
 > REVOKE CALLER USAGE ON SCHEMA db.sch1 FROM ROLE owner_role;
 > ```
 
+Executables owned by `owner_role` can no longer use the shared database role `imported_db.shared_dbr`, or a role in
+its hierarchy, on the caller’s behalf.
+
+> Copy code
+>
+> ```
+> REVOKE CALLER DATABASE ROLE imported_db.shared_dbr FROM ROLE owner_role;
+> ```
+
+Executables owned by `owner_role` can no longer use the `SNOWFLAKE.PROFILER_USER` application role, or a role in its
+hierarchy, on the caller’s behalf.
+
+> Copy code
+>
+> ```
+> REVOKE CALLER APPLICATION ROLE SNOWFLAKE.PROFILER_USER FROM ROLE owner_role;
+> ```
+
 ## List caller grants
 
-Users can use the [SHOW CALLER GRANTS](/sql-reference/sql/show-caller-grants) command to list caller grants. You can use this command to list all caller grants that have been granted to a specific owner (SHOW CALLER GRANTS TO …) or to list all caller grants on a specific object (SHOW CALLER GRANTS ON …).
+Users can use the [SHOW CALLER GRANTS](/sql-reference/sql/show-caller-grants) command to list caller grants. You can use this command to list all caller grants that have been granted to a specific owner (SHOW CALLER GRANTS TO …) or to list all caller grants on a specific object (SHOW CALLER GRANTS ON …), including a shared database role (`SHOW CALLER GRANTS ON DATABASE ROLE ...`) or an application role in the `SNOWFLAKE` database (`SHOW CALLER GRANTS ON APPLICATION ROLE ...`).
 
 If you execute a SHOW CALLER GRANTS ON … command for a specific object, each row could indicate any of the following:
 
 - A caller grant was granted directly on the object.
 
   For example, the output of `SHOW CALLER GRANTS ON TABLE db.sch.t1` contains a row if the administrator executed `GRANT CALLER SELECT ON TABLE db.sch.t1`.
+  The output of `SHOW CALLER GRANTS ON DATABASE ROLE imported_db.shared_dbr` contains a row if the administrator executed
+  `GRANT CALLER DATABASE ROLE imported_db.shared_dbr`. The output of `SHOW CALLER GRANTS ON APPLICATION ROLE SNOWFLAKE.PROFILER_USER`
+  contains a row if the administrator executed `GRANT CALLER APPLICATION ROLE SNOWFLAKE.PROFILER_USER`.
 - The object inherited a caller grant.
 
   For example, the output of `SHOW CALLER GRANTS ON TABLE db1.sch.t1` contains a row if the administrator executed `GRANT INHERITED CALLER SELECT ON ALL TABLES IN SCHEMA db1.sch`.
@@ -217,4 +352,32 @@ List all of the caller grants that have been granted to the database role `db.ow
 >
 > ```
 > SHOW CALLER GRANTS TO DATABASE ROLE db.owner_role;
+> ```
+
+List caller grants granted to `rcr_owner`, including caller grants for shared database roles and for application roles
+in the `SNOWFLAKE` database. A caller database role grant appears with `privilege` `USAGE` and `granted_on`
+`DATABASE_ROLE`. A caller application role grant appears with `privilege` `USAGE` and `granted_on` `APPLICATION_ROLE`.
+Those values match the corresponding grants in [SHOW GRANTS](/sql-reference/sql/show-grants).
+
+> Copy code
+>
+> ```
+> SHOW CALLER GRANTS TO ROLE rcr_owner;
+> ```
+
+List caller grants on the shared database role `imported_db.shared_dbr`. You can also specify the relative name
+(`shared_dbr`) when `imported_db` is the current database.
+
+> Copy code
+>
+> ```
+> SHOW CALLER GRANTS ON DATABASE ROLE imported_db.shared_dbr;
+> ```
+
+List caller grants on the `SNOWFLAKE.PROFILER_USER` application role.
+
+> Copy code
+>
+> ```
+> SHOW CALLER GRANTS ON APPLICATION ROLE SNOWFLAKE.PROFILER_USER;
 > ```

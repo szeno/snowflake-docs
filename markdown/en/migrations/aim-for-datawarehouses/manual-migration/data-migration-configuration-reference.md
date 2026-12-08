@@ -30,6 +30,7 @@ Names that require quoting (or brackets) must be manually quoted. For example: `
 | `preflightKeepSchema` | `Boolean` |  | When `preflight` is `true`, skips cleanup so the transient schema survives for inspection. You then drop it yourself. Defaults to `false`. See [Keeping the preflight schema](#keeping-the-preflight-schema). |
 | `cleanUpTransientResources` | `String` (`"never"`, `"on-success"`, `"always"`) |  | When to delete this workflow’s intermediate stage files. Defaults to `"on-success"`. See [Cleaning up transient resources](#cleaning-up-transient-resources). |
 | `comparisonConfiguration` | `Object` |  | Tolerances of the metrics check that [`synchronization.adoption`](#adopting-an-existing-target) runs on `checksum` tables. Both keys are optional: `tolerance` (an absolute difference) and `relativeTolerance` (a fraction of the target value). Same rules and defaults as [Comparison configuration](./data-validation-configuration-reference#comparison-configuration) in data validation: with neither set, the absolute tolerance is `0.001`; with only `relativeTolerance` set, no absolute tolerance applies; with both set, a value passes if either check passes. No other keys are accepted. |
+| `hashMd5Function` | `String` |  | Teradata only. The `HASH_MD5` UDF that [`adoption`](#adopting-an-existing-target) with `check: row` calls, as `FUNCTION` or `DATABASE.FUNCTION`. When omitted, `HASH_MD5` resolves in the Worker’s default database. See [Validating Data from Teradata](../data-migration-validation/validate-teradata). |
 
 Expand
 
@@ -161,6 +162,7 @@ Defines the settings for migrating a single table.
 | `source` | `SourceTargetIdentifier` |  | Identifies the source table. |
 | `target` | `SourceTargetIdentifier` |  | Identifies the target table in Snowflake. |
 | `columnNamesToPartitionBy` | `String[]` |  | Columns used to partition data during extraction. Can be omitted and inferred automatically. See [Automatic partition key selection](#automatic-partition-key-selection). |
+| `partitionBoundaries` | `Array` |  | Split points that decide where the table is partitioned, instead of letting AIM DMV compute them. Requires `columnNamesToPartitionBy`. Can’t be combined with `partitionByDate`. See [User-defined partition boundaries](#user-defined-partition-boundaries). |
 | `extraction` | `ExtractionStrategy` |  | How data is extracted from the source database. |
 | `synchronization` | `SynchronizationStrategy` |  | Settings for incremental synchronization. |
 | `columnTypeMappings` | `ColumnTypeMapping[]` |  | Source-to-target type overrides applied during extraction and load. See [ColumnTypeMapping and ColumnNameMapping models](#columntypemapping-model). |
@@ -293,6 +295,7 @@ Used when `target.tableType` is `"iceberg"`. Account setup follows Snowflake’s
 | `externalEngineAccess` | `Boolean` |  | `false` (default). Set to `true` when another engine must read the Parquet files. Allowed with `storageMode: compatible`. Rejected with `storageMode: native`. |
 | `postLoadOptimize` | `Boolean` |  | When omitted, defaults to `true` for `ADD_FILES_COPY` and `false` for `FULL_INGEST`. When enabled, turns on compaction after the first load. |
 | `targetFileSize` | `String` |  | Optional target file size: `AUTO`, `16MB`, `32MB`, `64MB`, or `128MB`. When omitted, `FULL_INGEST` uses `128MB`; `ADD_FILES_COPY` does not set a target size. |
+| `concurrentCommits` | `Boolean` |  | `false` (default): each partition’s load commits to the table one at a time. `true`: partition loads commit in parallel, which shortens loads of tables with many partitions. Snowpipe and upsert loads never wait for other commits. Use a YAML or JSON boolean; a quoted `"false"` is rejected. |
 
 Expand
 
@@ -330,6 +333,47 @@ Whether auto sizing also caps the rows in a partition depends on where the data 
 - **Server-side export strategies** (`unload`, `write_nos`, `dbms_cloud`, `cet_as`, and `export_data`): auto sizing has no default row cap. The source database writes the files, so the Worker never holds the partition in memory. Only an explicit `maxPartitionSizeRows` limits the rows in these partitions.
 
 Set `maxPartitionSizeRows` on a table to cap the rows in each partition. On worker-side strategies, it replaces the default cap of 500,000 rows. On server-side export strategies, which have no default cap, it sets one. It also caps an explicit `targetPartitionSizeMb` or `targetPartitionSizeRows`.
+
+### User-defined partition boundaries
+
+Set `partitionBoundaries` on a table to choose where it is split. AIM DMV then skips the query that computes partition boundaries, and partitions the table at your values whatever its size: `targetPartitionSizeMb` and `targetPartitionSizeRows` don’t change the number of partitions.
+
+For a single partition column, list one value per split point:
+
+Copy code
+
+```
+tables:
+  - source:
+      tableName: ORDERS
+    columnNamesToPartitionBy:
+      - ORDER_DATE
+    partitionBoundaries: ["2023-01-01", "2024-01-01", "2025-01-01"]
+```
+
+For a composite key, give one value per column, in the order of `columnNamesToPartitionBy`:
+
+Copy code
+
+```
+    columnNamesToPartitionBy:
+      - REGION
+      - ORDER_ID
+    partitionBoundaries: [["EU", 0], ["US", 0], ["US", 500000]]
+```
+
+`k` split points give `k + 1` partitions. The first holds keys below the first split point, each middle partition holds keys from one split point up to the next, and the last holds keys at or above the last split point, plus every row whose key is `NULL`. Every row lands in exactly one partition.
+
+Rules for the list:
+
+- It must not be empty, and it must be strictly ascending. It can have at most 1,000 split points.
+- Values are strings or numbers. `null` and Boolean values are rejected. Use numbers for numeric columns, and ISO 8601 strings for dates, times, and timestamps.
+- On a text column, each value can hold only ASCII letters and digits, and the values must ascend both case-sensitively and case-insensitively. For example, `["A", "B", "a"]` is rejected.
+- `columnNamesToPartitionBy` must name the columns, on the table or under `defaultTableConfiguration`. `partitionByDate` can’t be set on the table or inherited.
+
+You choose the balance: AIM DMV doesn’t check how many rows each partition holds. Data validation accepts the same field on a table, and plans its partitions separately, so give the validation workflow the same list to validate the same ranges.
+
+An incremental run (`checksum` or `watermark`) reuses the partitions from the previous workflow. If the list no longer matches those partitions, the table fails and the error names `resetPartitions`. Set [`resetPartitions`](#resetting-partitions) for one run to repartition at the new values.
 
 ### Automatic partition key selection
 
@@ -418,7 +462,7 @@ See [Extraction strategies](#extraction-strategies) for YAML examples and platfo
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `strategy` | `String` (`"none"`, `"full-replace"`, `"checksum"`, `"watermark"`) |  | Synchronization method. `"none"` (default) re-extracts fully on every run and appends the rows. `"full-replace"` re-extracts fully and deletes each partition’s target rows before loading. Rejected for Iceberg targets. |
+| `strategy` | `String` (`"none"`, `"full-replace"`, `"checksum"`, `"watermark"`) |  | Synchronization method. `"none"` (default) re-extracts fully on every run and appends the rows. `"full-replace"` re-extracts fully and empties the target before loading. Rejected for Iceberg targets. |
 | `checksumExpression` | `String` |  | `checksum` only. Any other strategy is rejected at configuration validation. Custom SQL aggregate expression that returns a single value per partition (for example a row-version column or `MAX(last_modified)`). Only partitions whose value changed since the last run are cleared and re-extracted. When omitted, the default per-column hash is used. May reference pseudo-columns or system columns (for example `MAX(ORA_ROWSCN)` on Oracle). |
 | `checksumColumns` | List of strings |  | `checksum` only. The source columns hashed into the default partition checksum. When omitted, every column is hashed. Can’t be combined with `checksumExpression`. See [Choosing the checksum columns](#choosing-the-checksum-columns). |
 | `watermarkColumn` | `String` | `watermark` only | Monotonically increasing column name. May be a **pseudo-column or system column** not present in the migrated schema (for example Oracle `ORA_ROWSCN`). AIM DMV projects it into the extract for change detection but does not migrate it to the target. |
@@ -439,7 +483,7 @@ The following table compares the strategies by what each one compares, what a ru
 | Strategy | What it compares | What a run reloads | Updates and deletes | Native targets | Iceberg targets |
 | --- | --- | --- | --- | --- | --- |
 | `none` (default) | Nothing. Every run extracts every row. | All rows, appended to the target. | Not reflected. A rerun adds a second copy of each row, and deleted rows stay. | Supported | Supported. A second `none` run against an existing table fails. |
-| `full-replace` | Nothing. Every run extracts every row. | All rows. Each partition’s target rows are deleted before the partition loads. | Reflected. The partition is rebuilt from the source each run. | Supported | Rejected at configuration validation. |
+| `full-replace` | Nothing. Every run extracts every row. | All rows. The target is emptied before the loads start. | Reflected. The partition is rebuilt from the source each run. | Supported | Rejected at configuration validation. |
 | `checksum` | One checksum per partition, computed on the source. | Only partitions whose checksum changed, in full. | Reflected in each changed partition, because the partition is rebuilt. | Supported | Supported on a Snowflake-managed table this migration creates. A later run reuses that table after a completed run. |
 | `watermark` | The highest stored value of `watermarkColumn`. | Rows above the stored value. | Inserts are appended. Updates and deletes are missed unless `trackModifications` and `trackDeletions` are set. | Supported | Supported on a Snowflake-managed table this migration creates. A later run reuses that table. With `trackModifications` and a primary key, that later run merges changed rows. |
 
@@ -462,12 +506,12 @@ Show lessSee more
 #### full-replace
 
 - **Compares:** Nothing. Like `none`, it doesn’t compare the source with the target or with a previous run.
-- **Reloads:** Every row in every partition, on every run. Before each partition loads, the target rows for that partition are deleted. An unpartitioned table is cleared with a whole-table delete.
-- **Inserts, updates, and deletes:** After a successful run, the target holds the source rows for each partition the run covers. Updates and deletes are reflected because the partition is rebuilt. Any row in the target partition that the source doesn’t supply is deleted, including rows written by other processes.
+- **Reloads:** Every row in every partition, on every run. Before any partition loads, the target table is emptied with one `TRUNCATE TABLE`. When the table sets `whereClauseCriteria`, the run reloads only the filtered rows, so each partition instead deletes its own range from the target before it loads.
+- **Inserts, updates, and deletes:** After a successful run, the target holds the source rows for each partition the run covers. Updates and deletes are reflected because the partition is rebuilt. Any target row that the source doesn’t supply is removed, including rows written by other processes.
 - **Required keys or columns:** None. It doesn’t need a watermark or a primary key. It rejects `checksumExpression` and `trackDeletions`.
-- **Performance and cost:** The same extraction cost as `none`, plus one `DELETE` on the Snowflake target per partition. The first load skips the delete because the target doesn’t exist yet.
-- **Blind spots and failure cases:** The delete runs before the load. If the load fails after the delete, the partition has no rows until a later run completes. The next run overwrites any manual change to the target.
-- **Native and Iceberg:** Native targets only. An Iceberg target is rejected at configuration validation, with a message that begins “Synchronization strategy ‘full-replace’ is not supported for Iceberg targets”. `scai data migrate create-workflow` accepts `full-replace` for an Iceberg target, and the orchestrator then rejects it. The delete runs on Snowflake, so it works for every supported source platform.
+- **Performance and cost:** The same extraction cost as `none`, plus one `TRUNCATE TABLE` on the Snowflake target per run, or one `DELETE` per partition with `whereClauseCriteria`. The first load skips this step because the target doesn’t exist yet.
+- **Blind spots and failure cases:** The target is emptied before the loads. Until every partition has loaded, the table holds only the partitions loaded so far, and if a load fails, the missing rows stay missing until a later run completes. The next run overwrites any manual change to the target.
+- **Native and Iceberg:** Native targets only. An Iceberg target is rejected at configuration validation, with a message that begins “Synchronization strategy ‘full-replace’ is not supported for Iceberg targets”. `scai data migrate create-workflow` accepts `full-replace` for an Iceberg target, and the orchestrator then rejects it. The `TRUNCATE TABLE` or `DELETE` runs on Snowflake, so it works for every supported source platform.
 - **Choose it when:** You want a repeatable full reload that matches the source on each run, and the table has no reliable watermark or change signal. Use it to replace rows left by an earlier `none` run.
 - **Avoid it when:** The target holds rows the workflow doesn’t own, the table is too large to reload on every run, or the target is an Iceberg table.
 
@@ -582,7 +626,7 @@ tables:
 | Field | Type | Description |
 | --- | --- | --- |
 | `mode` | `String` (`"verify"`) | How a partition that already holds rows is handled. Defaults to `"verify"`, the only value. |
-| `check` | `String` (`"metrics"`, `"row"`) | `checksum` only. The comparison that adoption runs. `metrics` (default) compares the L2 column metrics of the partition on the source and the target, at the workflow’s `comparisonConfiguration` tolerances. `row` hashes each row with the same normalization as row validation and compares the row count and the sums of the hashes, which must match exactly. `row` isn’t available for IBM DB2 sources: the check can’t run, so `onMismatch` decides what happens to each partition. With `watermark`, `check` is ignored and a warning is logged, but an invalid value is still rejected. |
+| `check` | `String` (`"metrics"`, `"row"`) | `checksum` only. The comparison that adoption runs. `metrics` (default) compares the L2 column metrics of the partition on the source and the target, at the workflow’s `comparisonConfiguration` tolerances. `row` hashes each row with the same normalization as row validation and compares the row count and the sums of the hashes, which must match exactly. On Teradata, `row` needs the `HASH_MD5` UDF; see `hashMd5Function`. `row` isn’t available for IBM DB2 sources: the check can’t run, so `onMismatch` decides what happens to each partition. With `watermark`, `check` is ignored and a warning is logged, but an invalid value is still rejected. |
 | `onMismatch` | `String` (`"reload"`, `"report"`) | What happens to a partition that can’t be kept: with `checksum`, one that fails the check; with `watermark`, one whose target rows all have a `NULL` watermark. `reload` (default) clears the partition from the target and loads it in full. `report` leaves the partition as it is and records it. See [Reviewing reported partitions](#reviewing-reported-partitions). |
 
 Expand
@@ -611,7 +655,7 @@ To adopt every table, set `adoption` under `defaultTableConfiguration.synchroniz
 
 These apply to `checksum` tables only.
 
-- `metrics` compares aggregates: counts of `NULL`, zero, and empty values, minimum and maximum, string lengths, sums, averages, and standard deviations. A partition whose data differs can still pass, for example after a small price change, a one-day date shift, swapped values, or changes that offset each other. Use `check: row` when you need the rows to match exactly. It costs more on Snowflake.
+- `metrics` compares aggregates: counts of `NULL`, zero, positive, negative, and empty values, minimum and maximum, string lengths, and sums. A partition whose data differs can still pass, for example after a small price change, a one-day date shift, swapped values, or changes that offset each other. Use `check: row` when you need the rows to match exactly. It costs more on Snowflake.
 - On IBM DB2 sources, `metrics` measures `CLOB`, `BLOB`, `GRAPHIC`, and `VARGRAPHIC` columns by their lengths only, `DECFLOAT` columns without a sum, and `XML` columns only by their count of `NULL` values. A changed XML document or LOB value can pass, and the partition is kept. To review DB2 tables with these columns yourself, set `check: row` with `onMismatch: report`: the check can’t run on DB2, so each partition is left as it is and reported instead of kept.
 - Without `comparisonConfiguration`, `metrics` uses an absolute tolerance of `0.001`. On floating-point and decimal columns, rounding in a `SUM` can exceed it, so matching partitions fail and reload. When the table has such columns, set the optional `relativeTolerance` key, for example `0.000001`. You don’t need `relativeTolerance` otherwise.
 
@@ -986,6 +1030,7 @@ The Worker configuration file uses [TOML](https://toml.io/) format. For cloud da
 | `[application]` | `snowflake_schema_for_data_migration_metadata` | `String` | Optional. Schema holding the migration task-queue procedures (default `DATA_MIGRATION`). Must match the Orchestrator’s `CUSTOM_SNOWFLAKE_SCHEMA_FOR_DATA_MIGRATION_METADATA`. |
 | `[application]` | `snowflake_schema_for_data_validation_metadata` | `String` | Optional. Schema holding validation-specific objects such as the results stage and file format (default `DATA_VALIDATION`). Must match the Orchestrator’s `CUSTOM_SNOWFLAKE_SCHEMA_FOR_DATA_VALIDATION_METADATA`. |
 | `[application]` | `local_results_directory` | `String` | Optional. Base directory where the Worker writes each task’s exported Parquet or CSV files before it uploads them. Defaults to `~/.data_exchange_agent/result_data`. Paths that start with `~` and relative paths are expanded to absolute paths when the Worker loads its configuration. See [Local results directory](#local-results-directory). |
+| `[application]` | `stage_upload_parallel` | `Integer` | Optional. Number of threads each `PUT` uses to upload a file to a Snowflake internal stage, from 1 to 99. When unset, the Worker leaves `PARALLEL` out and Snowflake’s default of 4 applies. |
 | `[idle_shutdown]` | `minutes` | `Integer` | Optional. Minutes without work after which the Worker shuts itself down (default `60`). `DM_IDLE_SHUTDOWN_MINUTES` overrides it. See [Idle shutdown settings](#idle-shutdown-settings). |
 | `[connections.source.*]` | (per engine) | `Object` | Source database connection. Typically one active source section. |
 | `[connections.source.*]` | `plugin_class` | `String` | Optional. Fully qualified class name of a custom extraction plugin that replaces the built-in extractor for this source connection. See [Preparing a custom extraction plugin](../data-migration-validation/data-migration-advanced-configuration#preparing-a-custom-extraction-plugin). |

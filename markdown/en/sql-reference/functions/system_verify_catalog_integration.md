@@ -3,26 +3,30 @@ Categories:
 
 # SYSTEM$VERIFY\_CATALOG\_INTEGRATION
 
-Verifies the configuration for a specified catalog integration for Apache Iceberg™ REST.
+Verifies the configuration for a specified catalog integration for Apache Iceberg™ REST or for the AWS Glue Data Catalog
+(`CATALOG_SOURCE = GLUE`).
 
-To check whether you’ve correctly configured authorization and access control with your Iceberg REST catalog,
+To check whether you’ve correctly configured authorization and access control with your remote catalog,
 the function attempts to use the catalog integration to interact with your catalog server.
 
 See also:
-:   [CREATE CATALOG INTEGRATION (Apache Iceberg™ REST)](/sql-reference/sql/create-catalog-integration-rest) , [Configure a catalog integration for Apache Iceberg™ REST catalogs](/user-guide/tables-iceberg-configure-catalog-integration-rest)
+:   [CREATE CATALOG INTEGRATION (Apache Iceberg™ REST)](/sql-reference/sql/create-catalog-integration-rest) , [Configure a catalog integration for Apache Iceberg™ REST catalogs](/user-guide/tables-iceberg-configure-catalog-integration-rest) ,
+    [CREATE CATALOG INTEGRATION (AWS Glue)](/sql-reference/sql/create-catalog-integration-glue) , [Configure a catalog integration for AWS Glue](/user-guide/tables-iceberg-configure-catalog-integration-glue)
 
 ## Syntax
 
 Copy code
 
 ```
-SYSTEM$VERIFY_CATALOG_INTEGRATION( '<rest_catalog_integration_name>' )
+SYSTEM$VERIFY_CATALOG_INTEGRATION( '<catalog_integration_name>' )
 ```
 
 ## Arguments
 
-`rest_catalog_integration_name`
-:   Name of the [Iceberg REST catalog integration](/sql-reference/sql/create-catalog-integration-rest) to test.
+`catalog_integration_name`
+:   Name of the catalog integration to test. You can specify a catalog integration for
+    [Iceberg REST](/sql-reference/sql/create-catalog-integration-rest) or for the
+    [AWS Glue Data Catalog](/sql-reference/sql/create-catalog-integration-glue) (`CATALOG_SOURCE = GLUE`).
 
     Catalog integration names are case sensitive.
 

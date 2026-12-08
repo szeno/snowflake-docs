@@ -3,7 +3,7 @@ description:
 
 # Spark to Snowpark API with the Snowflake CoCo migration skill
 
-You can migrate PySpark code to the native [Snowpark Python API](/developer-guide/snowpark/index) (`snowflake.snowpark`, snake\_case) by using the **spark-migration** skill in Snowflake CoCo. This path runs the [Snowpark Migration Accelerator (SMA)](/migrations/sma-docs/general/getting-started) CLI for conversion, then continues through a post-conversion pipeline (EWI dashboard, optional fixes, stage conversion, and validation).
+You can migrate PySpark code to the native [Snowpark Python API](/developer-guide/snowpark/index) (`snowflake.snowpark`, snake\_case) by using the **spark-migration** skill in Snowflake CoCo. This path runs the [Snowpark Migration Accelerator (SMA)](/migrations/sma-docs/general/getting-started/README) CLI for conversion, then continues through a post-conversion pipeline (EWI dashboard, optional fixes, stage conversion, and validation).
 
 This page covers the **Snowpark API** path (the bundled `snowpark-api` sub-skill). The default and recommended path is [Snowpark Connect](/migrations/sma-docs/migrating-with-cortex-code/spark-to-snowpark-connect), which preserves the PySpark API surface. For a phase-by-phase Snowpark Connect walkthrough, see [Migrating to Snowpark Connect walkthrough](/migrations/sma-docs/use-cases/migrating-to-snowpark-connect-walkthrough).
 
@@ -231,5 +231,5 @@ Plain-language prompts that mention SMA or Snowpark API also route here when int
 - [Migrating with Snowflake CoCo](/migrations/sma-docs/migrating-with-cortex-code/README): spark-migration overview
 - [Spark to Snowpark Connect](/migrations/sma-docs/migrating-with-cortex-code/spark-to-snowpark-connect): default conversion path
 - [Migrating to Snowpark Connect walkthrough](/migrations/sma-docs/use-cases/migrating-to-snowpark-connect-walkthrough): phase walkthrough for Snowpark Connect
-- [Snowpark Migration Accelerator](/migrations/sma-docs/general/getting-started): SMA install and getting started
+- [Snowpark Migration Accelerator](/migrations/sma-docs/general/getting-started/README): SMA install and getting started
 - [Snowpark Developer Guide](/developer-guide/snowpark/index): Snowpark Python API

@@ -119,6 +119,64 @@ that mints each URL, the mint is attributed to your backend’s IP address rathe
 viewer. You can’t apply per-user network policies to the mint step for those viewers, though the
 viewer session itself is still subject to policy.
 
+## Private connectivity
+
+If your account uses [private connectivity](/developer-guide/streamlit/object-management/privatelink)
+for Streamlit in Snowflake, such as AWS PrivateLink, Azure Private Link, or Google Cloud Private Service Connect, you
+can serve an embedded app over it instead of the public internet.
+
+### Mint a private embed URL
+
+Send the mint request to your account’s private URL instead of its public URL. The headers and body
+don’t change. To find the URL, call
+[SYSTEM$GET\_PRIVATELINK\_CONFIG](/sql-reference/functions/system_get_privatelink_config):
+
+Copy code
+
+```
+USE ROLE ACCOUNTADMIN;
+
+SELECT PARSE_JSON(SYSTEM$GET_PRIVATELINK_CONFIG()):"privatelink-account-url"::STRING
+  AS privatelink_account_url;
+```
+
+Prefix the result with `https://`, for example
+`https://xy12345.us-west-2.privatelink.snowflakecomputing.com`. The embed URL you get back uses the
+app’s private hostname, the same one Snowsight uses for the app.
+
+Keep the following in mind:
+
+- The hostname your backend sends the mint request to decides whether the embed URL is private or
+  public. To serve viewers who aren’t on your private network, mint on your account’s public URL.
+- Your viewers’ networks must resolve the app’s private hostname, which is the
+  `app-service-privatelink-url` DNS record described in
+  [Private connectivity for Streamlit in Snowflake](/developer-guide/streamlit/object-management/privatelink). Viewers on other networks can’t load
+  the app.
+- If a network policy applies to the user who mints the URL, your backend’s public egress IP
+  doesn’t match a mint request sent to your private URL. Allow your private endpoint instead, with a
+  network rule of type `AWSVPCEID`, `AZURELINKID`, or `GCPPSCID`. See
+  [Supported network identifiers](/user-guide/network-rules#label-network-rule-identifiers).
+
+### Connections that your app opens
+
+Private connectivity covers your backend’s mint request and your viewers’ traffic to the app. It
+doesn’t change the connections that your app’s own code opens from its container:
+
+- Connections to the host in the `SNOWFLAKE_HOST` environment variable stay inside the Snowflake
+  network and don’t need an external access integration. Its value isn’t your account’s private
+  URL and looks like a public Snowflake hostname, even when your account uses private connectivity,
+  but Snowflake routes these connections internally. The `st.connection("snowflake")` and
+  `st.connection("snowflake-callers-rights")` connections use this host unless you give them your
+  own connection parameters.
+- Connections to your account’s public hostname require an external access integration and go over
+  the public internet. For example, a connection that passes only `account`, `user`, and `password`
+  to `snowflake.connector.connect` connects this way. Containers can’t connect to your account’s
+  private URL.
+
+To keep your app’s traffic to Snowflake off the public internet, connect through `SNOWFLAKE_HOST`,
+not through your account URL. For details, see
+[Credential configuration options](/developer-guide/snowpark-container-services/spcs-execute-sql#label-snowpark-containers-connect-to-snowflake).
+
 ## What’s next?
 
 - [Embed a Streamlit in Snowflake app for viewers without a Snowflake account](/developer-guide/streamlit/features/embedding/external-users): Embed for viewers who don’t have

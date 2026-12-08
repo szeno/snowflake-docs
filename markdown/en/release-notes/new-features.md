@@ -52,7 +52,11 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 
 ## Recent feature updates
 
+- [Dec 14, 2026: Embedding Streamlit in Snowflake apps over private connectivity (General availability)](/release-notes/2026/other/2026-12-14-sis-embedding-private-connectivity-ga)
 - [Dec 8, 2026: HTTP rules for external access integrations (Preview)](/release-notes/2026/other/2026-12-08-http-rules-preview)
+- [Dec 7, 2026: Caller grants for shared database roles and SNOWFLAKE application roles](/release-notes/2026/other/2026-12-07-caller-grants-shared-database-roles)
+- [Dec 7, 2026: AI mode for sensitive data classification (General availability)](/release-notes/2026/other/2026-12-07-sensitive-data-classification-ai-mode-ga)
+- [Snowflake ML Python (v2.12.0)](/release-notes/clients-drivers/snowpark-ml-2026)
 - [Dec 4, 2026: Faster SCD Type 2 pipelines with Dynamic Tables](/release-notes/2026/other/2026-12-04-dynamic-tables-scd-type-2-lead-lag)
 - [Dec 4, 2026: Hybrid table support for Google Cloud (General availability)](/release-notes/2026/other/2026-12-04-hybrid-tables-gcp-ga)
 - [Dec 4, 2026: Optima Clustering automatic clustering key selection (General availability)](/release-notes/2026/other/2026-12-04-optima-clustering-key-selection-ga)
@@ -71,6 +75,7 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 - [Dec 1, 2026: Semantic View Autopilot import from Horizon Catalog connectors on Azure (Preview)](/release-notes/2026/other/2026-12-01-semantic-view-autopilot-connected-bi-import-azure-preview)
 - [Dec 1, 2026: Temporary role grants to users (General availability)](/release-notes/2026/other/2026-12-01-temporary-role-grants-ga)
 - [JDBC Driver (v5.0.0)](/release-notes/clients-drivers/jdbc-2026)
+- [Snowflake ML Python (v2.11.0)](/release-notes/clients-drivers/snowpark-ml-2026)
 - [Snowpark Python (v1.59.0)](/release-notes/clients-drivers/snowpark-python-2026)
 - [Nov 30, 2026: Orphan file deletion for Snowflake-managed Apache Iceberg™ tables (Preview)](/release-notes/2026/other/2026-11-30-iceberg-orphan-file-deletion-preview)
 - [November 26, 2026: Map charts in Workspaces (Preview)](/release-notes/2026/other/2026-11-26-workspaces-map-charts-preview)
@@ -99,6 +104,7 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 - [Nov 18, 2026: Cortex Agent SDK (General availability)](/release-notes/2026/other/2026-11-18-cortex-agent-sdk-ga)
 - [Nov 18, 2026: Prompt caching for Cortex AI Functions](/release-notes/2026/other/2026-11-18-cortex-prompt-caching)
 - [Nov 18, 2026: Retrieve Cortex Search (General availability)](/release-notes/2026/other/2026-11-18-cortex-search-retrieve-ga)
+- [Nov 18, 2026: Writes to the AWS Glue Data Catalog with a native catalog integration (General availability)](/release-notes/2026/other/2026-11-18-glue-native-catalog-writes)
 - [Nov 18, 2026: Log mode for prompt injection guardrails](/release-notes/2026/other/2026-11-18-prompt-injection-guardrails-log-mode)
 - [Nov 18, 2026: Spark Monitoring UI (General availability)](/release-notes/2026/other/2026-11-18-spark-monitoring-ui-ga)
 - [Nov 18, 2026: Schema detection and evolution for structured types (General availability)](/release-notes/2026/other/2026-11-18-structured-type-inference)
@@ -113,6 +119,7 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 - [Nov 16, 2026: Openflow Snowflake Deployments in Azure government regions (General availability)](/release-notes/2026/other/2026-11-16-openflow-snowflake-deployments-azure-gov-ga)
 - [Nov 16, 2026: SHOW GRANTS TO … INCLUDE HIERARCHY (General availability)](/release-notes/2026/other/2026-11-16-show-grants-include-hierarchy)
 - [Snowflake CLI (v3.34.0)](/release-notes/clients-drivers/snowflake-cli-2026)
+- [Snowflake ML Python (v2.10.0)](/release-notes/clients-drivers/snowpark-ml-2026)
 - [Nov 13, 2026: AI\_TRANSCRIBE delivers improved transcription accuracy](/release-notes/2026/other/2026-11-13-ai-transcribe-accuracy-improvements)
 - [Nov 13, 2026: Many-to-many relationships in semantic views (Preview)](/release-notes/2026/other/2026-11-13-semantic-views-many-to-many-preview)
 - [Nov 12, 2026: DCM Projects PLAN privilege (Preview)](/release-notes/2026/other/2026-11-12-dcm-plan-privilege-preview)
@@ -136,6 +143,7 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 - [Snowflake Python API (v1.15.0)](/release-notes/clients-drivers/snowapi-python-2026)
 - [Nov 09, 2026: Skill recommendations and suggestions to create and share skills in CoCo](/release-notes/2026/other/2026-11-09-coco-skill-recommendations)
 - [Snowflake CLI (v3.33.0)](/release-notes/clients-drivers/snowflake-cli-2026)
+- [Snowflake ML Python (v2.9.0)](/release-notes/clients-drivers/snowpark-ml-2026)
 - [SnowSQL (v1.5.5)](/release-notes/clients-drivers/snowsql-2026)
 
 For earlier feature updates, see [Feature updates earlier in 2026](/release-notes/feature-releases-2026).

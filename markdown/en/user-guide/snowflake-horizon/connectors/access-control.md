@@ -19,8 +19,7 @@ inherited from grants on the connector. Every task below therefore also requires
 | Task | Privileges required, in addition to `USAGE` on the connector’s database and schema |
 | --- | --- |
 | [Create a connector](#create-a-connector) | `MANAGE METADATA CONNECTORS` on the account, `CREATE METADATA CONNECTOR` (or `OWNERSHIP`) on the schema, and `USAGE` on a warehouse |
-| [Configure or delete a connector](#manage-a-connector) | `OWNERSHIP` on the connector |
-| [Sync Metadata](#sync-metadata) | `MANAGE METADATA CONNECTORS` on the account, held by your primary role, and `OWNERSHIP` on the connector |
+| [Configure, sync, or delete a connector](#manage-a-connector) | `OWNERSHIP` on the connector |
 | [View connector metadata and lineage](#view-metadata-and-lineage) | `READ EXTERNAL METADATA` or `USAGE` on the connector |
 | [Edit connector metadata](#edit-metadata) | `MODIFY EXTERNAL METADATA` on the connector, plus `READ EXTERNAL METADATA` or `USAGE` on the connector to view it |
 | [View Snowflake object metadata](#snowflake-object-metadata) | `USAGE` on databases and schemas, and `REFERENCES` on tables, views, and other table-like objects |
@@ -76,17 +75,17 @@ Note
 `MANAGE METADATA CONNECTORS` was previously named `MANAGE METADATA INGESTION`. Both names refer to
 the same privilege, and you need only one of them. `SHOW GRANTS` output displays the current name.
 
-### Configure or delete a connector
+### Configure, sync, or delete a connector
 
-Configuring and deleting a connector in **Catalog > Connections** requires `OWNERSHIP` of that
-connector, held by a role that’s active in your session. `USAGE`,
+Configuring, syncing, and deleting a connector in **Catalog > Connections** requires `OWNERSHIP`
+of that connector, held by a role that’s active in your session. `USAGE`,
 `READ EXTERNAL METADATA`, `MODIFY EXTERNAL METADATA`, `CREATE METADATA CONNECTOR`, and
 `MANAGE METADATA CONNECTORS` don’t authorize those actions.
 
 Which roles are active depends on your `DEFAULT_SECONDARY_ROLES` user setting:
 
 - **`('ALL')`**: your primary role and every role granted to you are active. If any of them owns
-  the connector, you can configure or delete it without switching roles.
+  the connector, you can configure, sync, or delete it without switching roles.
 - **`()`**: only your primary role is active. Switch your primary role to the owning role first.
 
 To check which applies, run `SELECT CURRENT_SECONDARY_ROLES();`. If `value` is `ALL`, the first
@@ -106,14 +105,6 @@ GRANT OWNERSHIP ON METADATA CONNECTOR CONNECTORS.METADATA.<connector_name> TO RO
 
 Remove a connector from **Catalog > Connections**. There is no `DROP METADATA CONNECTOR`
 statement.
-
-### Sync metadata
-
-**Sync Metadata** in **Catalog > Connections** requires `MANAGE METADATA CONNECTORS` on the
-account, granted to your primary role. Privileges granted to your other roles don’t count for this
-requirement, even when your `DEFAULT_SECONDARY_ROLES` setting is `('ALL')`. It also requires
-`OWNERSHIP` of the connector, held by a role that’s active in your session, as for configuring and
-deleting.
 
 ## View metadata and lineage
 
@@ -422,5 +413,4 @@ The roles that receive these grants still need `USAGE` on the `CONNECTORS` datab
 `CONNECTORS.METADATA` schema.
 
 Revoking `MANAGE METADATA CONNECTORS` immediately stops a role from creating new connectors, even if
-it still holds `CREATE METADATA CONNECTOR` on a schema or owns a schema. It also stops the role from
-running **Sync Metadata**, even on connectors it owns.
+it still holds `CREATE METADATA CONNECTOR` on a schema or owns a schema.

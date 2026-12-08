@@ -335,7 +335,7 @@ The agent explains the platform-specific tradeoff and, if you confirm, sets the 
 
 ## Adjusting numeric tolerance for metrics
 
-L2 aggregate comparisons (sum, average, and similar) use an absolute tolerance of `0.001` by default, since floating-point and precision differences between platforms are expected. For large values, you can add a relative tolerance. A pair passes when either tolerance passes.
+L2 aggregate comparisons (sum, minimum, maximum, and similar) use an absolute tolerance of `0.001` by default, since floating-point and precision differences between platforms are expected. For large values, you can add a relative tolerance. A pair passes when either tolerance passes.
 
 **Prompt:**
 
@@ -359,7 +359,7 @@ Add a stddev_pop metric for the BIT columns, and treat the Teradata PERIOD(DATE)
 
 The agent sets `validationCustomMetrics` and `validationCustomTypes` respectively. See [Custom metrics](../manual-migration/data-validation-configuration-reference#custom-metrics-validationcustommetrics) and [L1 type mapping overrides](../manual-migration/data-validation-configuration-reference#l1-type-mapping-overrides-validationcustomtypes).
 
-To skip one L2 aggregate on a single column (for example length-based `avg` on a VARCHAR primary key) without excluding that column from L1 or L3, ask the agent to use a column-scoped `validationCustomMetrics` entry. See [Column-scoped custom metrics](../manual-migration/data-validation-configuration-reference#column-scoped-custom-metrics).
+To skip one L2 aggregate on a single column (for example the length `sum` on a VARCHAR primary key) without excluding that column from L1 or L3, ask the agent to use a column-scoped `validationCustomMetrics` entry. See [Column-scoped custom metrics](../manual-migration/data-validation-configuration-reference#column-scoped-custom-metrics).
 
 To apply the same change to many columns at once, describe the columns instead of naming them, for example “skip L2 metrics on every primary key that isn’t numeric”. The agent sets one match-scoped `validationCustomMetrics` entry instead of an entry per column. See [Match-scoped custom metrics](../manual-migration/data-validation-configuration-reference#match-scoped-custom-metrics).
 

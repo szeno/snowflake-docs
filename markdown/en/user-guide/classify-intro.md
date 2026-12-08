@@ -93,13 +93,20 @@ Autopilot back on, call [<classification\_profile\_name>!ENABLE\_AUTO\_SCHEDULIN
 
 ### AI mode
 
-[Preview Feature](/release-notes/preview-features) — Open
-
 Available to Enterprise Edition or higher.
 
-A classification profile can optionally use **AI mode** to use LLMs to identify additional semantic categories beyond those identified by
-standard classification. When AI mode is enabled, Snowflake uses the `openai-gpt-5-mini` model to augment classification results and improve
-accuracy.
+A classification profile can optionally use **AI mode**, which uses LLMs to identify additional semantic categories beyond those identified by
+standard classification.
+
+When AI mode is enabled, Snowflake automatically selects a model to augment classification results and improve accuracy. Snowflake picks the
+model that best balances quality, cost, and reliability among the models available in your region. Currently, Snowflake uses the following
+models:
+
+- Azure regions: `openai-gpt-5-mini`
+- AWS regions: `qwen3-32b` or `gemma-4-31b`, depending on which model is available in your region
+
+You can’t choose the model. As new models become available, Snowflake can change the model over time to continue delivering cost-effective,
+high-quality classification. You don’t need to change your classification profile when the model changes.
 
 You can enable AI mode when you [set up classification with advanced settings](/user-guide/classify-ui-trust-center#label-classify-trust-center-advanced)
 in the Trust Center, or by using [SQL commands](/user-guide/classify-auto#label-classify-auto-ai-mode) to create or update a classification
@@ -278,8 +285,8 @@ Note
   - A column with a name that has more than 255 characters.
   - A column with a name that includes the `$` character.
 - When [AI mode](#label-classify-ai-mode) is enabled on a classification profile:
+  - [Model role-based access control (RBAC)](/user-guide/snowflake-cortex/governance-and-availability/model-access-control#label-cortex-llm-rbac)
+    doesn’t control access to the model that AI mode uses. You can opt out of the feature at any time by turning off AI mode on the
+    classification profile to limit usage.
   - Columns of type VARIANT, OBJECT, or ARRAY are not evaluated in AI mode classification.
   - Tables with more than 300 columns are not passed for AI enrichment.
-  - AI mode is only available with the OpenAI GPT-5 Mini model (`openai-gpt-5-mini`).
-  - To use AI mode, you might need to [enable cross-region inference](/user-guide/snowflake-cortex/cross-region-inference)
-    on your account.

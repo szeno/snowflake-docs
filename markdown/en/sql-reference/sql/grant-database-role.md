@@ -6,7 +6,7 @@ database. Granting a database role to another role creates a “parent-child” 
 the database role and the other role. For specific limitations on database roles, see [Database roles and role hierarchies](/user-guide/security-access-control-overview#label-db-role-hierarchy-and-privilege-inheritance).
 
 See also:
-:   [REVOKE DATABASE ROLE](/sql-reference/sql/revoke-database-role) , [GRANT ROLE](/sql-reference/sql/grant-role) , [REVOKE ROLE](/sql-reference/sql/revoke-role) , [GRANT <privileges> … TO ROLE](/sql-reference/sql/grant-privilege)
+:   [REVOKE DATABASE ROLE](/sql-reference/sql/revoke-database-role) , [GRANT ROLE](/sql-reference/sql/grant-role) , [REVOKE ROLE](/sql-reference/sql/revoke-role) , [GRANT <privileges> … TO ROLE](/sql-reference/sql/grant-privilege) , [GRANT CALLER](/sql-reference/sql/grant-caller)
 
 ## Syntax
 

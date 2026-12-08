@@ -51,7 +51,10 @@ Remote MCP servers are Model Context Protocol (MCP) endpoints that providers hos
 and list on the Snowflake Marketplace. You enable remote MCP servers through
 [Cortex AI Gateway](/user-guide/snowflake-cortex/cortex-ai-gateway/tools), and then use them in
 Cortex Code and other MCP-compatible AI clients. To find remote MCP servers, see
-[Browse listings with remote MCP servers](/collaboration/consumer-listings-exploring#label-browse-remote-mcp-servers).
+[Filter listings by product](/collaboration/consumer-listings-exploring#label-filter-listings-by-product).
+
+Before you enable a server, review the listing description for what each tool does, whether it takes
+actions, and what data it sends to the provider.
 
 ### Before you begin
 

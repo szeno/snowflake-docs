@@ -169,8 +169,8 @@ These mappings are applied automatically during migration type conversion:
 | TIMESTAMP | TIMESTAMP\_NTZ | Yes |  |
 | TIMESTAMP WITH TIME ZONE | TIMESTAMP\_TZ | Yes |  |
 | CHAR, VARCHAR | VARCHAR | Yes |  |
-| CLOB | TEXT | Yes | LOB; max 2GB |
-| BYTE, VARBYTE, BLOB | BINARY | Yes | LOB; max 2GB for BLOB |
+| CLOB | TEXT | Yes | LOB; max 2GB. See [Large values](#large-values). |
+| BYTE, VARBYTE, BLOB | BINARY | Yes | LOB; max 2GB for BLOB. See [Large values](#large-values). |
 | JSON, XML | VARIANT | Yes |  |
 | ST\_GEOMETRY | GEOGRAPHY | Yes |  |
 | BOOLEAN | BOOLEAN | Yes |  |
@@ -182,6 +182,13 @@ These mappings are applied automatically during migration type conversion:
 Expand
 
 Show lessSee more
+
+### Large values
+
+AIM DMV never truncates a value to fit an extraction limit. When a value is too long for the extraction strategy, the table fails and the error names the column and the longest value:
+
+- **`write_nos`** exports `CLOB`, `JSON`, and `XML` values up to 1,000,000 characters, and `BLOB` values up to 8,000,000 bytes. Before it exports a table with a column declared larger than that, AIM DMV measures the column’s longest value. If a value is over the limit, the table fails with `cannot be extracted without truncating values`. Extract that table with `regular` and `use_tpt_for_bulk = false` in Worker TOML, which reads these values whole through `teradatasql`. On a Worker where `tbuild` is available, `regular` otherwise uses TPT, which has the smaller limit below.
+- **TPT** casts every column to `VARCHAR`, sharing 60,000 characters across the table’s columns, with at most 8,000 for each. If a value doesn’t fit, the extraction fails with `TPT export would truncate values`. Extract that table without TPT (set `use_tpt_for_bulk = false` in Worker TOML), or with fewer columns.
 
 ## Character set handling
 

@@ -215,9 +215,19 @@ For examples, see [CREATE OR ALTER PIPE](#label-create-pipe-examples).
   > - `AUTO_INGEST = FALSE`: The regular expression filters the list of files submitted in calls to the Snowpipe REST API
   >   `insertFiles` endpoint.
   >
-  > Snowpipe trims any path segments in the stage definition from the storage location and applies the regular expression to any
-  > remaining path segments and filenames. To view the stage definition, execute the [DESCRIBE STAGE](/sql-reference/sql/desc-stage) command for the
-  > stage. The URL property consists of the bucket or container name and zero or more path segments. For example, if the FROM location in a COPY INTO *<table>* statement is `@s/path1/path2/` and the URL value for stage `@s` is `s3://mybucket/path1/`, then Snowpipe trims `s3://mybucket/path1/path2/` from the storage location in the FROM clause and applies the regular expression to the remaining filenames in the path.
+  > Snowpipe trims the storage location in the `FROM` clause, including any path segments in the stage definition, and applies the
+  > regular expression to the remaining path segments and filenames. To view the stage definition, run the [DESCRIBE STAGE](/sql-reference/sql/desc-stage) command for the
+  > stage. The URL property consists of the bucket or container name and zero or more path segments. For example, if the `FROM` location in a COPY INTO *<table>* statement is `@s/path2/` and the URL value for stage `@s` is `s3://mybucket/path1/`, then Snowpipe trims `s3://mybucket/path1/path2/` from the storage location in the `FROM` clause and applies the regular expression to the remaining filenames in the path.
+  >
+  > On Amazon S3, [ALTER PIPE … REFRESH](/sql-reference/sql/alter-pipe) selects files differently: it applies the regular expression to the full
+  > path of each file from the bucket root, including the path segments in the stage URL and the `FROM` location. A file that
+  > `REFRESH` selects loads only if the regular expression also matches the remaining path after Snowpipe trims the storage location.
+  > To write a pattern that works both for new files and for `REFRESH`, start the pattern with `.*`. In the previous example, for the
+  > file `s3://mybucket/path1/path2/sales_1.csv`:
+  >
+  > - `PATTERN = 'sales_.*[.]csv'`: New files load, but `REFRESH` doesn’t select the file.
+  > - `PATTERN = 'path1/path2/sales_.*[.]csv'`: `REFRESH` selects the file, but the file doesn’t load, and new files don’t load either.
+  > - `PATTERN = '.*sales_.*[.]csv'`: New files load, and `REFRESH` selects and loads the file.
   >
   > Important
   >

@@ -253,7 +253,7 @@ To configure the Snowflake Connector Flow Registry, do the following:
 2. Click on the menu in the top right corner and select **Controller Settings**.
 3. Switch to the **Registry Clients** tab.
 4. Click the **+** icon to add a new Registry Client.
-5. Select the **ConnectorFlowRegistryClient** and select **Add**.
+5. Select the [ConnectorFlowRegistryClient](/user-guide/data-integration/openflow/registry-clients/connectorflowregistryclient) and select **Add**.
 6. Click **More Options** for the **ConnectorFlowRegistryClient** row and select **Edit**.
 7. Enter `/nifi/configuration_resources/connector_flow_registry` as the value
    for **Storage Location** and select **Apply**.

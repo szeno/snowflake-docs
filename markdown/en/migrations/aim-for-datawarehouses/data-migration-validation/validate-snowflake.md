@@ -57,7 +57,7 @@ Expand
 
 Show lessSee more
 
-L1 still compares `INFORMATION_SCHEMA` metadata. L2 still compares per-column metrics (min, max, average, and similar). Numeric comparisons honor `comparisonConfiguration.tolerance`.
+L1 still compares `INFORMATION_SCHEMA` metadata. L2 still compares per-column metrics (min, max, sum, and similar). Numeric comparisons honor `comparisonConfiguration.tolerance`.
 
 When the unfiltered target table has zero rows, L1 still runs if enabled; L2 and L3 aren’t scheduled for that table.
 

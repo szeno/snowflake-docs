@@ -98,85 +98,51 @@ If the failure was caused by an issue in the source table such as a missing prim
    The archive table retains a copy of the destination table’s contents from immediately before the reload, as a safeguard. The connector does not read from or write to it again, so you can drop it at any time once the backup is no longer needed, typically after you confirm that the re-snapshot completed and the destination data is correct.
 5. Verify the restart: Check the **Table State Store** using the instructions given previously. The state of each table should appear with the status NEW, then transition to SNAPSHOT\_REPLICATION, and finally to INCREMENTAL\_REPLICATION.
 
-## Increase the oversized value limit
+## Replicate values larger than 16 MB
 
-By default, the connector replicates individual values up to 16 MB and marks any table that contains a larger value as permanently failed. If your Snowflake account has the `ENABLE_OPENFLOW_CDC_MYSQL_SSV2` parameter set to `true`, the per-value limit can be raised from 16 MB to **128 MB**.
+By default, the connector replicates individual values up to 16 MB. To replicate larger values, set **Oversized Value Strategy** to **Prune Row**. **Prune Row** follows the Snowpipe Streaming limits for data types and rows and doesn’t use the per-value limit. For details, see [Oversized values](/user-guide/data-integration/openflow/connectors/mysql/about#label-mysql-oversized-values).
 
-Tip
-
-To replicate large values, set **Oversized Value Strategy** to **Prune Row** instead of raising the per-value limit. **Prune Row** follows the Snowpipe Streaming limits for data types and rows and doesn’t use the per-value limit. If you raised the per-value limit and use **Set Null**, switch to **Prune Row**. For details, see [Oversized values](/user-guide/data-integration/openflow/connectors/mysql/about#label-mysql-oversized-values).
-
-The rest of this section applies to the **Fail Table** and **Set Null** strategies.
+Most accounts support **Prune Row** without any extra configuration. If your account was intentionally configured to stay on earlier Snowpipe Streaming limits, contact Snowflake Support before you switch.
 
 Important
 
 The 128 MB limit applies in two ways: it’s both the maximum size of a single value and the maximum total size of a row. The connector adds metadata columns to every replicated row (`_SNOWFLAKE_UPDATED_AT`, `_SNOWFLAKE_INSERTED_AT`, `_SNOWFLAKE_DELETED`) that count toward the per-row limit, along with all other columns in the row. As a result, a single value can’t reach the full 128 MB in practice when the row includes other data.
 
-The increased limit doesn’t apply equally to all column types.
-
 Note
 
-In Snowflake, the maximum size for `BINARY` is **64 MB** (`BINARY(67108864)`), even when the increased size limits are enabled. Only `VARCHAR`, `VARIANT`, `ARRAY`, and `OBJECT` columns can hold up to 128 MB.
+In Snowflake, the maximum size for `BINARY` is **64 MB** (`BINARY(67108864)`), even with **Prune Row** enabled. Only `VARCHAR`, `VARIANT`, `ARRAY`, and `OBJECT` columns can hold up to 128 MB.
 
-### Check whether the 128 MB limit is available
+### Revert a raised per-value limit
 
-You may not be able to verify the `ENABLE_OPENFLOW_CDC_MYSQL_SSV2` parameter value by querying it. To check if it is enabled, see if the FlowFiles flow through the **Upload Rows via Snowpipe Streaming 2** processor (not through **Upload Rows via Snowpipe Streaming**).
+If you raised **Oversized Value Limit** to `128 MB` on a gen 1 connector, revert it before you upgrade the connector. Connectors that use **Prune Row** don’t need this customization, so they upgrade without extra steps.
 
-### Configure the processors
+1. Set **Oversized Value Strategy** to **Prune Row**. For details, see [MySQL Destination Parameters](/user-guide/data-integration/openflow/connectors/mysql/setup#label-of-mysql-destination-parameters).
+2. Reset **Oversized Value Limit** to `16 MB` on both of the following processors:
 
-Update the **Oversized Value Limit** property to `128 MB` on both of the following processors:
+   - **Fetch Table Rows** (in the **Snapshot Load** group)
+   - **Read MySQL CDC Stream** (in the **Incremental Load** group)
 
-- **Fetch Table Rows** (in the **Snapshot Load** group)
-- **Read MySQL CDC Stream** (in the **Incremental Load** group)
+   For each processor:
 
-For each processor:
-
-1. Locate the processor in the flow. On the connector canvas, you can use the search box in the top-right corner to find processors by name.
-2. Right-click the processor and select **Configure**.
-3. Open the **Properties** tab.
-4. Set **Oversized Value Limit** to `128 MB`.
-5. Apply the change.
-
-For tables that are already being replicated and have destination columns narrower than `VARCHAR(134217728)` or `BINARY(67108864)`, see [Migrate existing tables](#label-of-mysql-migrate-oversized-value-tables).
-
-### Migrate existing tables
-
-The steps in [Increase the oversized value limit](#label-of-mysql-increase-oversized-value-limit) raise the limit for newly created destination tables. If a table is already being replicated and its destination column type is **not** `VARCHAR(134217728)` or `BINARY(67108864)`, but you now want to load values larger than the original 16 MB limit, you must manually widen the column type on **both** the journal and destination tables.
-
-Before you migrate, check the current destination column type, because it can vary depending on when the snapshot replication was performed.
-
-Warning
-
-You must stop replication for the affected table before altering its journal or destination tables. Altering these tables while replication is active can corrupt in-flight data.
-
-To migrate a table:
-
-1. Stop replication for the affected table by stopping the topmost processors of the **Snapshot Load** and **Incremental Load** groups until all queues are empty. For the equivalent stop procedure, see the substeps of [Reinstall the connector](#label-mysql-reinstall-connector).
-2. Widen the column on both the journal table and the destination table, according to the column type:
-   1. **VARCHAR columns**: a single `ALTER TABLE ... ALTER COLUMN ... SET DATA TYPE VARCHAR(134217728)` is sufficient on both the journal and destination tables.
-   2. **BINARY columns**: Snowflake doesn’t allow widening `BINARY` in place. You must:
-      1. Add a new column of type `BINARY(67108864)` on both the journal and destination tables.
-      2. Copy data from the original column into the new column.
-      3. Drop the original column and rename the new column to the original name.
-3. Restart replication by re-enabling the processors.
+   1. Locate the processor in the flow. On the connector canvas, you can use the search box in the top-right corner to find processors by name.
+   2. Right-click the processor and select **Configure**.
+   3. Open the **Properties** tab.
+   4. Set **Oversized Value Limit** to `16 MB`.
+   5. Apply the change.
 
 ### Performance considerations
 
-Raising the per-value limit increases the amount of data that the connector loads into memory and moves through the flow, which raises the load on both the runtime and the warehouse. Size the runtime and warehouse accordingly.
+Replicating large values increases the amount of data that the connector loads into memory and moves through the flow, which raises the load on both the runtime and the warehouse. Size the runtime and warehouse accordingly.
 
 During both snapshot and incremental replication, the queue in front of the **Upload Rows via Snowpipe Streaming 2** processor can fill with FlowFiles and trigger back pressure, which consumes a large amount of runtime disk space. For larger tables, use a Large runtime to provide additional storage. For guidance on choosing a size, see [Runtime sizing](/user-guide/data-integration/openflow/connectors/cdc-runtime-sizing#label-openflow-cdc-runtime-sizing).
 
 #### Snapshot replication
 
-During snapshot replication, the product of `fetchSize * rowSize * concurrentQueries` can’t exceed the heap size of the NiFi runtime, where:
+During snapshot replication, the connector streams each table’s rows and holds one row in memory at a time for each in-flight snapshot query. **Concurrent Snapshot Queries** controls how many of those queries run at once.
 
-- `fetchSize` is the number of rows fetched per query, set on the **Fetch Table Rows** processor (default: 100).
-- `rowSize` is the size of a single row being fetched.
-- `concurrentQueries` is the Concurrent Snapshot Queries parameter (default: 2): how many tables snapshot at once. Raising it does not run multiple snapshot queries against the same table. See [Set up the Openflow Connector for MySQL](/user-guide/data-integration/openflow/connectors/mysql/setup).
+The size of a fetched row includes large `TEXT` and `BLOB` values. Runtime memory still includes those values even when **Oversized Value Strategy** is set to **Set Null** or **Prune Row**, because the connector must load each oversized value into memory before it can replace the value with `NULL` or prune it.
 
-This memory requirement applies even when **Oversized Value Strategy** is set to **Set Null** or **Prune Row**, because the connector must load each oversized value into memory before it can replace the value with `NULL` or prune it.
-
-If the source database contains many densely packed oversized values, consider excluding the affected column from replication before you start the snapshot. For example, if a column contains 1 GB values, loading even nine rows (~9 GB) can exhaust the heap and cause an out-of-memory error on a Medium runtime.
+If a source column contains very large values, even a single row can exhaust runtime memory on a Medium runtime. Consider excluding that column from replication before you start the snapshot.
 
 To speed up snapshot replication, you can increase the number of channels that the **Upload Rows via Snowpipe Streaming 2** processor uses. The number of channels is set by the processor’s **Channel Group** property, which defaults to `${chunk.index:isEmpty():ifElse('1', ${chunk.index:mod(8)})}`.
 
@@ -415,8 +381,6 @@ The Openflow Connector for MySQL connector allows you to select the starting pos
 By default, the connector reads from the latest available position. Alternatively, you can choose the earliest position available on the source instance.
 Choosing to start from the earliest position is common when reinstalling the connector.
 This allows the new instance to catch up and continue replicating existing tables without having to snapshot each again.
-It’s also part of the procedure for
-[reverting from GTID tracking to binary log tracking](/user-guide/data-integration/openflow/connectors/mysql/gtid#label-mysql-gtid-revert).
 
 The `Starting Binlog Position` parameter applies to both position tracking modes, but the earliest
 position means something different in each:
@@ -451,28 +415,34 @@ To determine whether the connector finished re-reading the CDC stream:
 1. Navigate to the Openflow canvas.
 2. Open the **Incremental Load** process group.
 3. Right-click the topmost processor named **Read MySQL CDC Stream**, then select **View state**.
-4. Compare the state entries. Which entries are present depends on the position tracking mode in use.
+4. Compare the state entries. Which entries to read depends on the position tracking mode in use.
+   **position.tracking.mode** is `BINLOG_POSITION` or `GTID_PREFERRED`.
 
    Under binary log position tracking:
 
-   - **binlog.position.rewind**: the latest position the processor read before re-reading of the binary log started.
-   - **binlog.position.dml**: the current latest position read by the processor. As long as this value is lower than the rewind value above, the processor is still re-reading the binary log.
+   - **binlog.position.rewind**: the position the processor had reached before re-reading started,
+     formatted as `<binary-log-file>/<position>`.
+   - **binlog.position**: the checkpoint the processor is reading now, formatted as
+     `<server-id>|<reconnect-position>|<last-processed-position>`. Each position is
+     `<binary-log-file>/<position>`. The processor is still re-reading while the last processed
+     position is behind **binlog.position.rewind**.
+   - When the re-read finishes, **gtid.rewind.completed** is set to `true`.
 
    Note
 
-   If `binlog.position.rewind` shows `/4`, the connector was installed fresh from the registry with no prior state to record a binlog position from. `/4` is a placeholder value meaning “oldest available position,” and the `dml` vs. `rewind` comparison can’t be used to gauge progress in this case.
+   If `binlog.position.rewind` shows `/4`, the connector was installed fresh from the registry with no prior state to record a binlog position from. `/4` is a placeholder value meaning “oldest available position,” and comparing it with the last processed position can’t gauge progress in this case.
 
    To confirm the connector has caught up, use one of these checks instead:
 
    - **Row counts**: compare source and destination table row counts.
-   - **Binlog position**: run `SHOW BINARY LOG STATUS` (MySQL 8.2 and later) or `SHOW MASTER STATUS` (MySQL 8.1 and earlier) on the source to get the current binlog head, then compare it to `binlog.position.dml`. When the gap is small and stays low as new changes arrive, the connector has caught up.
+   - **Binlog position**: run `SHOW BINARY LOG STATUS` (MySQL 8.2 and later) or `SHOW MASTER STATUS` (MySQL 8.1 and earlier) on the source to get the current binlog head, then compare it to the last processed file and position in **binlog.position**. When the gap is small and stays low as new changes arrive, the connector has caught up.
 
    Under GTID tracking:
 
    - **gtid.position.rewind**: the position the processor had reached before re-reading started. The
      processor is still re-reading as long as this entry is present.
-   - **gtid.rewind.completed**: set to `true` once re-reading finishes. At that point the connector
-     removes the **gtid.position.rewind** entry.
+   - **gtid.rewind.completed**: set to `true` once the re-read finishes. The connector then removes
+     **gtid.position.rewind**.
 
 ### Usage notes
 
@@ -483,8 +453,11 @@ To determine whether the connector finished re-reading the CDC stream:
 - If the CDC stream contains events from a previous table that was dropped
   and re-created in the source database, re-reading the stream re-processes all events in the current destination.
   The connector can’t distinguish between a previous and current source table if they share the same name.
-- Setting `Starting Binlog Position` back to `Latest` is what clears the bookkeeping from a finished
-  re-read. Until you do, the connector can’t start another one.
-- If the connector is still migrating from binary log positions to GTIDs, it ignores a request to
-  read from the earliest position and logs a warning. Keep `Starting Binlog Position` set to
-  `Earliest` and the connector will automatically start the re-read once the GTID migration is complete.
+- Setting `Starting Binlog Position` back to `Latest` clears the bookkeeping from a finished
+  re-read, including **gtid.rewind.completed**. Until you do, the connector can’t start another one.
+- A re-read keeps the tracking mode it started with until it finishes. A re-read by GTID refuses to
+  connect unless both `gtid_mode` and `replica_preserve_commit_order` are `ON`. Keep both settings
+  until the re-read finishes. The connector also waits, and retries,
+  while the source no longer holds every transaction it had read before the re-read started. For
+  more information, see
+  [Re-read from the earliest position](/user-guide/data-integration/openflow/connectors/mysql/gtid#label-mysql-gtid-reread).

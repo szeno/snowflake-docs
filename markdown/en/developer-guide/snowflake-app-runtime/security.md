@@ -184,8 +184,9 @@ using the `EXECUTE_AS_ROLE` property in
 
 #### Types of caller grants
 
-Caller grants are granted on objects (tables, schemas, databases, warehouses) to
-the execution role. There are four forms, from broadest to most specific:
+Caller grants are granted on objects (tables, schemas, databases, warehouses) or on
+roles to the execution role. There are four forms for objects, from broadest to most
+specific, plus caller grants for roles:
 
 **High-level grants**
 
@@ -254,6 +255,27 @@ GRANT CALLER SELECT ON VIEW my_schema.user_summary TO ROLE my_execution_role;
 
 For more information, see
 [About caller grants](/developer-guide/restricted-callers-rights#label-restricted-callers-rights-about-grants).
+
+**Role grants (`GRANT CALLER DATABASE ROLE` / `GRANT CALLER APPLICATION ROLE`)**
+
+Lets the app use a shared database role, or an application role in the `SNOWFLAKE`
+database, on the caller’s behalf. Use this when the objects the app needs are in an
+imported database, where you can’t grant caller grants on individual objects. The caller
+still needs the role (for example, through `GRANT DATABASE ROLE`). Database roles that
+aren’t shared, and application roles in other native apps, aren’t supported.
+
+Copy code
+
+```
+-- Let the app use a shared database role on the caller's behalf
+GRANT CALLER DATABASE ROLE imported_db.shared_dbr TO ROLE my_execution_role;
+
+-- Let the app use a SNOWFLAKE application role on the caller's behalf
+GRANT CALLER APPLICATION ROLE snowflake.profiler_user TO ROLE my_execution_role;
+```
+
+For more information, see
+[Caller grants for shared database roles](/developer-guide/restricted-callers-rights#label-restricted-callers-rights-shared-database-roles).
 
 For the complete syntax, see [GRANT CALLER](/sql-reference/sql/grant-caller). To audit what
 has been granted, use [SHOW CALLER GRANTS](/sql-reference/sql/show-caller-grants).

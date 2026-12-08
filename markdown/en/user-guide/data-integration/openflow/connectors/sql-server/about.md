@@ -186,7 +186,7 @@ If you want to replicate large values, select **Prune Row**. If you raised the p
 
 For details about how values are pruned, see the **Oversized Value Strategy** parameter in [SQLServer Destination Parameters](/user-guide/data-integration/openflow/connectors/sql-server/setup#label-of-sqlserver-destination-parameters).
 
-With **Fail Table** and **Set Null**, you can raise the per-value limit from 16 MB to **128 MB**. For instructions, see [Increase the oversized value limit](/user-guide/data-integration/openflow/connectors/sql-server/maintenance#label-of-sql-server-increase-oversized-value-limit).
+To replicate values larger than 16 MB, use **Prune Row**. If you previously raised the per-value limit, see [Replicate values larger than 16 MB](/user-guide/data-integration/openflow/connectors/sql-server/maintenance#label-of-sql-server-replicate-large-values).
 
 ### Always On Availability Groups and source failover
 

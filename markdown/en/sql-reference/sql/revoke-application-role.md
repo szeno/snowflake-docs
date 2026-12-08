@@ -8,7 +8,7 @@ Revokes an application role from an account role, another application role, an a
 
 See also:
 :   [ALTER APPLICATION ROLE](/sql-reference/sql/alter-application-role), [CREATE APPLICATION ROLE](/sql-reference/sql/create-application-role), [GRANT APPLICATION ROLE](/sql-reference/sql/grant-application-role),
-    [SHOW APPLICATION ROLES](/sql-reference/sql/show-application-roles)
+    [SHOW APPLICATION ROLES](/sql-reference/sql/show-application-roles), [REVOKE CALLER](/sql-reference/sql/revoke-caller)
 
     [REVOKE ROLE](/sql-reference/sql/revoke-role), [REVOKE DATABASE ROLE](/sql-reference/sql/revoke-database-role)
 

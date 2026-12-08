@@ -40,6 +40,9 @@ This per-account CNAME replaces the deployment-scoped wildcard and can be used f
 in your account. Update your private DNS entries and firewall rules to use the new URL format before
 enabling the parameter.
 
+To embed apps in external pages over private connectivity, see
+[Private connectivity](/developer-guide/streamlit/features/embedding/overview#label-sis-embed-private-connectivity).
+
 ## Security considerations
 
 Streamlit in Snowflake apps serve both HTTPS-encrypted traffic and WebSocket-encrypted traffic. The Streamlit browser client application is mounted in a third-party, cross-origin

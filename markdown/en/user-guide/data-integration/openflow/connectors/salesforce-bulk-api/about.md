@@ -54,11 +54,13 @@ Consider the following limitations when using the connector:
   query on the destination table to delete all rows where the `isDeleted` column is `true` or perform a full refresh of the destination table to reflect “hard deletes”.
 - Fields of type `location` and `address` are not supported and are ignored.
 - Fields of type `base64` (binary fields such as `Attachment.Body` and
-  `ContentVersion.VersionData`) require a dedicated ingestion path. See
+  `ContentVersion.VersionData`, which hold the content of files attached to Salesforce records)
+  are not replicated by default. To ingest them, enable blob field capture and route the objects
+  through the Non-Bulk API path. See
   [Configure blob field ingestion](/user-guide/data-integration/openflow/connectors/salesforce-bulk-api/configure-connector#blob-fields) for details.
 - You cannot consolidate data from multiple Salesforce instances into a single database in Snowflake.
   Data from a single Salesforce instance or org is ingested into a single database in Snowflake. A table is created in this database for each Salesforce object replicated.
-- Files attached to Salesforce records are ignored.
+- Big objects, both standard big objects and custom big objects (objects with the `__b` suffix), are not supported.
 - Formula fields are not replicated as data from Salesforce. Instead, the connector
   can translate supported Salesforce formulas into Snowflake SQL views. See
   [Salesforce formula fields](#salesforce-formula-fields) for details on supported formulas and limitations.

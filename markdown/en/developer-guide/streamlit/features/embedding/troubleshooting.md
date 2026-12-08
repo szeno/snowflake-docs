@@ -21,6 +21,7 @@ Embedding fails in one of two places, and knowing which one narrows the cause co
 | `403` mentioning allowed embedding domains | `parent_origin` isn’t in `STREAMLIT_EMBEDDING_CONTROLS.allowed_embedding_domains`. |
 | `401` | The credential itself was rejected. Check the token hasn’t expired and that `X-Snowflake-Authorization-Token-Type` matches the credential you’re sending. |
 | Connection failure or a rejection before any privilege error | A [network policy](/user-guide/network-policies) on the account or on the minting user doesn’t allow your backend’s egress IP range. |
+| `403` saying PrivateLink embed isn’t available | Embedding over private connectivity isn’t available in your account’s region. Mint on your account’s public URL instead. |
 
 Expand
 
@@ -55,6 +56,7 @@ policy attached before you can add a PAT.
 | The embed URL works once, then fails on reload | The URL is single-use. Mint a fresh one per embed session, and check your frontend isn’t fetching it twice. A React component that mounts twice in development will spend the code on the first mount. |
 | The app shows a loading spinner indefinitely on first load | The container may be cold. It wakes automatically and the app renders once the container is ready, typically within a few minutes. |
 | The app loads for you but not for some viewers | A network policy doesn’t allow the network those viewers are on. Policies apply to the viewer session, not just to the mint request. See [Network policies](/developer-guide/streamlit/features/embedding/overview#label-sis-embed-network-policies). |
+| The iframe says the site can’t be reached | You minted on your account’s private URL, and the viewer’s network can’t resolve the app’s private hostname. See [Private connectivity](/developer-guide/streamlit/features/embedding/overview#label-sis-embed-private-connectivity). |
 | A download button does nothing | You set the iframe’s `sandbox` attribute without `allow-downloads`. |
 | A microphone or camera prompt never appears | You set the iframe’s `sandbox` attribute without `allow-popups`. |
 | Fonts fall back to system fonts | The font’s origin isn’t reachable, or the app is a Native App rather than Streamlit in Snowflake. External fonts over HTTPS are permitted in Streamlit in Snowflake. See [Security overview for Streamlit in Snowflake](/developer-guide/streamlit/object-management/security). |

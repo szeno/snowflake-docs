@@ -68,3 +68,7 @@ The following steps outline the typical workflow with CI/CD.
 5. CD kicks in: the production dbt project object in Snowflake is updated to reflect the latest code.
 6. Optionally, automated scheduling (for example, via Snowflake tasks) can be deployed, so data pipelines run on a schedule without manual
    intervention.
+
+To keep files the project doesn’t need out of the CI and CD deploys, pass `--exclude <path>` to `snow dbt deploy` once for each folder or
+file, or pass `--exclude-gitignore` to skip everything matched by the project’s root `.gitignore` file. See
+[`snow dbt deploy`](/developer-guide/snowflake-cli/command-reference/dbt-commands/deploy).

@@ -610,6 +610,8 @@ GitHub ActionsGitLab CI/CDAzure DevOps
                --source ./tasty_bytes_dbt_demo \
                --no-auto-compile \
                --dbt-version 1.12.3 \
+               --exclude setup \
+               --exclude examples \
                -x
 
          # Remove this step if you don't use packages.yml
@@ -678,6 +680,8 @@ ci-test-dbt-slim-ci:
       --git-url "${CI_PROJECT_URL}"
       --git-commit "${CI_COMMIT_SHA}"
       --git-branch "${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME}"
+      --exclude setup
+      --exclude examples
       -x
     # Remove this step if you don't use packages.yml
     - snow sql -x -q "EXECUTE DBT PROJECT tester_tasty_bytes_dbt_project_object_gitlab_mr_${CI_MERGE_REQUEST_IID} ARGS = 'deps' EXTERNAL_ACCESS_INTEGRATIONS = (dbt_ext_access) WRITEBACK = TRUE"
@@ -768,6 +772,8 @@ steps:
         --git-url "$(Build.Repository.Uri)" \
         --git-commit "$(Build.SourceVersion)" \
         --git-branch "$(System.PullRequest.SourceBranch)" \
+        --exclude setup \
+        --exclude examples \
         -x
     displayName: 'Create tester dbt project object'
     env:
@@ -875,6 +881,11 @@ The incoming workflow combines the Slim CI operations in one selective `dbt buil
 - `--defer` resolves unselected upstream references to existing production relations.
 - `--env staging --env-vars ...` overrides `DBT_DATABASE` so selected models write to the per-pull-request database.
 
+The deploy commands pass `--exclude setup` and `--exclude examples`, so the setup scripts and the example query in the repository aren’t
+uploaded to the dbt project object. Paths are relative to the `--source` folder. To leave out other folders or files, add `--exclude <path>`
+once for each path, or pass `--exclude-gitignore` to skip the files matched by a `.gitignore` file in the `--source` folder. See
+[`snow dbt deploy`](/developer-guide/snowflake-cli/command-reference/dbt-commands/deploy).
+
 ## Create your Continuous Deployment (CD) pipeline
 
 The production workflow deploys code merged to `main` and optionally recreates or updates scheduled tasks. Resource cleanup differs by
@@ -951,6 +962,8 @@ GitHub ActionsGitLab CI/CDAzure DevOps
                --default-target prod \
                --no-auto-compile \
                --dbt-version 1.12.3 \
+               --exclude setup \
+               --exclude examples \
                -x
 
          # Remove this step if you don't use packages.yml
@@ -1039,6 +1052,8 @@ cd-deploy-dbt-slim-ci:
       --git-url "${CI_PROJECT_URL}"
       --git-commit "${CI_COMMIT_SHA}"
       --git-branch "${CI_COMMIT_REF_NAME}"
+      --exclude setup
+      --exclude examples
       -x
     # Remove this step if you don't use packages.yml
     - snow sql -x -q "EXECUTE DBT PROJECT tasty_bytes_dbt_object_gitlab ARGS = 'deps' EXTERNAL_ACCESS_INTEGRATIONS = (dbt_ext_access) WRITEBACK = TRUE"
@@ -1098,6 +1113,8 @@ steps:
         --git-url "$(Build.Repository.Uri)" \
         --git-commit "$(Build.SourceVersion)" \
         --git-branch "$(Build.SourceBranchName)" \
+        --exclude setup \
+        --exclude examples \
         -x
     displayName: 'Deploy production dbt project object'
     env:

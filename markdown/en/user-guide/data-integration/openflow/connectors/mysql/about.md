@@ -77,8 +77,7 @@ Show lessSee more
   no more than 4 GB, as described in the
   [Group Replication limitations of MySQL](https://dev.mysql.com/doc/refman/8.4/en/group-replication-limitations.html#group-replication-limitations-transaction-size).
   Larger transactions are supported only with
-  [GTID-based replication](/user-guide/data-integration/openflow/connectors/mysql/gtid), which is
-  available for MySQL sources and gen 1 connectors only.
+  [GTID-based replication](/user-guide/data-integration/openflow/connectors/mysql/gtid).
 - The connector doesn’t support replicating tables from a reader instance in Amazon Aurora as Aurora reader instances don’t maintain their own binary logs.
 - The connector supports common source table schema changes during replication, such as adding, dropping, and renaming columns. See [Schema changes](#label-database-schema-changes) for the full list and a few unsupported change types.
 - For `DATE` and `DATETIME` types in MySQL or MariaDB, any values that contain a zero month or day
@@ -315,7 +314,7 @@ If you want to replicate large values, select **Prune Row**. If you raised the p
 
 For details about how values are pruned, see the **Oversized Value Strategy** parameter in [MySQL Destination Parameters](/user-guide/data-integration/openflow/connectors/mysql/setup#label-of-mysql-destination-parameters).
 
-With **Fail Table** and **Set Null**, if your Snowflake account has the `ENABLE_OPENFLOW_CDC_MYSQL_SSV2` parameter set to `true`, the per-value limit can be raised from 16 MB to **128 MB**. For details, see [Increase the oversized value limit](/user-guide/data-integration/openflow/connectors/mysql/maintenance#label-of-mysql-increase-oversized-value-limit).
+To replicate values larger than 16 MB, use **Prune Row**. If you previously raised the per-value limit on a gen 1 connector, see [Replicate values larger than 16 MB](/user-guide/data-integration/openflow/connectors/mysql/maintenance#label-of-mysql-replicate-large-values).
 
 ### Error handling for invalid rows
 

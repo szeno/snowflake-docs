@@ -92,7 +92,7 @@ Text comparison mode accepts `logical` (default) and `raw`. Raw comparison compa
 | Level | IBM DB2 behavior |
 | --- | --- |
 | L1 schema | Compares the mapped Snowflake type. Collation can be reported. Generated SQL doesn’t force a collation. |
-| L2 metrics | Numeric, character, datetime, and Boolean metrics. `CLOB` is omitted. Integer averages and character lengths are aligned with Snowflake. |
+| L2 metrics | Numeric, character, datetime, and Boolean metrics. `CLOB` is omitted. Integer and character-length metrics are aligned with Snowflake. |
 | L3 rows | Supported, including hybrid mode: a row hash, then cell drill-down only where the hash mismatches. `FLOAT` uses IEEE-754. `DECFLOAT` uses exact decimal text. |
 
 Expand

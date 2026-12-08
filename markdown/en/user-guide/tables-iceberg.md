@@ -201,10 +201,12 @@ You can use this option to create an Iceberg table for the following sources:
 - [Remote Iceberg REST catalog](/user-guide/tables-iceberg-configure-catalog-integration-rest), including
   [AWS Glue](/user-guide/tables-iceberg-configure-catalog-integration-rest-glue) and [Snowflake Open Catalog](/user-guide/tables-iceberg-open-catalog).
   Snowflake supports writes to externally managed tables that use a remote Iceberg REST catalog.
+- [AWS Glue Data Catalog](/user-guide/tables-iceberg-configure-catalog-integration-glue) with a native catalog integration
+  (`CATALOG_SOURCE = GLUE`). Snowflake supports writes to these tables and catalog-linked databases that use this catalog integration.
 
   Tip
 
-  To bring your external data from a remote Iceberg REST catalog into Snowflake, you can create a catalog-linked database.
+  To bring your external data from a remote Iceberg REST catalog or from the AWS Glue Data Catalog into Snowflake, you can create a catalog-linked database.
   The database automatically discovers
   and stays in sync with the namespaces and tables in your remote catalog. You can use a catalog-linked database to read and
   write to the tables in your remote catalog from Snowflake, while preserving full interoperability with your existing
@@ -371,7 +373,8 @@ The following considerations and limitations apply to Iceberg tables, and are su
 
 **Catalog-linked databases and automatic table discovery**
 
-> - Supported only when you use a catalog integration for Iceberg REST (for example, Snowflake Open Catalog).
+> - Supported when you use a catalog integration for Iceberg REST (for example, Snowflake Open Catalog) or a catalog integration
+>   for the AWS Glue Data Catalog (`CATALOG_SOURCE = GLUE`).
 > - To limit automatic table discovery to a specific set of namespaces, use the ALLOWED\_NAMESPACES parameter. You can also use the
 >   BLOCKED\_NAMESPACES parameter to block a set of namespaces.
 > - Snowflake doesn’t sync remote catalog access control for users or roles.
@@ -447,7 +450,10 @@ The following considerations and limitations apply to Iceberg tables, and are su
 >
 >   For writes, Snowflake ensures that changes are committed to your remote catalog before updating the table in Snowflake.
 > - If you use a catalog-linked database, you can use the CREATE ICEBERG TABLE syntax with column definitions to create a table in Snowflake
->   *and* in your remote catalog. If you use a standard Snowflake database (not linked to a catalog), you must first create a
+>   *and* in your remote catalog. If you use a standard Snowflake database (not linked to a catalog) with a catalog integration for the
+>   AWS Glue Data Catalog (`CATALOG_SOURCE = GLUE`), you can link an existing Glue table and write to it. To create a new
+>   Glue table from Snowflake, use a catalog-linked database. See [CREATE ICEBERG TABLE (AWS Glue as the Iceberg catalog)](/sql-reference/sql/create-iceberg-table-aws-glue).
+>   If you use a standard Snowflake database with another remote catalog, you must first create a
 >   table in your remote catalog. After that, you can use the [CREATE ICEBERG TABLE (Iceberg REST catalog)](/sql-reference/sql/create-iceberg-table-rest) syntax to create
 >   an Iceberg table in Snowflake and write to it.
 > - When you use `CREATE OR REPLACE` to create an Iceberg table, behavior depends on the database type:
@@ -465,7 +471,9 @@ The following considerations and limitations apply to Iceberg tables, and are su
 >   - Server-side encryption (SSE) for Azure external volumes.
 >   - Multi-statement transactions. Snowflake supports autocommit transactions only.
 >   - Conversion to Snowflake-managed tables.
->   - External Iceberg catalogs that don’t conform to the Iceberg REST protocol.
+>   - Catalog integrations that don’t use the Iceberg REST protocol. Catalog integrations for the AWS Glue Data Catalog
+>     (`CATALOG_SOURCE = GLUE`) are supported. For more information, see
+>     [Configure a catalog integration for AWS Glue](/user-guide/tables-iceberg-configure-catalog-integration-glue).
 >   - Using the CREATE ICEBERG TABLE (catalog-linked database) … AS SELECT syntax if you use one of the following catalogs as your remote catalog:
 >
 >     - AWS Glue

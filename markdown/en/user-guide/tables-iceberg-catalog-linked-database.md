@@ -3,7 +3,8 @@
 With a catalog-linked database, you can access multiple remote Iceberg tables
 from Snowflake without creating individual [externally managed tables](/user-guide/tables-iceberg#label-tables-iceberg-catalog-integration).
 
-A catalog-linked database is a Snowflake database connected to an external Iceberg REST catalog.
+A catalog-linked database is a Snowflake database connected to an external Iceberg REST catalog, or to the
+AWS Glue Data Catalog through a catalog integration with `CATALOG_SOURCE = GLUE`.
 Snowflake automatically syncs with the external catalog to detect namespaces and Iceberg tables,
 and registers the remote tables to the catalog-linked database. Catalog-linked databases also support creating and dropping schemas or Iceberg tables.
 
@@ -41,7 +42,9 @@ Snowflake and your catalog, and create or query a table in the database.
 Note
 
 - If your external data is in Unity Catalog, see [Tutorial: Set up bidirectional access to Apache Iceberg™ tables in Databricks Unity Catalog](/user-guide/tutorials/tables-iceberg-set-up-bidirectional-access-to-unity-catalog) to get started with catalog-linked databases.
-- If your external data is in AWS Glue, see [Build Data Lakes using Apache Iceberg with Snowflake and AWS Glue](https://www.snowflake.com/en/developers/guides/data-lake-using-apache-iceberg-with-snowflake-and-aws-glue/).
+- If your external data is in AWS Glue, see [Write to an AWS Glue catalog-linked database](#label-catalog-linked-db-glue-writes) and
+  [Configure a catalog integration for AWS Glue](/user-guide/tables-iceberg-configure-catalog-integration-glue).
+  You can also follow [Build Data Lakes using Apache Iceberg with Snowflake and AWS Glue](https://www.snowflake.com/en/developers/guides/data-lake-using-apache-iceberg-with-snowflake-and-aws-glue/).
 
 ## Configure access to your external catalog and table storage
 
@@ -56,7 +59,9 @@ Note
 If your remote Iceberg catalog doesn’t support credential vending, you must also configure an [external volume](/user-guide/tables-iceberg#label-tables-iceberg-external-volume-def) to configure access to table storage.
 For instructions, see
 [configure an external volume for your cloud storage provider](/user-guide/tables-iceberg-configure-external-volume).
-You still need a catalog integration for your external catalog. If you don’t use vended credentials, see
+You still need a catalog integration for your external catalog. For the AWS Glue Data Catalog, see
+[Configure a catalog integration for AWS Glue](/user-guide/tables-iceberg-configure-catalog-integration-glue). AWS Glue can also vend credentials through
+AWS Lake Formation, which doesn’t need an external volume. For a REST catalog that doesn’t use vended credentials, see
 [configure an Apache Iceberg™ REST catalog integration for your remote Iceberg catalog](/user-guide/tables-iceberg-configure-catalog-integration-rest).
 
 ## Create a catalog-linked database
@@ -215,12 +220,89 @@ SQL Execution Error: Create of table 'my_iceberg_table' in the catalog-linked da
 
 ## Write to your remote catalog
 
-You can use Snowflake to create namespaces and Iceberg tables in your linked catalog. For more information, see the
+You can use Snowflake to create namespaces and Iceberg tables in your linked catalog. For AWS Glue, see
+[Write to an AWS Glue catalog-linked database](#label-catalog-linked-db-glue-writes). For more information, see the
 following topics:
 
 - [Write support for externally managed Apache Iceberg™ tables](/user-guide/tables-iceberg-externally-managed-writes)
 - [Use CREATE SCHEMA to create namespaces in your external catalog](/user-guide/tables-iceberg-externally-managed-writes#label-tables-iceberg-externally-managed-writes-create-schema)
 - [Create an Iceberg table in a catalog-linked database](/user-guide/tables-iceberg-externally-managed-writes#label-tables-iceberg-external-writes-create-table-cld)
+
+## Write to an AWS Glue catalog-linked database
+
+A catalog integration for the AWS Glue Data Catalog (`CATALOG_SOURCE = GLUE`) can back a catalog-linked database.
+Snowflake can create schemas and Iceberg tables in that database, and DML statements commit new snapshots to AWS Glue.
+
+Create the catalog integration first. Choose an external volume or AWS Lake Formation vended credentials.
+For instructions, see [Configure a catalog integration for AWS Glue](/user-guide/tables-iceberg-configure-catalog-integration-glue).
+
+With an external volume, set `ALLOW_WRITES = TRUE` and specify the volume when you create the database:
+
+Copy code
+
+```
+CREATE DATABASE my_glue_db
+  LINKED_CATALOG = (
+    CATALOG = 'glue_cat'
+    ALLOWED_NAMESPACES = ('sales', 'marketing')
+    ALLOWED_WRITE_OPERATIONS = ALL
+    SYNC_INTERVAL_SECONDS = 300
+  )
+  EXTERNAL_VOLUME = 'glue_vol';
+```
+
+With Lake Formation vended credentials, omit the external volume:
+
+Copy code
+
+```
+CREATE DATABASE my_glue_db
+  LINKED_CATALOG = (
+    CATALOG = 'glue_cat_vc'
+    ALLOWED_NAMESPACES = ('sales')
+    ALLOWED_WRITE_OPERATIONS = ALL
+  );
+```
+
+You don’t need a new catalog-linked database to turn on writes for an existing one.
+Writability is a property of the database. `ALLOWED_WRITE_OPERATIONS` defaults to `ALL`, so a database created
+without a write setting is writable. The catalog that a catalog-linked database points at is fixed when you create it.
+Create a new database only to link a different Glue catalog, a different AWS account, or a different namespace scope.
+
+If you want the database to stay read-only, set `ALLOWED_WRITE_OPERATIONS` to `NONE`.
+If the database was created with `ALLOWED_WRITE_OPERATIONS = NONE`, update it in place:
+
+Copy code
+
+```
+ALTER DATABASE my_glue_db
+  UPDATE LINKED_CATALOG SET ALLOWED_WRITE_OPERATIONS = ALL;
+```
+
+For the values of `ALLOWED_WRITE_OPERATIONS`, see [CREATE DATABASE (catalog-linked)](/sql-reference/sql/create-database-catalog-linked).
+
+AWS Glue stores namespace and table names in lowercase. For how Snowflake resolves identifiers in a catalog-linked database,
+see [Requirements for identifier resolution in a catalog-linked database](#label-catalog-linked-identifier-requirements).
+
+In the catalog-linked database, omit the `CATALOG` clause on CREATE ICEBERG TABLE. The table inherits the linked catalog.
+Specify `BASE_LOCATION` when the catalog doesn’t assign a location:
+
+Copy code
+
+```
+USE DATABASE my_glue_db;
+CREATE SCHEMA IF NOT EXISTS "sales";
+USE SCHEMA "sales";
+
+CREATE ICEBERG TABLE "orders" (
+  "id" INT,
+  "region" STRING,
+  "amount" DECIMAL(18, 2)
+)
+  BASE_LOCATION = 's3://my-lake/iceberg/sales/orders/';
+```
+
+For write operations and AWS Glue limits, see [Write support for externally managed Apache Iceberg™ tables](/user-guide/tables-iceberg-externally-managed-writes).
 
 ## Requirements for identifier resolution in a catalog-linked database
 
@@ -260,7 +342,8 @@ Show lessSee more
 
 Consider the following items when you use a catalog-linked database:
 
-- Supported only when you use a catalog integration for Iceberg REST (for example, Snowflake Open Catalog).
+- Supported when you use a catalog integration for Iceberg REST (for example, Snowflake Open Catalog) or a catalog integration
+  for the AWS Glue Data Catalog (`CATALOG_SOURCE = GLUE`).
 - To limit automatic table discovery to a specific set of namespaces, use the ALLOWED\_NAMESPACES parameter. You can also use the
   BLOCKED\_NAMESPACES parameter to block a set of namespaces.
 - Snowflake doesn’t sync remote catalog access control for users or roles.

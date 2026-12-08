@@ -292,7 +292,7 @@ For more information, see [Bulk load files with CoCo](/user-guide/data-load-bulk
 
 Set up Snowpipe auto-ingest so files in cloud storage load continuously as they arrive. CoCo samples the files and reuses compatible objects. Depending on the setup option you choose, CoCo then creates the storage integration, stage, file format, table, pipe, and cloud notifications for you, generates deployment files for your team, or does some of each.
 
-CoCo loads this skill when you ask to load files from cloud storage continuously as they arrive, to create a pipe, or to generate Terraform or other deployment files for a Snowpipe pipeline or its cloud notifications. If you name files or a location but don’t say whether the load is one-time or continuous, CoCo asks first. If the load is one-time, CoCo uses the [`copy-load`](/user-guide/cortex-code/bundled-skills#label-bundled-skill-copy-load) skill instead.
+CoCo loads this skill when you ask to load files from cloud storage continuously as they arrive, to create a pipe, to generate Terraform or other deployment files for a Snowpipe pipeline or its cloud notifications, or to find out why an existing pipe isn’t loading new files. If you name files or a location but don’t say whether the load is one-time or continuous, CoCo asks first. If the load is one-time, CoCo uses the [`copy-load`](/user-guide/cortex-code/bundled-skills#label-bundled-skill-copy-load) skill instead.
 
 Before you start, you need a cloud storage location or an existing external stage with sample files, a warehouse for setup queries, and a role with the privileges for the objects that CoCo creates or uses. Depending on the setup option, you also need access to authorize the cloud setup, or help from your cloud administrator. For the full list, see the [prerequisites for continuous file ingestion with CoCo](/user-guide/data-load-snowpipe-auto-coco#label-snowpipe-coco-prerequisites).
 
@@ -303,6 +303,7 @@ Ways to use it:
 - Continuously ingest files from an Amazon S3, Azure Blob Storage, or Google Cloud Storage path
 - Reuse an existing external stage and storage integration
 - Generate Terraform for the complete pipeline, or deployment files for your cloud team to set up notifications
+- Find out why an existing pipe isn’t loading new files, and fix missing or incorrect notifications
 
 For more information, see [Set up continuous file ingestion with CoCo](/user-guide/data-load-snowpipe-auto-coco).
 

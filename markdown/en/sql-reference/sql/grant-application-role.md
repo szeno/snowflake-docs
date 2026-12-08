@@ -14,7 +14,8 @@ For more details, see [Overview of Access Control](/user-guide/security-access-c
 
 See also:
 :   [ALTER APPLICATION ROLE](/sql-reference/sql/alter-application-role), [CREATE APPLICATION ROLE](/sql-reference/sql/create-application-role),
-    [REVOKE APPLICATION ROLE](/sql-reference/sql/revoke-application-role), [SHOW APPLICATION ROLES](/sql-reference/sql/show-application-roles)
+    [REVOKE APPLICATION ROLE](/sql-reference/sql/revoke-application-role), [SHOW APPLICATION ROLES](/sql-reference/sql/show-application-roles),
+    [GRANT CALLER](/sql-reference/sql/grant-caller)
 
     [GRANT ROLE](/sql-reference/sql/grant-role), [GRANT DATABASE ROLE](/sql-reference/sql/grant-database-role)
 

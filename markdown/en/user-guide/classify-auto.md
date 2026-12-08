@@ -83,8 +83,6 @@ CALL my_classification_profile!ENABLE_AUTO_SCHEDULING_MODE();
 
 ## Use AI mode in a classification profile
 
-[Preview Feature](/release-notes/preview-features) — Open
-
 Available to Enterprise Edition or higher.
 
 You can enable [AI mode](/user-guide/classify-intro#label-classify-ai-mode) on a classification profile to use LLMs to identify additional
@@ -101,10 +99,6 @@ CREATE OR REPLACE SNOWFLAKE.DATA_PRIVACY.CLASSIFICATION_PROFILE
     'ai_mode': true
   });
 ```
-
-Note
-
-Currently, AI mode only supports the OpenAI GPT-5 Mini model.
 
 To enable AI mode on an existing classification profile, call the `SET_AI_MODE` method:
 

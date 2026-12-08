@@ -235,6 +235,17 @@ For example, to use AI Functions inside a Snowpark Container Services (SPCS) ser
    ```
    GRANT CALLER USE AI FUNCTIONS ON ACCOUNT TO ROLE <service_owner_role>;
    ```
+3. Grant a caller grant for the caller’s `SNOWFLAKE.CORTEX_USER` database role (granted to `PUBLIC` by default) to the
+   service owner role:
+
+   Copy code
+
+   ```
+   GRANT CALLER DATABASE ROLE SNOWFLAKE.CORTEX_USER TO ROLE <service_owner_role>;
+   ```
+
+   You can’t grant caller grants directly on objects in the `SNOWFLAKE` database. For more information, see
+   [Caller grants for shared database roles](/developer-guide/restricted-callers-rights#label-restricted-callers-rights-shared-database-roles).
 
 ### CORTEX\_USER database role
 

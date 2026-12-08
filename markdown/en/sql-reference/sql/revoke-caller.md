@@ -5,13 +5,17 @@ Revokes privileges that were previously granted to an executable owner using a
 
 Variations of the REVOKE CALLER command are as follows:
 
-- REVOKE CALLER — Revoke specific privileges on a specific object.
-- REVOKE ALL CALLER PRIVILEGES — Revoke all privileges on a specific object. The executable will not be
+- REVOKE CALLER: Revoke specific privileges on a specific object.
+- REVOKE ALL CALLER PRIVILEGES: Revoke all privileges on a specific object. The executable will not be
   able to run with any privileges from the caller when it tries to access the object.
-- REVOKE INHERITED CALLER — Revoke caller grants on all current and future objects of the same type when they share a common schema, database,
+- REVOKE INHERITED CALLER: Revoke caller grants on all current and future objects of the same type when they share a common schema, database,
   or account. Only privileges in a specified list are revoked.
-- REVOKE ALL INHERITED CALLER PRIVILEGES — Revoke caller grants on all current and future objects of the same type when they share a common
+- REVOKE ALL INHERITED CALLER PRIVILEGES: Revoke caller grants on all current and future objects of the same type when they share a common
   schema, database, or account. All privileges are revoked; the executable will not be able to run with any privileges from the caller.
+- REVOKE CALLER DATABASE ROLE: Revoke a caller grant for a shared database role. The executable can no longer use that
+  database role, or a role in its hierarchy, on the caller’s behalf.
+- REVOKE CALLER APPLICATION ROLE: Revoke a caller grant for an application role in the `SNOWFLAKE` database. The executable
+  can no longer use that application role, or a role in its hierarchy, on the caller’s behalf.
 
 ## Syntax
 
@@ -35,6 +39,12 @@ REVOKE ALL INHERITED CALLER PRIVILEGES
   ON ALL <object_type_plural>
   IN { ACCOUNT | DATABASE <db_name> | SCHEMA <schema_name> | APPLICATION <app_name> | APPLICATION PACKAGE <app_pkg_name> }
   FROM { ROLE | DATABASE ROLE } <grantee_name>
+
+REVOKE CALLER DATABASE ROLE <name>
+  FROM { ROLE | DATABASE ROLE } <grantee_name>
+
+REVOKE CALLER APPLICATION ROLE <name>
+  FROM { ROLE | DATABASE ROLE } <grantee_name>
 ```
 
 ## Parameters
@@ -54,6 +64,24 @@ REVOKE ALL INHERITED CALLER PRIVILEGES
     You can use the REVOKE statement to revoke access to all objects in the current account or just to objects in the specified database,
     schema, application, or application package.
 
+`REVOKE CALLER DATABASE ROLE name`
+:   Revokes a caller grant for a [shared database role](/developer-guide/restricted-callers-rights#label-restricted-callers-rights-shared-database-roles).
+    Executables owned by the grantee can no longer use that database role, or a role in its hierarchy, on the caller’s
+    behalf.
+
+    If the identifier isn’t fully qualified in the form of `db_name.database_role_name`,
+    the command looks for the database role in the current database for the session.
+
+`REVOKE CALLER APPLICATION ROLE name`
+:   Revokes a caller grant for an
+    [application role in the `SNOWFLAKE` database](/developer-guide/restricted-callers-rights#label-restricted-callers-rights-snowflake-application-roles).
+    Executables owned by the grantee can no longer use that application role, or a role in its hierarchy, on the caller’s
+    behalf.
+
+    If the identifier isn’t fully qualified in the form of
+    `SNOWFLAKE.application_role_name`, the command looks for the application role in the current
+    application for the session.
+
 `FROM ROLE grantee_name` or `FROM DATABASE ROLE grantee_name`
 :   Executable owner who was previously granted a caller grant.
 
@@ -65,7 +93,7 @@ A [role](/user-guide/security-access-control-overview#label-access-control-overv
 | Privilege | Object | Notes |
 | --- | --- | --- |
 | MANAGE CALLER GRANTS | Account | The account-level MANAGE CALLER GRANTS privilege pertains to caller grants only. It does not allow you to revoke privileges from roles. |
-| Any privilege | All specified objects | You need at least one privilege on the objects specified in the REVOKE command. For example, revoking a caller grant on a table requires that you have at least one privilege on that table. |
+| Any privilege | All specified objects | You need at least one privilege on the objects specified in the REVOKE command. For example, revoking a caller grant on a table requires that you have at least one privilege on that table. For `REVOKE CALLER DATABASE ROLE`, you need at least one privilege on the imported database that contains the shared database role. For `REVOKE CALLER APPLICATION ROLE`, you need at least one privilege on the `SNOWFLAKE` database. |
 
 Expand
 
@@ -75,6 +103,15 @@ For instructions on creating a custom role with a specified set of privileges, s
 
 For general information about roles and privilege grants for performing SQL actions on
 [securable objects](/user-guide/security-access-control-overview#label-access-control-securable-objects), see [Overview of Access Control](/user-guide/security-access-control-overview).
+
+## Usage notes
+
+- `REVOKE CALLER DATABASE ROLE` revokes only the caller grant for that shared database role. The caller keeps the database
+  role itself, which they can still use outside the executable. To take that away, use
+  [REVOKE DATABASE ROLE](/sql-reference/sql/revoke-database-role).
+- `REVOKE CALLER APPLICATION ROLE` revokes only the caller grant for that `SNOWFLAKE` application role. The caller keeps
+  the application role itself, which they can still use outside the executable. To take that away, use
+  [REVOKE APPLICATION ROLE](/sql-reference/sql/revoke-application-role).
 
 ## Examples
 
@@ -92,4 +129,22 @@ Executables owned by `owner_role` can no longer run with the USAGE privilege whe
 >
 > ```
 > REVOKE CALLER USAGE ON SCHEMA db.sch1 FROM ROLE owner_role;
+> ```
+
+Executables owned by `owner_role` can no longer use the shared database role `imported_db.shared_dbr`, or a role in
+its hierarchy, on the caller’s behalf.
+
+> Copy code
+>
+> ```
+> REVOKE CALLER DATABASE ROLE imported_db.shared_dbr FROM ROLE owner_role;
+> ```
+
+Executables owned by `owner_role` can no longer use the `SNOWFLAKE.PROFILER_USER` application role, or a role in its
+hierarchy, on the caller’s behalf.
+
+> Copy code
+>
+> ```
+> REVOKE CALLER APPLICATION ROLE SNOWFLAKE.PROFILER_USER FROM ROLE owner_role;
 > ```

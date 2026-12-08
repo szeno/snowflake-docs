@@ -10,7 +10,9 @@ with the catalog integration, Snowflake uses credentials vended by your catalog 
 Note
 
 Using catalog-vended credentials is supported for [externally managed Iceberg tables](/user-guide/tables-iceberg#label-tables-iceberg-catalog-integration)
-that use a [REST catalog integration](/sql-reference/sql/create-catalog-integration-rest).
+that use a [REST catalog integration](/sql-reference/sql/create-catalog-integration-rest), or a
+[catalog integration for the AWS Glue Data Catalog](/sql-reference/sql/create-catalog-integration-glue#label-create-catalog-integration-glue-vended-credentials)
+(`CATALOG_SOURCE = GLUE`) that uses AWS Lake Formation vended credentials.
 To use this feature, your external catalog must also support credential vending.
 
 ## Considerations
@@ -88,6 +90,8 @@ Note the following:
 
 To create a catalog integration for vended credentials, use the [CREATE CATALOG INTEGRATION (Apache Iceberg™ REST)](/sql-reference/sql/create-catalog-integration-rest)
 command with the `ACCESS_DELEGATION_MODE` property set to `VENDED_CREDENTIALS`.
+For a catalog integration for the AWS Glue Data Catalog (`CATALOG_SOURCE = GLUE`), see
+[To use AWS Lake Formation vended credentials instead of an external volume, add…](/user-guide/tables-iceberg-configure-catalog-integration-glue#label-tables-iceberg-configure-catalog-integration-glue-vended-credentials).
 
 Where:
 

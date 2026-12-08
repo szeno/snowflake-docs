@@ -1,80 +1,84 @@
 # Explore listings
 
-Explore and try out paid and limited trial listings on the Snowflake Marketplace before you purchase or request them.
-If there are listings or providers you need that are currently unavailable, you can request new data or providers
-on the Snowflake Marketplace.
+Use the Snowflake Marketplace to find listings, preview what a listing contains, and try paid or limited trial listings
+before you purchase or request them. If there are listings or providers you need that are currently unavailable, you can
+request new data or providers on the Snowflake Marketplace.
 
 You must be a Snowflake listing consumer to access or purchase a listing. See [Use listings as a consumer](/collaboration/consumer-becoming).
 
 ## Browse listings on the Snowflake Marketplace
 
-You can browse listings on the Snowflake Marketplace whether you have a Snowflake account or not.
+You can browse listings on the Snowflake Marketplace whether you have a Snowflake account or not:
 
-- You can see listings on the web by browsing to the [Snowflake Marketplace](/collaboration/collaboration-marketplace-about).
-- You can see listings in Snowsight by doing the following steps:
-  1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-  2. In the navigation menu, select **Marketplace** » **Snowflake Marketplace**.
+- **On the web:** Go to the [Snowflake Marketplace](/collaboration/collaboration-marketplace-about).
+- **In Snowsight:** Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in), and then in the navigation menu, select
+  **Marketplace** » **Snowflake Marketplace**.
 
-After you find a listing relevant to your use cases, explore it further.
+To narrow the results, search by keyword or use the filters in the panel on the right side of the page, such as
+**Product** and **Pricing**.
 
+After you find a listing relevant to your use cases, you can:
+
+- Preview its contents. See [Preview the contents of a listing with data dictionaries](#label-consumer-data-dictionary).
 - Get a free listing. See [Access and install listings as a consumer](/collaboration/consumer-listings-access).
-- Review the data dictionary. See [Preview the contents of a listing with data dictionaries](#label-consumer-data-dictionary).
 - Trial a paid or limited trial listing. See [Trial a listing](#label-trial-paid-listing).
 - Get a remote MCP server. See [Access remote MCP servers on the Snowflake Marketplace](/collaboration/consumer-listings-access#label-access-remote-mcp-servers).
 
-## Browse listings with remote MCP servers
+### Filter listings by product
 
-[Preview Feature](/release-notes/preview-features) — Open
+The **Product** filter shows only listings that include a specific kind of product. By default, **All** is selected
+and listings of every product are shown.
 
-During preview, [Cortex AI Gateway](/user-guide/snowflake-cortex/cortex-ai-gateway/tools), which you
-use to enable remote MCP servers, is available only in AWS commercial regions, excluding Asia Pacific
-(New Zealand), Asia Pacific (Malaysia), and Europe (Spain).
+The **Product** filter groups products into the following categories:
 
-Remote MCP servers are Model Context Protocol (MCP) endpoints that providers host outside Snowflake
-and list on the Snowflake Marketplace. You can use remote MCP servers in Cortex Code and other
-MCP-compatible AI clients.
+| Category | Product | Includes |
+| --- | --- | --- |
+| **Data** | **Tables** | Tables, views, and other table-like objects. |
+| **Data** | **Semantic views** | Semantic views. |
+| **Data** | **Functions & procedures** | User-defined functions (UDFs) and stored procedures. |
+| **AI** | **Agents** | Cortex Agents. |
+| **AI** | **MCP servers** | Snowflake-managed MCP servers and remote MCP servers. |
+| **AI** | **Cortex Search services** | Cortex Search services, including Cortex Knowledge Extensions. |
+| **Applications** | **Native Apps** | Snowflake Native App listings, including connectors and clean rooms. |
+| **Applications** | **Integrated SaaS** | Connected apps, which are SaaS applications that connect to your Snowflake account. |
 
-To find remote MCP servers on the Snowflake Marketplace, follow these steps:
+Expand
 
-1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Marketplace** » **Snowflake Marketplace**.
-3. Select the **Remote MCPs** category, or select **View all** next to **Featured Remote MCPs**.
+Show lessSee more
 
-Before you enable a server, review the listing description for what each tool does, whether it takes
-actions, and what data it sends to the provider.
+The **Product** filter works with other filters as follows:
 
-To enable and use a remote MCP server, see [Access remote MCP servers on the Snowflake Marketplace](/collaboration/consumer-listings-access#label-access-remote-mcp-servers).
-
-## View listing information
-
-You can use the following SQL commands to view listing information:
-
-- Run [DESCRIBE AVAILABLE LISTING](/sql-reference/sql/desc-available-listing) to view detailed information of listings available to you.
-- Run [SHOW AVAILABLE LISTINGS](/sql-reference/sql/show-available-listings) to display all the listings available to you.
+- **Within the Product filter, selections are combined with OR.** Listings that include any of the selected products
+  are shown. For example, selecting **Tables** and **Agents** shows listings that include tables, agents, or both.
+- **Across filters, selections are combined with AND.** Only listings that match every filter are shown. For example,
+  selecting **Agents** in the **Product** filter and **Free to Try** in the **Pricing** filter shows only listings
+  that include an agent and are labeled **Free to Try**.
 
 ## Preview the contents of a listing with data dictionaries
 
-Data dictionaries allow you to preview the contents of a listing on the Snowflake Marketplace before installing it in your
-account. A data dictionary displays the tables, views, and functions within a listing.
+A data dictionary lets you preview the contents of a listing before you install it in your account. It displays the
+tables, views, and functions within the listing in two ways:
 
-There are two ways you can view the contents of a listing as a consumer:
+- **Featured objects:** the most important objects in the listing, selected by the provider.
+- **All objects:** every object in the listing.
 
-- Featured objects: allow you to view the most important objects within the listing. Featured objects are selected by the
-  listing provider.
-- All objects: allow you to view all of the objects within a listing.
+To preview the contents of a listing, do the following:
 
-To view the contents of a listing, do the following:
-
-1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Marketplace** » **Snowflake Marketplace**.
-3. Search for the listing, then select it.
-4. Review the items that appear under **Data Dictionary**.
+1. On the Snowflake Marketplace, search for the listing, and then select it.
+2. Review the items that appear under **Data Dictionary**.
    - To view the contents of a featured object, select the object’s name.
-   - To view all of the objects within a listing, select **View all objects**. When viewing all objects you can browse
+   - To view all of the objects within a listing, select **View all objects**. You can browse
      through the contents of a listing or search for specific items.
    - To view the data dictionary associated with an object, select its **Data Preview** tab.
 
      If Data Preview is enabled for the selected listing, then up to 10 rows of data are displayed.
+
+## View listing information
+
+You can also use SQL to view information about listings available to you:
+
+- Run [SHOW AVAILABLE LISTINGS](/sql-reference/sql/show-available-listings) to list all the listings available to you.
+- Run [DESCRIBE AVAILABLE LISTING](/sql-reference/sql/desc-available-listing) to view detailed information about a listing.
 
 ## Trial a listing
 
@@ -90,12 +94,8 @@ You must use the ACCOUNTADMIN role or a custom role with the CREATE DATABASE and
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
 2. In the navigation menu, select **Marketplace** » **Snowflake Marketplace**, and then search for the listing that you want to trial.
 
-   The pricing status of each listing is indicated on the listing.
-
-   To view only listings available to trial:
-
-   1. Select the **Data products** tab.
-   2. In the **Pricing** filter, select **Free to Try**.
+   The pricing status of each listing is indicated on the listing. To view only listings available to trial, select
+   the **Data products** tab, and then in the **Pricing** filter, select **Free to Try**.
 3. Select a paid or limited trial listing. The listing description page opens and you can read about the listing.
 4. Select **Get**. You can read the description of the trial available for the listing.
 5. Enter your preferred name for the database created from the data product in the listing.

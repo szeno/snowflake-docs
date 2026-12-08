@@ -12,7 +12,7 @@ CoCo supports four setup options. Choose the one that fits how your organization
 | --- | --- | --- | --- |
 | Automate cloud setup with temporary access | AWS, except AWS GovCloud and China | Snowflake, after you approve temporary access | You want the fastest setup and can approve an AWS access request. |
 | Generate Terraform for the complete pipeline | AWS, Azure, Google Cloud | Your team, or CoCo with your approval in CoCo CLI or CoCo Desktop, by deploying Terraform | You manage both Snowflake and cloud infrastructure as code. |
-| Reuse existing cloud access | AWS, Azure, Google Cloud | Snowflake through your existing role on Amazon S3, after you add notification permissions to the role; you, with guidance from CoCo, on Azure and Google Cloud | You already have a storage integration for this location. |
+| Reuse existing cloud access | AWS, Azure, Google Cloud | On Amazon S3: Snowflake, through an IAM role that you manage, after you add notification permissions to the role. On Azure and Google Cloud: you, with Terraform, an ARM template, or CLI commands from CoCo. | You already manage the cloud access for this location, or you want to manage it yourself. |
 | Create Snowflake objects and generate cloud setup files | AWS, Azure, Google Cloud | Your cloud team, or CoCo with your approval in CoCo CLI or CoCo Desktop, by deploying the generated files | You want CoCo to create the Snowflake objects but need cloud changes delivered as separate deployment files. |
 
 Expand
@@ -21,14 +21,18 @@ Show lessSee more
 
 The options work as follows:
 
-- **Automate cloud setup with temporary access (AWS only).** CoCo generates an [AWS IAM temporary delegation](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies-temporary-delegation.html) request scoped to the permissions needed to set up Snowpipe. You or your AWS administrator review and approve the request in the AWS Management Console. After approval, Snowflake creates the IAM role used by the storage integration (including that role’s trust policy), connects bucket notifications, and creates the Snowflake objects. This option is supported only for Amazon S3.
+- **Automate cloud setup with temporary access (AWS only).** CoCo shows this option as **Temporary AWS access**. CoCo generates an [AWS IAM temporary delegation](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies-temporary-delegation.html) request scoped to the permissions needed to set up Snowpipe. You or your AWS administrator review and approve the request in the AWS Management Console. After approval, Snowflake creates the IAM role used by the storage integration (including that role’s trust policy), connects bucket notifications, and creates the Snowflake objects. This option is supported only for Amazon S3.
 
   The following diagram shows how this option works:
 
   ![Ask CoCo with an Amazon S3 path, approve the AWS IAM temporary delegation request, then CoCo completes setup and creates the pipe.](/static/images/coco-snowpipe-aws-temporary-delegation.png)![Ask CoCo with an Amazon S3 path, approve the AWS IAM temporary delegation request, then CoCo completes setup and creates the pipe.](/static/images/coco-snowpipe-aws-temporary-delegation-dark.png)
-- **Generate Terraform for the complete pipeline.** Have CoCo generate Terraform for both Snowflake and cloud resources. Use this option when your team manages infrastructure through code. CoCo fills in the configuration for your source and guides deployment in the required order. This option is available for AWS, Azure, and Google Cloud, including loads into Snowflake-managed Apache Iceberg™ tables.
-- **Reuse existing cloud access.** Keep the storage integration and cloud role you already use. CoCo reuses compatible Snowflake objects and identifies any additional permissions needed. On Amazon S3, you add the `s3:GetBucketNotification` and `s3:PutBucketNotification` permissions to the existing role, and then Snowflake configures notifications through that role. Adding these permissions to a role that Snowflake created with temporary access has no effect, because the Snowflake permissions boundary doesn’t allow them. For Azure and Google Cloud, CoCo guides you through completing the notification setup.
-- **Create Snowflake objects and generate cloud setup files.** Let CoCo create the Snowflake objects directly while your cloud team deploys the notification resources. Choose Terraform or CloudFormation for AWS, Terraform or ARM templates for Azure, or Terraform for Google Cloud.
+- **Generate Terraform for the complete pipeline.** CoCo shows this option as **Terraform for the full setup**. Have CoCo generate Terraform for both Snowflake and cloud resources. Use this option when your team manages infrastructure through code. CoCo fills in the configuration for your source and guides deployment in the required order. This option is available for AWS, Azure, and Google Cloud, including loads into Snowflake-managed Apache Iceberg™ tables.
+- **Reuse existing cloud access.** CoCo shows this option as **Reuse existing AWS access**, **Reuse existing Azure access**, or **Reuse existing GCS access**. CoCo reuses compatible Snowflake objects and identifies any additional permissions needed. On Amazon S3, keep the IAM role you already use, or create one with the policy that CoCo gives you. You add the `s3:GetBucketNotification` and `s3:PutBucketNotification` permissions to the role, and then Snowflake configures notifications through that role. Adding these permissions to a role that Snowflake created with temporary access has no effect, because the Snowflake permissions boundary doesn’t allow them. On Azure and Google Cloud, CoCo creates the Snowflake objects, and you set up the notification resources with the Terraform, ARM template, or CLI commands that CoCo gives you.
+- **Create Snowflake objects and generate cloud setup files.** CoCo shows this option as **Snowflake SQL plus AWS setup files**, **Snowflake SQL plus Azure setup files**, or **Snowflake SQL plus GCS setup files**. Let CoCo create the Snowflake objects directly while your cloud team deploys the notification resources. Choose Terraform or CloudFormation for AWS, Terraform or an ARM template for Azure, or Terraform for Google Cloud.
+
+On Azure and Google Cloud, Snowflake can’t set up Event Grid or Pub/Sub notifications itself, so CoCo doesn’t offer temporary access, and you or your team set up the notification resources. CoCo asks how you want to set them up: with Terraform, with an ARM template on Azure, or, when you reuse existing access, with Azure CLI or gcloud commands that you run in order. In AWS GovCloud and China, CoCo doesn’t offer temporary access.
+
+If Snowflake already has access to your location, CoCo reuses that access and doesn’t ask you to choose an option. On Amazon S3, this means a storage integration that covers the location and a stage for it in the destination schema. CoCo then asks whether Snowflake should add the S3 event notification through the integration’s IAM role, or whether you want setup files or steps for the Amazon S3 console. On Azure and Google Cloud, CoCo reuses a notification integration that already receives events for the location, or asks how you want to set up the notification resources.
 
 ## Where CoCo saves deployment files
 
@@ -37,6 +41,8 @@ For setup options that generate Terraform, CloudFormation, or ARM templates, whe
 - **CoCo CLI or CoCo Desktop:** CoCo saves the files in the directory you specify, or in the current directory, and tells you the path. With your approval, CoCo can apply the files by using AWS, Azure, or Google Cloud credentials already configured in your local environment. Otherwise, you or your team deploy them.
 - **CoCo in Snowsight:** CoCo saves the files in a `snowpipe` folder in your [workspace](/user-guide/ui-snowsight/workspaces), or in another workspace folder that you specify. If you aren’t already in a workspace, CoCo opens **Workspaces** first. CoCo doesn’t apply the files in Snowsight. You or your team download the files from the workspace and deploy them.
 
+In either client, Terraform that creates an AWS IAM role checks that the AWS credentials belong to the AWS account ID that you gave CoCo. If they don’t, the plan fails before it creates anything.
+
 ## Before you begin
 
 You need:
@@ -44,12 +50,15 @@ You need:
 - [CoCo](/user-guide/cortex-code/cortex-code) connected to your Snowflake account. You can use [CoCo CLI](/user-guide/cortex-code/cortex-code-cli), [CoCo Desktop](/user-guide/cortex-code/cortex-code-desktop), or [CoCo in Snowsight](/user-guide/cortex-code/cortex-code-snowsight). For CoCo in Snowsight, your role also needs the [access that CoCo requires](/user-guide/cortex-code/cortex-code-snowsight#label-cortex-code-snowsight-access-control).
 - A cloud storage location or an existing external stage, with sample files available for CoCo to inspect.
 - A Snowflake role with `USAGE` on the warehouse, database, and schema, and the privileges for the objects that CoCo creates or uses:
+
   - `CREATE PIPE`, `CREATE STAGE`, `CREATE FILE FORMAT`, and `CREATE TABLE` on the schema, for new objects.
   - `INSERT` and `SELECT` on an existing destination table.
   - `USAGE` on any existing storage integration, notification integration, stage, or file format that CoCo reuses.
   - The global `CREATE INTEGRATION` privilege, if CoCo creates a storage or notification integration. An administrator can create the integration for you.
   - `EVOLVE SCHEMA` or `OWNERSHIP` on the table, for schema evolution. To enable schema evolution on an existing table, the role needs `OWNERSHIP` on the table.
   - For an Iceberg table, `CREATE ICEBERG TABLE` on the schema, and `CREATE EXTERNAL VOLUME` on the account or `USAGE` on an existing external volume if the table uses an external volume.
+
+  CoCo checks these privileges for your current role before it asks any setup questions. If a privilege is missing, CoCo tells you which one, and suggests a role to switch to or gives you the `GRANT` statements for an administrator to run. When you ask for Terraform for the complete pipeline, CoCo skips this check, because Terraform uses the Snowflake role in its own configuration. A missing privilege then shows up as an error when the Terraform is applied.
 - For Snowflake to configure AWS resources for you, a role with the `MODIFY` privilege on the account, such as `ACCOUNTADMIN`. This applies to **Automate cloud setup with temporary access** and to configuring Amazon S3 notifications through an existing role. If you can’t use a role with this privilege, choose **Generate Terraform for the complete pipeline** or **Create Snowflake objects and generate cloud setup files** instead.
 - A warehouse for setup queries and schema inference. Snowpipe doesn’t use the warehouse for ongoing ingestion.
 - Access to authorize the cloud setup, or help from your cloud administrator. The required access depends on the setup option you choose.
@@ -75,11 +84,17 @@ CoCo uses your session context and asks for anything else it needs, including wh
 
 ### Step 2: Choose the setup option and authorize access
 
-Choose one of the setup options when CoCo asks. For **Automate cloud setup with temporary access**, CoCo provides a link to review and approve temporary access in the AWS Management Console. For details about what the request includes, see [What you approve in AWS](#label-snowpipe-coco-approve-aws). For other options, CoCo provides the permission requests or deployment files needed for your cloud.
+Before CoCo asks you anything, it checks your session context, the integrations and stages that already cover the location, pipes that already load from the same location, and your region. It also checks your role’s privileges, unless you ask for Terraform for the complete pipeline. CoCo then tells you which existing objects it will reuse. If existing access already covers the location, CoCo skips the setup option question.
 
-CoCo detects the file format, compression, headers, and other parsing settings from your files. It derives the table’s columns and data types and reuses compatible integrations, stages, and file formats. If a suitable table already exists, CoCo asks before reusing it. If no compatible objects exist, CoCo either creates the required integrations, stage, file format, table, and pipe or generates the configuration for your team to deploy, depending on the setup option. It also checks for overlapping pipes and asks before proceeding with a configuration that could load the same files twice.
+Otherwise, choose one of the setup options when CoCo asks. Each option includes a short description of what it asks of you. For **Temporary AWS access**, CoCo provides a link to review and approve temporary access in the AWS Management Console. For details about what the request includes, see [What you approve in AWS](#label-snowpipe-coco-approve-aws). For other options, CoCo provides the permission requests or deployment files needed for your cloud.
 
-CoCo shows the complete SQL before it runs DDL statements that create or change Snowflake objects. In the default approval mode, CoCo also waits for your approval before it runs each statement. If you bypass approvals, CoCo runs the statements after showing them. Cloud authorization and deployment approvals remain part of the selected setup flow.
+CoCo detects the file format, compression, headers, and other parsing settings from your files. It derives the table’s columns and data types and reuses compatible integrations, stages, and file formats. If a suitable table already exists, CoCo asks before reusing it and shows how its columns match your files. If no compatible objects exist, CoCo either creates the required integrations, stage, file format, table, and pipe or generates the configuration for your team to deploy, depending on the setup option. It also checks for overlapping pipes and asks before proceeding with a configuration that could load the same files twice.
+
+If the location has no files yet, CoCo can’t infer the table’s columns. It asks whether you’ll upload a sample file, describe the files, or wait until files arrive.
+
+Before CoCo creates the table and pipe, it counts the files already in the location and asks whether to load them. For details, see [Existing files and schema changes](#label-snowpipe-coco-existing-files).
+
+CoCo shows the complete SQL before it runs DDL statements that create or change Snowflake objects. In the default approval mode, CoCo also waits for your approval before it runs the statements. Statements that run back to back, such as the table and pipe, share one approval. If you bypass approvals, CoCo runs the statements after showing them. Cloud authorization and deployment approvals remain part of the selected setup flow.
 
 Important
 
@@ -88,11 +103,15 @@ CoCo uses these options in the file formats that it creates. It shows a reminder
 - **`MULTI_LINE = FALSE` for CSV and JSON files:** For uncompressed CSV files, this option lets Snowflake split large files and scan them in parallel. However, Snowflake treats each CSV record that has a line break inside a field, and each JSON object that spans more than one line, as an error. Snowpipe doesn’t load a file that contains an error, and the file has the `Load failed` status in [COPY\_HISTORY](/sql-reference/functions/copy_history). CoCo checks a sample of your files and sets `MULTI_LINE = TRUE` only if the sample has these line breaks or you request that setting. Because files that arrive later might differ from the sample, ask CoCo to set `MULTI_LINE = TRUE` if any of your files might have these line breaks. For more information, see `MULTI_LINE` for [CSV](/sql-reference/sql/copy-into-table#label-multi-line-csv) and [JSON](/sql-reference/sql/copy-into-table#label-multi-line-json).
 - **`USE_VECTORIZED_SCANNER = TRUE` for Parquet files:** This option can significantly reduce the time that it takes to load Parquet files. However, the vectorized scanner handles some data differently than the default scanner. For example, it always treats `BINARY_AS_TEXT` as `FALSE`, and it loads map types, `NULL` values in nested data, and time and timestamp values differently. Verify that these differences work for your files by reviewing [USE\_VECTORIZED\_SCANNER](/sql-reference/sql/copy-into-table#label-use-vectorized-scanner). If they don’t, ask CoCo to use the default scanner before files start loading. Iceberg loads that use `LOAD_MODE = ADD_FILES_COPY` require the vectorized scanner, so if the differences don’t work for those files, ask CoCo to use `LOAD_MODE = FULL_INGEST` instead.
 
+A change to a file format applies to every pipe that uses it. Before CoCo changes a file format, it lists the pipes that use the format and waits for you to confirm.
+
 ### Step 3: Let CoCo complete and validate the pipeline
 
-After the required access and deployment steps are complete, CoCo finishes connecting the pipeline and checks pipe status, notification delivery, and load history. It verifies that files load successfully as they arrive and surfaces errors that need attention. You don’t need to run [SYSTEM$PIPE\_STATUS](/sql-reference/functions/system_pipe_status) or [COPY\_HISTORY](/sql-reference/functions/copy_history) queries yourself.
+After the required access and deployment steps are complete, CoCo finishes connecting the pipeline and checks that the pipe is running. If you chose to load recent existing files, CoCo refreshes the pipe. CoCo then asks whether you want to test the pipeline.
 
-If files haven’t arrived yet, CoCo identifies that validation is waiting for data and can guide a test load. If validation fails, see [Troubleshooting Snowpipe](/user-guide/data-load-snowpipe-ts).
+To test, you upload a new file to the location, or, if new files already arrive regularly, CoCo waits for the next one. For up to three minutes, CoCo checks whether the file loads. If it doesn’t load, CoCo checks pipe status, notification delivery, and load history to find out why, and surfaces errors that need attention. You don’t need to run [SYSTEM$PIPE\_STATUS](/sql-reference/functions/system_pipe_status) or [COPY\_HISTORY](/sql-reference/functions/copy_history) queries yourself. If validation fails, see [Troubleshooting Snowpipe](/user-guide/data-load-snowpipe-ts).
+
+When setup finishes, CoCo summarizes what it created and reused, and tells you how to check the pipe’s status, what loading costs, how to pause the pipe, and how to get notified when files fail to load.
 
 Snowpipe then continues loading new files independently of your CoCo session.
 
@@ -132,6 +151,18 @@ Generate an ARM template for my cloud team.
 
 CoCo creates the Snowflake objects and provides the cloud deployment files and any follow-up authorization steps.
 
+### Fix notifications for an existing pipe
+
+If an existing auto-ingest pipe isn’t loading new files, ask CoCo why:
+
+```
+My pipe raw.ingest.events_pipe isn't loading new files from S3. Why?
+```
+
+CoCo checks the pipe’s status and the newest file in its location without changing anything. If file notifications don’t reach the pipe, CoCo tells you what it found and offers to set them up or correct them. On Amazon S3, Snowflake can add the bucket notification for you, or CoCo can generate CloudFormation or Terraform files, or walk you through the Amazon S3 console. On Azure, CoCo generates Terraform, an ARM template, or Azure CLI commands. On Google Cloud, CoCo generates Terraform or gcloud commands. After the fix, CoCo offers to load the files that arrived while notifications were missing, within the seven-day refresh limit, and to test the pipe with a new file.
+
+The Snowpipe skill sets up pipes, and fixing an existing pipe’s notifications is part of that setup. For other problems with an existing pipe, such as a paused pipe or files that fail to load, CoCo answers your question directly and doesn’t start a setup. For more information, see [Troubleshooting Snowpipe](/user-guide/data-load-snowpipe-ts).
+
 ### Load into an Iceberg table
 
 Ask CoCo to load into an Iceberg table:
@@ -140,7 +171,7 @@ Ask CoCo to load into an Iceberg table:
 Continuously ingest s3://my-bucket/pageviews/ into an Iceberg table.
 ```
 
-CoCo handles Snowflake-managed Iceberg table setup and selects the loading approach for your files. For Parquet, CoCo asks whether an Iceberg writer produced the files. It uses `LOAD_MODE = ADD_FILES_COPY` only for Parquet files from an Iceberg writer. For other Parquet files, and for CSV, JSON, Avro, and ORC files, it uses `LOAD_MODE = FULL_INGEST`. For table and storage requirements, see [Load data into Apache Iceberg™ tables](/user-guide/tables-iceberg-load).
+CoCo handles Snowflake-managed Iceberg table setup and selects the loading approach for your files. For Parquet files, CoCo asks whether to rewrite the files into new Iceberg data files, which works with any Parquet file (`LOAD_MODE = FULL_INGEST`), or to copy the files as they are (`LOAD_MODE = ADD_FILES_COPY`). Copying the files as they are requires that the table’s column names and types match the files exactly and that the files don’t belong to another Iceberg table. For CSV, JSON, Avro, and ORC files, CoCo uses `LOAD_MODE = FULL_INGEST`. For table and storage requirements, see [Load data into Apache Iceberg™ tables](/user-guide/tables-iceberg-load).
 
 To manage the Iceberg pipeline as code, ask CoCo to generate Terraform for the complete pipeline:
 
@@ -152,7 +183,15 @@ The Terraform covers the cloud resources and the Snowflake objects, and creates 
 
 ## Existing files and schema changes
 
-New-file notifications don’t automatically load files that were already at the source. CoCo asks whether to load existing files that were staged within the previous seven days. If you also need older files, tell CoCo before setup so the historical load can be planned alongside continuous ingestion. For more information, see [Load historical or missed files](/user-guide/data-load-snowpipe-manage#label-snowpipe-load-historic-data).
+New-file notifications don’t automatically load files that were already at the source. Before CoCo creates the table and pipe, it counts the existing files and asks whether to:
+
+- Load the files from the last seven days by refreshing the pipe after setup. Snowpipe bills this load like any other.
+- Load all the existing files once, with a one-time `COPY INTO` on your warehouse, before the pipe starts. CoCo offers this option only on Amazon S3, when some files are older than seven days and the destination table is new or empty.
+- Load only new files.
+
+The one-time load runs before CoCo creates the pipe because `COPY INTO` doesn’t skip files that a pipe already loaded. If files older than seven days aren’t loaded, CoCo tells you at the end of setup that they need a separate one-time load. For more information, see [Load historical or missed files](/user-guide/data-load-snowpipe-manage#label-snowpipe-load-historic-data).
+
+Snowpipe ignores a staged file whose path and name match a file that the pipe processed in the last 14 days, even if the file changed or failed to load. To load corrected or new data, write it under a new file name. For more information, see [Load metadata](/user-guide/data-load-snowpipe-intro#label-snowpipe-intro-load-metadata).
 
 For supported formats, CoCo can enable [schema evolution](/user-guide/data-load-schema-evolution), which can add new columns and remove `NOT NULL` constraints when fields are absent from incoming files. It asks before enabling schema evolution on an existing table. If you decline, or tell CoCo that you want the table schema to remain fixed, CoCo still matches columns by name, but columns in your files that aren’t in the table aren’t loaded.
 
@@ -318,7 +357,7 @@ Copy code
 - **Automate cloud setup with temporary access** is supported only for Amazon S3 sources. It isn’t available for Azure Blob Storage or Google Cloud Storage sources, or in AWS GovCloud or China deployments. Outside those deployments, your Snowflake account can be hosted on any cloud platform.
 - For Iceberg tables, CoCo loads only into Snowflake-managed Iceberg tables, not tables that use an external catalog.
 - For XML files and for CSV files without headers, CoCo samples the data without using `INFER_SCHEMA` and identifies schema details that you need to provide or confirm. Headerless CSV doesn’t use automatic schema evolution in this workflow.
-- Loading recent existing files with `ALTER PIPE ... REFRESH` is limited to files staged within the previous seven days. Older files require a separate historical load. For more information, see [Files staged more than 7 days ago](/user-guide/data-load-snowpipe-manage#label-snowpipe-manage-backfill).
+- Loading recent existing files with `ALTER PIPE ... REFRESH` is limited to files staged within the previous seven days. Older files require a separate historical load. On Amazon S3, CoCo can run it as a one-time `COPY INTO` when the destination table is new or empty. For more information, see [Files staged more than 7 days ago](/user-guide/data-load-snowpipe-manage#label-snowpipe-manage-backfill).
 - Azure notifications use the Event Grid event schema, not CloudEvents. Google Cloud notifications use `OBJECT_FINALIZE` events and a Pub/Sub pull subscription. CoCo prepares these settings in the generated configuration.
 
 For administrator requirements, see [Snowpipe access control](/user-guide/data-load-snowpipe-intro#label-snowpipe-intro-access-control) and the setup guidance for [Amazon S3](/user-guide/data-load-snowpipe-auto-s3), [Azure](/user-guide/data-load-snowpipe-auto-azure), or [Google Cloud](/user-guide/data-load-snowpipe-auto-gcs). Cloud approvals and permission propagation can affect setup time.
@@ -329,6 +368,7 @@ For a one-time file load, CoCo can run a [COPY INTO <table>](/sql-reference/sql/
 
 After CoCo creates the pipe, you manage it like any other pipe:
 
+- To find the objects CoCo created, look for the comment `Created by automated Snowpipe setup with Snowflake CoCo`. CoCo adds it to each storage integration, notification integration, stage, and pipe that it creates, including in generated Terraform, and doesn’t change the comment on objects that it reuses. For example, the `comment` column of [SHOW PIPES](/sql-reference/sql/show-pipes) shows it.
 - To view pipe status, copy history, and load metrics, see [Manage Snowpipe in Snowsight](/user-guide/data-load-snowpipe-snowsight).
 - To pause, resume, refresh, or recreate the pipe, see [Manage Snowpipe](/user-guide/data-load-snowpipe-manage).
 - To get notified when loads fail or a pipe stops, see [Snowpipe error notifications](/user-guide/data-load-snowpipe-errors) and [Monitor Snowpipe with alerts](/user-guide/data-load-snowpipe-alerts).

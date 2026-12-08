@@ -188,6 +188,9 @@ driver are required.
 POST /api/v2/databases/{database}/schemas/{schema}/streamlits/{name}:generate-embed-url
 ```
 
+To serve the app over private connectivity, send the request to your account’s private URL. See
+[Private connectivity](/developer-guide/streamlit/features/embedding/overview#label-sis-embed-private-connectivity).
+
 Send the following headers:
 
 | Header | Value |

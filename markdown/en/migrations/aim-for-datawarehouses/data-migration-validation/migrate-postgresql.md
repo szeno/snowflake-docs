@@ -81,7 +81,7 @@ tables:
 | bit, bit varying | VARCHAR | Yes | Stored as a text representation |
 | interval | INTERVAL or VARCHAR | Yes | Depends on `intervalHandling`. See [INTERVAL columns and intervalHandling](#interval-columns-and-intervalhandling). |
 | array | ARRAY | Yes |  |
-| inet, cidr, macaddr types | VARCHAR | Yes | Stored as a text representation |
+| inet, cidr, macaddr types | VARCHAR | Yes | Stored as a text representation. `inet` can load as `IPADDRESS` instead: see [inet as IPADDRESS](#inet-as-ipaddress). |
 | point, line, lseg, box, path, polygon, circle | VARCHAR | Yes | Native PostgreSQL geometric types stored as text |
 | PostGIS geometry | GEOMETRY | Yes |  |
 | PostGIS geography | GEOGRAPHY | Yes |  |
@@ -91,6 +91,25 @@ tables:
 Expand
 
 Show lessSee more
+
+### inet as IPADDRESS
+
+By default, `inet` columns land as `VARCHAR`. To load them into the Snowflake `IPADDRESS` type, map the type with `columnTypeMappings`, under `defaultTableConfiguration` or on one table:
+
+Copy code
+
+```
+defaultTableConfiguration:
+  columnTypeMappings:
+    - sourceType: INET
+      targetType: IPADDRESS
+```
+
+To pick single columns, use a `customColumnTransforms` rule that sets `targetType: IPADDRESS`. A column’s `targetType` takes precedence over `columnTypeMappings`.
+
+- `IPADDRESS` holds one address, not a network. A value with a prefix length, such as `192.168.1.1/24`, fails the load instead of losing its mask. Keep the `VARCHAR` default for columns that hold networks. A host mask (`/32`, or `/128` for IPv6) loads as the bare address.
+- Snowflake stores IPv6 addresses in canonical form, so `2001:0DB8:0000:0000:0000:0000:0000:0001` reads back as `2001:db8::1`.
+- Iceberg tables have no `IPADDRESS` column. With `target.tableType: "iceberg"`, the workflow is rejected when an override names `IPADDRESS`.
 
 ## INTERVAL columns and intervalHandling
 

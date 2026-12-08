@@ -4,7 +4,10 @@ This topic lists the feature updates that occurred earlier in 2026.
 
 For more recent feature updates, see [Snowflake server release notes and feature updates](/release-notes/new-features).
 
+- [Dec 14, 2026: Embedding Streamlit in Snowflake apps over private connectivity (General availability)](/release-notes/2026/other/2026-12-14-sis-embedding-private-connectivity-ga)
 - [Dec 8, 2026: HTTP rules for external access integrations (Preview)](/release-notes/2026/other/2026-12-08-http-rules-preview)
+- [Dec 7, 2026: Caller grants for shared database roles and SNOWFLAKE application roles](/release-notes/2026/other/2026-12-07-caller-grants-shared-database-roles)
+- [Dec 7, 2026: AI mode for sensitive data classification (General availability)](/release-notes/2026/other/2026-12-07-sensitive-data-classification-ai-mode-ga)
 - [Dec 4, 2026: Faster SCD Type 2 pipelines with Dynamic Tables](/release-notes/2026/other/2026-12-04-dynamic-tables-scd-type-2-lead-lag)
 - [Dec 4, 2026: Hybrid table support for Google Cloud (General availability)](/release-notes/2026/other/2026-12-04-hybrid-tables-gcp-ga)
 - [Dec 4, 2026: Optima Clustering automatic clustering key selection (General availability)](/release-notes/2026/other/2026-12-04-optima-clustering-key-selection-ga)
@@ -46,6 +49,7 @@ For more recent feature updates, see [Snowflake server release notes and feature
 - [Nov 18, 2026: Cortex Agent SDK (General availability)](/release-notes/2026/other/2026-11-18-cortex-agent-sdk-ga)
 - [Nov 18, 2026: Prompt caching for Cortex AI Functions](/release-notes/2026/other/2026-11-18-cortex-prompt-caching)
 - [Nov 18, 2026: Retrieve Cortex Search (General availability)](/release-notes/2026/other/2026-11-18-cortex-search-retrieve-ga)
+- [Nov 18, 2026: Writes to the AWS Glue Data Catalog with a native catalog integration (General availability)](/release-notes/2026/other/2026-11-18-glue-native-catalog-writes)
 - [Nov 18, 2026: Log mode for prompt injection guardrails](/release-notes/2026/other/2026-11-18-prompt-injection-guardrails-log-mode)
 - [Nov 18, 2026: Spark Monitoring UI (General availability)](/release-notes/2026/other/2026-11-18-spark-monitoring-ui-ga)
 - [Nov 18, 2026: Schema detection and evolution for structured types (General availability)](/release-notes/2026/other/2026-11-18-structured-type-inference)

@@ -1,7 +1,7 @@
 # Write support for externally managed Apache Iceberg™ tables
 
 Write support for externally managed [Apache Iceberg™ tables](/user-guide/tables-iceberg) lets you perform write operations on tables managed by an external
-Iceberg REST catalog. The Iceberg table in Snowflake is linked to a table in your remote catalog.
+Iceberg REST catalog or by the AWS Glue Data Catalog. The Iceberg table in Snowflake is linked to a table in your remote catalog.
 When you make changes to the table in Snowflake, Snowflake commits the same changes to your remote catalog.
 
 This feature expands interoperability between Snowflake and third-party systems,
@@ -30,7 +30,8 @@ Use the workflow in this section to get started with this feature:
    The following topics explain how to configure a catalog integration for specific catalogs:
 
    - [Databricks Unity Catalog](/user-guide/tables-iceberg-configure-catalog-integration-rest-unity)
-   - [AWS Glue](/user-guide/tables-iceberg-configure-catalog-integration-rest-glue)
+   - [AWS Glue Iceberg REST](/user-guide/tables-iceberg-configure-catalog-integration-rest-glue)
+   - [AWS Glue Data Catalog (`CATALOG_SOURCE = GLUE`)](/user-guide/tables-iceberg-configure-catalog-integration-glue)
    - [Snowflake Open Catalog](/user-guide/tables-iceberg-configure-catalog-integration-open-catalog)
 
    Note
@@ -48,12 +49,14 @@ Use the workflow in this section to get started with this feature:
    connect to Data Lake Storage Gen2 for write operations. For more information, see
    [Enable interoperability with remote catalogs that use Data Lake Storage](/user-guide/tables-iceberg-configure-external-volume-azure#label-tables-iceberg-configure-external-volume-azure-catalog-compatibility).
 
-   Then,
-   [configure an Apache Iceberg™ REST catalog integration for your remote Iceberg catalog](/user-guide/tables-iceberg-configure-catalog-integration-rest).
-   Your remote catalog must comply with the
-   open source [Apache Iceberg REST OpenAPI specification](https://github.com/apache/iceberg/blob/main/open-api/rest-catalog-open-api.yaml).
-   If you currently use a [catalog integration for AWS Glue](/user-guide/tables-iceberg-configure-catalog-integration-glue),
-   you must create a new REST catalog integration for the AWS Glue Iceberg REST endpoint.
+   Then, configure a catalog integration for your remote catalog:
+
+   - For a catalog that complies with the
+     open source [Apache Iceberg REST OpenAPI specification](https://github.com/apache/iceberg/blob/main/open-api/rest-catalog-open-api.yaml),
+     [configure an Apache Iceberg™ REST catalog integration](/user-guide/tables-iceberg-configure-catalog-integration-rest).
+   - For the AWS Glue Data Catalog, you can
+     [configure a catalog integration with `CATALOG_SOURCE = GLUE`](/user-guide/tables-iceberg-configure-catalog-integration-glue).
+     You can also configure a REST catalog integration for the AWS Glue Iceberg REST endpoint.
 2. Choose from the following options:
 
    - [Create a catalog-linked database](#label-tables-iceberg-external-writes-create-cld). With this option,
@@ -67,7 +70,8 @@ on your Iceberg tables.
 ## Create a catalog-linked database
 
 Snowflake supports creating writable externally managed tables in a catalog-linked database, which
-is a Snowflake database that you sync with an external Iceberg REST catalog. You can also write to Iceberg tables that Snowflake
+is a Snowflake database that you sync with an external Iceberg REST catalog or with the AWS Glue Data Catalog.
+You can also write to Iceberg tables that Snowflake
 automatically discovers in your remote catalog. For more information, see [Use a catalog-linked database for Apache Iceberg™ tables](/user-guide/tables-iceberg-catalog-linked-database).
 
 Note
@@ -155,7 +159,10 @@ Creating an externally managed Iceberg table that you can write to from Snowflak
 
 - If you use a catalog-linked database, you can use the [Variant syntax](/sql-reference/sql/create-iceberg-table-rest#label-tables-iceberg-external-write-create-table-syntax) to create a table
   *and* register it in your remote catalog. For instructions, see [Create an Iceberg table in a catalog-linked database](#label-tables-iceberg-external-writes-create-table-cld).
-- If you use a standard Snowflake database (not linked to a catalog), you must first create a
+- If you use a standard Snowflake database (not linked to a catalog) with a catalog integration for the AWS Glue Data Catalog
+  (`CATALOG_SOURCE = GLUE`), you can link an existing Glue table and write to it. To create a new Glue table from Snowflake,
+  use a catalog-linked database. For instructions, see [Link to an Iceberg table that uses the AWS Glue Data Catalog](#label-tables-iceberg-external-writes-create-table-glue).
+- If you use a standard Snowflake database with another remote catalog, you must first create a
   table in your remote catalog. Then, you can use the [CREATE ICEBERG TABLE (Iceberg REST catalog)](/sql-reference/sql/create-iceberg-table-rest) syntax to create
   an Iceberg table in Snowflake and write to it. For instructions, see [Create an Iceberg table in a standard Snowflake database](#label-tables-iceberg-external-writes-create-table-standard-db).
 
@@ -250,6 +257,37 @@ Note
 If you create partition columns on the table outside of Snowflake,
 Snowflake infers the partitions from the table metadata.
 For more information about partitioning, see [Iceberg partitioning](/user-guide/tables-iceberg-metadata#label-tables-iceberg-partitioning).
+
+### Link to an Iceberg table that uses the AWS Glue Data Catalog
+
+In a standard Snowflake database, Iceberg tables that use a catalog integration for the AWS Glue Data Catalog
+(`CATALOG_SOURCE = GLUE`) are writable. Snowflake commits each write to AWS Glue, as it does for a table in a catalog-linked database.
+
+`ALLOWED_WRITE_OPERATIONS` applies only to catalog-linked databases. In a standard Snowflake database, writability comes from
+the catalog integration and from `ALLOW_WRITES` on the external volume. If you use Lake Formation vended credentials,
+you don’t specify an external volume.
+
+To link a table that already exists in AWS Glue, omit column definitions and name the Glue table.
+Snowflake reads the schema from AWS Glue:
+
+Copy code
+
+```
+CREATE ICEBERG TABLE orders
+  EXTERNAL_VOLUME = 'glue_vol'
+  CATALOG = 'glue_cat'
+  CATALOG_NAMESPACE = 'sales'
+  CATALOG_TABLE_NAME = 'orders';
+```
+
+You can then run INSERT, UPDATE, DELETE, and MERGE. Each statement commits a new Iceberg snapshot to AWS Glue.
+
+In a standard Snowflake database, you can’t create a new table in AWS Glue from Snowflake. To create tables in AWS Glue,
+use a catalog-linked database. For instructions, see
+[Write to an AWS Glue catalog-linked database](/user-guide/tables-iceberg-catalog-linked-database#label-catalog-linked-db-glue-writes).
+
+For the required AWS permissions, see
+[Permissions for catalog-linked databases and writes](/user-guide/tables-iceberg-configure-catalog-integration-glue#label-tables-iceberg-configure-catalog-integration-glue-write-permissions).
 
 ## Dropping an Iceberg table
 
@@ -517,6 +555,28 @@ Expand
 
 Show lessSee more
 
+## AWS Glue Data Catalog limitations
+
+The following limits apply when the remote catalog is the AWS Glue Data Catalog, whether you use
+`CATALOG_SOURCE = GLUE` or the AWS Glue Iceberg REST endpoint.
+
+| Operation | Status | Detail |
+| --- | --- | --- |
+| Create or drop a namespace or table (catalog-linked database only) | Supported | The change commits to AWS Glue. |
+| INSERT, UPDATE, DELETE, MERGE, and COPY INTO | Supported | Each statement commits a new Iceberg snapshot. |
+| ALTER ICEBERG TABLE to add, drop, or rename a column, or to widen a column type | Supported | Schema evolution is pushed to AWS Glue. |
+| ALTER ICEBERG TABLE … RENAME TO | Unsupported | The AWS Glue Iceberg API doesn’t expose a rename endpoint. |
+| Register an existing table into the catalog | Unsupported | The AWS Glue register response omits the metadata pointer. |
+| Atomic CREATE OR REPLACE ICEBERG TABLE … AS SELECT issued by an external engine | Unsupported | That statement requires a staged-create handshake that AWS Glue doesn’t offer. |
+
+Expand
+
+Show lessSee more
+
+On a catalog-linked database, CREATE ICEBERG TABLE … AS SELECT is unsupported when AWS Glue is the remote catalog.
+Create an empty table, and then insert rows with INSERT INTO … SELECT. Those are two transactions, so the operation isn’t atomic.
+For the other clauses that a catalog-linked database rejects, see [Use a catalog-linked database for Apache Iceberg™ tables](/user-guide/tables-iceberg-catalog-linked-database).
+
 ## Considerations
 
 Consider the following when you use write support for externally managed Iceberg tables:
@@ -529,7 +589,10 @@ Consider the following when you use write support for externally managed Iceberg
 
   For writes, Snowflake ensures that changes are committed to your remote catalog before updating the table in Snowflake.
 - If you use a catalog-linked database, you can use the CREATE ICEBERG TABLE syntax with column definitions to create a table in Snowflake
-  *and* in your remote catalog. If you use a standard Snowflake database (not linked to a catalog), you must first create a
+  *and* in your remote catalog. If you use a standard Snowflake database (not linked to a catalog) with a catalog integration for the
+  AWS Glue Data Catalog (`CATALOG_SOURCE = GLUE`), you can link an existing Glue table and write to it. To create a new
+  Glue table from Snowflake, use a catalog-linked database. See [CREATE ICEBERG TABLE (AWS Glue as the Iceberg catalog)](/sql-reference/sql/create-iceberg-table-aws-glue).
+  If you use a standard Snowflake database with another remote catalog, you must first create a
   table in your remote catalog. After that, you can use the [CREATE ICEBERG TABLE (Iceberg REST catalog)](/sql-reference/sql/create-iceberg-table-rest) syntax to create
   an Iceberg table in Snowflake and write to it.
 - When you use `CREATE OR REPLACE` to create an Iceberg table, behavior depends on the database type:
@@ -547,7 +610,9 @@ Consider the following when you use write support for externally managed Iceberg
   - Server-side encryption (SSE) for Azure external volumes.
   - Multi-statement transactions. Snowflake supports autocommit transactions only.
   - Conversion to Snowflake-managed tables.
-  - External Iceberg catalogs that don’t conform to the Iceberg REST protocol.
+  - Catalog integrations that don’t use the Iceberg REST protocol. Catalog integrations for the AWS Glue Data Catalog
+    (`CATALOG_SOURCE = GLUE`) are supported. For more information, see
+    [Configure a catalog integration for AWS Glue](/user-guide/tables-iceberg-configure-catalog-integration-glue).
   - Using the CREATE ICEBERG TABLE (catalog-linked database) … AS SELECT syntax if you use one of the following catalogs as your remote catalog:
 
     - AWS Glue

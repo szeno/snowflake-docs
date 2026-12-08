@@ -98,7 +98,8 @@ To set up sensitive data classification with advanced settings, complete the fol
 
     Note
 
-    Currently, AI mode only supports the OpenAI GPT-5 Mini model.
+    You can’t choose the model that AI mode uses. Snowflake selects the model based on regional availability. For more information, see
+    [AI mode](/user-guide/classify-intro#label-classify-ai-mode).
 16. Select the cadence at which previously classified objects are re-classified.
 17. Specify if you want to exclude certain objects from the classification process. For information about excluding specific objects, see [Excluding data from sensitive data classification](/user-guide/classify-auto-exclude).
 18. Select **Enable**.

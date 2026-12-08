@@ -6,7 +6,7 @@ description:
 Snowflake CoCo is the primary migration tool for any migration from Apache Spark
 (or Spark-based source platform) to Snowflake. The primary orchestrator is the
 **spark-migration** skill bundled directly with Snowflake CoCo. The
-[Snowpark Migration Accelerator (SMA)](/migrations/sma-docs/general/getting-started)
+[Snowpark Migration Accelerator (SMA)](/migrations/sma-docs/general/getting-started/README)
 is still available to be used for offline or non-CoCo based migrations.
 
 This page is focused on the **spark-migration** skill, which is the primary

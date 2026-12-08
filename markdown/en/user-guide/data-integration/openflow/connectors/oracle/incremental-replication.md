@@ -71,7 +71,7 @@ To recover the table without a new snapshot, remove it from replication, switch 
 
 Important
 
-Before you recover the table, address the underlying cause of the failure. Otherwise, the connector encounters the same error again when it replays the changes. For example, raise the per-value limit (see [Increase the oversized value limit](/user-guide/data-integration/openflow/connectors/oracle/maintenance#label-of-oracle-increase-oversized-value-limit)) or fix the problematic record in the source database.
+Before you recover the table, address the underlying cause of the failure. Otherwise, the connector encounters the same error again when it replays the changes. For example, set **Oversized Value Strategy** to **Prune Row** (see [Replicate values larger than 16 MB](/user-guide/data-integration/openflow/connectors/oracle/maintenance#label-of-oracle-replicate-large-values)) or fix the problematic record in the source database.
 
 This procedure can’t recover logical-key failures caused by insufficient supplemental
 logging. See [An UPDATE is missing the before-image of a logical key](/user-guide/data-integration/openflow/connectors/oracle/troubleshoot#label-oracle-logical-key-before-image-missing).

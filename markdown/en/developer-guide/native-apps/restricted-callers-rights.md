@@ -3,6 +3,10 @@
 This topic describes how to configure an app to use owner’s rights and
 restricted caller’s rights.
 
+`GRANT CALLER APPLICATION ROLE` is supported only for application roles in the `SNOWFLAKE` database. Application roles
+in other apps aren’t supported. For `SNOWFLAKE` application roles, and for shared database roles, see
+[Caller grants for shared database roles](/developer-guide/restricted-callers-rights#label-restricted-callers-rights-shared-database-roles).
+
 ## About owner’s rights and restricted caller’s rights in an app
 
 In the context of an app, the following

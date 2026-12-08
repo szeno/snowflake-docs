@@ -21,8 +21,8 @@ You must specify a catalog integration to create an Apache Iceberg™ table in S
 
   Tip
 
-  If you use an Iceberg REST catalog, you can use a Apache Iceberg™ REST catalog integration with a catalog-linked database to bring your external data
-  from a remote Iceberg REST catalog into Snowflake.
+  If you use an Iceberg REST catalog or the AWS Glue Data Catalog, you can use a Apache Iceberg™ REST catalog integration or a
+  catalog integration for AWS Glue (`CATALOG_SOURCE = GLUE`) with a catalog-linked database to bring your external data into Snowflake.
 
   A catalog-linked database automatically discovers and stays in sync with the namespaces and tables in your remote catalog. You can use the
   catalog-linked database to read and write to the tables in your remote catalog from Snowflake, while preserving full interoperability
@@ -30,7 +30,8 @@ You must specify a catalog integration to create an Apache Iceberg™ table in S
 
   - [Use a catalog-linked database for Apache Iceberg™ tables](/user-guide/tables-iceberg-catalog-linked-database)
   - If your external data is in Unity Catalog, see [Tutorial: Set up bidirectional access to Apache Iceberg™ tables in Databricks Unity Catalog](/user-guide/tutorials/tables-iceberg-set-up-bidirectional-access-to-unity-catalog)
-  - If your external data is in AWS Glue, see [Build Data Lakes using Apache Iceberg with Snowflake and AWS Glue](https://www.snowflake.com/en/developers/guides/data-lake-using-apache-iceberg-with-snowflake-and-aws-glue/)
+  - If your external data is in AWS Glue, see [Configure a catalog integration for AWS Glue](/user-guide/tables-iceberg-configure-catalog-integration-glue) and
+    [Build Data Lakes using Apache Iceberg with Snowflake and AWS Glue](https://www.snowflake.com/en/developers/guides/data-lake-using-apache-iceberg-with-snowflake-and-aws-glue/)
 
 ## Create a catalog integration
 
@@ -39,6 +40,7 @@ You can create and configure a catalog integration to use with one or more Icebe
 For specific instructions, see the following topics:
 
 - [Configure a catalog integration for Delta Sharing](/user-guide/tables-iceberg-configure-catalog-integration-delta-sharing)
+- [Configure a catalog integration for AWS Glue](/user-guide/tables-iceberg-configure-catalog-integration-glue)
 - [Configure a catalog integration for files in object storage](/user-guide/tables-iceberg-configure-catalog-integration-object-storage)
 - [Configure a catalog integration for Snowflake Open Catalog](/user-guide/tables-iceberg-configure-catalog-integration-open-catalog)
 - [Configure a catalog integration for Apache Iceberg™ REST catalogs](/user-guide/tables-iceberg-configure-catalog-integration-rest)

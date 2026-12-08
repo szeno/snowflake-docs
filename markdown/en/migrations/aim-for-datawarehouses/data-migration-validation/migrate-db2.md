@@ -98,6 +98,10 @@ IBM DB2 supports [incremental sync](../manual-migration/data-migration-configura
 
 Checksum hashes column values. It skips `BLOB`, `CLOB`, `DBCLOB`, and `XML`. If every column is one of those types, the checksum is the partition row count, so a change that doesn’t change the row count isn’t detected. For those tables, use a watermark column. See [Changes a checksum may not detect](../manual-migration/data-migration-configuration-reference#changes-a-checksum-may-not-detect).
 
+### Iceberg targets
+
+You can land IBM DB2 tables in **Apache Iceberg™** tables on Snowflake. Set `target.tableType` to `"iceberg"` and supply `target.icebergConfig`. Use the `cloud_direct` extraction strategy with a Snowflake external stage in `extraction.externalStage`. The stage URL must cover the bucket and prefix in the Worker’s `[connections.target.s3]` section, because that is where the Worker writes the Parquet. `regular` is rejected for Iceberg targets, because it uploads to an internal stage. Use spec v2 with `storageMode: compatible` and `loadMode: ADD_FILES_COPY`. `storageMode: native` and `FULL_INGEST` are rejected. As with other sources, the target name must not exist on the first load. See [Apache Iceberg™ tables (spec v2 and v3)](./iceberg).
+
 ## Data type mappings
 
 Targets match what SnowConvert emits for a DB2 table column, so a converted table, a migrated table, and validation schema comparison agree.

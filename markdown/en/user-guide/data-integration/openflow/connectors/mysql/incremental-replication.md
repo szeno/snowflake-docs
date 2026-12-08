@@ -62,7 +62,7 @@ To recover the table without a new snapshot, remove it from replication, switch 
 
 Important
 
-Before you recover the table, address the underlying cause of the failure. Otherwise, the connector encounters the same error again when it replays the changes. For example, raise the per-value limit (see [Increase the oversized value limit](/user-guide/data-integration/openflow/connectors/mysql/maintenance#label-of-mysql-increase-oversized-value-limit)) or fix the problematic record in the source database.
+Before you recover the table, address the underlying cause of the failure. Otherwise, the connector encounters the same error again when it replays the changes. For example, set **Oversized Value Strategy** to **Prune Row** (see [Replicate values larger than 16 MB](/user-guide/data-integration/openflow/connectors/mysql/maintenance#label-of-mysql-replicate-large-values)) or fix the problematic record in the source database.
 
 To recover the table:
 

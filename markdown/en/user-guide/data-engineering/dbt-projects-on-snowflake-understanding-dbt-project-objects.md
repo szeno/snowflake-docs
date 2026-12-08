@@ -66,6 +66,8 @@ operation. For a full CI/CD walkthrough, see [Tutorial: Set up CI/CD integration
 A dbt project object stores several layers of files:
 
 - **Project source files:** The live version contains `dbt_project.yml`, model files, profile configuration, and other files copied during deployment.
+  When you deploy with Snowflake CLI, files and folders whose names start with a dot, such as `.git` and `.env`, aren’t copied. To exclude
+  other files that you don’t want during deployment, pass `--exclude <path>` or `--exclude-gitignore`.
 - **Deployment-time compile artifacts:** The `AUTO_COMPILE` property controls automatic dependency installation and compilation during
   creation and deployment. With `AUTO_COMPILE = TRUE`, Snowflake runs `dbt compile` during deployment. If an external access integration is
   configured, Snowflake first runs `dbt deps`, then `dbt compile`. Setting `AUTO_COMPILE = FALSE` skips both commands. Compiled artifacts, such

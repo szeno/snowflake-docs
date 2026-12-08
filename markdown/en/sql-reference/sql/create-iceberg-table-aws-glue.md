@@ -2,10 +2,13 @@
 
 Important
 
-To integrate with AWS Glue, we recommend that you instead use
-[AWS Glue Iceberg REST](https://docs.aws.amazon.com/glue/latest/dg/connect-glu-iceberg-rest.html),
-which supports additional Iceberg table features such as catalog-vended credentials.
+You can use this command to link an Iceberg table that already exists in the AWS Glue Data Catalog. Snowflake can then write to the table.
+To create a new table in AWS Glue from Snowflake, use a catalog-linked database.
+See [Write to an AWS Glue catalog-linked database](/user-guide/tables-iceberg-catalog-linked-database#label-catalog-linked-db-glue-writes).
+For Lake Formation vended credentials, see [The following example creates a Glue catalog integration that uses AWS Lake…](/sql-reference/sql/create-catalog-integration-glue#label-create-catalog-integration-glue-vended-credentials).
 
+You can also create tables through the
+[AWS Glue Iceberg REST endpoint](https://docs.aws.amazon.com/glue/latest/dg/connect-glu-iceberg-rest.html).
 For instructions, see [CREATE CATALOG INTEGRATION (Apache Iceberg™ REST)](/sql-reference/sql/create-catalog-integration-rest) and [CREATE ICEBERG TABLE (Iceberg REST catalog)](/sql-reference/sql/create-iceberg-table-rest).
 
 Creates or replaces an [Apache Iceberg™ table](/user-guide/tables-iceberg) in the current/specified schema using

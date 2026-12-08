@@ -82,72 +82,42 @@ If the failure was caused by an issue in the source table such as a missing prim
    The archive table retains a copy of the destination table’s contents from immediately before the reload, as a safeguard. The connector does not read from or write to it again, so you can drop it at any time once the backup is no longer needed, typically after you confirm that the re-snapshot completed and the destination data is correct.
 5. Verify the restart: Check the **Table State Store** using the instructions given previously. The state of each table should appear with the status NEW, then transition to SNAPSHOT\_REPLICATION, and finally to INCREMENTAL\_REPLICATION.
 
-## Increase the oversized value limit
+## Replicate values larger than 16 MB
 
-By default, the connector replicates individual values up to 16 MB and marks any table that contains a larger value as permanently failed. If your Snowflake account has the `ENABLE_OPENFLOW_CDC_ORACLE_SSV2` parameter set to `true`, the per-value limit can be raised from 16 MB to **128 MB**.
+By default, the connector replicates individual values up to 16 MB. To replicate larger values, set **Oversized Value Strategy** to **Prune Row**. **Prune Row** follows the Snowpipe Streaming limits for data types and rows and doesn’t use the per-value limit. For details, see [Oversized values](/user-guide/data-integration/openflow/connectors/oracle/about#label-oracle-oversized-values).
 
-Tip
-
-To replicate large values, set **Oversized Value Strategy** to **Prune Row** instead of raising the per-value limit. **Prune Row** follows the Snowpipe Streaming limits for data types and rows and doesn’t use the per-value limit. If you raised the per-value limit and use **Set Null**, switch to **Prune Row**. For details, see [Oversized values](/user-guide/data-integration/openflow/connectors/oracle/about#label-oracle-oversized-values).
-
-The rest of this section applies to the **Fail Table** and **Set Null** strategies.
+Most accounts support **Prune Row** without any extra configuration. If your account was intentionally configured to stay on earlier Snowpipe Streaming limits, contact Snowflake Support before you switch.
 
 Important
 
 The 128 MB limit applies in two ways: it’s both the maximum size of a single value and the maximum total size of a row. The connector adds metadata columns to every replicated row (`_SNOWFLAKE_UPDATED_AT`, `_SNOWFLAKE_INSERTED_AT`, `_SNOWFLAKE_DELETED`) that count toward the per-row limit, along with all other columns in the row. As a result, a single value can’t reach the full 128 MB in practice when the row includes other data.
 
-The increased limit doesn’t apply equally to all column types.
-
 Note
 
-In Snowflake, the maximum size for `BINARY` is **64 MB** (`BINARY(67108864)`), even when the increased size limits are enabled. Only `VARCHAR`, `VARIANT`, `ARRAY`, and `OBJECT` columns can hold up to 128 MB.
+In Snowflake, the maximum size for `BINARY` is **64 MB** (`BINARY(67108864)`), even with **Prune Row** enabled. Only `VARCHAR`, `VARIANT`, `ARRAY`, and `OBJECT` columns can hold up to 128 MB.
 
-### Check whether the 128 MB limit is available
+### Revert a raised per-value limit
 
-You may not be able to verify the `ENABLE_OPENFLOW_CDC_ORACLE_SSV2` parameter value by querying it. To check if it is enabled, see if the FlowFiles flow through **Upload Rows via Snowpipe Streaming 2** processor (not through **Upload Rows via Snowpipe Streaming**).
+If you raised **Oversized Value Limit** to `128 MB`, revert it before you upgrade the connector. Connectors that use **Prune Row** don’t need this customization, so they upgrade without extra steps.
 
-### Configure the processors
+1. Set **Oversized Value Strategy** to **Prune Row**. For details, see [Snowflake Destination Parameters](/user-guide/data-integration/openflow/connectors/oracle/setup-connector#label-oracle-snowflake-destination-parameters).
+2. Reset **Oversized Value Limit** to `16 MB` on the following processors:
 
-Update the **Oversized Value Limit** property to `128 MB` on the following processors:
+   - **Fetch Rows by ROWID Range** (in the **Snapshot Load** group): used when **Snapshot Fetching Strategy** is `CONCURRENT_BY_ROWID`
+   - **Fetch Table Rows** (in the **Snapshot Load** group): used when **Snapshot Fetching Strategy** is `SEQUENTIAL_BY_PRIMARY_KEY`
+   - **Read Oracle CDC Stream** (in the **Incremental Load** group)
 
-- **Fetch Rows by ROWID Range** (in the **Snapshot Load** group) — used when **Snapshot Fetching Strategy** is `CONCURRENT_BY_ROWID`
-- **Fetch Table Rows** (in the **Snapshot Load** group) — used when **Snapshot Fetching Strategy** is `SEQUENTIAL_BY_PRIMARY_KEY`
-- **Read Oracle CDC Stream** (in the **Incremental Load** group)
+   For each processor:
 
-For each processor:
-
-1. Locate the processor in the flow. On the connector canvas, you can use the search box in the top-right corner to find processors by name.
-2. Right-click the processor and select **Configure**.
-3. Open the **Properties** tab.
-4. Set **Oversized Value Limit** to `128 MB`.
-5. Apply the change.
-
-For tables that are already being replicated and have destination columns narrower than `VARCHAR(134217728)` or `BINARY(67108864)`, see [Migrate existing tables](#label-of-oracle-migrate-oversized-value-tables).
-
-### Migrate existing tables
-
-The steps in [Increase the oversized value limit](#label-of-oracle-increase-oversized-value-limit) raise the limit for newly created destination tables. If a table is already being replicated and its destination column type is **not** `VARCHAR(134217728)` or `BINARY(67108864)`, but you now want to load values larger than the original 16 MB limit, you must manually widen the column type on **both** the journal and destination tables.
-
-Before you migrate, check the current destination column type, because it can vary depending on when the snapshot replication was performed.
-
-Warning
-
-You must stop replication for the affected table before altering its journal or destination tables. Altering these tables while replication is active can corrupt in-flight data.
-
-To migrate a table:
-
-1. Stop replication for the affected table by stopping the topmost processors of the **Snapshot Load** and **Incremental Load** groups until all queues are empty. For the equivalent stop procedure, see the substeps in [Reinstall the connector](#label-oracle-reinstall-connector).
-2. Widen the column on both the journal table and the destination table, according to the column type:
-   1. For **VARCHAR** columns, run `ALTER TABLE ... ALTER COLUMN ... SET DATA TYPE VARCHAR(134217728)` on the journal table and on the destination table (one statement per table).
-   2. For **BINARY** columns, Snowflake doesn’t allow widening `BINARY` in place, so do the following on both the journal and destination tables:
-      1. Add a new column of type `BINARY(67108864)`.
-      2. Copy data from the original column into the new column.
-      3. Drop the original column and rename the new column to the original name.
-3. Restart replication by re-enabling the processors.
+   1. Locate the processor in the flow. On the connector canvas, you can use the search box in the top-right corner to find processors by name.
+   2. Right-click the processor and select **Configure**.
+   3. Open the **Properties** tab.
+   4. Set **Oversized Value Limit** to `16 MB`.
+   5. Apply the change.
 
 ### Performance considerations
 
-Raising the per-value limit increases the amount of data that the connector loads into memory and moves through the flow, which raises the load on both the runtime and the warehouse. Size the runtime and warehouse accordingly.
+Replicating large values increases the amount of data that the connector loads into memory and moves through the flow, which raises the load on both the runtime and the warehouse. Size the runtime and warehouse accordingly.
 
 When **Oversized Value Strategy** is set to **Set Null** or **Prune Row**, the connector still loads each oversized value into memory before it can replace it with `NULL` or prune it. If your tables contain multi-gigabyte LOB columns, exclude those columns from replication.
 

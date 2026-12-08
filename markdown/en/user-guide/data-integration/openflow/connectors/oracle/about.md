@@ -575,7 +575,7 @@ If you want to replicate large values, select **Prune Row**. If you raised the p
 
 For details about how values are pruned, see the **Oversized Value Strategy** parameter in [Snowflake Destination Parameters](/user-guide/data-integration/openflow/connectors/oracle/setup-connector#label-oracle-snowflake-destination-parameters).
 
-With **Fail Table** and **Set Null**, if your Snowflake account has the `ENABLE_OPENFLOW_CDC_ORACLE_SSV2` parameter set to `true`, the per-value limit can be raised from 16 MB to **128 MB**. For details, see [Increase the oversized value limit](/user-guide/data-integration/openflow/connectors/oracle/maintenance#label-of-oracle-increase-oversized-value-limit).
+To replicate values larger than 16 MB, use **Prune Row**. If you previously raised the per-value limit, see [Replicate values larger than 16 MB](/user-guide/data-integration/openflow/connectors/oracle/maintenance#label-of-oracle-replicate-large-values).
 
 ### Error handling for invalid rows
 

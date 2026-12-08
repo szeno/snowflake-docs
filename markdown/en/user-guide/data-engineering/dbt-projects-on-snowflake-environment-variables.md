@@ -678,6 +678,9 @@ snow dbt deploy tasty_bytes_dbt_project --source ./tasty_bytes \
   --external-access-integration dbt_ext_access
 ```
 
+When you pass `--env-file-dir`, Snowflake CLI always uploads that `env.yml` file, even if you also pass `--exclude-gitignore`. If you combine
+`--env-file-dir` with `--exclude env.yml`, the command returns an error.
+
 ### Execute flags
 
 - `--env`: Selects the environment within the `env.yml` file at execution time.

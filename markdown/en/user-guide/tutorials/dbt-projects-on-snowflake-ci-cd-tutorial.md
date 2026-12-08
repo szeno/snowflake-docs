@@ -662,6 +662,8 @@ GitHub ActionsGitLab CI/CDAzure DevOps
                --source ./tasty_bytes_dbt_demo \
                --dbt-version 1.12.3 \
                --external-access-integration dbt_ext_access \
+               --exclude setup \
+               --exclude examples \
                -x
 
          - name: List all of the snowflake dbt project objects in your account
@@ -716,6 +718,8 @@ ci-test-dbt:
       --git-url "${CI_PROJECT_URL}"
       --git-commit "${CI_COMMIT_SHA}"
       --git-branch "${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME}"
+      --exclude setup
+      --exclude examples
       -x
     - snow dbt list --format JSON -x
     # Builds all models and runs tests in DAG order, failing early if any upstream test breaks
@@ -772,6 +776,8 @@ steps:
         --git-url "$(Build.Repository.Uri)" \
         --git-commit "$(Build.SourceVersion)" \
         --git-branch "$(System.PullRequest.SourceBranch)" \
+        --exclude setup \
+        --exclude examples \
         -x
     displayName: 'Create tester dbt project object'
     env:
@@ -825,6 +831,11 @@ Regardless of which platform you chose, the pipeline follows the same pattern:
      data from propagating.
 - Once you commit this new workflow on a branch and open a pull request (or merge request), the pipeline will run. If the dbt project object fails to build a model
   or any test fails, the CI check fails and the change can’t be merged.
+
+The deploy commands pass `--exclude setup` and `--exclude examples`, so the setup scripts and the example query in the repository aren’t
+uploaded to the dbt project object. Paths are relative to the `--source` folder. To leave out other folders or files, add `--exclude <path>`
+once for each path, or pass `--exclude-gitignore` to skip the files matched by a `.gitignore` file in the `--source` folder. See
+[`snow dbt deploy`](/developer-guide/snowflake-cli/command-reference/dbt-commands/deploy).
 
 ## Create your Continuous Deployment (CD) pipeline
 
@@ -898,6 +909,8 @@ GitHub ActionsGitLab CI/CDAzure DevOps
                --default-target prod \
                --dbt-version 1.12.3 \
                --external-access-integration dbt_ext_access \
+               --exclude setup \
+               --exclude examples \
                -x
 
          - name: List all of the snowflake dbt project objects in your account
@@ -942,6 +955,8 @@ cd-deploy-dbt:
       --git-url "${CI_PROJECT_URL}"
       --git-commit "${CI_COMMIT_SHA}"
       --git-branch "${CI_COMMIT_REF_NAME}"
+      --exclude setup
+      --exclude examples
       -x
     - snow dbt list --format JSON -x
     # (optional) Uncomment to manage Task orchestration via source control
@@ -1000,6 +1015,8 @@ steps:
         --git-url "$(Build.Repository.Uri)" \
         --git-commit "$(Build.SourceVersion)" \
         --git-branch "$(Build.SourceBranchName)" \
+        --exclude setup \
+        --exclude examples \
         -x
     displayName: 'Deploy production dbt project object'
     env:

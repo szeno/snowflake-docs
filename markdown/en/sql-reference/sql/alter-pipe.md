@@ -108,6 +108,9 @@ Where:
       that were not loaded already using either:
       - The same pipe, provided the pipe owner did not recreate the pipe after the files were loaded.
       - A [COPY INTO <table>](/sql-reference/sql/copy-into-table) statement.
+    - On Amazon S3, if the pipe definition uses the `PATTERN` copy option, this SQL command applies the regular expression to the full path
+      of each file from the bucket root, not only to the path after the `FROM` location. For more information, see the
+      [CREATE PIPE usage notes](/sql-reference/sql/create-pipe#usage-notes).
 
     Important
 

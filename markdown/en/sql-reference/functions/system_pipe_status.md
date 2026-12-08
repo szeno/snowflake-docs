@@ -29,6 +29,9 @@ SYSTEM$PIPE_STATUS( '<pipe_name>' )
   - Note that the entire name must be enclosed in single quotes, including the database and schema (if the name is fully qualified): `'<db>.<schema>.<pipe_name>'`.
   - If the pipe name is case-sensitive or includes any special characters or spaces, double quotes are required to process the case/characters. The double quotes must be enclosed within the single quotes, i.e. `'"<pipe_name>"'`.
 - The `oldestPendingFilePath` and `oldestFileTimestamp` fields are not available in the JSON output if `pendingFileCount` is `0`, as these fields only appear when there are files queued for ingestion.
+- If you drop the named file format that an auto-ingest pipe uses, `executionState` stays `RUNNING` until a new file arrives. The pipe
+  then reports `STALLED_COMPILATION_ERROR`, the `error` field says that the file format doesn’t exist or isn’t authorized, and the file
+  doesn’t load.
 
 ## Output
 

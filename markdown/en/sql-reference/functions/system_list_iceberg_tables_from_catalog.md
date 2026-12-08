@@ -3,12 +3,14 @@ Categories:
 
 # SYSTEM$LIST\_ICEBERG\_TABLES\_FROM\_CATALOG
 
-Lists tables in a remote Apache Iceberg™ REST catalog (including [Snowflake Open Catalog](https://other-docs.snowflake.com/en/opencatalog/overview)).
+Lists tables in a remote Apache Iceberg™ REST catalog (including [Snowflake Open Catalog](https://other-docs.snowflake.com/en/opencatalog/overview))
+or in the AWS Glue Data Catalog.
 
 See also:
 :   - [Use Apache Iceberg™ tables with Snowflake Open Catalog in Snowflake](/user-guide/tables-iceberg-open-catalog)
     - [Configure a catalog integration for Apache Iceberg™ REST catalogs](/user-guide/tables-iceberg-configure-catalog-integration-rest)
     - [CREATE ICEBERG TABLE (Iceberg REST catalog)](/sql-reference/sql/create-iceberg-table-rest)
+    - [CREATE CATALOG INTEGRATION (AWS Glue)](/sql-reference/sql/create-catalog-integration-glue)
 
 ## Syntax
 
@@ -24,8 +26,9 @@ SYSTEM$LIST_ICEBERG_TABLES_FROM_CATALOG( '<catalog_integration_name>'
 **Required:**
 
 `catalog_integration_name`
-:   Identifier for the catalog integration for [Iceberg REST](/sql-reference/sql/create-catalog-integration-rest) or
-    [Snowflake Open Catalog](/user-guide/tables-iceberg-configure-catalog-integration-open-catalog).
+:   Identifier for the catalog integration for [Iceberg REST](/sql-reference/sql/create-catalog-integration-rest),
+    [Snowflake Open Catalog](/user-guide/tables-iceberg-configure-catalog-integration-open-catalog), or the
+    [AWS Glue Data Catalog](/sql-reference/sql/create-catalog-integration-glue) (`CATALOG_SOURCE = GLUE`).
 
 **Optional:**
 
@@ -50,7 +53,7 @@ SYSTEM$LIST_ICEBERG_TABLES_FROM_CATALOG( '<catalog_integration_name>'
 
 ## Returns
 
-Returns a JSON-formatted string which lists tables in the Iceberg REST catalog for the specified
+Returns a JSON-formatted string which lists tables in the remote catalog for the specified
 namespace and number of levels.
 
 The JSON-formatted string has the following structure:

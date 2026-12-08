@@ -22,16 +22,26 @@ Teradata does not provide a built-in SQL function that Cloud Data Validation can
 
 | Requirement | Detail |
 | --- | --- |
-| **Function name** | Must be exactly **`HASH_MD5`** |
-| **Database** | Same database as **`[connections.source.teradata].database`** in the Worker TOML |
-| **Name qualification** | Generated SQL calls **`HASH_MD5(...)`** without a database prefix |
-| **Multiple source databases** | Install the UDF in **each** Teradata database used as a Worker source database |
+| **Function name** | **`HASH_MD5`** by default. Set **`hashMd5Function`** to call a function in another database |
+| **Database** | Same database as **`[connections.source.teradata].database`** in the Worker TOML, unless `hashMd5Function` names the database |
+| **Name qualification** | Without `hashMd5Function`, generated SQL calls **`HASH_MD5(...)`** without a database prefix |
+| **Multiple source databases** | Install the UDF once and set `hashMd5Function`, or install it in **each** Teradata database used as a Worker source database |
 
 Expand
 
 Show lessSee more
 
-When the Worker connects, Teradata uses the **`database`** value in Worker TOML as the session default. Unqualified **`HASH_MD5`** resolves only in that database. Pointing the Worker at a UDF in a different database is **not supported**.
+When the Worker connects, Teradata uses the **`database`** value in Worker TOML as the session default. Unqualified **`HASH_MD5`** resolves only in that database.
+
+To use one installation for every source database, set **`hashMd5Function`** at the top level of the validation workflow to `DATABASE.FUNCTION`:
+
+Copy code
+
+```
+hashMd5Function: DV_UDFS.HASH_MD5
+```
+
+The value is a function name, or a database and a function name. Teradata has no schemas, so a name with more than two parts is rejected. `hashMd5Function` is a workflow-level setting; a table entry can’t set it. It applies only to Teradata sources, and a workflow for another source is rejected. A migration workflow that uses [`adoption`](../manual-migration/data-migration-configuration-reference#adopting-an-existing-target) with `check: row` accepts the same setting.
 
 ### How to install HASH\_MD5 on Teradata
 
@@ -41,7 +51,7 @@ Installation is a **one-time DBA task** on your Teradata system:
 2. Following the instructions in the download, install the UDF as **`HASH_MD5`**. Run the install as a Teradata user with privileges to **`CREATE FUNCTION`** (or **`REPLACE FUNCTION`**) in each database listed in your Worker TOML **`database`** field.
 3. Grant **`EXECUTE FUNCTION`** on **`HASH_MD5`** to the Teradata user account the validation Worker uses to connect.
 
-If you validate tables in more than one Teradata database, repeat installation in every database the Workers connect to.
+If you validate tables in more than one Teradata database, either set `hashMd5Function` to the database where you installed the UDF, or repeat installation in every database the Workers connect to.
 
 ### Verify HASH\_MD5 before running L3 validation
 
@@ -191,8 +201,8 @@ During validation comparisons, these Teradata source types map automatically to 
 | TIMESTAMP WITH TIME ZONE | TIMESTAMP\_TZ | Yes |  |
 | CHAR, VARCHAR | VARCHAR | Yes |  |
 | BOOLEAN |  | No |  |
-| CLOB | VARCHAR | Yes | L2 compares minimum, maximum, and average character length, and counts of empty and `NULL` values. It doesn’t compare content. L3 compares content only when `includeLobColumnsInRowValidation` is `true`. See [LOB columns in L3](../manual-migration/data-validation-configuration-reference#lob-columns-in-l3) |
-| BLOB | BINARY | Yes | L2 compares minimum, maximum, and average length in bytes, and counts of empty and `NULL` values. It doesn’t compare content. L3 compares content as hexadecimal text only when `includeLobColumnsInRowValidation` is `true`. |
+| CLOB | VARCHAR | Yes | L2 compares minimum, maximum, and total character length, and counts of empty and `NULL` values. It doesn’t compare content. L3 compares content only when `includeLobColumnsInRowValidation` is `true`. See [LOB columns in L3](../manual-migration/data-validation-configuration-reference#lob-columns-in-l3) |
+| BLOB | BINARY | Yes | L2 compares minimum, maximum, and total length in bytes, and counts of empty and `NULL` values. It doesn’t compare content. L3 compares content as hexadecimal text only when `includeLobColumnsInRowValidation` is `true`. |
 | BYTE, VARBYTE |  | No |  |
 | JSON, XML |  | No |  |
 | ST\_GEOMETRY |  | No |  |

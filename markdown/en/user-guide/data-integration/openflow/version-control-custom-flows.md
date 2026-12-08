@@ -6,7 +6,7 @@ Openflow Snowflake Deployments are available to all accounts in AWS, Azure, and 
 
 Openflow BYOC deployments are available to all accounts in AWS [Commercial regions](/user-guide/intro-regions#label-na-general-regions).
 
-Openflow supports Registry Clients, including the GitHub Registry Client, which allows you to
+Openflow supports Registry Clients for GitHub, GitLab, Bitbucket, and Azure DevOps, which allow you to
 use a Git repository to store and version your custom flow definitions. This enables standard software
 development lifecycle (SDLC) practices, such as branching, pull
 requests, code review, and environment promotion.
@@ -30,11 +30,15 @@ A common workflow is:
 1. Create a repository in GitHub to store your flow definitions.
 2. Generate a Personal Access Token (PAT) in GitHub with repository access permissions.
 3. On the Openflow canvas, navigate to **Controller Settings** and create a new Registry Client.
-4. Select **GitHub Registry Client** as the type.
+4. Select **GitHubFlowRegistryClient** as the type.
 5. Configure the Registry Client with:
-   - Your GitHub repository URL.
-   - The GitHub repository owner.
-   - Your Personal Access Token for authentication.
+
+   - **Repository Owner**: The GitHub user or organization that owns the repository.
+   - **Repository Name**: The name of the repository.
+   - **Authentication Type**: **Personal Access Token**, and your token in **Personal Access Token**.
+
+   For all properties, see [GitHubFlowRegistryClient](/user-guide/data-integration/openflow/registry-clients/githubflowregistryclient).
+   For other Git providers, see [Registry clients](/user-guide/data-integration/openflow/registry-clients/index).
 
 ## Step 2: Create and version a new flow
 
@@ -47,6 +51,8 @@ A common workflow is:
 
 After you save, the flow definition is committed to your GitHub repository. You can verify by
 checking the repository in GitHub.
+
+Flows are stored under the Repository Path (the repository root if blank). Each directory under that path is a bucket, and each flow is saved as `<flow name>.json` in its bucket directory.
 
 ## Step 3: Use branches to manage changes
 
@@ -108,6 +114,7 @@ Keep the following concepts in mind:
   staging, and production environments.
 - Parameter Contexts can integrate with Secrets Managers to securely handle sensitive credentials
   without storing them in the flow definition.
+- By default, Parameter Context Values is set to RETAIN, so each commit writes the committing runtime’s parameter values into Git. When you promote a flow between environments, set Parameter Context Values to Ignore Changes so that existing parameter values in Git aren’t overwritten by a commit from another environment.
 
 ## Recommended SDLC workflow
 

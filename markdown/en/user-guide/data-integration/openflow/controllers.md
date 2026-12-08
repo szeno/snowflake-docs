@@ -80,9 +80,7 @@ Show lessSee more
 | Apache NiFi | [ElasticSearchLookupService](/user-guide/data-integration/openflow/controllers/elasticsearchlookupservice) | Lookup a record from Elasticsearch Server associated with the specified document ID. |
 | Apache NiFi | [ElasticSearchStringLookupService](/user-guide/data-integration/openflow/controllers/elasticsearchstringlookupservice) | Lookup a string value from Elasticsearch Server associated with the specified document ID. |
 | Apache NiFi | [EmailRecordSink](/user-guide/data-integration/openflow/controllers/emailrecordsink) | Provides a RecordSinkService that can be used to send records in email using the specified writer for formatting. |
-| Apache NiFi | [EmbeddedHazelcastCacheManager](/user-guide/data-integration/openflow/controllers/embeddedhazelcastcachemanager) | A service that runs embedded Hazelcast and provides cache instances backed by that. |
 | Apache NiFi | [ExcelReader](/user-guide/data-integration/openflow/controllers/excelreader) | Parses a Microsoft Excel document returning each row in each sheet as a separate record. |
-| Apache NiFi | [ExternalHazelcastCacheManager](/user-guide/data-integration/openflow/controllers/externalhazelcastcachemanager) | A service that provides cache instances backed by Hazelcast running outside of NiFi. |
 
 Expand
 
@@ -114,7 +112,6 @@ Show lessSee more
 
 | Type | Controller | Description |
 | --- | --- | --- |
-| Apache NiFi | [HazelcastMapCacheClient](/user-guide/data-integration/openflow/controllers/hazelcastmapcacheclient) | An implementation of DistributedMapCacheClient that uses Hazelcast as the backing cache. |
 | Apache NiFi | [HikariCPConnectionPool](/user-guide/data-integration/openflow/controllers/hikaricpconnectionpool) | Provides Database Connection Pooling Service based on HikariCP. |
 | Apache NiFi | [HttpRecordSink](/user-guide/data-integration/openflow/controllers/httprecordsink) | Format and send Records to a configured uri using HTTP post. |
 
