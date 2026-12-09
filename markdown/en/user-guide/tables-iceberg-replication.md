@@ -360,7 +360,13 @@ After the upgrade, the stream and dynamic table replication limitations for v2 t
 Consider the following points when you use replication for Iceberg tables:
 
 - Snowflake currently supports replication of Snowflake-managed tables only.
-- For replicated tables, you must configure access to a storage location in the *same region* as the target account.
+- For replicated tables, the external volume must include a storage location in the *same region* as the target account, and you must configure access to it.
+  This requirement applies to the storage location. It doesn’t mean that the source and target accounts can be in the same region when the tables use your own cloud storage.
+- You can’t replicate an Iceberg table that uses an external volume with your own cloud storage between accounts in the same cloud region.
+  If two or more accounts in the replication or failover group are in the same cloud provider and region,
+  Snowflake blocks adding a database that contains such a table to the group, blocks creating such a table in a database that’s already in the group,
+  and fails refresh operations. To replicate these tables, use accounts in different regions.
+  Tables that use [Snowflake storage](/user-guide/tables-iceberg-internal-storage) (`EXTERNAL_VOLUME = SNOWFLAKE_MANAGED`) aren’t subject to this restriction.
 - If you drop or alter a storage location that is used for replication on the primary external volume, refresh operations might fail.
 - Secondary tables in the target account are read-only until you promote the target account to serve as the source account.
 - Snowflake maintains the [directory hierarchy](/user-guide/tables-iceberg-managing-external-volumes#label-tables-iceberg-configure-external-volume-base-location)

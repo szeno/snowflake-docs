@@ -37,12 +37,14 @@ located:
 >   "privatelink-account-url": "<privatelink_account_url>",
 >   "privatelink-connection-urls": "<privatelink_connection_url_list>",
 >   "regionless-privatelink-account-url": "<privatelink_org_account_url>",
->   "privatelink-ocsp-url": "<privatelink_ocsp_url>",
+>   "privatelink_ocsp-url": "<privatelink_ocsp_url>",
 >   "privatelink-vpce-id": "<aws_vpce_id>",
 >   "privatelink-account-principal": "<aws_principal_arn>",
 >   "regionless-privatelink-ocsp-url": "<privatelink_org_ocsp_url>",
 >   "app-service-privatelink-url": "<privatelink_streamlit_url>",
 >   "app-service-privatelink-url-next": "*.<org_name>-<account_name>.us-east-2.aws.privatelink.snowflake.app",
+>   "openflow-privatelink-url": "<privatelink_openflow_url>",
+>   "external-telemetry-privatelink-url": "<privatelink_telemetry_url>",
 >   "privatelink-dashed-urls-for-duo": "<privatelink_duo_url_list>"
 > }
 > ```
@@ -63,9 +65,11 @@ located:
 >   "privatelink-account-url":"<privatelink_account_url>",
 >   "privatelink-connection-urls": "<privatelink_connection_url_list>",
 >   "regionless-privatelink-account-url": "<privatelink_org_account_url>",
->   "privatelink-ocsp-url": "<privatelink_ocsp_url>",
+>   "privatelink_ocsp-url": "<privatelink_ocsp_url>",
 >   "privatelink-pls-id": "<azure_privatelink_service_id>",
 >   "regionless-privatelink-ocsp-url": "<privatelink_org_ocsp_url>",
+>   "openflow-privatelink-url": "<privatelink_openflow_url>",
+>   "external-telemetry-privatelink-url": "<privatelink_telemetry_url>",
 >   "privatelink-dashed-urls-for-duo": "<privatelink_duo_url_list>"
 > }
 > ```
@@ -83,9 +87,11 @@ located:
 >   "privatelink-account-url": "<privatelink_account_url>",
 >   "privatelink-connection-urls": "<privatelink_connection_url_list>",
 >   "regionless-privatelink-account-url": "<privatelink_org_account_url>",
->   "privatelink-ocsp-url": "<privatelink_ocsp_url>",
+>   "privatelink_ocsp-url": "<privatelink_ocsp_url>",
 >   "privatelink-gcp-service-attachment": "<snowflake_service_endpoint>",
 >   "regionless-privatelink-ocsp-url": "<privatelink_org_ocsp_url>",
+>   "openflow-privatelink-url": "<privatelink_openflow_url>",
+>   "external-telemetry-privatelink-url": "<privatelink_telemetry_url>",
 >   "privatelink-dashed-urls-for-duo": "<privatelink_duo_url_list>"
 > }
 > ```
@@ -173,7 +179,7 @@ Where:
 >     Use this value to create a canonical name (i.e. CNAME) for DNS resolution. This value matches the output value of
 >     `SNOWFLAKE_DEPLOYMENT_REGIONLESS` in the [SYSTEM$ALLOWLIST\_PRIVATELINK](/sql-reference/functions/system_allowlist_privatelink) function.
 >
-> `privatelink-ocsp-url`
+> `privatelink_ocsp-url`
 > :   The OCSP URL corresponding to your Snowflake account identifier that uses AWS PrivateLink, Microsoft Azure Private Link, or Google
 >     Cloud Private Service Connect.
 >
@@ -207,7 +213,7 @@ Where:
 >
 >     Use this value when creating a forwarding rule to route the Private Service Connect endpoint in your VPC to the Snowflake service.
 >
-> `"regionless-privatelink-ocsp-url`
+> `regionless-privatelink-ocsp-url`
 > :   The OCSP URL for your [account identifier](/user-guide/admin-account-identifier).
 >
 >     The value is recorded as follows:
@@ -234,6 +240,27 @@ Where:
 >     You can enable account-scoped private link URLs by setting the
 >     [ENABLE\_PER\_ACCOUNT\_APP\_SERVICE\_PRIVATELINK\_URL](/sql-reference/parameters#label-enable-per-account-app-service-privatelink-url)
 >     account parameter to `TRUE`.
+>
+> `openflow-privatelink-url`
+> :   The URL to access the [Openflow](/user-guide/data-integration/openflow/about) UI using private connectivity. The URL has the
+>     form `org_name-account_name.openflow.shard_id.privatelink.snowflakecomputing.com`.
+>
+>     Use this URL to create a DNS record that resolves to your private endpoint. For more information, see
+>     [Set up PrivateLink UI access in Openflow - Snowflake Deployments](/user-guide/data-integration/openflow/setup-openflow-spcs-configure-pr-ui).
+>
+>     This key is returned on all cloud platforms, but only when Openflow is enabled for the Snowflake deployment
+>     where your account is located and your account has an active Openflow Control Plane integration.
+>
+> `external-telemetry-privatelink-url`
+> :   The URL of the telemetry ingest endpoint that sends telemetry to your account’s
+>     [event table](/developer-guide/logging-tracing/event-table-setting-up) using private connectivity. The URL has the form
+>     `org_name-account_name.telemetry.shard_id.privatelink.snowflakecomputing.com`.
+>
+>     Openflow BYOC deployments use this URL to send telemetry from your VPC. For more information, see
+>     [Set up Openflow - BYOC](/user-guide/data-integration/openflow/setup-openflow-byoc).
+>
+>     This key is returned on all cloud platforms, but only when Openflow is enabled for the Snowflake deployment
+>     where your account is located.
 >
 > `privatelink-dashed-urls-for-duo`
 > :   The list of dashed variant URLs is shown only when the hostname contains an underscore. These URLs apply to any client that doesn’t accept underscores in hostnames, such as the Python connector, dbt-snowflake, and Okta/SCIM, and not only to Duo Multi-Factor Authentication. For example, these clients substitute `-` for `_` in the account name, so register DNS records for the dashed variants as well as the underscore variants.
@@ -289,7 +316,7 @@ Microsoft Azure:
 > |--------------------------------------+--------------------------------------|
 > | regionless-privatelink-account-url   | "<privatelink_org_account_url>"      |
 > |--------------------------------------+--------------------------------------|
-> | privatelink-ocsp-url                 | "<privatelink_ocsp_url>"             |
+> | privatelink_ocsp-url                 | "<privatelink_ocsp_url>"             |
 > |--------------------------------------+--------------------------------------|
 > | regionless-privatelink-ocsp-url      | "<privatelink_org_ocsp_url>"         |
 > +--------------------------------------+--------------------------------------+

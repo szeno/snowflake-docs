@@ -30,6 +30,11 @@ Expand
 
 Show lessSee more
 
+Starting with the 10.44 release, to open an app or call its public endpoints, a
+role must have `USAGE` on the Application Service or own the service. `MONITOR`
+and `OPERATE` don’t grant this access. For more information, see
+[Snowflake App Runtime: Opening an app requires USAGE on the Application Service](/release-notes/bcr-bundles/un-bundled/bcr-2491).
+
 You can grant `USAGE`, `MONITOR`, and `OPERATE` on one Application Service, on
 all of them in a schema, or on those created later. See
 [Grant access to many apps](/developer-guide/snowflake-app-runtime/access-control#label-snowflake-app-runtime-access-control-bulk-grants).

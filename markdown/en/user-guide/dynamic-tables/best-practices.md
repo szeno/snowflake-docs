@@ -78,8 +78,8 @@ A frozen region works best for:
 - **Full-refresh dynamic tables over large datasets**, where skipping the frozen region significantly reduces refresh cost.
 
 Avoid a frozen region when old data changes frequently and you need those changes to propagate.
-Rare changes to frozen base-table data can be handled with DML on the base table or a periodic full refresh of the dynamic table. Also avoid it
-when the definition has no natural column that separates frozen rows from active ones, such as a date, boolean flag, or ID. For example, user profile tables where any row might update do not benefit from a frozen region.
+Also avoid a frozen region when the definition has no natural column that separates frozen rows from active ones, such as a date, boolean flag, or ID.
+For example, user profile tables where any row might update do not benefit from a frozen region.
 
 Copy code
 
@@ -99,6 +99,9 @@ AS
 For predicate restrictions, ALTER syntax, BACKFILL FROM, and the `METADATA$IS_FROZEN`
 metadata column, see
 [Frozen regions and backfill](/user-guide/dynamic-tables/frozen-regions).
+
+To apply a rare change to rows in the frozen region, run an INSERT, UPDATE, DELETE, or MERGE statement on the dynamic table.
+For details, see [Change rows in a frozen region](/user-guide/dynamic-tables/insert-update-delete-rows#label-dynamic-tables-row-changes-frozen).
 
 ## 4. Use primary keys for incremental refresh
 

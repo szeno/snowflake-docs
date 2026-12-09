@@ -32,7 +32,7 @@ and creates a new dbt project object or updates the live version of an existing 
 
 The command uploads every file in the project folder (the `--source` directory, or the current directory if you omit `--source`) except
 files and folders whose names start with a dot, such as `.git` and `.env`. To leave out other folders or files, pass `--exclude <path>`
-once for each path, or pass `--exclude-gitignore` to skip the files matched by the `.gitignore` file in the project root.
+once for each path, or pass `--exclude-gitignore` to skip the files matched by the `.gitignore` file in the root of your dbt project, next to `dbt_project.yml`.
 These options require Snowflake CLI 3.35.0 or later.
 
 When `snow dbt deploy` runs in GitHub Actions, Snowflake CLI automatically captures the repository URL, commit, and branch in the dbt

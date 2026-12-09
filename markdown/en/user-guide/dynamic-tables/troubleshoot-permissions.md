@@ -189,6 +189,19 @@ Copy code
 ALTER DYNAMIC TABLE mydb.myschema.dt_orders RESUME;
 ```
 
+## Can’t change rows in a dynamic table
+
+An INSERT, UPDATE, DELETE, MERGE, TRUNCATE TABLE, or INSERT OVERWRITE statement on a dynamic table fails with error
+003001 (insufficient privileges) when your role can see the dynamic table but doesn’t have the privilege that the
+statement requires. Ask the dynamic table owner to grant that privilege, or use a role that has OWNERSHIP on the dynamic
+table. For the privilege that each statement
+requires, see [Dynamic table privileges](/user-guide/security-access-control-privileges#label-dynamic-table-privileges). For an example grant,
+see [Grant privileges to run user DML](/user-guide/dynamic-tables/privileges#label-dynamic-tables-privileges-dml).
+
+If the statement fails with a different error, such as
+[error 002706](/user-guide/dynamic-tables/error-codes#error-002706), the dynamic table doesn’t accept the statement; see
+[Insert, update, and delete rows in dynamic tables](/user-guide/dynamic-tables/insert-update-delete-rows).
+
 ## What’s next
 
 - To troubleshoot refresh failures on an existing dynamic table, see

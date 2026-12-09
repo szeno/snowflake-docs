@@ -328,7 +328,9 @@ For more information, see [Configure the trust relationship in IAM](/user-guide/
 ### Step 3: Verify that your IAM role has the right permissions
 
 Using the temporary credentials that you retrieved in the previous step,
-verify that your IAM role has permission to invoke your API Gateway APIs.
+verify that your IAM role has permission to invoke your API Gateway APIs or your AWS Glue Iceberg REST endpoint.
+
+**Amazon API Gateway**
 
 You can use a `curl` command to list the configuration settings for your catalog:
 
@@ -349,7 +351,7 @@ Where:
 - `?warehouse=warehouse` optionally specifies the warehouse name to request from your catalog (if supported).
 - `$AWS_ACCESS_KEY_ID` is a variable that contains the `AccessKeyId` that you retrieved using the `sts assume-role` command.
 - `$AWS_SECRET_ACCESS_KEY` is a variable that contains the `SecretAccessKey` that you retrieved using the `sts assume-role` command.
-- `aws:amz:us-west-2:execute-api` is the signing name of the SigV4 protocol. For AWS Glue, use `aws:amz:us-west-2:glue` instead.
+- `aws:amz:us-west-2:execute-api` is the signing name of the SigV4 protocol. For AWS Glue, the signing name, endpoint, and request paths all differ. See [AWS Glue](/user-guide/tables-iceberg-configure-catalog-integration-rest-check-config#label-tables-iceberg-rest-check-config-glue).
 - `$AWS_SESSION_TOKEN` is a variable that contains the `SessionToken` that you retrieved using the `sts assume-role` command.
 
 Example return value:
@@ -385,6 +387,8 @@ Where:
 
 **Private API**
 
+This section applies only to Amazon API Gateway. AWS Glue doesn’t use private API hostnames.
+
 For a private API, you can specify your VPC endpoint and private Amazon API Gateway hostname in the same `curl` commands.
 
 For example:
@@ -395,7 +399,7 @@ Copy code
 curl -v -X GET  "https://vpce-xxxxxxxxxxxxxxxxxxxxxxxxxx.execute-api.us-west-2.vpce.amazonaws.com/test_v2/v1/config?warehouse=<warehouse>" \
   --user "$AWS_ACCESS_KEY_ID":"$AWS_SECRET_ACCESS_KEY" \
   --aws-sigv4 "aws:amz:us-west-2:execute-api" \
-  -H "x-amz-security-token: $AWS_SESSION_TOKEN"
+  -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
   -H "Host: abc1defgh2.execute-api.us-west-2.amazonaws.com"
 ```
 
@@ -403,3 +407,43 @@ Where:
 
 - `https://vpce-xxxxxxxxxxxxxxxxxxxxxxxxxx.execute-api.us-west-2.vpce.amazonaws.com/...` is the hostname of your VPC endpoint.
 - `abc1defgh2.execute-api.us-west-2.amazonaws.com` is the hostname of your private API in Amazon API Gateway.
+
+**AWS Glue**
+
+For the AWS Glue Iceberg REST endpoint, use the Glue endpoint and the `glue` signing name.
+The following command lists the configuration settings for your catalog:
+
+Copy code
+
+```
+curl -v -X GET "https://glue.us-west-2.amazonaws.com/iceberg/v1/config?warehouse=<aws_account_id>" \
+  --user "$AWS_ACCESS_KEY_ID":"$AWS_SECRET_ACCESS_KEY" \
+  --aws-sigv4 "aws:amz:us-west-2:glue" \
+  -H "x-amz-security-token: $AWS_SESSION_TOKEN"
+```
+
+Where:
+
+- `glue.us-west-2.amazonaws.com/iceberg` is the AWS Glue Iceberg REST endpoint for your AWS Region. It’s the same value as `CATALOG_URI` in your catalog integration.
+- `aws_account_id` is your AWS account ID, which is the same value as `CATALOG_NAME` in your catalog integration.
+- `aws:amz:us-west-2:glue` is the signing name of the SigV4 protocol for AWS Glue.
+
+The response contains the `prefix` to use in subsequent requests, for example `catalogs/<aws_account_id>`.
+
+To load a table, use the [loadTable](https://github.com/apache/iceberg/blob/apache-iceberg-1.6.1/open-api/rest-catalog-open-api.yaml#L616) operation:
+
+Copy code
+
+```
+curl -v -X GET "https://glue.us-west-2.amazonaws.com/iceberg/v1/<prefix>/namespaces/<namespace>/tables/<table>" \
+  --user "$AWS_ACCESS_KEY_ID":"$AWS_SECRET_ACCESS_KEY" \
+  --aws-sigv4 "aws:amz:us-west-2:glue" \
+  -H "x-amz-security-token: $AWS_SESSION_TOKEN"
+```
+
+Where `prefix`, `namespace`, and `table` are the same as in the Amazon API Gateway example.
+
+If a request returns a 403 error, your IAM role lacks required AWS Glue permissions. Make sure the role has the
+permissions listed in [Configure a catalog integration for AWS Glue Iceberg REST](/user-guide/tables-iceberg-configure-catalog-integration-rest-glue), including
+`glue:GetCatalog`, `glue:GetDatabase`, `glue:GetDatabases`, `glue:GetTable`, and `glue:GetTables`, plus any
+required AWS Lake Formation permissions.

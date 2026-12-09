@@ -172,9 +172,10 @@ Each mirror’s apply logic runs as a Snowflake serverless task named `APPLY_MIR
 so you can attribute compute cost to each mirror.
 
 **From Snowsight.**
-Open **Admin » Cost Management » Consumption**. Filter **Usage type** to
-**Compute** and **Service type** to **Serverless task**. Every mirror’s task appears as its own
-row; filter further by task name to isolate a specific mirror’s costs.
+Open **Admin** » **Cost management** » **Consumption**. Set **Measure** to
+**Compute (Platform credits)**, and in the **Services** section select **Serverless task**.
+Group by **Resource** so each mirror’s task appears as its own row. Filter **Resources** to a task
+name to isolate one mirror.
 
 **With SQL.**
 Use the `SERVERLESS_TASK_HISTORY` view in the Account Usage schema:

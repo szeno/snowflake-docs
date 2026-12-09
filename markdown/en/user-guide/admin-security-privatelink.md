@@ -59,7 +59,8 @@ To enable AWS PrivateLink for your Snowflake account, complete the following ste
       aws sts get-federation-token --name sam
       ```
 
-      In a later step, you provide the output of this command as the `federated_token` argument for the SYSTEM$AUTHORIZE\_PRIVATELINK function.
+      In a later step, you provide the complete, unmodified JSON output of this command as the `federated_token` argument for the
+      SYSTEM$AUTHORIZE\_PRIVATELINK function. Pass the entire JSON object as-is; don’t extract a single field from it.
    2. From your generated token, extract the value of the `"FederatedUserId"` field.
       For example, if your token contains the following values:
 
@@ -94,7 +95,8 @@ To enable AWS PrivateLink for your Snowflake account, complete the following ste
      The 12-digit identifier that uniquely identifies your Amazon Web Services (AWS) account, as a string.
    - `'federated_token'`
 
-     The federated token value that contains access credentials for a federated user as a string.
+     The federated token value that contains access credentials for a federated user as a string. For AWS, this is the complete JSON document returned by
+     `aws sts get-federation-token`, not a single field extracted from it (unlike the `aws_id` argument above).
 
    For example:
 

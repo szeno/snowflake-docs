@@ -96,9 +96,15 @@ or materialized views instead, as noted.
 
 ### You need DML on the output table
 
-Dynamic tables are read-only. You can’t run INSERT, UPDATE, DELETE, or TRUNCATE against them. If your pipeline
-requires direct modifications to the output (for example, GDPR right-to-erasure requests), use streams
-and tasks with a standard table.
+A SELECT-based dynamic table without a frozen region doesn’t accept INSERT, UPDATE, DELETE, MERGE, TRUNCATE TABLE, or INSERT
+OVERWRITE statements. For the statements that a dynamic table with a [frozen region](/user-guide/dynamic-tables/frozen-regions)
+or a [custom incremental dynamic table](/user-guide/dynamic-tables/custom-incrementalization) accepts, see
+[Insert, update, and delete rows in dynamic tables](/user-guide/dynamic-tables/insert-update-delete-rows).
+
+If your pipeline must change rows outside a frozen region and a custom incremental dynamic table can’t meet the
+requirement, use streams and tasks with a standard table. Deleting personal data, such as for a GDPR erasure request,
+doesn’t by itself require streams and tasks; see
+[Delete personal data for an erasure request](/user-guide/dynamic-tables/insert-update-delete-rows#label-dynamic-tables-row-changes-erasure).
 
 ### You need stored procedures or external functions
 
@@ -112,10 +118,10 @@ use materialized views. If you need sub-minute freshness with custom logic, use 
 
 ### You need MERGE or complex upsert patterns
 
-SELECT-based dynamic tables use a declarative model and don’t support MERGE statements. If you can express your
-logic as a single `MERGE` or `INSERT` statement, use a
-[custom incremental dynamic table](/user-guide/dynamic-tables/custom-incrementalization). If your pipeline
-relies on multi-statement upsert logic, use streams and tasks.
+The definition of a SELECT-based dynamic table is a declarative query, so it can’t be a `MERGE` statement. If you can express
+your logic as a single `MERGE` or `INSERT` statement, use a
+[custom incremental dynamic table](/user-guide/dynamic-tables/custom-incrementalization). If your pipeline relies on
+multi-statement upsert logic, use streams and tasks.
 
 ### You need surrogate key generation
 
@@ -143,7 +149,7 @@ doesn’t happen with dynamic tables.
 Key limitations
 
 - A single account can hold a maximum of 50,000 dynamic tables.
-- You can’t run DML (INSERT, UPDATE, DELETE, TRUNCATE) on a dynamic table.
+- Most dynamic tables don’t accept INSERT, UPDATE, DELETE, MERGE, TRUNCATE TABLE, or INSERT OVERWRITE statements. For the exceptions, see [Insert, update, and delete rows in dynamic tables](/user-guide/dynamic-tables/insert-update-delete-rows).
 - You can’t create a temporary dynamic table.
 - Dynamic tables don’t support sources that include directory tables, external tables, streams, or materialized views.
 - Frozen region predicates have restrictions on supported expressions. For details, see [Frozen regions and backfill](/user-guide/dynamic-tables/frozen-regions).

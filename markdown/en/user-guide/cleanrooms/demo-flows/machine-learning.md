@@ -464,7 +464,7 @@ call samooha_by_snowflake_local_db.provider.view_column_policy($cleanroom_name);
 
 ### Share with a consumer
 
-Finally, add a data consumer to the clean room by adding their Snowflake account locator and account names as shown below. The Snowflake account name must be of the form &lt;ORGANIZATION&gt;.&lt;ACCOUNT\_NAME&gt;.
+Finally, add a data consumer to the clean room by adding their Snowflake account locator and account names as shown below. The Snowflake account name must be of the form <ORGANIZATION>.<ACCOUNT\_NAME>.
 
 Note
 

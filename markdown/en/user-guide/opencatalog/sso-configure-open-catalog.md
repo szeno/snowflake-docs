@@ -153,12 +153,12 @@ following statement with your command: `USE ROLE POLARIS_ACCOUNT_ADMIN`.
   Where:
 
   - `<Name>` specifies the identifier for the security integration; must be unique for your account.
-  - `<Auth0 Domain>` is copied in the Auth0 console. To find this value, in Auth0, navigate to Applications &gt; Applications &gt; Snowflake Open Catalog application &gt; Settings &gt;
+  - `<Auth0 Domain>` is copied in the Auth0 console. To find this value, in Auth0, navigate to Applications > Applications > Snowflake Open Catalog application > Settings >
     Basic Information: **Domain** field.
-  - `<SAML Protocol URL>` is copied in the Auth0 console. To find this value, in Auth0, navigate to Applications &gt; Applications &gt; Snowflake Open Catalog application
+  - `<SAML Protocol URL>` is copied in the Auth0 console. To find this value, in Auth0, navigate to Applications > Applications > Snowflake Open Catalog application
     > Settings > Advanced settings > Endpoints tab: **SAML Protocol URL** field.
-  - `<Certificate from Auth0>` is copied in the Auth0 console. To find this value, in Auth0, navigate to: Applications &gt; Applications &gt; Snowflake Open Catalog application
-    &gt; Settings &gt; Advanced Settings &gt; Certificate tab: **Signing Certificates** field. Copy the value between &lt;BEGIN CERTIFICATE&gt; and &lt;END CERTIFICATE&gt;.
+  - `<Certificate from Auth0>` is copied in the Auth0 console. To find this value, in Auth0, navigate to: Applications > Applications > Snowflake Open Catalog application
+    > Settings > Advanced Settings > Certificate tab: **Signing Certificates** field. Copy the value between <BEGIN CERTIFICATE> and <END CERTIFICATE>.
   - `<orgname>` is the name of your Snowflake organization. To find this name, see [Before you begin](#before-you-begin).
   - `<my-snowflake-open-catalog-account-name>` is the name of your Snowflake Open Catalog account. To find this name, see
     [Before you begin](#before-you-begin).
@@ -245,7 +245,7 @@ which would allow the user to sign in through SSO or by using Open Catalog crede
 
     - The **Email** that you specified for the user in Auth0.
     - The **Username** that you specified for the user in Okta.
-  - `<email>` is the user’s email address. If you’re using Auth0, this value will match &lt;login-name&gt;.
+  - `<email>` is the user’s email address. If you’re using Auth0, this value will match <login-name>.
 
   For example:
 

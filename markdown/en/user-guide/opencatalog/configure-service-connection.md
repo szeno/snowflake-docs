@@ -44,7 +44,7 @@ when you register the service connection.
    1. To copy the Client ID, select **Copy client id** inside the **Client ID** field, and paste it in a file.
    2. To copy the Client Secret, select **Copy secret** inside the **Client Secret** field, and paste it in a file.
    3. To copy both the Client ID and Client Secret and in the format that they need to be specified when you register the service
-      connection, select **Copy** inside the **As &lt;CLIENT ID&gt;:&lt;SECRET&gt;** field.
+      connection, select **Copy** inside the **As <CLIENT ID>:<SECRET>** field.
 
       **Important**
 

@@ -60,6 +60,9 @@ See also:
       ```
       aws sts get-federation-token --name sam
       ```
+
+      Pass the complete, unmodified JSON output of this command as the `federated_token` argument. Don’t extract a
+      single field from it.
     - For Snowflake on Azure:
 
       Copy code

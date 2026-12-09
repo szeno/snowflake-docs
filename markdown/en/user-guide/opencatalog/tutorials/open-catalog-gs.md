@@ -179,7 +179,7 @@ Create a new connection (client\_id/client\_secret pair) for Apache Spark to run
 2. In the **Configure Service Connection** dialog, create a new principal role or choose from one of the available roles.
 3. Select **Create**.
 4. From the **Configure Service Connection** dialog, to copy the Client ID and Client Secret to a text editor, select **Copy** inside the
-   **As &lt;CLIENT ID&gt;:&lt;SECRET&gt;** field.
+   **As <CLIENT ID>:<SECRET>** field.
 
    **Important**
 
@@ -406,7 +406,7 @@ The Iceberg tables from Snowflake can be synchronized in an external catalog in 
 2. In the **Configure Service Connection** dialog, create a new principal role or choose from one of the available roles.
 3. Select **Create**.
 4. From the **Configure Service Connection** dialog, to copy the Client ID and Client Secret to a text editor, select **Copy** inside the
-   **As &lt;CLIENT ID&gt;:&lt;SECRET&gt;** field.
+   **As <CLIENT ID>:<SECRET>** field.
 
    **Important**
 

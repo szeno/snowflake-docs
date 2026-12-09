@@ -13,7 +13,7 @@ To gain a better understanding of how data transfer fees accrue, see [Understand
 ## Viewing the data transfer history
 
 Users can use Snowsight to view the amount of data transferred from your Snowflake account to
-a different cloud provider or region within a specified date range. The unit of measure is bytes.
+a different cloud provider or region within a specified date range. The unit of measure is TiB.
 
 To explore data transfer costs:
 
@@ -22,9 +22,12 @@ To explore data transfer costs:
 3. In the navigation menu, select **Admin** » **Cost management**.
 4. Select a warehouse to use to view the usage data. Snowflake recommends using an XS warehouse for this purpose.
 5. Select **Consumption**.
-6. Select **Data Transfer** from the Usage Type drop-down.
+6. From **Measure**, select **Data transfer (TiB)**.
 
-For usage notes related to the **Consumption** page, see [Usage notes](/user-guide/cost-exploring-overall#label-cost-exploring-consumption-page-notes).
+The tab groups data transfer by **Region** for the current account or a named account, and by **Account** when you select
+**All accounts**. The **Region** filter applies only to this measure.
+
+For a walkthrough of the Consumption tab, including usage notes, see [Exploring usage with the Consumption tab](/user-guide/cost-consumption).
 
 ## Querying data for data transfer cost
 

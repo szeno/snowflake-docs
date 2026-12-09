@@ -54,9 +54,13 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 
 - [Dec 14, 2026: Embedding Streamlit in Snowflake apps over private connectivity (General availability)](/release-notes/2026/other/2026-12-14-sis-embedding-private-connectivity-ga)
 - [Dec 8, 2026: HTTP rules for external access integrations (Preview)](/release-notes/2026/other/2026-12-08-http-rules-preview)
+- [December 8, 2026: Long-running agent tool calls in the Snowflake-managed MCP server are automatically backgrounded](/release-notes/2026/other/2026-12-08-mcp-agent-tool-wait)
+- [Dec 8, 2026: ALTER APPLICATION PACKAGE … DROP PATCH for Snowflake Native Apps (Preview)](/release-notes/2026/other/2026-12-08-native-apps-drop-patch-preview)
+- [December 8, 2026: New Snowpark Container Services GPU\_R4K instance family (General availability)](/release-notes/2026/other/2026-12-08-spcs-gpu-r4k-instance-family-ga)
 - [Dec 7, 2026: Caller grants for shared database roles and SNOWFLAKE application roles](/release-notes/2026/other/2026-12-07-caller-grants-shared-database-roles)
 - [Dec 7, 2026: AI mode for sensitive data classification (General availability)](/release-notes/2026/other/2026-12-07-sensitive-data-classification-ai-mode-ga)
 - [Snowflake ML Python (v2.12.0)](/release-notes/clients-drivers/snowpark-ml-2026)
+- [Snowpipe Streaming SDK (v1.10.0)](/release-notes/clients-drivers/snowpipe-streaming-sdk-2026)
 - [Dec 4, 2026: Faster SCD Type 2 pipelines with Dynamic Tables](/release-notes/2026/other/2026-12-04-dynamic-tables-scd-type-2-lead-lag)
 - [Dec 4, 2026: Hybrid table support for Google Cloud (General availability)](/release-notes/2026/other/2026-12-04-hybrid-tables-gcp-ga)
 - [Dec 4, 2026: Optima Clustering automatic clustering key selection (General availability)](/release-notes/2026/other/2026-12-04-optima-clustering-key-selection-ga)

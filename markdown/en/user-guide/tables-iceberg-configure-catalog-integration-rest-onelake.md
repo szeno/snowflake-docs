@@ -14,7 +14,8 @@ With this catalog integration, you can use Snowflake to read OneLake tables that
 
   - **Service principals can use Fabric APIs**, found in the Developer settings of the Fabric admin portal. For more information, see
     [Service principal tenant setting](https://learn.microsoft.com/en-us/rest/api/fabric/articles/identity-support#service-principal-tenant-setting)
-    in the Microsoft Fabric documentation.
+    in the Microsoft Fabric documentation. If you limit this setting to specific security groups, the Snowflake multi-tenant application
+    must also be in an allowed group. For more information, see [Step 4: Configure an external volume](#label-tables-iceberg-onelake-configure-external-volume).
   - **Users can access data stored in OneLake with apps external to Fabric**, found in the OneLake settings of the Fabric admin portal. For more
     information, see
     [Allow apps running outside of Fabric to access data](https://learn.microsoft.com/en-us/fabric/onelake/security/get-started-security#allow-apps-running-outside-of-fabric-to-access-data)
@@ -186,6 +187,17 @@ In this step, you configure an external volume for Azure with your Azure OneLake
    5. In the **Enter name or email** field, enter `<APP_NAME>`, which is the portion of `AZURE_MULTI_TENANT_APP_NAME` before the underscore.
    6. From the drop-down menu, select **Contributor** access or higher to allow the app to create the necessary Fabric item.
    7. Select **Add**.
+6. Allow the multi-tenant application to call Fabric public APIs.
+
+   1. In the Fabric admin portal, select **Tenant settings**.
+   2. Under **Developer settings**, expand **Service principals can call Fabric public APIs**.
+   3. Make sure the setting is enabled.
+   4. If you apply the setting to specific security groups, add a security group that contains `<APP_NAME>`, which is the portion of
+      `AZURE_MULTI_TENANT_APP_NAME` before the underscore.
+   5. Select **Apply**.
+
+   Without this setting, Snowflake can’t call the Fabric Core API to validate access and detect the storage region, even if the
+   application has **Contributor** access to the workspace.
 
 For more information, see [Example Snowflake catalog integration and external volume code for the REST endpoint in Microsoft Fabric](https://learn.microsoft.com/en-us/fabric/onelake/table-apis/iceberg-table-apis-get-started#snowflake)
 in the Microsoft Fabric documentation.

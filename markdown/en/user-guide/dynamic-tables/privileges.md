@@ -1,7 +1,7 @@
 # Dynamic table access control
 
-This page explains the privileges required to create, query, manage, monitor, and drop dynamic tables. Anyone who sets
-up or manages dynamic table pipelines needs these grants.
+This page explains the privileges required to create, query, manage, monitor, and drop dynamic tables, and to change
+their rows. Anyone who sets up or manages dynamic table pipelines needs these grants.
 
 The following example grants a role the minimum privileges to create a dynamic table in a specific schema:
 
@@ -44,6 +44,7 @@ The following table maps each operation to the required privilege:
 | [Query a dynamic table](#label-dynamic-tables-privileges-select) | SELECT | Dynamic table |
 | [Suspend, resume, refresh, or change warehouse/target lag](#label-dynamic-tables-privileges-operate) | OPERATE | Dynamic table |
 | [View refresh history and scheduling state](#label-dynamic-tables-privileges-monitor) | MONITOR | Dynamic table |
+| [Insert, update, delete, merge, truncate, or overwrite rows](#label-dynamic-tables-privileges-dml) | Per statement | Dynamic table |
 | [Drop or rename a dynamic table](#label-dynamic-tables-privileges-ownership) | OWNERSHIP | Dynamic table |
 | [Transfer ownership](#label-dynamic-tables-privileges-ownership) | OWNERSHIP | Dynamic table |
 
@@ -167,7 +168,7 @@ ALTER DYNAMIC TABLE mydb.myschema.dt_orders RESUME;
 ALTER DYNAMIC TABLE mydb.myschema.dt_orders REFRESH;
 ```
 
-OPERATE also allows changing the warehouse or target lag. Changing the warehouse requires USAGE on the new warehouse:
+OPERATE also allows changing the warehouse or target lag:
 
 Copy code
 
@@ -214,10 +215,35 @@ only SELECT: `text`, `warehouse`, `scheduling_state`, `last_suspended_on`, and `
 
 MONITOR is read-only: it can’t suspend, resume, or refresh the table.
 
+## Grant privileges to run user DML
+
+Each INSERT, UPDATE, DELETE, MERGE, TRUNCATE TABLE, or INSERT OVERWRITE statement that you run on a dynamic table
+requires the matching privileges, or OWNERSHIP; see
+[Dynamic table privileges](/user-guide/security-access-control-privileges#label-dynamic-table-privileges). OPERATE doesn’t include these
+privileges. The following example lets `data_steward_role` run INSERT, UPDATE, DELETE, and MERGE statements on
+`dt_orders`, and grants SELECT on `dt_orders` and on the base table that `dt_orders` reads:
+
+Copy code
+
+```
+GRANT USAGE ON DATABASE mydb TO ROLE data_steward_role;
+GRANT USAGE ON SCHEMA mydb.myschema TO ROLE data_steward_role;
+GRANT USAGE ON WAREHOUSE transform_wh TO ROLE data_steward_role;
+GRANT SELECT ON TABLE mydb.myschema.raw_orders TO ROLE data_steward_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON DYNAMIC TABLE mydb.myschema.dt_orders TO ROLE data_steward_role;
+```
+
+Only a dynamic table with a [frozen region](/user-guide/dynamic-tables/frozen-regions) or a
+[custom incremental dynamic table](/user-guide/dynamic-tables/custom-incrementalization) accepts these statements. A
+dynamic table with a frozen region accepts INSERT, UPDATE, DELETE, and MERGE on rows in that region only. A custom
+incremental dynamic table accepts those statements, TRUNCATE TABLE, and INSERT OVERWRITE on any row. For details, see
+[Insert, update, and delete rows in dynamic tables](/user-guide/dynamic-tables/insert-update-delete-rows). If a statement fails with error 003001, see
+[Can’t change rows in a dynamic table](/user-guide/dynamic-tables/troubleshoot-permissions#label-dynamic-tables-troubleshoot-permissions-row-changes).
+
 ## Grant OWNERSHIP to transfer full control
 
 OWNERSHIP grants full control over a dynamic table, including the ability to drop/undrop, rename, swap, set comments, change
-clustering keys, and manage governance policies. Only one role can hold OWNERSHIP at a time.
+clustering keys, manage governance policies, and change rows. Only one role can hold OWNERSHIP at a time.
 
 You can transfer ownership using SQL or Snowsight.
 
@@ -382,13 +408,12 @@ automatically suspended.
 
 ## Privileges for dual warehouses
 
-When using INITIALIZATION\_WAREHOUSE, all privilege requirements match those for WAREHOUSE. The role needs USAGE on both
-warehouses:
+The following table lists the privileges for operations that use INITIALIZATION\_WAREHOUSE:
 
 | Operation | Required privilege |
 | --- | --- |
 | CREATE DYNAMIC TABLE with INITIALIZATION\_WAREHOUSE | CREATE DYNAMIC TABLE and USAGE on both WAREHOUSE and INITIALIZATION\_WAREHOUSE |
-| ALTER DYNAMIC TABLE SET or UNSET INITIALIZATION\_WAREHOUSE | OWNERSHIP or OPERATE on the dynamic table and USAGE on the applicable warehouse |
+| ALTER DYNAMIC TABLE SET or UNSET INITIALIZATION\_WAREHOUSE | OWNERSHIP on the dynamic table and USAGE on the applicable warehouse |
 | ALTER DYNAMIC TABLE REFRESH (with INITIALIZATION\_WAREHOUSE) | OPERATE on the dynamic table and USAGE on the applicable warehouse |
 
 Expand
@@ -402,4 +427,5 @@ For more information, see [Choose and size warehouses for dynamic tables](/user-
 - To configure warehouses for refresh, see [Choose and size warehouses for dynamic tables](/user-guide/dynamic-tables/warehouse-selection).
 - To monitor refresh health, see [Monitor dynamic tables](/user-guide/dynamic-tables/monitoring).
 - To troubleshoot refresh failures, see [Troubleshoot dynamic table refresh issues](/user-guide/dynamic-tables/troubleshoot-refreshes).
+- To change rows in a dynamic table, see [Insert, update, and delete rows in dynamic tables](/user-guide/dynamic-tables/insert-update-delete-rows).
 - To revoke privileges, see [REVOKE <privileges> … FROM ROLE](/sql-reference/sql/revoke-privilege).

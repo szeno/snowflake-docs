@@ -40,7 +40,7 @@ You must use the ACCOUNTADMIN role to view the amount of data that is stored in 
 In Snowsight, follow these steps:
 
 1. In the navigation menu, select **Admin** » **Cost management**, and then select **Consumption**.
-2. Use the **Usage Type** filter to select **Storage**.
+2. From **Measure**, select **Storage (TiB-Months)**.
 3. Review the graph and table for Fail-safe storage. The **Storage Breakdown** column in the table uses color-coded bars
    to represent the different kinds of storage, including Fail-safe storage. Hover the mouse pointer over
    each bar to see the size for each kind of storage.

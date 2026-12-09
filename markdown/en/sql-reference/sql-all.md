@@ -16,6 +16,7 @@ This topic provides a list of all DDL and DML commands, as well as the SELECT co
 | [ALTER APPLICATION DROP SPECIFICATION](/sql-reference/sql/alter-application-drop-app-spec) | Drops an app specification from an app. |
 | [ALTER APPLICATION DROP CONFIGURATION DEFINITION](/sql-reference/sql/alter-application-drop-configuration-definition) | Deletes the [app configuration definition](/developer-guide/native-apps/inter-app-communication) for a Snowflake Native App. |
 | [ALTER APPLICATION PACKAGE](/sql-reference/sql/alter-application-package) | Modifies the properties of an existing application package. |
+| [ALTER APPLICATION PACKAGE … DROP PATCH](/sql-reference/sql/alter-application-package-drop-patch) | Drops a patch from a version of an application package in the Snowflake Native App Framework. |
 | [ALTER APPLICATION PACKAGE … MODIFY RELEASE CHANNEL](/sql-reference/sql/alter-application-package-release-channel) | Modifies the release channels defined for an existing application package. |
 | [ALTER APPLICATION PACKAGE … RELEASE DIRECTIVE (Legacy)](/sql-reference/sql/alter-application-package-release-directive) | Modifies the properties of an existing application package. |
 | [ALTER APPLICATION PACKAGE … VERSION](/sql-reference/sql/alter-application-package-version) | Modifies the versioning of an existing application package in the Snowflake Native App Framework. |

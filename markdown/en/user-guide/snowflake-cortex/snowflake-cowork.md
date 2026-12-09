@@ -101,6 +101,46 @@ To turn off user memory for yourself, open **Settings** > **Memories** in Snowfl
 turn off **Reference saved memories**. This setting applies only to your user and doesn’t delete
 existing saved memories.
 
+##### Turn off memory for an account or a user
+
+An account administrator can turn off memory for the whole account or for individual users with the
+[ENABLE\_AGENT\_MEMORY](/sql-reference/parameters#label-enable-agent-memory) parameter. This one parameter controls memory in
+both CoCo and Snowflake CoWork. The default value is `TRUE`.
+
+To turn off memory for all users in the account, run the following command:
+
+Copy code
+
+```
+ALTER ACCOUNT SET ENABLE_AGENT_MEMORY = FALSE;
+```
+
+To turn off memory for one user, run the following command:
+
+Copy code
+
+```
+ALTER USER jsmith SET ENABLE_AGENT_MEMORY = FALSE;
+```
+
+To turn memory back on, unset the parameter:
+
+Copy code
+
+```
+ALTER ACCOUNT UNSET ENABLE_AGENT_MEMORY;
+ALTER USER jsmith UNSET ENABLE_AGENT_MEMORY;
+```
+
+Note the following behavior:
+
+- If the parameter is `FALSE` for the account or for the user, memory is off for that user. Setting the parameter to
+  `TRUE` for a user doesn’t turn on memory when the parameter is `FALSE` for the account.
+- When memory is off, the agent doesn’t save new memories and doesn’t use existing memories.
+- Turning off memory doesn’t delete existing memories. When memory is turned back on, the agent can use them again.
+- Users can still turn off memory for themselves with their own memory settings. Those settings can’t turn on memory
+  when the parameter is `FALSE`.
+
 #### Deep Research
 
 Deep Research is an investigation mode for complex, open-ended questions that require multi-step

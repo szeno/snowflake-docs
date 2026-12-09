@@ -17,6 +17,7 @@ ALTER CATALOG INTEGRATION [ IF EXISTS ] <name> SET
   [ DEFAULT_STORAGE_CONFIG = (
       USE_PRIVATELINK_ENDPOINT = { TRUE | FALSE }
     ) ]
+  [ ENABLED = { TRUE | FALSE } ]
   [ REFRESH_INTERVAL_SECONDS = <value> ]
   [ COMMENT = '<string_literal>' ]
 ```
@@ -55,6 +56,18 @@ restAuthenticationParams (for Bearer token) ::=
 
 `SET ...`
 :   Sets one or more properties of the catalog integration:
+
+    `REST_AUTHENTICATION = ( restAuthenticationParams )`
+    :   Specifies the credentials that the catalog integration uses to authenticate with the REST catalog. For the supported parameters, see
+        [REST authentication parameters (restAuthenticationParams)](#label-alter-catalog-integration-rest-auth).
+
+    `ENABLED = { TRUE | FALSE }`
+    :   Specifies whether the catalog integration is available to use for Iceberg tables.
+
+        > - `TRUE` allows users to create new Iceberg tables that reference this integration.
+        > - `FALSE` prevents users from creating new Iceberg tables that reference this integration.
+
+        The value is case-insensitive.
 
     `DEFAULT_STORAGE_CONFIG = ( USE_PRIVATELINK_ENDPOINT = { TRUE | FALSE } )`
     :   Specifies whether Snowflake uses private connectivity to access table storage with catalog-vended credentials. Set

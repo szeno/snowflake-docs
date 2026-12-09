@@ -10,6 +10,9 @@ You can use this catalog integration to query Iceberg tables in the AWS Glue Dat
 from Snowflake, including tables in a catalog-linked database. To use AWS Lake Formation vended credentials instead of an
 external volume, see [The following example creates a Glue catalog integration that uses AWS Lake…](/sql-reference/sql/create-catalog-integration-glue#label-create-catalog-integration-glue-vended-credentials).
 
+To move an existing Iceberg table from an AWS Glue catalog integration to an AWS Glue Iceberg REST catalog integration,
+use the [SYSTEM$SET\_CATALOG\_INTEGRATION](/sql-reference/functions/system_set_catalog_integration) function.
+
 Note
 
 When you create a catalog integration for AWS Glue, you must complete additional steps to establish a

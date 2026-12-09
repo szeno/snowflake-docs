@@ -84,7 +84,7 @@ Evaluate each task individually against these criteria to decide whether it shou
 | Criterion | Migrate to dynamic tables | Stay on streams and tasks |
 | --- | --- | --- |
 | Pipeline logic | Pure SQL: SELECT, JOIN, GROUP BY, CASE WHEN, window functions, custom UDFs | Loops, cursors, multi-statement procedural blocks |
-| DML operations | Inserts, updates, and deletes propagate from base tables through incremental refresh. | Explicit DELETE, TRUNCATE, or delete-before-insert patterns |
+| DML operations | Inserts, updates, and deletes propagate from base tables through incremental refresh. | DELETE, TRUNCATE, or delete-before-insert steps in the pipeline |
 | Data sources | Snowflake tables, views | External tables, directory tables (not supported as dynamic table inputs) |
 | Latency requirement | One minute minimum (TARGET\_LAG floor). Actual freshness depends on refresh duration and pipeline depth. | Sub-minute orchestration (tasks support one-second schedules) |
 | Non-deterministic functions (RANDOM) | Forces FULL refresh with `REFRESH_MODE = AUTO`. Fails with explicit `REFRESH_MODE = INCREMENTAL`. | Supported natively |
@@ -474,13 +474,11 @@ OUTER JOINs with COALESCE) works fine in a dynamic table definition.
 
 ### GDPR and right-to-erasure
 
-Deletes in base tables propagate through dynamic tables on the next refresh. If you delete a customer’s data
-from the source, the dynamic table reflects that deletion after it refreshes. This works for most compliance
-scenarios.
-
-Dynamic tables with a frozen region do not propagate deletions from the frozen region. If your compliance workflow targets data within the frozen boundary, those rows remain even after deletion from the base table. See [Frozen regions and backfill](/user-guide/dynamic-tables/frozen-regions) for details on frozen regions.
-
-Verify delete propagation behavior for your specific definition by testing with a small dataset before relying on it for compliance. If your compliance workflow requires reliable delete propagation, either use `REFRESH_MODE = FULL` or keep the deletion step on streams and tasks.
+Deleting a customer’s rows from a base table removes the rows derived from them on the dynamic table’s next refresh,
+except in a frozen region and in a custom incremental dynamic table whose `REFRESH USING` statement doesn’t apply
+deletes. To delete personal data from each, such as for a GDPR
+erasure request, see [Delete personal data for an erasure request](/user-guide/dynamic-tables/insert-update-delete-rows#label-dynamic-tables-row-changes-erasure).
+If your compliance workflow needs a deletion that a dynamic table can’t perform, keep that step on streams and tasks.
 
 ### Sequence-based surrogate keys
 

@@ -91,7 +91,7 @@ schemaObjectPrivileges ::=
   -- For DATA METRIC FUNCTION
      USAGE [ , ... ]
   -- For DYNAMIC TABLE
-     MONITOR, OPERATE, SELECT [ , ...]
+     { DELETE | INSERT | MONITOR | OPERATE | SELECT | TRUNCATE | UPDATE } [ , ... ]
   -- For EVENT TABLE
      { APPLYBUDGET | DELETE | REFERENCES | SELECT | TRUNCATE } [ , ... ]
   -- For FILE FORMAT, FUNCTION (UDF or external function), MODEL, PROCEDURE, SECRET, SEQUENCE, SNAPSHOT, or TYPE

@@ -883,7 +883,7 @@ The incoming workflow combines the Slim CI operations in one selective `dbt buil
 
 The deploy commands pass `--exclude setup` and `--exclude examples`, so the setup scripts and the example query in the repository aren’t
 uploaded to the dbt project object. Paths are relative to the `--source` folder. To leave out other folders or files, add `--exclude <path>`
-once for each path, or pass `--exclude-gitignore` to skip the files matched by a `.gitignore` file in the `--source` folder. See
+once for each path, or pass `--exclude-gitignore` to skip the files matched by the `.gitignore` file in the root of your dbt project, next to `dbt_project.yml`. See
 [`snow dbt deploy`](/developer-guide/snowflake-cli/command-reference/dbt-commands/deploy).
 
 ## Create your Continuous Deployment (CD) pipeline

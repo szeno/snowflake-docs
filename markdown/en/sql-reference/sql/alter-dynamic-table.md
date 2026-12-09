@@ -205,8 +205,8 @@ Where:
 :   Renames the specified dynamic table with a new identifier that is not currently used by
     any other dynamic tables in the schema.
 
-    Renaming a dynamic table requires the CREATE DYNAMIC TABLE privilege on the schema for
-    the dynamic table.
+    Renaming a dynamic table requires the CREATE DYNAMIC TABLE privilege on the schema that
+    will contain the renamed dynamic table.
 
     You can also move the dynamic table to a different database and/or schema while
     optionally renaming the dynamic table. To do so, specify a qualified `new_name`
@@ -710,13 +710,23 @@ For more information about clustering keys and reclustering, see [Understanding 
 A [role](/user-guide/security-access-control-overview#label-access-control-overview-roles) used to execute this operation must have the following
 [privileges](/user-guide/security-access-control-overview#label-access-control-overview-privileges) at a minimum:
 
-| Privilege | Object | Notes |
+| Action | Required privilege | Notes |
 | --- | --- | --- |
-| OWNERSHIP or OPERATE | The dynamic table you want to alter. | Some actions are only supported with the OWNERSHIP privilege. For more information, see [Grant OPERATE to manage a dynamic table](/user-guide/dynamic-tables/privileges#label-dynamic-tables-privileges-alter). |
+| `SUSPEND`, `RESUME` | OPERATE or OWNERSHIP | `SUSPEND RECLUSTER` and `RESUME RECLUSTER` are clustering actions, which require OWNERSHIP. |
+| `REFRESH` | OPERATE or OWNERSHIP | The role needs OPERATE or OWNERSHIP on every dynamic table in the statement and on every upstream dynamic table that the statement refreshes. For more information, see [the REFRESH restrictions](/sql-reference/sql/alter-dynamic-table#label-alter-dynamic-table-refresh-multi-restrictions). |
+| `SET TARGET_LAG`, `SET WAREHOUSE` | OPERATE or OWNERSHIP | For more information about OPERATE, see [Grant OPERATE to manage a dynamic table](/user-guide/dynamic-tables/privileges#label-dynamic-tables-privileges-operate). |
+| `SET` or `UNSET` of other properties except `COMMENT`, such as `FROZEN WHERE`, `SCHEDULER = DISABLE`, `INITIALIZATION_WAREHOUSE`, `DATA_RETENTION_TIME_IN_DAYS`, `EXECUTE AS USER`, and `ROW_TIMESTAMP` | OWNERSHIP | Setting `INITIALIZATION_WAREHOUSE` also requires USAGE on that warehouse. `EXECUTE AS USER` also requires the IMPERSONATE privilege on the specified user. |
+| `RENAME TO` | OWNERSHIP | Also requires the CREATE DYNAMIC TABLE privilege on the schema that will contain the renamed dynamic table. |
+| `SWAP WITH` | OWNERSHIP | Applies to both dynamic tables. |
+| `SET COMMENT`, `UNSET COMMENT` | APPLY COMMENT or OWNERSHIP | APPLY COMMENT is sufficient only when the statement changes nothing but the comment. For details, see [APPLY COMMENT](/user-guide/snowflake-horizon/connectors/access-control#apply-comment). |
+| [Clustering](#label-alter-dynamic-table-clusteringaction), [data governance policy and tag](#label-alter-dynamic-table-datagovpolicytagaction), [search optimization](#label-alter-dynamic-table-searchoptimizationaction), and [storage lifecycle policy](#label-alter-dynamic-table-storagelifecyclepolicyaction) actions | OWNERSHIP | Some of these actions also require privileges on the policy, tag, or schema. For details, see the description of each action. A role with the matching account-level APPLY privilege can perform the policy and tag actions without OWNERSHIP on the dynamic table. For the APPLY privileges, see [Global privileges (account privileges)](/user-guide/security-access-control-privileges#label-global-privileges). |
 
 Expand
 
 Show lessSee more
+
+For more information about the OPERATE privilege, see
+[Grant OPERATE to manage a dynamic table](/user-guide/dynamic-tables/privileges#label-dynamic-tables-privileges-operate).
 
 Operating on an object in a schema requires at least one privilege on the parent database and at least one privilege on the parent schema.
 
@@ -727,8 +737,8 @@ For general information about roles and privilege grants for performing SQL acti
 
 ## Usage notes
 
-- To alter a dynamic table, you must be using a role that has OPERATE privilege on that
-  dynamic table. For general information, see [Grant OPERATE to manage a dynamic table](/user-guide/dynamic-tables/privileges#label-dynamic-tables-privileges-operate).
+- Most actions require the OWNERSHIP privilege on the dynamic table. For the privilege that each action requires, see
+  [Access control requirements](#label-alter-dynamic-table-access-control).
 - Making changes to masking policies on a base table causes a [reinitialization](/user-guide/dynamic-tables/overview#label-dynamic-tables-initialization).
 - If you want to update an existing dynamic table and need to see its current definition,
   call the [GET\_DDL](/sql-reference/functions/get_ddl) function.

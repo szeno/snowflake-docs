@@ -602,7 +602,7 @@ Consider the following when you use write support for externally managed Iceberg
 - For the AWS Glue Data Catalog: Dropping an externally managed table through Snowflake doesn’t delete
   the underlying table files. This behavior is specific to the AWS Glue Data Catalog implementation.
 - [Position row-level deletes](https://iceberg.apache.org/spec/#row-level-deletes) are supported for tables stored on
-  Amazon S3, Azure, or Google Cloud. Row-level deletes with equality delete files aren’t supported. For more information about row-level deletes,
+  Amazon S3, Azure, or Google Cloud. Databricks Unity Catalog doesn’t support position deletes for Iceberg v2 tables. Row-level deletes with equality delete files aren’t supported. For more information about row-level deletes,
   see [Use row-level deletes](/user-guide/tables-iceberg-manage#label-tables-iceberg-row-level-deletes). To run DML operations in copy-on-write mode by disabling position deletes, set the
   `ICEBERG_MERGE_ON_READ_BEHAVIOR` parameter to `'DISABLED'` at the table, schema, or database level.
 - The following features aren’t currently supported when you use Snowflake to write to externally managed Iceberg tables:

@@ -2,9 +2,9 @@
 
 Feature — Generally Available
 
-Openflow Snowflake Deployments are available to all accounts in AWS, Azure, and GCP [Commercial regions](/user-guide/intro-regions#label-na-general-regions).
-
 Openflow BYOC deployments are available to all accounts in AWS [Commercial regions](/user-guide/intro-regions#label-na-general-regions).
+
+Openflow Snowflake Deployments are available to all accounts in AWS, Azure, and GCP [Commercial regions](/user-guide/intro-regions#label-na-general-regions), [with some exceptions](/user-guide/data-integration/openflow/about-spcs#label-openflow-spcs-available-regions). They’re also available in select [AWS government regions](/user-guide/data-integration/openflow/about-spcs#label-openflow-spcs-aws-government-regions) and select [Azure government regions](/user-guide/data-integration/openflow/about-spcs#label-openflow-spcs-azure-government-regions). For more information, see [Available regions and considerations](/user-guide/data-integration/openflow/about-spcs#label-openflow-spcs-available-regions).
 
 Openflow privileges control who can create deployments and runtimes, operate them, install
 connectors from the connector library, and edit flows on the canvas. Grant them with SQL; you
@@ -233,49 +233,13 @@ Required objects vary by connector. Connector setup topics list the grants for t
 
 ## Example: separate admin, editor, and viewer roles
 
-This example uses one gen 2 deployment. `OPENFLOW_ADMIN` owns the deployment.
-`DEPLOYMENT1_RUNTIME_MANAGER` can create and edit runtimes only in deployment 1.
-`DEPLOYMENT1_RUNTIME_VIEWER` can view a runtime canvas without changing it. The example assumes
-that the `openflow_db` database and `openflow_schema` schema already exist.
+For an example that gives different teams access to specific deployments and runtimes, including
+runtime manager and read-only viewer roles, see
+[Delegate access to deployments and runtimes](/user-guide/data-integration/openflow/setup-openflow-roles-login#label-openflow-delegate-access).
 
-Copy code
-
-```
-USE ROLE ACCOUNTADMIN;
-
-CREATE ROLE IF NOT EXISTS OPENFLOW_ADMIN;
-CREATE ROLE IF NOT EXISTS DEPLOYMENT1_RUNTIME_MANAGER;
-CREATE ROLE IF NOT EXISTS DEPLOYMENT1_RUNTIME_VIEWER;
-
-GRANT CREATE OPENFLOW DEPLOYMENT ON ACCOUNT TO ROLE OPENFLOW_ADMIN;
-
--- The runtime manager needs USAGE on the database and schema to create runtimes in them.
-GRANT USAGE ON DATABASE openflow_db TO ROLE DEPLOYMENT1_RUNTIME_MANAGER;
-GRANT USAGE ON SCHEMA openflow_db.openflow_schema TO ROLE DEPLOYMENT1_RUNTIME_MANAGER;
-GRANT CREATE OPENFLOW RUNTIME ON SCHEMA openflow_db.openflow_schema
-  TO ROLE DEPLOYMENT1_RUNTIME_MANAGER;
-
-GRANT ROLE OPENFLOW_ADMIN TO USER <admin_user>;
-GRANT ROLE DEPLOYMENT1_RUNTIME_MANAGER TO USER <editor_user>;
-GRANT ROLE DEPLOYMENT1_RUNTIME_VIEWER TO USER <viewer_user>;
-```
-
-1. Sign in to Openflow as `OPENFLOW_ADMIN` and create deployment 1.
-2. Grant `USAGE` on that deployment to `DEPLOYMENT1_RUNTIME_MANAGER` so the manager can create
-   runtimes there:
-
-   Copy code
-
-   ```
-   USE ROLE OPENFLOW_ADMIN;
-
-   GRANT USAGE ON OPENFLOW DEPLOYMENT <deployment_name>
-     TO ROLE DEPLOYMENT1_RUNTIME_MANAGER;
-   ```
-3. Sign in as `DEPLOYMENT1_RUNTIME_MANAGER` and create a runtime. That role owns the runtime it
-   created.
-4. Grant `MONITOR` on that runtime to `DEPLOYMENT1_RUNTIME_VIEWER`. Grant `USAGE` only to roles
-   that should edit the canvas or install connectors from the connector library.
+A role that only views a runtime canvas needs `MONITOR` on the runtime and `USAGE` on the database and
+schema that contain the runtime. Grant `USAGE` on the runtime only to roles that should edit the canvas
+or install connectors from the connector library.
 
 ## Considerations
 

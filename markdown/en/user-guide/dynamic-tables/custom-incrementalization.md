@@ -413,6 +413,7 @@ If you need to handle deletes, use `DEFAULT` mode instead.
 - MERGE operations are subject to standard [nondeterminism rules](/sql-reference/sql/merge#label-merge-example-deterministic-nondeterministic). If multiple source rows match the same target row, the result is nondeterministic. Add deduplication (such as `ROW_NUMBER()` with `QUALIFY`) to guarantee deterministic results.
 - Objects outside a `CHANGES()` clause (such as dimension tables in JOINs) are read at their state at the refresh snapshot time, not incrementally.
 - The `CHANGES(INFORMATION => APPEND_ONLY)` clause gives custom incremental dynamic tables native append-only semantics. Dynamic tables that use a SELECT-based definition don’t support this directly.
+- You can run INSERT, UPDATE, DELETE, MERGE, TRUNCATE TABLE, and INSERT OVERWRITE statements on a custom incremental dynamic table to correct rows between refreshes. For whether the next refresh keeps those changes, see [Predict how the next refresh treats your changes](/user-guide/dynamic-tables/insert-update-delete-rows#label-dynamic-tables-row-changes-ci-refresh).
 
 ### RELY primary key and CHANGES() behavior
 
@@ -436,7 +437,8 @@ If delete-then-insert of the same row should be invisible to your merge logic (f
 - No dbt integration. Use `CREATE OR ALTER` or [DCM Projects](/user-guide/dcm-projects/dcm-projects-supported-entities#label-dcm-projects-object-type-dynamic-table) to update custom incremental dynamic table definitions.
 - Only `CREATE OR ALTER` can modify the `REFRESH USING` definition and properties (such as [`TARGET_LAG`](/user-guide/dynamic-tables/target-lag)).
 - Upstream schema changes cause the next refresh to fail with a compile error. If the upstream object was altered (not replaced or dropped), use `CREATE OR ALTER` with an updated `REFRESH USING` definition to recover. The next refresh continues from the last successful refresh. If the upstream used `CREATE OR REPLACE`, change tracking is broken and you must recreate the downstream with `CREATE OR REPLACE`.
-- [Frozen regions (`FROZEN WHERE`)](/user-guide/dynamic-tables/frozen-regions) can’t be combined with `REFRESH USING`.
+- [Frozen regions (`FROZEN WHERE`)](/user-guide/dynamic-tables/frozen-regions) can’t be combined with `REFRESH USING` ([error 002704](/user-guide/dynamic-tables/error-codes#error-002704)).
+- `CREATE OR ALTER` can’t convert a SELECT-based dynamic table into a custom incremental dynamic table, or the reverse.
 - Cloning: if a custom incremental dynamic table’s base tables are swapped after it has refreshed, the cloned table doesn’t refresh. Refresh the clone source first (manually if needed), then clone.
 - After failover, custom incremental dynamic tables always continue incrementally refreshing. Replication has the following limitations:
   - Custom incremental dynamic tables and their base tables in different failover groups aren’t supported.
@@ -487,6 +489,8 @@ For the same external-engine write behavior on streams over Snowflake-managed Ic
 
 ## What’s next
 
+- [Insert, update, and delete rows in dynamic tables](/user-guide/dynamic-tables/insert-update-delete-rows): Correct rows in a
+  custom incremental dynamic table and see how the next refresh treats them.
 - [Design patterns](/user-guide/dynamic-tables/design-patterns): More examples including full
   CDC MERGE and SELF-read patterns.
 - [Use AI functions in dynamic tables](/user-guide/dynamic-tables/ai-functions): Avoid repeated

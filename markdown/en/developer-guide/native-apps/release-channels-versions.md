@@ -98,4 +98,6 @@ For information about upgrading an app, see [Upgrade an app using release channe
 
 ### Number of available patches per version
 
-Although a release channel can only contain two versions at one time, a single version can have multiple patches. Patches cannot be dropped. When a provider adds a new version to a release channel, the new version is automatically assigned patch 0 by default. When a provider adds a new patch to a version, they can manually specify the identifier for the patch. If no patch number is provided, Snowflake automatically increments the patch version by 1.
+Although a release channel can only contain two versions at one time, a single version can have up to 130 patches. When a provider adds a new version to a release channel, the new version is automatically assigned patch 0 by default. When a provider adds a new patch to a version, they can manually specify the identifier for the patch. If no patch number is provided, Snowflake automatically increments the patch version by 1.
+
+To stay within the limit of 130 patches per version, drop patches that aren’t in use. For more information, see [ALTER APPLICATION PACKAGE … DROP PATCH](/sql-reference/sql/alter-application-package-drop-patch).

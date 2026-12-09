@@ -42,6 +42,10 @@ Expand
 
 Show lessSee more
 
+An account administrator can also turn off memory for the account or for individual users with the
+ENABLE\_AGENT\_MEMORY parameter. When the parameter turns off memory, **Enable memories** can’t turn it back on. For
+more information, see [Turn off memory for an account or a user](/user-guide/cortex-code/memory#label-cortex-code-memory-turn-off).
+
 Tip
 
 Because memories are plain Markdown files on disk, you can review exactly what CoCo has

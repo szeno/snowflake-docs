@@ -62,8 +62,8 @@ Some properties are mutable with ALTER DYNAMIC TABLE. Others require CREATE OR A
 | Data type changes | — | — | ✓ | Yes |
 | Rename | ✓ | — | — | No |
 | Swap | ✓ | — | — | No |
-| Frozen region (add/expand) | ✓ | ✓ | — | No |
-| Frozen region (shrink) | ✓ | ✓ | — | Yes (active region reinitializes) |
+| Frozen region (add) | ✓ | ✓ | — | No |
+| Frozen region (change) | ✓ | ✓ | — | Yes (active region), unless Snowflake can confirm the new frozen region includes the old one |
 | Frozen region (remove) | ✓ | ✓ | — | Yes (full reinitialization) |
 | Storage lifecycle policy (shorten) | — | — | — | No (use CREATE OR REPLACE STORAGE LIFECYCLE POLICY) |
 | Storage lifecycle policy (lengthen/add) | ✓ | — | — | Yes (previously expired rows must be reprocessed) |
@@ -125,12 +125,14 @@ reinitialization:
 | `CREATE OR REPLACE` on a table used in a row access or masking policy on a base table | For masking policies, only when the definition reads the masked column. To avoid this, update the table in place, such as with `DELETE` and `INSERT` or `MERGE`. |
 | Changing REFRESH\_MODE across structural boundaries (for example, FULL to INCREMENTAL) | See [Refresh mode transitions](#label-dynamic-tables-refresh-mode-transitions) below |
 | Failover of an ineligible replicated dynamic table | Reinitializes when the dynamic table isn’t eligible to continue incrementally refreshing. See [Continuing incremental refresh after failover](/user-guide/dynamic-tables/replication#label-continue-incremental-refresh-eligibility). |
-| Removing or modifying a frozen region on the dynamic table | The previously frozen region must be reprocessed. For details, see [Frozen regions and backfill](/user-guide/dynamic-tables/frozen-regions). |
+| Removing or modifying a frozen region on the dynamic table | Reprocesses the new active region, unless Snowflake can confirm that the new frozen region includes the old one (see the paragraph after this table). |
 | Removing or modifying a storage lifecycle policy on the dynamic table | Previously expired rows must be reprocessed. The refresh-history `REINIT_REASON` column identifies the change. For details, see [Use storage lifecycle policies with dynamic tables](/user-guide/dynamic-tables/storage-lifecycle-policies). |
 
 Expand
 
 Show lessSee more
+
+For a frozen region, Snowflake skips reinitialization only when it can confirm that the new frozen region includes the old one, for example when you change `order_date < '2024-01-01'` to `order_date < '2025-01-01'`. Other changes trigger reinitialization on the next refresh, including changes that shrink the frozen region (such as `order_date < '2025-01-02'` to `order_date < '2025-01-01'`) and some changes that expand it (such as replacing the predicate with `TRUE`). Reinitialization discards direct INSERT, UPDATE, DELETE, and MERGE changes to the reprocessed rows; for details, see [Know whether a refresh or reinitialization keeps your changes](/user-guide/dynamic-tables/insert-update-delete-rows#label-dynamic-tables-row-changes-frozen-persist).
 
 Important
 

@@ -16,7 +16,7 @@ pages to view overall costs, see:
 
 - [Overview of organization-level costs](#label-cost-exploring-organization-overview)
 - [Overview of account-level costs](#label-cost-exploring-account-overview)
-- [Drilling down into incurred costs](#label-cost-exploring-consumption-page)
+- [Consumption](#label-cost-exploring-consumption-page)
 
 Note
 
@@ -66,37 +66,14 @@ Note
 Customers who signed a contract through a Snowflake reseller cannot see the price of a credit or
 usage in a currency.
 
-### Drilling down into incurred costs
+### Consumption
 
-You can use the **Consumption** page to drill down into the overall cost of using Snowflake for
-any given day, week, or month.
+The **Consumption** tab drills from a total down to the service, resource, or object behind it.
+You choose one unit at a time (**Measure**), then set the time range and account, filter the
+usage, and group the result. The headline, chart, and table stay in sync.
 
-To use Snowsight to drill down into the overall cost:
-
-1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. Switch to a role with [access to cost-related features](/user-guide/cost-access-control).
-3. In the navigation menu, select **Admin** » **Cost management**.
-4. Select a warehouse to use to view the usage data. Snowflake recommends using an X-Small warehouse for this purpose.
-5. Select **Consumption**.
-6. Select **All Usage Types** from the drop-down list.
-
-This totals the cost of compute, storage, and data transfer resources and displays them in a bar graph using the organization’s currency.
-The total cost of these resources during the selected time period appears above the bar graph.
-
-To isolate the cost of compute, storage, or data transfer, adjust your selection in the **All Usage Types** filter.
-
-#### Usage notes
-
-Keep the following in mind when accessing the **Consumption** page:
-
-- It can take up to 72 hours for cost information to become available in Snowsight.
-- To access all of the features on the **Consumption** page, the account administrator must also have
-  the ORGADMIN role. For example, if a user has the ACCOUNTADMIN role, but does *not* have the ORGADMIN role, they can only view costs
-  for the current account. The **Account** filter that would allow them to switch to a different account does not appear.
-- If the usage details fail to load with a message indicating that **The result set is too large to display**, you
-  must use the filters to select a shorter date range or otherwise filter the results.
-- Compute costs do not include queries executed on a warehouse by the SYSTEM user as part of a user-defined
-  [task](/user-guide/tasks-intro).
+For a walkthrough of the tab, see [Exploring usage with the Consumption tab](/user-guide/cost-consumption). For usage notes, see
+[Usage notes](/user-guide/cost-consumption#label-cost-consumption-usage-notes).
 
 ## Querying data for overall cost
 
@@ -122,6 +99,7 @@ Query: Total usage costs in dollars for the organization, broken down by account
 
 **Next Topics**
 
+- [Exploring usage with the Consumption tab](/user-guide/cost-consumption)
 - [Exploring compute cost](/user-guide/cost-exploring-compute)
 - [Exploring storage cost](/user-guide/cost-exploring-data-storage)
 - [Exploring data transfer cost](/user-guide/cost-exploring-data-transfer)

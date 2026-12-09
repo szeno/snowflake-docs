@@ -6,10 +6,9 @@ Available to all accounts.
 
 ## Overview
 
-Snowflake CoCo for Microsoft Excel brings CoCo directly into Microsoft Excel. It adds CoCo as a chat pane inside the
-workbook you already use, connected to your live Snowflake data, so you don’t export data out of Snowflake or learn a
-separate tool. Queries run under your own role, so access control, masking, and row access policies continue to apply to
-the data that reaches your workbook.
+Snowflake CoCo for Microsoft Excel adds CoCo as a chat pane in Microsoft Excel, connected to your live Snowflake data,
+so you don’t export data or learn a separate tool. Queries run under your own role, so access control, masking, and row
+access policies still apply to the data that reaches your workbook.
 
 The add-in is part of Snowflake CoCo. For an overview of the other CoCo experiences, see
 [CoCo](/user-guide/cortex-code/cortex-code).
@@ -23,46 +22,36 @@ The add-in is part of Snowflake CoCo. For an overview of the other CoCo experien
 
 ## Key capabilities
 
-- **Query and explore with natural language or SQL:** Describe the data you want, and CoCo finds the matching tables,
-  views, and [semantic views](/user-guide/views-semantic/overview) that your role can access. CoCo then runs the query
-  and loads live results into your worksheet. Metric definitions come from your semantic views, so results stay
-  consistent across users and reports. You can also provide SQL for CoCo to run as written, or enter `/catalog` to
-  browse the catalog and pick columns. See [Browse the catalog](#label-cortex-code-excel-catalog).
-- **Build pivots, charts, and formulas:** Ask CoCo to pivot a result set, add a chart, or construct a formula, and
-  CoCo creates the corresponding Microsoft Excel objects so you can keep working in familiar spreadsheet tools. To pivot
-  a Snowflake table, view, or semantic view without loading its rows into the workbook, use a
-  [live pivot](#label-cortex-code-excel-live-pivot): Snowflake computes the pivot, and CoCo draws the result in the sheet.
-- **Format and organize your workbook:** Ask CoCo to format cells, add conditional formatting or data validation rules,
-  sort and filter a range, find and replace text, fill a series, create named ranges, and add or manage sheets.
-- **Intelligently refresh data:** Re-run the queries to get the latest data, either on demand or each time the workbook
-  opens, and review the new results before they’re applied. See
+- **Query with natural language or SQL:** Describe the data you want, and CoCo finds the tables, views, and
+  [semantic views](/user-guide/views-semantic/overview) your role can access, runs the query, and loads the results
+  into your worksheet. You can also give CoCo SQL to run, or pick columns with
+  [`/catalog`](#label-cortex-code-excel-catalog).
+- **Build pivots, charts, and formulas:** CoCo creates native Microsoft Excel PivotTables, charts, and formulas. A
+  [live pivot](#label-cortex-code-excel-live-pivot) pivots Snowflake data without loading its rows into the workbook.
+- **Format and organize your workbook:** Format cells, add conditional formatting or data validation, sort and filter,
+  find and replace, fill a series, create named ranges, and manage sheets.
+- **Refresh data:** Re-run the queries behind your data on demand or when the workbook opens. See
   [Intelligent refresh](#label-cortex-code-excel-refresh).
-- **Call CORTEX functions in cells:** Use the seven functions in the `CORTEX` namespace, such as `=CORTEX.ASK()`,
-  `=CORTEX.SUMMARIZE()`, and `=CORTEX.SENTIMENT()`, as Microsoft Excel formulas to enrich your data alongside your other
-  formulas. Each function runs a Cortex AI Function on your current warehouse. See
-  [Use CORTEX functions in cells](#label-cortex-code-excel-functions).
-- **Use skills, MCP connectors, and files:** Enter `/` in the pane to run built-in commands and CoCo skills such as
-  report generation and analysis. CoCo can also use the tools of the
-  [external MCP servers you’ve connected](#label-cortex-code-excel-mcp) and read the images, PDFs, SQL scripts, and
-  other [files you attach](#label-cortex-code-excel-attachments). See
-  [Commands and skills in the `/` menu](#label-cortex-code-excel-slash-menu).
-- **Preview every change and trace every value:** See a before-and-after of every write and accept or reject it before
-  it’s applied. Each written value carries a citation to the query or metric that produced it. See
-  [Review changes and track sources](#label-cortex-code-excel-review).
+- **Call CORTEX functions in cells:** Use formulas such as `=CORTEX.ASK()` and `=CORTEX.SENTIMENT()` to run Cortex AI
+  Functions. See [Use CORTEX functions in cells](#label-cortex-code-excel-functions).
+- **Use skills, MCP connectors, and files:** Run commands and skills from the
+  [`/` menu](#label-cortex-code-excel-slash-menu), use the tools of
+  [connected MCP servers](#label-cortex-code-excel-mcp), and [attach files](#label-cortex-code-excel-attachments).
+- **Review changes and trace sources:** By default, accept or reject each change before it’s applied, and trace values
+  back to their source. See [Review changes and track sources](#label-cortex-code-excel-review).
 
 ## How it works
 
-Snowflake CoCo for Microsoft Excel installs as a Microsoft Excel add-in that opens a CoCo pane next to your worksheet.
-When you make a request, CoCo interprets it, runs the corresponding query or action against your Snowflake account using
-your privileges, and writes the results into the sheet. Data is read from Snowflake at query time, so the workbook
-reflects live data rather than a static export.
+Snowflake CoCo for Microsoft Excel is a Microsoft Excel add-in that opens a CoCo pane next to your worksheet. CoCo runs
+each request against your Snowflake account with your privileges and writes the results into the sheet. Data is read
+from Snowflake at query time, so results reflect live data rather than a static export.
 
 ## Install the add-in
 
 During the current stage of the preview, Snowflake CoCo for Microsoft Excel is distributed as an add-in manifest that
-you sideload into Microsoft Excel. You can sideload it in Microsoft Excel on Mac, on Windows, or on the web, and the steps
-differ by platform. On Mac and Windows, you sideload the manifest once for your own user account on each machine where
-you use the add-in. On the web, you sideload it once in each browser.
+you sideload into Microsoft Excel. You can sideload it in Microsoft Excel on Mac, on Windows, or on the web, and the
+steps differ by platform. On Mac and Windows, you sideload the manifest once for your own user account on each machine
+where you use the add-in. On the web, you sideload it once in each browser.
 
 A Microsoft 365 administrator can instead install the add-in for everyone in your organization, so users don’t sideload
 the manifest themselves. See [Install the add-in for your organization](#label-cortex-code-excel-admin-install).
@@ -257,22 +246,20 @@ Note the following about this method:
 
 ## Get started
 
-1. **Install Snowflake CoCo for Microsoft Excel.** See [Install the add-in](#label-cortex-code-excel-install). If your
-   Microsoft 365 administrator installed the add-in for your organization, skip this step.
-2. **Open the pane.** On the Microsoft Excel **Home** tab, select **Add-ins**, then select **Snowflake CoCo**.
-3. **Sign in.** In the pane, enter your Snowflake [account identifier](/user-guide/admin-account-identifier) and the
-   OAuth client ID for your account, then select **Sign in with Snowflake**. Your account administrator provides the
-   client ID. See [Sign in from the pane](#label-cortex-code-excel-sign-in).
-4. **Choose a role (optional).** Your session uses the role you entered when you signed in, or your default role. To
-   use a different role, in the pane header select **More** (…) > **Settings**, then select it under **Role**.
-   Changing the role signs you in again as that role.
-5. **Start asking.** Describe what you want in the pane, and CoCo returns the result in your worksheet. Refine,
-   pivot, chart, or add `CORTEX` formulas from the same conversation.
+1. **Install the add-in.** See [Install the add-in](#label-cortex-code-excel-install). Skip this step if your Microsoft
+   365 administrator installed it for your organization.
+2. **Open the pane.** On the **Home** tab, in the **Snowflake** group, select **CoCo**.
+3. **Sign in.** Enter your Snowflake [account identifier](/user-guide/admin-account-identifier) and the OAuth client ID
+   that your account administrator provides, then select **Sign in with Snowflake**. See
+   [Sign in from the pane](#label-cortex-code-excel-sign-in).
+4. **Choose a role (optional).** Your session uses the role you entered at sign-in, or your default role. To change it,
+   select **More** (…) > **Settings** > **Role**. Changing the role signs you in again.
+5. **Start asking.** Describe what you want, and CoCo writes the result into your worksheet. Refine, pivot, chart, or
+   add `CORTEX` formulas in the same chat.
 
 ### Example prompts
 
-The following table lists example prompts for common tasks. For accurate results, include the context CoCo needs,
-such as the database, schema, and objects you want to work with:
+For accurate results, include the database, schema, and objects you want to work with:
 
 | Task | Example prompt |
 | --- | --- |
@@ -291,308 +278,301 @@ Show lessSee more
 
 ### Sign in from the pane
 
-1. In the pane, enter your account identifier in **Account identifier** and the client ID in **OAuth client ID**.
-   Optionally, enter a role in **Role**. If you leave **Role** empty, your session uses your default role.
-2. Select **Sign in with Snowflake**. A sign-in page opens in your web browser.
-3. In the browser, sign in with your own Snowflake credentials. The page then shows a sign-in code.
-4. Select **Copy code**. The code can be used only once, and it expires in about a minute.
-5. Return to the pane, paste the code in **Paste your sign-in code** or select **Paste**, and then select
-   **Finish sign-in**.
+1. Enter your account identifier in **Account identifier** and the client ID in **OAuth client ID**. Optionally, enter
+   a role in **Role**; otherwise, your session uses your default role.
+2. Select **Sign in with Snowflake**, and sign in with your own Snowflake credentials in the browser window that opens.
+3. Select **Copy code**. The code works once and expires in about a minute.
+4. In the pane, paste the code in **Paste your sign-in code** or select **Paste**, then select **Finish sign-in**.
+
+### Work in the pane
+
+- **Starter prompts:** An empty chat offers **Browse available data**, **Summarize this sheet**, **Pivot my data**,
+  **Refresh sheet data**, and **Visualize my data**, along with your **Recent chats**.
+- **Model:** Choose the model in the message box. New chats use Claude Opus 5.5 if your account offers it, and **Auto**
+  otherwise. **Other models** lists earlier versions. The ring in the message box shows how much of the model’s context
+  the chat uses.
+- **Permission mode:** Choose the mode in the message box. **Manual**, the default, previews each change for you to
+  accept or reject. **Bypass** applies changes without asking.
+- **Mentions:** To point CoCo at a sheet or range, enter `@` or select **Add context** (+) > **Mention a sheet or
+  range**. CoCo also sees your current selection with each message.
+- **Questions:** When CoCo needs a decision, it shows a question with options and **Something else** for your own
+  answer, and waits for you. Select **Minimize** to look at the sheet first, or **Cancel** to skip the question.
+- **Steps and queries:** Each answer shows CoCo’s steps above the reply; select a step to see it. Each query that CoCo
+  runs has its own **Stop**. To stop the whole request, select **Stop** in the message box.
+- **Chats:** Select **New chat** to start over, or **All chats** to search and reopen earlier chats and mark them read
+  or unread. To include chats from other CoCo surfaces, such as CoCo in Snowsight, select **More** (…) >
+  **Settings** and turn on **Show chats from all apps**.
+- **Appearance:** In **More** (…) > **Settings** > **Appearance**, choose **System**, **Light**, or **Dark**.
+- **Sign out:** Select **More** (…) > **Sign out**.
 
 ### Explain cells with CoCo
 
-You can also start a conversation from the worksheet. Select cells, right-click the selection, and select **CoCo** >
-**Explain with CoCo**. CoCo opens the pane and explains what the selection contains and what it’s for. For formulas,
-CoCo walks the formula chain and names the precedents. For values, CoCo describes what the data represents and flags
-anything inconsistent, such as wrong types, gaps, or outliers. Any change that CoCo proposes is still previewed before
-it’s applied.
+To ask what cells hold and where they came from, select them and use either of the following:
+
+- **`/explain`:** CoCo traces the selection back to its source: the Snowflake query behind a CoCo table, the formulas
+  that feed it, and CoCo’s [citation log](#label-cortex-code-excel-review). With one cell selected, CoCo explains the
+  whole sheet. `/explain` doesn’t change the workbook.
+- **Explain with CoCo:** Right-click the selection and select **CoCo** > **Explain with CoCo**. CoCo describes what the
+  selection contains and what it’s for, walks any formula chain, and flags problems such as wrong types, gaps, or
+  outliers.
 
 ![The Microsoft Excel cell context menu for a selected range of totals, with the CoCo submenu open and Explain with CoCo in the submenu.](/static/images/screens/cortex-code-excel-explain-with-coco.png)
 
 ### Commands and skills in the `/` menu
 
-Enter `/` in the pane to open a menu of commands and skills. The built-in commands come first, and each runs as soon as
-you select it:
+Enter `/` in the pane to open the menu. Built-in commands come first. Each runs as soon as you select it, except
+`/explain`, which you send like a message, optionally with a question:
 
-- `/catalog`: “Browse the Snowflake catalog to pick columns.” See
-  [Browse the catalog](#label-cortex-code-excel-catalog).
-- `/feedback`: “Send feedback to the Snowflake team.” See [Feedback](#label-cortex-code-excel-feedback).
-- `/pivot`: “Pivot a Snowflake table or semantic view live in the sheet.” See
-  [Live pivots](#label-cortex-code-excel-live-pivot).
-- `/refresh`: “Re-run the Snowflake queries behind data on this sheet.” See
+- `/catalog`: Pick columns from the Snowflake catalog. See [Browse the catalog](#label-cortex-code-excel-catalog).
+- `/explain`: Explain the selection and where it came from. See
+  [Explain cells with CoCo](#label-cortex-code-excel-explain).
+- `/feedback`: Send feedback to Snowflake. See [Feedback](#label-cortex-code-excel-feedback).
+- `/pivot`: Create or reopen a live pivot. See [Live pivots](#label-cortex-code-excel-live-pivot).
+- `/refresh`: Re-run the queries behind the data on the sheet. See
   [Intelligent refresh](#label-cortex-code-excel-refresh).
 
-Your own skills follow the commands, then the skills available in your account, in alphabetical order within each
-group.
+Your own skills come next, then the skills available in your account, each group in alphabetical order. You can also
+run a skill from **Add context** (+) > **Run a skill**. The pane reads your workspace skills when it opens, so
+reopen the pane to see a skill you just added.
 
-![The / menu in the CoCo pane listing the built-in commands Catalog, Feedback, Pivot, and Refresh with their descriptions.](/static/images/screens/cortex-code-excel-slash-menu.png)
+![The / menu in the CoCo pane listing the built-in commands Catalog, Explain, Feedback, Pivot, and Refresh with their descriptions, above the message box.](/static/images/screens/cortex-code-excel-slash-menu.png)
 
 ### Suggestions and queued messages
 
-After CoCo answers, it can suggest up to three follow-up requests under the latest answer. The first suggestion is
-shown, and **See more** shows the others. Select a suggestion to send it.
+After an answer, CoCo can suggest up to three follow-up requests. Select **See more** to show them all, and select one
+to send it.
 
-You can keep typing while CoCo works on a request. When you send a message during a running request, CoCo queues your
-message and runs it after the current request finishes. You can queue up to five messages. For each queued message,
-you can edit it, remove it, or drag it to change the order. To give CoCo your message during the current request
-instead, select **Send now** on the queued message. CoCo reads the message between steps without stopping its work.
-If CoCo doesn’t read the message in time, it runs the message as the next request.
+You can send messages while CoCo works. CoCo queues up to five messages and runs them in order after the current
+request. You can edit, remove, or drag a queued message. To give CoCo a message during the current request, select
+**Send now**: CoCo reads the message between steps, or runs it next if the request ends first.
 
 ## Review changes and track sources
 
-CoCo previews every change before it is written to your workbook. When CoCo proposes a write, it shows a
-before-and-after of the affected cells so you can accept or reject the change. Accepted changes are applied together.
+In **Manual** [permission mode](#label-cortex-code-excel-pane), the default, CoCo shows a before-and-after of each
+change for you to accept or reject. Accepted changes are applied together. In **Bypass** mode, CoCo applies changes
+without a preview.
 
 ![A CoCo preview in the Microsoft Excel pane that stages a margin formula and a percent format for column E, with Reject and Accept buttons.](/static/images/screens/cortex-code-excel-preview.png)
 
-You can undo an accepted change, but one change often takes more than one undo step, and the first undo might not
-change anything visible. Undo again until the change is reversed. The following changes can’t be fully reversed:
+You can undo an accepted change, but it often takes more than one undo step, and the first might not change anything
+visible. The following changes can’t be fully reversed:
 
-- **Copying or deleting a sheet:** Microsoft Excel can’t undo these changes, and they clear the earlier undo history, so
-  changes made before them can’t be undone either. In Microsoft Excel for Windows and Mac, renaming, moving, hiding, or
-  unhiding a sheet has the same effect.
-- **[Refreshing a table](#label-cortex-code-excel-refresh):** Undo doesn’t restore the table’s data from before the
-  refresh. If PivotTables were refreshed along with the table, undo can revert the PivotTables without reverting the
-  table, which leaves the PivotTables out of step with the table’s data.
+- **Copying or deleting a sheet:** Microsoft Excel can’t undo these, and they clear the earlier undo history. In
+  Microsoft Excel for Windows and Mac, renaming, moving, hiding, or unhiding a sheet does the same.
+- **[Refreshing a table](#label-cortex-code-excel-refresh):** Undo doesn’t restore the table’s earlier data. It can
+  revert PivotTables refreshed with the table without reverting the table, which leaves them out of step.
 
-Every value CoCo writes back carries a citation to the query or metric that produced it. Citations let you trace any
-number in the workbook back to its source in Snowflake, so results can be verified rather than taken on trust.
+CoCo logs where each value it writes came from, in a hidden sheet named `_CORTEX_CITATIONS`. Data from a Snowflake
+query cites that query, a formula cites the formula, and a value that CoCo works out itself cites the model. On an
+accepted change, select a citation to select the cells it wrote. To ask where cells came from, use
+[`/explain`](#label-cortex-code-excel-explain).
 
 ## Browse the catalog
 
-Use `/catalog` to pick the data you want from the Snowflake catalog without writing SQL or describing it in chat. Enter
-`/catalog` in the pane, and the **Pull data** dialog opens. To close it without pulling data, select **Cancel** or the
-close button, or press Esc.
+Use `/catalog` to pick data from the Snowflake catalog without writing SQL. Enter `/catalog`, and the **Pull data**
+dialog opens. To close it, select **Cancel** or press Esc.
 
 ![The Pull data dialog opened from /catalog in Microsoft Excel, with a database, schema, and table selected and two of the table's four columns checked.](/static/images/screens/cortex-code-excel-catalog.png)
 
 To pull data with `/catalog`, follow these steps:
 
-1. In the **Pull data** dialog, select a database, a schema, and a table, view, or semantic view. The list shows only
-   the objects your role can access.
+1. Select a database, a schema, and a table, view, or semantic view. The list shows only objects your role can access.
 2. Choose the fields to pull:
 
-   - For a table or view, select columns under **Columns**. Use the search box to find columns, or use the select-all
-     toggle to select every column.
-   - For a semantic view, select **Add** under **Dimensions**, **Metrics**, or **Facts**. In the dialog that opens,
-     search for fields and select the ones you want. To select every field that the search shows, select
-     **Select all**. Fields that you already added are tagged **added** and can’t be selected again. When every field
-     is selected, the toggle changes to **Clear all**.
+   - For a table or view, select columns under **Columns**. Use the search box or the select-all toggle.
+   - For a semantic view, select **Add** under **Dimensions**, **Metrics**, or **Facts**, then search for and select
+     fields. **Select all** selects every field that the search shows. Fields you already added are tagged **added**.
 3. Optionally, choose **Unique values** to return only distinct rows, or **All rows** to return every row.
-4. Optionally, add filters. The filter for a field depends on its type:
+4. Optionally, add filters:
 
-   - Text and `BOOLEAN` fields: pick values from a list. If the list doesn’t show the value you want, search for it and
-     select the option to match rows that contain your text in Snowflake.
-   - `DATE` and `TIMESTAMP` fields: enter a **From** date and a **To** date.
-   - `TIME` fields: enter a **From** time and a **To** time.
-   - Numeric fields: enter a **Min** value and a **Max** value.
-   - Semantic view metrics: enter a **Min** value and a **Max** value for the metric’s total.
+   - Text and `BOOLEAN` fields: select **Only these** or **Exclude these**, then pick values. To match a value that
+     the list doesn’t show, search for it and select the option to match rows that contain your text.
+   - `DATE`, `TIMESTAMP`, and `TIME` fields: enter a **From** and a **To** value.
+   - Numeric fields and semantic view metrics: enter a **Min** and a **Max** value. For a metric, the range applies to
+     its total.
    - `VARIANT`, `OBJECT`, `ARRAY`, `BINARY`, `GEOGRAPHY`, `GEOMETRY`, and `VECTOR` fields can’t be filtered.
-5. Select **Pull data**. The dialog closes, and CoCo runs the query in the chat and shows the results as a preview
-   that you accept or reject.
+5. Select **Pull data**. CoCo runs the query in the chat and shows the results as a preview.
 
-Pulled data goes into a Microsoft Excel table, and CoCo saves the query so that you can
-[refresh](#label-cortex-code-excel-refresh) it later. Where the data lands depends on the cell you select before you pull:
+Pulled data goes into a Microsoft Excel table, and CoCo saves the query so you can
+[refresh](#label-cortex-code-excel-refresh) it. The data lands at the selected cell if that cell is below the sheet’s
+data or past a blank column to its right, and the area is clear of tables, merged cells, and live pivots. Otherwise,
+the data lands below the existing data.
 
-- If the selected cell is below the sheet’s data, or to the right of it past a blank column, and the area the data needs
-  is clear of tables, merged cells, and live pivots, the data lands at that cell.
-- Otherwise, the data lands below the sheet’s existing data.
+If the result has more rows than fit, CoCo asks before it writes anything: “The query has N rows, which is more than
+can fit. Click Accept to import the first M, or Reject to import nothing.”
 
-If the result has more rows than fit where it lands, CoCo asks before it writes anything: “The query has N rows, which
-is more than can fit. Click Accept to import the first M, or Reject to import nothing.”
-
-The dialog remembers the database and schema you used last while you’re signed in, so the next `/catalog` starts there.
-It doesn’t remember the fields you picked.
+The dialog remembers the database and schema you used last while you’re signed in, but not the fields.
 
 ## Live pivots
 
 A live pivot is a pivot of a Snowflake table, view, or semantic view that Snowflake computes and CoCo draws as cells in
-your sheet. The source rows stay in Snowflake, and only the pivot’s cells are written to the workbook. Each time you
-change the layout, expand a collapsed group, or refresh, CoCo queries Snowflake again and redraws the pivot, so every
-total, including each subtotal, comes from Snowflake. Each of these queries uses warehouse compute.
+your sheet. The source rows stay in Snowflake. Each time you change the layout, expand a group, or refresh, CoCo queries
+Snowflake again and redraws the pivot, so every total and subtotal comes from Snowflake. Each query uses warehouse
+compute.
 
-A live pivot isn’t a Microsoft Excel PivotTable. It’s a block of ordinary cells that CoCo manages, so the Microsoft
-Excel **PivotTable Fields** pane and PivotTable commands don’t apply to it. CoCo can also build a native PivotTable,
-either from data that’s already in the workbook or by loading Snowflake data into the sheet first.
+A live pivot isn’t a Microsoft Excel PivotTable: it’s a block of ordinary cells that CoCo manages, so PivotTable
+commands don’t apply to it. CoCo can also build a native PivotTable from data in the workbook.
 
-The workbook stores only each live pivot’s layout: its source and its fields. It doesn’t store the pivot’s SQL or any
-data credentials. CoCo rebuilds the query from the layout each time, using the fields that the source still has, and
-the query runs with the Snowflake access of whoever opens or refreshes the pivot.
+The workbook stores only each live pivot’s layout, not its SQL or any credentials. CoCo rebuilds the query from the
+layout each time, and the query runs with the Snowflake access of whoever opens or refreshes the pivot.
 
 ### Create a live pivot
 
 1. Select the cell where you want the pivot to go.
-2. Enter `/pivot` in the pane. The **Pull data** dialog opens, the same dialog that `/catalog` uses, without the
-   **Pull data** button.
-3. Select a database and a schema, then select a table, a view, or a semantic view. The pivot panel opens in the pane.
-4. Add fields to the **Rows**, **Columns**, **Values**, and **Filters** zones. Until you pull the pivot, changes only
-   edit the layout, and no query runs.
-5. Select **Pull**. CoCo runs the query once. In **Manual** mode, the default permission mode, CoCo then asks you to
-   confirm the range where the pivot will go: select **Accept** to draw the pivot, or **Cancel** to go back to the
+2. Enter `/pivot`. The **Build a pivot** dialog opens.
+3. Select a database, a schema, and a table, view, or semantic view. The pivot panel opens in the pane.
+4. Add fields to the **Rows**, **Columns**, **Values**, and **Filters** zones. No query runs until you pull.
+5. Select **Pull**. In **Manual** mode, confirm the range with **Accept**, or select **Cancel** to go back to the
    layout. In **Bypass** mode, CoCo draws the pivot without asking.
 
-After the pivot is placed, each change to the layout re-queries Snowflake and redraws the pivot. While a query runs, the
-panel shows its progress. To cancel the query, select **Stop**. If you stop the first pull, nothing is placed and the
-layout is kept. If you stop a change to a placed pivot, the last layout that was drawn is put back.
+After the pivot is placed, each layout change re-queries Snowflake and redraws it. To cancel a running query or a large
+draw, select **Stop**. If you stop the first pull, nothing is placed and the layout is kept. If you stop a change, the
+pivot keeps the last layout that finished drawing. If you stop while CoCo writes to the sheet, the pivot can be partly
+drawn; select **Refresh from Snowflake** to draw all of it.
 
-You can also ask CoCo in chat to create or change a live pivot. In **Manual** mode, CoCo shows a preview first, and the
-pivot is drawn only when you accept it.
+You can also ask CoCo in chat to create or change a live pivot. In **Manual** mode, you accept a preview first.
 
-To reopen the panel for a placed pivot, select a cell in the pivot. The panel closes when you move to a sheet that
-doesn’t hold that pivot.
+To reopen the panel, select a cell in the pivot, or select a pivot cell and enter `/pivot`. The panel closes when you
+move to a sheet without that pivot.
 
 ### The pivot panel
 
 The pivot panel has the following parts:
 
-- **Header:** **Back to chat** returns to the conversation. The header also shows the source’s name and fully qualified
-  name, and **Refresh from Snowflake** re-runs the pivot’s query.
-- **Focus card:** After the pivot is placed, shows where the selected row or column heading sits in the pivot, with a
-  plus or minus sign to expand or collapse each level.
-- **Field list:** For a semantic view, lists the fields under **Dimensions** and **Metrics**. For a table or view,
-  lists the columns under **Fields**. Select a field to add it to the layout or remove it, or drag it to a zone. Use the
-  search box to find a field; press Enter to add the first match.
+- **Header:** **Back to chat** returns to the chat. **Refresh from Snowflake** re-runs the pivot’s query.
+- **Focus card:** Shows where the selected row or column heading sits, with plus and minus signs to expand or collapse
+  each level.
+- **Field list:** Lists a semantic view’s **Dimensions** and **Metrics**, or a table’s or view’s **Fields**. Select a
+  field to add or remove it, or drag it to a zone. In the search box, press Enter to add the first match.
 - **Zones:** **Filters**, **Columns**, **Rows**, and **Values**. A semantic view’s metrics go only in **Values**, and
-  its dimensions never go in **Values**. A table or view column can go in any zone.
+  its dimensions never do. A table or view column can go in any zone.
 
-Select a field in a zone to open its menu. From the menu, you can move the field to another zone, remove it, change a
-value’s aggregation, or sort. For a field in **Rows**, **Columns**, or **Filters**, select **Filter** to choose which
-members to show. In the filter, select **Only these** or **Exclude these**, then pick the members. The list shows the
-first 500 members, and you can search to find the others. A live pivot filters by the members you pick; it doesn’t
-filter by ranges or text matches.
+Select a field in a zone to open its menu, where you can move, remove, sort, or filter the field, or change a value’s
+aggregation.
+
+To filter a field, select **Filter**, then select **Only these** or **Exclude these** and pick the members. The list
+shows every member. Members with no data under the pivot’s other filters are marked **(no data)** and listed last, and
+you can still pick them. For a date, time, or number field, select **Range** to filter by a range instead. CoCo keeps
+these member lists until you refresh the pivot.
 
 A field in **Values** shows its aggregation, such as “Sum of AMOUNT”. A number column can use **Sum**, **Count**,
-**Average**, **Min**, **Max**, or **Distinct count**. Other columns can use **Count**, **Distinct count**, **Min**, or
-**Max**. A semantic view’s metric is already defined in the semantic view, so it has no aggregation to choose. To show
-a column with a second aggregation, such as “Max of AMOUNT” next to “Sum of AMOUNT”, ask CoCo in chat. In the panel,
-each value’s menu changes only that value, and the menu can’t change a value to an aggregation that the column already
-has.
+**Average**, **Min**, **Max**, or **Distinct count**, and other columns can use **Count**, **Distinct count**, **Min**,
+or **Max**. A semantic view’s metric has its aggregation built in. To show a column twice with different aggregations,
+ask CoCo in chat.
 
 ![A live pivot in a Microsoft Excel sheet showing a sum of order totals by order priority and order status, next to the pivot panel with its field list and the Filters, Columns, Rows, and Values zones.](/static/images/screens/cortex-code-excel-pivot-panel.png)
 
+### Show row fields in separate columns
+
+By default, all row fields share one column, indented by level. To give a row field and the fields above it their own
+columns, like the Microsoft Excel Tabular Form, open the field’s menu in **Rows** and select **Show in separate
+column**. The pivot needs two or more row fields. To repeat each label on every row it covers, select **Repeat item
+labels**.
+
 ### Expand and collapse rows and columns
 
-A new live pivot opens collapsed at the outermost row field and the first column field. When you add a field to a
-placed pivot, the new field arrives collapsed under the groups you already opened. A collapsed group still shows its
-subtotal, and CoCo doesn’t fetch its rows from Snowflake until you expand it.
+A new live pivot opens collapsed at the outermost row field and the first column field. A field you add later arrives
+collapsed under the groups you opened. A collapsed group still shows its subtotal, and CoCo doesn’t fetch its rows until
+you expand it.
 
-To expand or collapse a row or column heading, select a cell in it and use any of the following:
+To expand or collapse a heading, select a cell in it and use any of the following:
 
-- The plus and minus signs on the focus card.
-- The cell’s context menu: right-click the cell, then select **CoCo** > **Expand** or **CoCo** > **Collapse**.
-- The keyboard: Ctrl+Alt+Shift+Right arrow to expand and Ctrl+Alt+Shift+Left arrow to collapse on Windows, or
-  Control+Option+Shift+Right arrow and Control+Option+Shift+Left arrow on Mac.
+- Select the plus or minus sign on the focus card.
+- Right-click the cell, then select **CoCo** > **Expand** or **CoCo** > **Collapse**.
+- Press Ctrl+Alt+Shift+Right arrow to expand or Ctrl+Alt+Shift+Left arrow to collapse on Windows. On Mac, use
+  Control+Option+Shift instead.
 
-To open or close every level at once, select **Expand all** or **Collapse all** in the header of the **Rows** or
-**Columns** zone. These links appear when the zone holds two or more fields. **Collapse all** returns to the outermost
-field. When you reopen a group, it shows what was open under it before.
+To open or close every level, select **Expand all** or **Collapse all** in the header of the **Rows** or **Columns**
+zone. These appear when the zone holds two or more fields. **Collapse all** returns to the outermost field. A reopened
+group shows what was open under it before.
 
 ### Placement and limits
 
 A live pivot goes at the selected cell, but never on top of a Microsoft Excel table or another live pivot. If the
 selected cell is on one of them, the pivot goes one blank column to its right, level with its top, or below it if
-there’s no room to the right. If no spot fits, CoCo asks you to select an empty area and pull again.
+there’s no room. If no spot fits, CoCo asks you to select an empty area and pull again.
 
-If the area holds other data, the confirmation says how many cells will be replaced. When a layout change makes a placed
-pivot grow over other data, CoCo asks you to select **Undo the change** or **Overwrite**. A change that would make the
-pivot run into a table or another live pivot is refused, and the earlier layout is put back.
+If the area holds other data, the confirmation says how many cells will be replaced. When a layout change makes a pivot
+grow over other data, select **Undo the change** or **Overwrite**. A change that would run into a table or another live
+pivot is refused, and the earlier layout is put back.
 
 To remove a live pivot, clear or delete its cells.
 
 Live pivots also have the following limits:
 
-- **Warehouse:** A live pivot runs on your current warehouse. If none is selected, CoCo shows “No warehouse is currently
-  selected. Please select a warehouse with /warehouse and try again.” To select a warehouse, in the pane header select
-  **More** (…) > **Settings**, and then choose one under **Warehouse**.
-- **Too many rows:** A sheet ends at row 1,048,576. If a pivot with nothing expanded by hand needs more rows than that,
-  for example after **Expand all** or after its source grows, CoCo collapses it at the deepest level that fits and says
-  so. If you expanded groups yourself, CoCo refuses the change and suggests filtering the pivot, moving a field to
-  **Columns**, or adding a field above it so that it can fold.
-- **Too many columns:** If a pivot needs more columns than a sheet has, CoCo refuses the change before it downloads any
-  data, and suggests filtering the pivot or moving a field from **Columns** to **Rows**.
+- **Warehouse:** A live pivot runs on your current warehouse. To choose one, select **More** (…) > **Settings** >
+  **Warehouse**.
+- **Too many rows:** A sheet ends at row 1,048,576. If a pivot with nothing expanded by hand needs more rows, for
+  example after **Expand all** or after its source grows, CoCo collapses it at the deepest level that fits. If you
+  expanded groups yourself, CoCo refuses the change and suggests
+  filtering, moving a field to **Columns**, or adding a field above it.
+- **Too many columns:** If a pivot needs more columns than a sheet has, CoCo refuses the change and suggests filtering
+  or moving a field from **Columns** to **Rows**.
 
 ## Intelligent refresh
 
 CoCo can re-run the Snowflake queries behind the tables it loaded and the
-[live pivots](#label-cortex-code-excel-live-pivot) it drew, so you can bring a workbook up to date without asking for
-the data again.
+[live pivots](#label-cortex-code-excel-live-pivot) it drew, without asking the model again.
 
 ### Refresh tables from the pane
 
-When CoCo loads the results of a Snowflake query into your worksheet, it creates a Microsoft Excel table and saves the
-query with the workbook. CoCo finds the data later through the Microsoft Excel table, not through a cell address, so
-moving the table, inserting rows above it, or renaming the sheet doesn’t break refresh.
+CoCo loads query results into a Microsoft Excel table and saves the query with the workbook. Because CoCo finds the data
+by its table, moving the table, inserting rows above it, or renaming the sheet doesn’t break refresh.
 
-To start a refresh, use any of the following. All three run the same refresh:
-
-- In the pane header, select **Refresh data**.
-- On an empty chat, select **Refresh sheet data**.
-- In the pane, enter `/refresh`. The `/` menu describes the command as “Re-run the Snowflake queries behind data on
-  this sheet.”
+To start a refresh, select **Refresh data** in the pane header, select **Refresh sheet data** on an empty chat, or enter
+`/refresh`.
 
 ![The CoCo pane header in Microsoft Excel, with the Refresh data button highlighted between the All chats and More buttons.](/static/images/screens/cortex-code-excel-refresh-data.png)
 
-By default, a refresh covers the CoCo tables and live pivots on the active sheet. To refresh specific tables or live
-pivots, select cells that overlap them before you start the refresh. CoCo refreshes each table and live pivot that the
-selection touches, always in full. Selecting a single cell doesn’t narrow the refresh. If the selected cells don’t
-touch a CoCo table or a live pivot, nothing is refreshed.
-
-A refresh also redraws each live pivot in its scope by re-running the pivot’s query. CoCo rewrites the pivot’s own cells
-without a preview, the way Microsoft Excel refreshes a PivotTable. A live pivot uses warehouse compute on every
+A refresh covers the CoCo tables and live pivots on the active sheet. To refresh only some of them, first select cells
+that overlap them; each one the selection touches is refreshed in full. Selecting a single cell doesn’t narrow the
 refresh.
 
-CoCo re-runs each saved query directly, without a request to the model, under your current role and warehouse. It
-then shows the new results as a preview that you accept or reject. When a refresh covers more than one table, you
-choose which results to apply. Only read-only queries run: if a table’s saved query isn’t read-only, CoCo skips that
-table and tells you. You can’t start a refresh while another preview is waiting for you to accept or reject it.
+CoCo re-runs each saved query under your current role and warehouse, then shows the new results as a preview. When a
+refresh covers more than one table, you choose which results to apply. Live pivots are redrawn without a preview, the
+way Microsoft Excel refreshes a PivotTable. CoCo skips any saved query that isn’t read-only, and you can’t start a
+refresh while another preview is waiting.
 
 Refresh has the following limits:
 
-- If a table has a total row and the refresh would change the table’s row count, CoCo doesn’t refresh that table, and
-  it still refreshes the other tables. To refresh the table, turn off **Total Row** on the **Table Design** tab.
+- If a table has a total row and the refresh would change its row count, CoCo skips that table. Turn off **Total Row**
+  on the **Table Design** tab to refresh it.
 - A refresh writes only the rows that fit below the table’s header. See
   [Limitations](#label-cortex-code-excel-limitations).
-- If a refresh stops partway, for example because you stop it or the connection to Snowflake is lost, the table can
-  hold a mix of old and new rows. CoCo reports how many rows it wrote and doesn’t retry. Run the refresh again to
-  finish it.
+- If a refresh stops partway, the table can hold a mix of old and new rows. CoCo reports how many rows it wrote. Run the
+  refresh again to finish it.
 
 ### PivotTables and live pivots over a refreshed table
 
-When you accept a refresh, CoCo also refreshes each PivotTable built over the whole refreshed table. CoCo builds its
-PivotTables this way. A PivotTable built over a fixed cell range isn’t refreshed, even if the range is inside the table.
-If a refreshed PivotTable needs more room than it has, it shows `#SPILL!`, and CoCo names the PivotTable and its sheet.
-Clear or move what’s below or beside the PivotTable, and the PivotTable redraws. When a refreshed table grows, CoCo
-moves a PivotTable or a live pivot below the table down as a whole, so the table doesn’t run into it.
+When you accept a refresh, CoCo also refreshes each PivotTable built over the whole table, which is how CoCo builds
+them. A PivotTable over a fixed cell range isn’t refreshed. If a refreshed PivotTable needs more room, it shows
+`#SPILL!`, and CoCo names the PivotTable and its sheet. Clear or move what’s in the way, and the PivotTable redraws.
+When a table grows, CoCo moves a PivotTable or live pivot below it down as a whole.
 
 ### Refresh when the workbook opens
 
-You can have CoCo refresh a workbook each time it opens. To turn this on, in the pane header select **More** (…) >
-**Settings**, then under **Auto-refresh**, turn on **Refresh when opening**. The setting’s description reads:
-“Re-runs every CoCo table on every sheet when you open this file. Each run uses warehouse credits.”
+To refresh a workbook each time it opens, select **More** (…) > **Settings**, then turn on **Refresh when opening**
+under **Auto-refresh**. The setting reads: “Re-runs every CoCo table on every sheet when you open this file. Each run
+uses warehouse credits.”
 
 ![The Auto-refresh section of CoCo Settings, showing the Refresh when opening switch and its description.](/static/images/screens/cortex-code-excel-refresh-on-open.png)
 
-The workbook stores the request to refresh on open with its saved queries, so anyone who opens a copy receives both.
-Your agreement to run those queries isn’t stored in the file: it applies only to you, for the Snowflake account you’re
-signed in to, on the computer where you turned on the setting. A workbook that someone sends you can’t run its queries
-as you until you turn on the setting yourself.
+The workbook stores the refresh request with its saved queries, but your agreement to run them isn’t stored in the
+file. It applies only to you, for your Snowflake account, on the computer where you turned it on. A workbook someone
+sends you doesn’t run its queries as you until you turn on the setting yourself.
 
-Refresh on open runs only the queries you agreed to: the queries that the workbook holds when you turn on the setting,
-plus the query of each table that you add, or whose refresh you accept, while the setting is on. If someone edits or
-adds a saved query, that query doesn’t run when the workbook opens, and CoCo names its table instead. To approve the
-query, enter `/refresh` on that sheet and accept the result.
+Refresh on open runs only the queries you agreed to: those in the workbook when you turned on the setting, plus each
+table you add, or whose refresh you accept, while it’s on. If someone edits or adds a saved query, CoCo names its table
+instead of running it. To approve it, enter `/refresh` on that sheet and accept the result.
 
-Refresh on open runs after you sign in from the pane. CoCo opens the pane and shows the new results as a preview to
-accept or reject, like any other refresh. Refresh on open is skipped while the workbook is open read-only or while
-someone else is editing it, and CoCo tells you why. Turning off the setting removes your agreement.
-Because the workbook stores the request, turning off the setting also stops the workbook from refreshing on open for
-everyone who opens it.
+Refresh on open runs after you sign in, and shows the results as a preview. It’s skipped while the workbook is
+read-only or someone else is editing it. Turning off the setting removes your agreement. Because the workbook stores the
+refresh request, turning off the setting also stops it from refreshing on open for everyone.
 
 ## Use CORTEX functions in cells
 
-Snowflake CoCo for Microsoft Excel adds seven custom functions to Microsoft Excel in the `CORTEX` namespace. Enter them
-in a cell like any other Microsoft Excel formula, with text or cell references as arguments. The following table lists
-the functions:
+Snowflake CoCo for Microsoft Excel adds seven functions in the `CORTEX` namespace. Enter them like any formula, with
+text or cell references as arguments:
 
 | Function | Description |
 | --- | --- |
@@ -608,50 +588,46 @@ Expand
 
 Show lessSee more
 
-Each function runs a [Cortex AI Function](/user-guide/snowflake-cortex/aisql) on your current warehouse. To run the
-functions, your active role needs access to Cortex AI Functions. See
+Each function runs a [Cortex AI Function](/user-guide/snowflake-cortex/aisql) on your current warehouse, and your active
+role needs access to Cortex AI Functions. See
 [Privileges and model access for Cortex AI Functions](/user-guide/snowflake-cortex/aisql-privileges-and-access).
 
-The functions work only after you sign in from the pane. If you aren’t signed in when a function runs, for example
-just after you open a workbook, the cell waits up to 30 seconds for you to sign in, then shows an error that asks you to
-open the CoCo pane and sign in to Snowflake.
+When a cell holds only a `CORTEX` call, CoCo replaces the formula with its result once the answer arrives, so the call
+doesn’t run again. A formula that wraps the call, such as `=UPPER(CORTEX.ASK(A2))`, stays a formula.
+
+The functions work only after you sign in from the pane. If you aren’t signed in, the cell waits up to 30 seconds, then
+shows an error that asks you to sign in.
 
 ## Use MCP connectors
 
-CoCo can use the tools and data of the external MCP servers that you’ve connected to Snowflake. To use a server, your
-active role needs the `USAGE` privilege on it, and you need to have signed in to the server. You can’t connect a server
-from the pane. To set up and connect MCP servers, see
+CoCo can use the tools of the external MCP servers you’ve connected to Snowflake. Your active role needs the `USAGE`
+privilege on a server, and you need to have signed in to it. You can’t connect a server from the pane; see
 [MCP Connectors](/user-guide/cortex-code/cortex-code-snowsight/mcp-connectors).
 
-To choose which servers CoCo uses, in the pane header select **More** (…) > **Capabilities**, and then select **MCP
-Connectors**. Turn a server’s switch off to leave it out of your chats, or on to use it. Servers are on by default,
-including servers that you connect later. A server whose sign-in expired shows **Needs reconnecting**, and CoCo can’t
-use it until you reconnect it. Servers that you haven’t connected aren’t listed. To check for changes, such as a server
-you just connected, select **Refresh**.
+To choose which servers CoCo uses, select **More** (…) > **Capabilities** > **MCP Connectors**, and turn each
+server’s switch on or off. Servers are on by default, including ones you connect later. A server whose sign-in expired
+shows “Sign-in expired. Reconnect it in Snowsight.” instead of a switch. To pick up changes, such as a server you just
+connected, select **Refresh**.
 
 ![The Capabilities page in the CoCo pane showing MCP Connectors, with a Refresh button and an on switch for each connected server.](/static/images/screens/cortex-code-capabilities-mcp-connectors.png)
 
 ## Attach files
 
-You can attach files to a message so that CoCo can read them while it works on your request. To attach a file, in the
-message box select **Add context** (+) > **Upload files**. You can also paste a file or drag it into the message box.
+To attach files for CoCo to read, select **Add context** (+) > **Upload files** in the message box, or paste or drag
+files into it.
 
 ![The CoCo message box in Microsoft Excel with an attached top_customers.sql file above the prompt, and the Add context button and model picker below it.](/static/images/screens/cortex-code-excel-attachments.png)
 
-You can attach the following kinds of files:
+You can attach the following files:
 
-- **Images:** Up to 20 images per message, each up to 5 MB.
+- **Images:** Up to 20 per message, each up to 5 MB.
 - **Documents:** CSV, JSON, text (`.txt`), SQL (`.sql`), YAML (`.yaml` or `.yml`), PDF, PowerPoint (`.pptx`),
   Microsoft Excel (`.xlsx`), Tableau (`.twb`, `.twbx`, `.tds`, or `.tdsx`), and Power BI (`.pbix` or `.pbit`) files,
-  each up to 10 MB.
-  Other file types, such as Word documents (`.docx`) and Markdown (`.md`) files, aren’t supported.
+  each up to 10 MB. Other types, such as Word (`.docx`) and Markdown (`.md`), aren’t supported.
 
-To attach documents, you must sign in with Snowflake OAuth and have a workspace selected. If you don’t have a workspace
-selected, you can attach only images, and the **Upload files** item reads “Attach images to your message.” CoCo
-uploads each document to your personal workspace so it can read the file. A message with a document attached must
-also include text.
-
-When you reopen a chat, its messages show your text but not the attached documents.
+Documents require Snowflake OAuth sign-in and a selected workspace; CoCo uploads them to your personal workspace.
+Without a workspace, you can attach only images. A message with a document must also include text. A reopened chat
+shows your text but not the documents.
 
 ## Authentication and access control
 
@@ -741,16 +717,17 @@ more information about custom clients, see
 CoCo writes at most 1,048,575 data rows in a single import or refresh, which is the most a Microsoft Excel sheet holds
 below a header row. If a query returns more rows, CoCo writes only the first 1,048,575 and says so on the preview: “The
 query has N rows. Only the first M are imported.” The full limit fits only when the data starts in row 1. Lower on the
-sheet, a [refresh](#label-cortex-code-excel-refresh) or a [`/catalog` pull](#label-cortex-code-excel-catalog) writes only
-the rows that fit, and an import that CoCo proposes in chat is refused before CoCo writes anything. Rows arrive in batches
-after you accept, so undoing a large import can take several undo steps.
+sheet, a [refresh](#label-cortex-code-excel-refresh) or a [`/catalog` pull](#label-cortex-code-excel-catalog) writes
+only the rows that fit, and an import that CoCo proposes in chat is refused before CoCo writes anything. Rows arrive in
+batches after you accept, so undoing a large import can take several undo steps.
 
 For the limits of live pivots, see [Placement and limits](#label-cortex-code-excel-live-pivot-limits).
 
 ## Feedback
 
-To report a bug or send feedback to Snowflake, enter `/feedback` in the pane. The **Send feedback** dialog opens,
-where you choose the type of feedback, describe it, and optionally attach images. Then select **Send**.
+To report a bug or send feedback, enter `/feedback`. In the **Send feedback** dialog, choose the feedback type, describe
+the issue, optionally attach images, and select **Send**. To rate a single answer, select the thumbs-up or thumbs-down
+icon under it and optionally add a note.
 
 ## Cost
 

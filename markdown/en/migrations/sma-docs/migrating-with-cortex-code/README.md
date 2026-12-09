@@ -63,7 +63,7 @@ skill on how to approach your migration project.
 A few things to keep in mind:
 
 1. **Intent decides the flow**: prompting the skill and requesting a specific activity will direct the skill to move directly to that step:
-   - Assessment words (such as “assess”, “analyze”, and/or “readiness”) would direct the skill to enter assessment-only reporting mode.
+   - Assessment words (such as “assess”, “analyze”, and/or “readiness”) would direct the skill to enter assessment-only reporting mode. For a step-by-step assessment walkthrough, see [Using Snowflake CoCo for assessment](/migrations/sma-docs/use-cases/spark-migration-assessment-walkthrough).
    - Conversion words (“migrate”, “convert”, “rewrite”) will generate a full end-to-end conversion.
    - Validation words (“validate”, “verify”) will look to validate an already-migrated output.
    - Deployment words (“deploy notebook”, “deploy code bundle”, “migrate spark to dbt”) will skip the conversion entirely, and go straight to the deployment steps.

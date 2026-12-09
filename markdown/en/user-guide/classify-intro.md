@@ -181,8 +181,8 @@ To explore the cost of sensitive data classification:
 3. In the navigation menu, select **Admin** » **Cost management**.
 4. Select a warehouse to use to view the usage data. Snowflake recommends using an XS warehouse for this purpose.
 5. Select **Consumption**.
-6. From the **Usage Type** drop-down, select **Compute**.
-7. From the **Service Type** drop-down, select **Sensitive Data Classification**.
+6. From **Measure**, select **Compute (Platform credits)**.
+7. In the **Services** section, select **Sensitive Data Classification**.
 
 ### Use SQL to query costs
 

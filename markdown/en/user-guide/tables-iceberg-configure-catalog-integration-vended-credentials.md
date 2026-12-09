@@ -106,6 +106,9 @@ Where:
 You can specify the `ACCESS_DELEGATION_MODE` property in the list of `REST_CONFIG` properties in any
 [CREATE CATALOG INTEGRATION (Apache Iceberg™ REST)](/sql-reference/sql/create-catalog-integration-rest) statement.
 
+To check whether you’ve correctly configured your catalog integration, see
+[Checking your REST catalog configuration](/user-guide/tables-iceberg-configure-catalog-integration-rest-check-config).
+
 Important
 
 If you use AWS Lake Formation for access control, you must ensure that Snowflake can access your
@@ -244,6 +247,9 @@ Note
 
 If you’ve set a default external volume at the account, database, or schema level, Snowflake ignores the default external volume during
 table creation as long as you specify a catalog integration configured to use vended credentials.
+
+To share Iceberg tables with other Snowflake accounts, see [Open Data Sharing](/collaboration/open-format-sharing), which describes
+sharing Iceberg tables through direct shares, listings, and Cross-Cloud Auto-Fulfillment.
 
 ## Google Cloud Storage requirements
 

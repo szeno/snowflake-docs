@@ -123,8 +123,8 @@ To view Openflow compute costs in [Snowsight](/user-guide/ui-snowsight-gs#label-
 3. In the navigation menu, select **Admin** » **Cost management**.
 4. Select a warehouse to use to view the usage data.
 5. Select **Consumption**.
-6. Select **Compute** from the Usage Type drop-down.
-7. Select **By Service** and look for **Openflow Compute Snowflake**.
+6. From **Measure**, select **Compute (Platform credits)**.
+7. Set **Group by** to **Service**, and look for **Openflow Compute Snowflake**.
 
 #### Query: Daily Openflow compute credit consumption
 

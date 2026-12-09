@@ -270,6 +270,7 @@ The following considerations and limitations apply to Iceberg tables, and are su
 >     - Snowflake supports [position deletes](https://iceberg.apache.org/spec/#position-delete-files) only for v2 Iceberg tables, and
 >       [deletion vectors](https://iceberg.apache.org/spec/#deletion-vectors) for v3 Iceberg tables.
 >     - Snowflake only supports position deletes with externally managed Iceberg tables.
+>     - Databricks Unity Catalog doesn’t support position deletes for Iceberg v2 tables. It supports only deletion vectors for Iceberg v3 tables.
 >     - For the best read performance when you use row-level deletes, perform regular compaction and table maintenance to remove old delete files. For
 >       information, see [Maintain tables that use an external catalog](/user-guide/tables-iceberg-manage#label-tables-iceberg-manage-external-catalog).
 >     - Excessive position deletes, especially dangling position deletes, might prevent table creation and refresh operations.
@@ -463,7 +464,7 @@ The following considerations and limitations apply to Iceberg tables, and are su
 > - For the AWS Glue Data Catalog: Dropping an externally managed table through Snowflake doesn’t delete
 >   the underlying table files. This behavior is specific to the AWS Glue Data Catalog implementation.
 > - [Position row-level deletes](https://iceberg.apache.org/spec/#row-level-deletes) are supported for tables stored on
->   Amazon S3, Azure, or Google Cloud. Row-level deletes with equality delete files aren’t supported. For more information about row-level deletes,
+>   Amazon S3, Azure, or Google Cloud. Databricks Unity Catalog doesn’t support position deletes for Iceberg v2 tables. Row-level deletes with equality delete files aren’t supported. For more information about row-level deletes,
 >   see [Use row-level deletes](/user-guide/tables-iceberg-manage#label-tables-iceberg-row-level-deletes). To run DML operations in copy-on-write mode by disabling position deletes, set the
 >   `ICEBERG_MERGE_ON_READ_BEHAVIOR` parameter to `'DISABLED'` at the table, schema, or database level.
 > - The following features aren’t currently supported when you use Snowflake to write to externally managed Iceberg tables:

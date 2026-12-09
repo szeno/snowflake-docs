@@ -116,7 +116,7 @@ Changes to the following dynamic table properties and parameters trigger a [rein
 - REFRESH\_MODE
 - Changes to the query
 - Changes to the column list if it will result in existing columns being renamed
-- Removing existing FROZEN WHERE or shrinking the frozen region. For more information, see [Add or remove a frozen region](/user-guide/dynamic-tables/frozen-regions#label-dynamic-tables-frozen-alter).
+- Removing an existing FROZEN WHERE clause, or changing it when Snowflake can’t confirm that the new frozen region includes the old one. For more information, see [What triggers reinitialization](/user-guide/dynamic-tables/modify#label-dynamic-tables-evolving-reinitialization-triggers).
 
 Changes to the other dynamic table properties and parameters preserve data.
 
@@ -1014,6 +1014,7 @@ The following actions *aren’t* supported:
 >   To add or modify these, use [ALTER DYNAMIC TABLE](/sql-reference/sql/alter-dynamic-table).
 > - For a dynamic Iceberg table, changing the Iceberg storage properties EXTERNAL\_VOLUME, CATALOG, or BASE\_LOCATION of an existing table isn’t supported. To change these, use CREATE OR REPLACE DYNAMIC ICEBERG TABLE, or ALTER ICEBERG TABLE.
 > - Converting a regular dynamic table into a dynamic Iceberg table, or vice versa.
+> - Converting a SELECT-based dynamic table into a custom incremental dynamic table, or vice versa.
 > - Changing BACKFILL FROM after the dynamic table is created.
 > - Adding START AT after the dynamic table is created.
 > - Changing START AT after the dynamic table is created.

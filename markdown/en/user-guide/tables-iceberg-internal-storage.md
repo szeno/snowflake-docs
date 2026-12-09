@@ -125,6 +125,9 @@ CREATE FAILOVER GROUP my_iceberg_fg
 
 - Replication to accounts hosted on Google Cloud Platform (GCP) isn’t supported. Snowflake skips Iceberg tables that
   use Snowflake storage during refresh operations when the target account is hosted on GCP.
+- You can replicate Iceberg tables that use Snowflake storage between accounts in the same cloud region. This differs from Iceberg tables that use
+  an external volume with your own cloud storage, which can’t be replicated between accounts in the same cloud region.
+  For more information, see [Considerations and limitations](/user-guide/tables-iceberg-replication#considerations-and-limitations).
 - If you created Iceberg tables during the private preview using an external volume other than `SNOWFLAKE_MANAGED`,
   Snowflake automatically migrates the replicated table on the secondary account to use the `SNOWFLAKE_MANAGED`
   volume. Note the following about this migration:

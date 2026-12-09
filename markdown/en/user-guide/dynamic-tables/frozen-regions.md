@@ -47,7 +47,8 @@ Key behaviors:
 - **Initial refresh**: The predicate is ignored during initialization, and all rows are
   computed.
 - **Subsequent refreshes**: Only the active region is refreshed, regardless of refresh mode.
-- **Reinitialization**: Only the active region is refreshed during reinitialization.
+- **Reinitialization**: Snowflake reprocesses only the active region, so rows that stay in the frozen region keep
+  their current values. For more information, see [Add or remove a frozen region](#label-dynamic-tables-frozen-alter).
 - **Storage lifecycle policies**: If a dynamic table has both a storage lifecycle policy
   and a frozen region, the policy predicate acts as an additional frozen region.
   Rows that fall in both the frozen region and the expired region are still
@@ -170,8 +171,9 @@ For the full `dt_orders` column list, see [Create a dynamic table](/user-guide/d
 ## Add or remove a frozen region
 
 You can add, change, or remove a frozen region on an existing dynamic table using either
-CREATE OR ALTER DYNAMIC TABLE or ALTER DYNAMIC TABLE. Adding or expanding a frozen region
-doesn’t trigger reinitialization. Shrinking or removing it does.
+CREATE OR ALTER DYNAMIC TABLE or ALTER DYNAMIC TABLE. Adding a frozen region doesn’t trigger
+reinitialization, but removing or changing one can. For details, see
+[What triggers reinitialization](/user-guide/dynamic-tables/modify#label-dynamic-tables-evolving-reinitialization-triggers).
 
 ### Change the frozen region predicate
 
@@ -202,12 +204,11 @@ ALTER DYNAMIC TABLE dt_orders
   SET FROZEN WHERE (order_date < '2025-01-01');
 ```
 
-Changing the predicate can trigger a reinitialization of the active region, depending on
-whether the change expands or shrinks the frozen region.
-
-Changes that expand the frozen region (such as `<= 2023` to `<= 2024`) don’t trigger
-reinitialization. Changes that shrink or reshape the frozen region (such as `< '2025-01-02'`
-to `< '2025-01-01'`) do trigger reinitialization. To apply this type of change, use either of the approaches shown above with the updated predicate.
+Reinitialization reprocesses every row in the new active region, including rows that were frozen before the change,
+and discards your direct changes to those rows; see
+[Know whether a refresh or reinitialization keeps your changes](/user-guide/dynamic-tables/insert-update-delete-rows#label-dynamic-tables-row-changes-frozen-persist). For the
+predicate changes that trigger reinitialization, see
+[What triggers reinitialization](/user-guide/dynamic-tables/modify#label-dynamic-tables-evolving-reinitialization-triggers).
 
 ### Remove a frozen region
 
@@ -219,16 +220,15 @@ This reprocesses all rows, including those that were previously in the frozen re
 To remove the frozen region, use CREATE OR ALTER DYNAMIC TABLE without a `FROZEN WHERE`
 clause, or run `ALTER DYNAMIC TABLE <name> UNSET FROZEN WHERE`.
 
-## DML into a frozen region
+## Change rows in a frozen region
 
-You can DML (INSERT, UPDATE, MERGE, DELETE) into frozen regions of dynamic tables. This enables use cases such as time-sensitive GDPR deletes, or catching up on records that have changed, without paying the cost of reprocessing all the rows.
-
-Copy code
-
-```
-DELETE FROM dt_orders
-  WHERE customer_id = 105;
-```
+You can run INSERT, UPDATE, DELETE, and MERGE statements on rows in the frozen region, for example to
+[delete personal data](/user-guide/dynamic-tables/insert-update-delete-rows#label-dynamic-tables-row-changes-erasure),
+without reprocessing the rest of the table. TRUNCATE TABLE and INSERT OVERWRITE
+[aren’t supported](/user-guide/dynamic-tables/insert-update-delete-rows#label-dynamic-tables-row-changes-supported) on a dynamic table with a
+frozen region. For the restrictions and privileges, see
+[Restrictions on changes in a frozen region](/user-guide/dynamic-tables/insert-update-delete-rows#label-dynamic-tables-row-changes-frozen-restrictions) and
+[Grant the privileges to change rows](/user-guide/dynamic-tables/insert-update-delete-rows#label-dynamic-tables-row-changes-privileges).
 
 ## Verify a frozen region
 
@@ -333,3 +333,5 @@ specified FROZEN WHERE clause or RELY constraint cannot be used together.
 - For information about compute costs, see [Understanding costs for dynamic tables](/user-guide/dynamic-tables/cost).
 - For query construct limitations that affect refresh mode, see [Supported queries for dynamic tables](/user-guide/dynamic-tables/supported-queries).
 - To monitor refresh operations, see [Monitor dynamic tables](/user-guide/dynamic-tables/monitoring).
+- To change rows in the frozen region, see
+  [Change rows in a frozen region](/user-guide/dynamic-tables/insert-update-delete-rows#label-dynamic-tables-row-changes-frozen).

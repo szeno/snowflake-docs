@@ -71,9 +71,9 @@ Show lessSee more
 
 | Hive-Spark-Databricks SQL | Snowflake | Notes |
 | --- | --- | --- |
-| ARRAY&lt;DataType> | ​ARRAY | Snowflake’s ARRAY type can store ordered lists of elements of a specified data type. The dataType within the array should also be mapped accordingly. |
-| MAP&lt;keyType, valueType> | VARIANT |  |
-| STRUCT&lt;name: dataType, …> | VARIANT |  |
+| ARRAY<DataType> | ​ARRAY | Snowflake’s ARRAY type can store ordered lists of elements of a specified data type. The dataType within the array should also be mapped accordingly. |
+| MAP<keyType, valueType> | VARIANT |  |
+| STRUCT<name: dataType, …> | VARIANT |  |
 | INTERVAL | VARCHAR(30) | INTERVAL data type is **not supported** in Snowflake. VARCHAR is used instead. With the `--UseIntervalDatatype` preview flag, maps to native Snowflake INTERVAL types. See [Interval Data Types](../general/interval-data-types). |
 
 Expand

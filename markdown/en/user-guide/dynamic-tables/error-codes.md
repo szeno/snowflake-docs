@@ -1,10 +1,10 @@
 # Error code reference for dynamic tables
 
-When a dynamic table refresh fails, Snowflake records an error code and message in the refresh history. Use this page to look up the error, understand the cause, and resolve it.
+When a dynamic table refresh fails, Snowflake records an error code and message in the refresh history. Use this page to look up the error, understand the cause, and resolve it. A statement that changes rows in a dynamic table returns its error directly instead; for those errors, see [Row-change errors (fix the statement)](#label-dynamic-tables-error-codes-row-changes).
 
 Note
 
-This page lists common error codes that dynamic table users encounter. It is not a complete list. If you encounter an error code not listed here, check the `state_message` column for guidance.
+This page lists common error codes that dynamic table users encounter. It is not a complete list. If you encounter an error code not listed here, check the `state_message` column, or the message that the failed statement returns, for guidance.
 
 To find the error code for a failed refresh, run:
 
@@ -36,10 +36,11 @@ The `state_code` column contains the numeric error code. The `state_message` col
 
 The messages listed below are representative. Your actual error message may include additional details such as object names, timestamps, or incident IDs.
 
-Errors fall into three categories:
+Errors fall into four categories:
 
 - **Configuration errors** are preventable. They result from missing prerequisites such as change tracking, warehouses, or privileges.
 - **Operational errors** are recoverable. They result from upstream changes, timeouts, or schema evolution that you can fix without Snowflake support.
+- **Row-change errors** are returned by INSERT, UPDATE, DELETE, MERGE, TRUNCATE TABLE, or INSERT OVERWRITE statements that you run on a dynamic table, not by refreshes, so they don’t appear in the refresh history. Change the statement or the dynamic table, or retry the statement, to resolve them.
 - **Internal errors** are not user-actionable. Contact [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support) and include the `query_id` from the refresh history.
 
 Note
@@ -48,7 +49,7 @@ If a dynamic table fails to refresh five consecutive times, Snowflake [automatic
 
 ## Configuration errors (preventable)
 
-These errors indicate that a required setting, object, or privilege is missing. Fix the configuration to resolve the error.
+These errors indicate that a required setting, object, or privilege is missing, or that a statement uses a feature that the dynamic table doesn’t support. Fix the configuration or the statement to resolve the error.
 
 ### Change tracking is not enabled (091930)
 
@@ -208,6 +209,14 @@ SHOW DYNAMIC TABLES LIKE 'dt_orders' IN SCHEMA mydb.myschema;
 
 The `owner` column shows which role currently owns the dynamic table. For more information, see [Dynamic table access control](/user-guide/dynamic-tables/privileges).
 
+### Unsupported feature in a dynamic table definition (002704)
+
+**Message:** `SQL Compilation error: Unsupported feature <feature> in Dynamic Table definition`
+
+**Cause:** A CREATE DYNAMIC TABLE, CREATE OR ALTER DYNAMIC TABLE, or ALTER DYNAMIC TABLE statement uses a feature that this kind of dynamic table doesn’t support. For example, adding a `FROZEN WHERE` clause to a custom incremental dynamic table returns this error, because a custom incremental dynamic table can’t have a frozen region.
+
+**Resolution:** Remove the unsupported feature from the statement. For the limitations of custom incremental dynamic tables, see [Limitations](/user-guide/dynamic-tables/custom-incrementalization#label-dynamic-tables-custom-incremental-limitations).
+
 ## Operational errors (recoverable)
 
 These errors result from changes in your environment, such as dropped objects or schema evolution. They require you to take action, but do not need Snowflake support.
@@ -270,9 +279,9 @@ If base table schema changes are frequent, consider using `SELECT *` or `SELECT 
 
 ### Dynamic table is not initialized (002741)
 
-**Message:** Dynamic table is not initialized.
+**Message:** `Dynamic Table '<name>' is not initialized. Please run a manual refresh or wait for a scheduled refresh before querying.`
 
-**Cause:** The dynamic table’s initial refresh has not completed. This can happen when the initial refresh fails (for example, due to a privilege issue or query error) or when the dynamic table was recently created and has not been scheduled yet.
+**Cause:** The dynamic table’s initial refresh has not completed. This can happen when the initial refresh fails (for example, due to a privilege issue or query error) or when the dynamic table was recently created and has not been scheduled yet. An INSERT, UPDATE, DELETE, MERGE, TRUNCATE TABLE, or INSERT OVERWRITE statement on a dynamic table that accepts the statement also fails with this error until the initial refresh completes.
 
 **Resolution:** Check the refresh history for the initial refresh failure:
 
@@ -442,6 +451,49 @@ To prevent this issue in the future:
 2. Increase the upstream table’s retention period if needed: `ALTER TABLE upstream_table SET DATA_RETENTION_TIME_IN_DAYS = 14`.
 3. Set up alerts on the [DYNAMIC\_TABLE\_REFRESH\_HISTORY](/sql-reference/functions/dynamic_table_refresh_history) function to detect suspensions early.
 
+## Row-change errors (fix the statement)
+
+These errors are returned by a statement that you run on a dynamic table, not by a refresh. A dynamic table that accepts the statement but isn’t initialized returns [error 002741](#error-002741). For error 003001 (insufficient privileges), see [Can’t change rows in a dynamic table](/user-guide/dynamic-tables/troubleshoot-permissions#label-dynamic-tables-troubleshoot-permissions-row-changes). For the dynamic tables that accept these statements, see [Insert, update, and delete rows in dynamic tables](/user-guide/dynamic-tables/insert-update-delete-rows).
+
+### Row change outside the frozen region (002849)
+
+**Message:** `User DML is only supported within the frozen region of a Dynamic Table '<name>'`
+
+**Cause:** An INSERT, UPDATE, DELETE, or MERGE statement changes at least one row outside the frozen region, including a row that an INSERT statement inserts with NULL in a predicate column.
+
+**Resolution:** Filter the statement so that every row it changes is in the frozen region. For the full list of rules, including how time functions in the predicate resolve, see [Restrictions on changes in a frozen region](/user-guide/dynamic-tables/insert-update-delete-rows#label-dynamic-tables-row-changes-frozen-restrictions).
+
+### Unsupported change to a frozen region column (002850)
+
+**Message:** `Unsupported Dynamic Table DML: <reason>`, where `<reason>` is `Immutability constraint column cannot be changed` or `Immutability constraint column must be explicitly assigned`. The message text uses an earlier name for a column that the frozen region predicate references.
+
+**Cause:** A statement on a dynamic table with a frozen region does one of the following with a column that the frozen region predicate references:
+
+- An UPDATE statement or the update clause of a MERGE statement assigns a value to the column, even the same value.
+- An INSERT statement or the insert clause of a MERGE statement doesn’t assign the column.
+- The insert clause of a MERGE statement assigns NULL to the column.
+
+**Resolution:** Remove the assignment from the UPDATE statement or the update clause. In an INSERT statement or a MERGE insert clause, assign a non-NULL value to each column that the frozen region predicate references. For the full list of rules, see [Restrictions on changes in a frozen region](/user-guide/dynamic-tables/insert-update-delete-rows#label-dynamic-tables-row-changes-frozen-restrictions).
+
+### Frozen region changed during a statement (002858)
+
+**Message:** `FROZEN WHERE clause on Dynamic Table '<name>' was modified during DML execution. Please retry.`
+
+**Cause:** The frozen region predicate of the dynamic table changed while an INSERT, UPDATE, DELETE, or MERGE statement ran on it. In a multi-statement transaction, the transaction fails.
+
+**Resolution:** Retry the statement or the transaction.
+
+### Invalid operation on a dynamic table (002706)
+
+**Message:** `SQL Compilation error: Invalid Operation <operation> on Dynamic Table`
+
+**Cause:** The dynamic table doesn’t accept the statement:
+
+- An INSERT, UPDATE, DELETE, or MERGE statement on a SELECT-based dynamic table that doesn’t have a frozen region.
+- A TRUNCATE TABLE or INSERT OVERWRITE statement on a SELECT-based dynamic table, including one with a frozen region.
+
+**Resolution:** To run INSERT, UPDATE, DELETE, or MERGE on a SELECT-based dynamic table, add a frozen region and change only rows in it. To remove rows from the frozen region, use DELETE instead of TRUNCATE TABLE. To run any of these statements on any row, create a custom incremental dynamic table. For details, see [Check which dynamic tables accept row changes](/user-guide/dynamic-tables/insert-update-delete-rows#label-dynamic-tables-row-changes-supported).
+
 ## Internal errors (contact support)
 
 These errors indicate an internal issue that you can’t resolve on your own. Contact [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support) and provide the `query_id` and error details from the refresh history.
@@ -482,8 +534,8 @@ Contact [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-sup
 
 When you open a support case, include:
 
-1. The full error message from the refresh history.
-2. The `query_id` from the `state_message` or refresh history output.
+1. The full error message, from the refresh history or from the failed statement.
+2. The `query_id` of the failed refresh or statement.
 3. The dynamic table name and database/schema.
 4. The output of `SHOW DYNAMIC TABLES LIKE '<table_name>'`.
 

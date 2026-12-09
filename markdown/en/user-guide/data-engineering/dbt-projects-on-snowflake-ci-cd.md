@@ -70,5 +70,5 @@ The following steps outline the typical workflow with CI/CD.
    intervention.
 
 To keep files the project doesn’t need out of the CI and CD deploys, pass `--exclude <path>` to `snow dbt deploy` once for each folder or
-file, or pass `--exclude-gitignore` to skip everything matched by the project’s root `.gitignore` file. See
+file, or pass `--exclude-gitignore` to skip everything matched by the `.gitignore` file in the root of your dbt project, next to `dbt_project.yml`. See
 [`snow dbt deploy`](/developer-guide/snowflake-cli/command-reference/dbt-commands/deploy).

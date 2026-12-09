@@ -21,6 +21,7 @@ account:
 
 Snowsight:
 :   In the navigation menu, select **Admin** » **Cost management**, and then select **Consumption**.
+    From **Measure**, select **Storage (TiB-Months)**.
 
 This page displays the total average data storage for your account, as well as the total for all databases, internal and named stages, and data in Fail-safe.
 

@@ -5,8 +5,8 @@ the warehouse and target lag, and dropping or restoring.
 
 For the full syntax reference, see [ALTER DYNAMIC TABLE](/sql-reference/sql/alter-dynamic-table).
 
-- Suspend, resume, and alter (warehouse, target lag, `SCHEDULER`) require the OWNERSHIP or OPERATE privilege.
-- Drop and undrop require the OWNERSHIP privilege.
+- Suspending, resuming, and changing the warehouse or target lag require the OWNERSHIP or OPERATE privilege.
+- Setting `SCHEDULER = DISABLE`, dropping, and undropping require the OWNERSHIP privilege.
 
 For the full privilege reference, see [Dynamic table access control](/user-guide/dynamic-tables/privileges).
 
@@ -160,21 +160,20 @@ DATA\_RETENTION\_TIME\_IN\_DAYS setting.
 
 ## SCHEDULER = DISABLE vs. SUSPEND
 
-Both SUSPEND and SCHEDULER = DISABLE stop refreshes, but they serve different purposes.
-Both require the OWNERSHIP or OPERATE privilege.
+Both `SUSPEND` and `SCHEDULER = DISABLE` stop refreshes, but they serve different purposes.
+`SUSPEND` requires the OWNERSHIP or OPERATE privilege, while `SCHEDULER = DISABLE` requires the OWNERSHIP privilege.
 
 | Operation | Behavior | Use when |
 | --- | --- | --- |
 | `ALTER DYNAMIC TABLE ... SUSPEND` | Suspends scheduling. Preserves all configuration (target lag, warehouse). Resume restarts refreshes. Manual refreshes still cascade to upstream and downstream tables normally. | You need a **temporary** stop, such as during maintenance or troubleshooting. |
-| `ALTER DYNAMIC TABLE ... SET SCHEDULER = DISABLE` | Removes the table from scheduling entirely. TARGET\_LAG is reported as NULL; you must set a new TARGET\_LAG value to re-enable scheduling. Manual refreshes don’t cascade to upstream or downstream tables, creating an isolation boundary for external orchestrators like dbt. | You want to **permanently** detach from scheduling (static snapshot or external orchestrator). |
+| `ALTER DYNAMIC TABLE ... SET SCHEDULER = DISABLE` | Removes the table from scheduling entirely. TARGET\_LAG is reported as NULL; to re-enable, set SCHEDULER = ENABLE and a new TARGET\_LAG. Manual refreshes don’t cascade to upstream or downstream tables, creating an isolation boundary for external orchestrators like dbt. | You want to **permanently** detach from scheduling (static snapshot or external orchestrator). |
 
 Expand
 
 Show lessSee more
 
-To re-enable scheduling after SCHEDULER = DISABLE, set a new TARGET\_LAG. To disable scheduling entirely,
-run `ALTER DYNAMIC TABLE <name> SET SCHEDULER = DISABLE`. To re-enable it,
-run `ALTER DYNAMIC TABLE <name> SET TARGET_LAG = '<interval>'`.
+To disable scheduling entirely, run `ALTER DYNAMIC TABLE <name> SET SCHEDULER = DISABLE`. To re-enable it,
+run `ALTER DYNAMIC TABLE <name> SET SCHEDULER = ENABLE TARGET_LAG = '<interval>'`.
 
 ## Refresh multiple dynamic tables in one statement
 

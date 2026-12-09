@@ -43,6 +43,7 @@ Snowflake provides the following account parameters:
 | [DISABLE\_EXECUTE\_DATA\_METRIC\_FUNCTION\_GRANT\_TO\_PUBLIC](#label-disable-execute-data-metric-function-grant-to-public) | Used to opt out of the automatic EXECUTE DATA METRIC FUNCTION grant to the `SNOWFLAKE.PUBLIC` application role. For more information, see [Data quality: EXECUTE DATA METRIC FUNCTION granted to SNOWFLAKE.PUBLIC by default (Pending)](/release-notes/bcr-bundles/un-bundled/bcr-2471). |
 | [DISABLE\_USER\_PRIVILEGE\_GRANTS](#label-disable-user-privilege-grants) | Used to disable granting of privileges directly to users. For more information, see [GRANT privileges to USERS Usage notes](/sql-reference/sql/grant-privilege-user#label-grant-privilege-user-usage-notes). |
 | [DISALLOWED\_SPCS\_WORKLOAD\_TYPES](#label-disallowed-spcs-workload-types) | Used to specify the workload types that are disallowed in your account to deploy to Snowpark Container Services. |
+| [ENABLE\_AGENT\_MEMORY](#label-enable-agent-memory) | Used to turn off agent memory in CoCo and Snowflake CoWork for the account or for a user. |
 | [ENABLE\_AUTOMATIC\_SENSITIVE\_DATA\_CLASSIFICATION\_LOG](#label-enable-automatic-sensitive-data-classification-log) | Controls whether events from sensitive data classification are logged to the user event table. |
 | [ENABLE\_BUDGET\_EVENT\_LOGGING](#label-enable-budget-event-logging) | Controls whether events from budgets are logged to the event table. |
 | [ENABLE\_CORTEX\_AUTOMATIC\_TABLE\_DESCRIPTIONS](#label-enable-cortex-automatic-table-descriptions) | Used to enable or disable automatic Cortex-generated table descriptions in Snowsight. |
@@ -1811,6 +1812,29 @@ Default:
 Note
 
 If you configure both DISALLOWED\_SPCS\_WORKLOAD\_TYPES and [ALLOWED\_SPCS\_WORKLOAD\_TYPES](#label-allowed-spcs-workload-types) parameters, Snowflake first applies DISALLOWED\_SPCS\_WORKLOAD\_TYPES. For example, if you configure both these parameters and specify the `NOTEBOOK` workload, `NOTEBOOK` workloads are not allowed to run on Snowpark Container Services.
+
+## ENABLE\_AGENT\_MEMORY
+
+Type:
+:   User — Can be set for Account > User
+
+Data Type:
+:   Boolean
+
+Description:
+:   Specifies whether agent memory is on in CoCo and Snowflake CoWork. If the parameter is `FALSE` for the account or for
+    the user, memory is off for that user. A user value of `TRUE` doesn’t override an account value of `FALSE`. Turning off
+    memory doesn’t delete existing memories. For more information, see
+    [Memory in CoCo](/user-guide/cortex-code/memory#label-cortex-code-memory-turn-off) and
+    [User memory](/user-guide/snowflake-cortex/snowflake-cowork#label-snowflake-cowork-user-memory-turn-off).
+
+Values:
+:   `TRUE`: Memory is on, unless the parameter is `FALSE` at another level.
+
+    `FALSE`: Agents don’t save new memories and don’t use existing memories.
+
+Default:
+:   `TRUE`
 
 ## ENABLE\_AUTOMATIC\_SENSITIVE\_DATA\_CLASSIFICATION\_LOG
 

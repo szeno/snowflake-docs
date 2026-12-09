@@ -84,7 +84,7 @@ Show lessSee more
 
 ### GPU accelerated instance families
 
-AWS GPU instance families feature four NVIDIA GPU architectures, each suited to different AI and ML workloads.
+AWS GPU instance families feature five NVIDIA GPU architectures, each suited to different AI and ML workloads.
 
 #### NVIDIA A10G
 
@@ -126,9 +126,26 @@ Expand
 
 Show lessSee more
 
+#### NVIDIA RTX PRO 4500
+
+Blackwell GPU with 32 GB VRAM per GPU for model serving, batch inference, and fine-tuning of small and mid-size models.
+
+| Instance Family | vCPU | Memory (GiB) | NVMe Storage (GB) | Bandwidth limit (Gbps) | GPU | GPU Memory per Instance (GB) | Node limit |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| GPU\_R4K\_G1\_8 | 6 | 28 | 440 | 60.0 | 1 NVIDIA RTX PRO 4500 | 32 | 5 |
+| GPU\_R4K\_G1\_16 | 14 | 58 | 875 | 100.0 | 1 NVIDIA RTX PRO 4500 | 32 | 5 |
+| GPU\_R4K\_G1\_32 | 28 | 116 | 930 | 100.0 | 1 NVIDIA RTX PRO 4500 | 32 | 5 |
+| GPU\_R4K\_G1\_48 | 44 | 174 | 1900 | 175.0 | 2 NVIDIA RTX PRO 4500 | 64 | 5 |
+| GPU\_R4K\_G1\_96 | 92 | 350 | 3800 | 350.0 | 4 NVIDIA RTX PRO 4500 | 128 | 5 |
+| GPU\_R4K\_G1\_192 | 188 | 708 | 7600 | 700.0 | 8 NVIDIA RTX PRO 4500 | 256 | 5 |
+
+Expand
+
+Show lessSee more
+
 #### NVIDIA RTX PRO 6000
 
-Blackwell GPU with 96GB VRAM per GPU for large-scale inference and data-intensive workloads.
+Blackwell GPU with 96 GB VRAM per GPU for large-scale inference and data-intensive workloads.
 
 | Instance Family | vCPU | Memory (GiB) | NVMe Storage (GB) | Bandwidth limit (Gbps) | GPU | GPU Memory per Instance (GB) | Node limit |
 | --- | --- | --- | --- | --- | --- | --- | --- |

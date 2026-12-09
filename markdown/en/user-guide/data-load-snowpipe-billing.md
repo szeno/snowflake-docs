@@ -60,8 +60,8 @@ To see Snowpipe credits in Snowsight, complete the following steps:
 2. Switch to a role with [access to cost and usage data](/user-guide/cost-access-control).
 3. In the navigation menu, select **Admin** » **Cost management**.
 4. Select a warehouse to use to view the usage data.
-5. Select **Consumption**, and then select **Compute** from the usage type list.
-6. Above the bar graph, select **By Service**. Snowpipe credits appear as `PIPE`.
+5. Select **Consumption**, and then select **Compute (Platform credits)** from **Measure**.
+6. Set **Group by** to **Service**. Snowpipe credits appear as `PIPE`.
 
 For more information, see [Exploring compute cost](/user-guide/cost-exploring-compute).
 

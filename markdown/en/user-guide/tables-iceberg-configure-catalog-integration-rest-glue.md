@@ -180,6 +180,8 @@ Where:
 - `CATALOG_URI` is the service endpoint for the AWS Glue Iceberg REST catalog.
 - `CATALOG_NAME` is the ID of your AWS account.
 
+To debug your setup, see [AWS Glue](/user-guide/tables-iceberg-configure-catalog-integration-rest-check-config#label-tables-iceberg-rest-check-config-glue).
+
 For more information, see [CREATE CATALOG INTEGRATION (Apache Iceberg™ REST)](/sql-reference/sql/create-catalog-integration-rest),
 which includes instructions for configuring a catalog integration for AWS Glue.
 
@@ -199,8 +201,8 @@ Record the following values:
 
 > | Value | Description |
 > | --- | --- |
-> | `GLUE_AWS_IAM_USER_ARN` | The AWS IAM user created for your Snowflake account, for example, `arn:aws:iam::123456789001:user/abc1-b-self1234`. Snowflake provisions a single IAM user for your entire Snowflake account. All Glue catalog integrations in your account use that IAM user. |
-> | `GLUE_AWS_EXTERNAL_ID` | An external ID for establishing a trust relationship. |
+> | `API_AWS_IAM_USER_ARN` | The AWS IAM user created for your Snowflake account, for example, `arn:aws:iam::123456789001:user/abc1-b-self1234`. Snowflake provisions a single IAM user for your entire Snowflake account. All Glue catalog integrations in your account use that IAM user. |
+> | `API_AWS_EXTERNAL_ID` | An external ID for establishing a trust relationship. |
 >
 > Expand
 >
@@ -209,12 +211,12 @@ Record the following values:
 ## Step 4: Grant the IAM user access to the AWS Glue Data Catalog
 
 Update the trust policy for the same IAM role that you specified with the ARN when you created the
-catalog integration (`GLUE_AWS_ROLE_ARN`). Add the values that you recorded in the
+catalog integration (`SIGV4_IAM_ROLE`). Add the values that you recorded in the
 previous step to the trust policy.
 
 For instructions, see [Modifying a trust policy](https://docs.aws.amazon.com/IAM/latest/UserGuide/roles-managingrole-editing-console.html#roles-managingrole_edit-trust-policy).
 
-The following example policy shows where to specify the `GLUE_AWS_IAM_USER_ARN` and `GLUE_AWS_EXTERNAL_ID` values:
+The following example policy shows where to specify the `API_AWS_IAM_USER_ARN` and `API_AWS_EXTERNAL_ID` values:
 
 Copy code
 
@@ -241,8 +243,8 @@ Copy code
 
 Where:
 
-> - `glue_iam_user_arn` is the `GLUE_IAM_USER_ARN` value that you recorded.
-> - `glue_aws_external_id` is the `GLUE_AWS_EXTERNAL_ID` value that you recorded.
+> - `glue_iam_user_arn` is the `API_AWS_IAM_USER_ARN` value that you recorded.
+> - `glue_aws_external_id` is the `API_AWS_EXTERNAL_ID` value that you recorded.
 
 Note
 

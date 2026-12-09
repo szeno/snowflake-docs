@@ -590,6 +590,11 @@ to create the service user.
    That’s the host and port from the connector’s connection URL, without the `jdbc:` scheme, the
    driver name, or the database path.
 
+   If you connect to the source through an Azure outbound private connectivity endpoint, such as a
+   customer-managed Azure Private Link Service, use the endpoint’s registered host name and a
+   `PRIVATE_HOST_PORT` network rule. See
+   [Azure Private Link Service](/user-guide/data-integration/openflow/setup-openflow-spcs-create-rr#label-azure-pls).
+
    BYOC deployments handle outbound connectivity in the cloud environment and don’t use EAIs or
    network rules.
 
@@ -713,34 +718,6 @@ Warning
 
 Do not change the connection target after replication has started. Each database maintains its own replication position independently, so switching to a different server or listener can cause the connector to lose track of which changes have already been processed. This might result in data loss.
 
-### Azure Private Link Service for SQL Server
-
-If you connect to SQL Server through a customer-managed Azure Private Link Service (PLS), use the `host` value returned by `SYSTEM$GET_PRIVATELINK_ENDPOINTS_INFO()` as the hostname in **SQLServer Connection URL**. This is the logical hostname supplied when the Snowflake outbound private connectivity endpoint was provisioned. The PLS alias or resource ID identifies the Azure service during provisioning, but it isn’t the JDBC hostname.
-
-For example:
-
-- `jdbc:sqlserver://<host>:1433;databaseName=<db>`
-
-Add the same hostname and port to the Openflow egress network rule:
-
-Copy code
-
-```
-TYPE = PRIVATE_HOST_PORT
-MODE = EGRESS
-VALUE_LIST = ('<host>:1433')
-```
-
-Include the `:1433` port explicitly. For a `PRIVATE_HOST_PORT` network rule, if you don’t specify a port it defaults to 443, which doesn’t match the SQL Server listener.
-
-Snowflake routes this registered hostname through the outbound private endpoint. In Azure, configure the PLS and its Standard Load Balancer or Direct Connect destination so that the backend route, health probe, SQL Server listener, and port forwarding deliver traffic for the same port.
-
-You can provision only one outbound private endpoint per Private Link Service. To connect to more than one SQL Server instance through the same PLS, register each additional hostname on the existing endpoint by calling [SYSTEM$ADD\_PRIVATELINK\_ENDPOINT\_HOSTNAME](/sql-reference/functions/system_add_privatelink_endpoint_hostname), and add each `<host>:<port>` to the network rule `VALUE_LIST`. For more information, see [Manage private connectivity endpoints: Azure](/user-guide/private-manage-endpoints-azure).
-
-This guidance applies to a customer-managed Azure PLS that fronts SQL Server. It doesn’t apply to a native Azure SQL Managed Instance private endpoint.
-
-To provision and approve the endpoint (`SYSTEM$PROVISION_PRIVATELINK_ENDPOINT` and the Azure-side approval), see [External network access and private connectivity on Microsoft Azure](/developer-guide/external-network-access/creating-using-private-azure) and [Private connectivity for outbound network traffic](/user-guide/private-connectivity-outbound).
-
 For `ApplicationIntent` in the JDBC URL on Always On Availability Groups:
 
 Note
@@ -756,6 +733,26 @@ During availability group failovers, replication resumes automatically and table
 To connect to the primary through the listener without read-only routing, omit `ApplicationIntent` or use the default `ReadWrite` intent.
 
 For failover behavior, see [Always On Availability Groups and source failover](/user-guide/data-integration/openflow/connectors/sql-server-cdc/about#label-sqlserver-source-failover-resilience).
+
+### Azure Private Link Service for SQL Server
+
+If you connect to SQL Server through a customer-managed Azure Private Link Service (PLS), follow [Azure Private Link Service](/user-guide/data-integration/openflow/setup-openflow-spcs-create-rr#label-azure-pls) to provision the endpoint and find its registered `host` value. Then use that host name in **SQLServer Connection URL**.
+
+For example:
+
+- `jdbc:sqlserver://<host>:1433;databaseName=<db>`
+
+Add the same host name and port to the Openflow egress network rule:
+
+Copy code
+
+```
+TYPE = PRIVATE_HOST_PORT
+MODE = EGRESS
+VALUE_LIST = ('<host>:1433')
+```
+
+Include the `:1433` port explicitly. For a `PRIVATE_HOST_PORT` network rule, if you don’t specify a port it defaults to 443, which doesn’t match the SQL Server listener.
 
 ### SQLServer Destination Parameters
 

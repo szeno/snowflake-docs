@@ -17,7 +17,7 @@ If you’re connecting MCP clients to Snowflake, start with [Snowflake-managed M
 
 Recipes follow the AI lifecycle, in reading order: start at Scope and work through to Operate. Select stages to filter.
 
-Scope2→Build16→Secure7→Evaluate11→Operate13
+Scope2→Build16→Secure8→Evaluate12→Operate14
 
 SearchTopicAllAI ObservabilityCortex AgentsCortex AI FunctionsCortex AI GatewayCortex CodeSemantic ViewsSnowflake MCPSnowflake MLStatusAllGAPreview
 
@@ -48,6 +48,7 @@ SearchTopicAllAI ObservabilityCortex AgentsCortex AI FunctionsCortex AI GatewayC
 | [Size Cortex Code per-user limits from real usage](/en/developer-guide/cortex-ai-cookbook/coco-user-budget-sizing) Tiered per-user CoCo quotas, daily limits, and alert-only team budgets, starting from conservative defaults and sized from your own ACCOUNT\_USAGE. | Operate | AI ObservabilityCortex Code | GA |
 | [LangChain agents on Cortex AI Gateway with MCP tools and traces](/en/developer-guide/cortex-ai-cookbook/langchain-mcp-agent-tracing) External LangChain agents reason through Cortex AI Gateway, act through a Snowflake MCP server, and are analyzed from gateway traces and per-user cost. | OperateBuild | Cortex AI GatewaySnowflake MCPAI Observability | Preview |
 | [Scheduled retraining with a task graph and a quality gate](/en/developer-guide/cortex-ai-cookbook/ml-pipeline-orchestration) Retrain, evaluate, and promote a model on a schedule: Python procedures as a Snowflake task graph that share config, pass return values, and gate the default version on AUC. | OperateBuild | Snowflake ML | GA |
+| [Model governance: evidence, approvals, and a promotion gate for registered models](/en/developer-guide/cortex-ai-cookbook/model-governance) Generate a model card, SHAP attributions, a lineage snapshot, and segment performance for any registered model, then gate promotion on a four-eyes approval trail that approvers can't alter. | OperateSecureEvaluate | Snowflake ML | GA |
 | [Cortex AI Gateway governance quickstart](/en/developer-guide/cortex-ai-cookbook/gateway-governance-quickstart) Route an app through Cortex AI Gateway with its own identity: both API formats, a model allowlist, traces, per-user cost, and a blocking quota. | OperateSecure | Cortex AI GatewayAI Observability | Preview |
 | [Agent CI/CD with dbt: per-PR builds, versioned deploys, and an evaluation gate](/en/developer-guide/cortex-ai-cookbook/agent-ci-cd-with-dbt) dbt builds the tables and semantic view, the agent ships as a versioned spec from a stage, and an evaluation gate in GitHub Actions blocks promotion. | OperateEvaluate | Cortex AgentsSemantic Views | GA |
 | [RLHF-like long-term memory for Cortex Agents](/en/developer-guide/cortex-ai-cookbook/agent-feedback-to-memory) Turn thumbs-up/down feedback into human-approved lessons that a Cortex Agent retrieves at runtime, with a memory vs. no-memory accuracy eval. | OperateEvaluateBuild | AI ObservabilityCortex AgentsSemantic Views | GA |

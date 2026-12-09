@@ -5,13 +5,24 @@ its runtimes (`OPENFLOW RUNTIME INTEGRATION`) into first-class gen 2 `OPENFLOW D
 `OPENFLOW RUNTIME` objects. The migration is triggered from the Openflow UI and runs as a managed
 Snowflake operation.
 
-Gen 1 connectors on the runtimes are **not** affected by this migration. They continue running
-as before. Migrating connectors is a separate follow-on operation; see
+Migration doesn’t remove the gen 1 connectors on the runtimes, and their flows stay on the runtime
+volumes. However, ingestion stops while the runtimes are suspended: from when you suspend them
+before migrating until you resume them after migration completes (see
+[Migrate a deployment and its runtimes](#label-openflow-migrate-deployment-runtime-steps)).
+Under typical circumstances, you can complete the whole procedure, from suspending the runtimes to
+resuming them, in under an hour of uninterrupted work.
+
+For CDC connectors, changes accumulate in the source database’s log (for example, WAL or binlog)
+for as long as the runtime stays suspended. That lasts until you resume it, not just until migration
+finishes. Make sure your source’s log retention comfortably covers that time, including delays
+caused by interruptions or other unforeseen circumstances.
+
+Migrating connectors is a separate follow-on operation; see
 [Migrate a gen 1 connector to gen 2](/user-guide/data-integration/openflow/gen2/migrate-connector).
 
-Before you migrate, review [Openflow gen 1 and gen 2](/user-guide/data-integration/openflow/gen2/openflow-generations) to understand
-how gen 2 deployments, runtimes, and connectors differ from gen 1 in privileges, lifecycle, and
-available operations.
+Before you migrate, review [Openflow gen 1 and gen 2](/user-guide/data-integration/openflow/gen2/openflow-generations) to
+understand how gen 2 deployments, runtimes, and connectors differ from gen 1 in privileges,
+lifecycle, and available operations.
 
 ## Before you migrate
 

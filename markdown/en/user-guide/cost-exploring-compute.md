@@ -37,9 +37,9 @@ To explore compute cost:
 3. In the navigation menu, select **Admin** » **Cost management**.
 4. Select a warehouse to use to view the usage data. Snowflake recommends using an XS warehouse for this purpose.
 5. Select **Consumption**.
-6. Select **Compute** from the Usage Type drop-down.
+6. From **Measure**, select **Compute (Platform credits)**. This is the default measure.
 
-For usage notes related to the **Consumption** page, see [Usage notes](/user-guide/cost-exploring-overall#label-cost-exploring-consumption-page-notes).
+For a walkthrough of the Consumption tab, including usage notes, see [Exploring usage with the Consumption tab](/user-guide/cost-consumption).
 
 ### Filter by tag
 
@@ -56,33 +56,30 @@ To filter the **Consumption** dashboard to show costs associated with a specific
 3. In the navigation menu, select **Admin** » **Cost management**.
 4. Select a warehouse to use to view the usage data. Snowflake recommends using an XS warehouse for this purpose.
 5. Select **Consumption**.
-6. Select **Compute** from the Usage Type drop-down.
-7. From the **Tags** drop-down, select the tag.
-8. Select the value from the list of the tag’s values.
-9. Select **Apply**.
+6. From **Measure**, select **Compute (Platform credits)**.
+7. In the **Tags** section, select the tag and a value.
 
-For example, you can use the drop-down to select the `COST_CENTER` tag and the `SALES` value to show usage associated with resources
+For example, select the `COST_CENTER` tag and the `SALES` value to show usage associated with resources
 tagged with `COST_CENTER = SALES` while excluding all other usage from the dashboard.
 
-You can also display all resources with a tag regardless of their tag value. Use the drop-down to select a
-tag, then choose **All** instead of a specific value.
+To include every value of a tag, select the tag and then **All**.
 
-### View consumption by type, service, or resource
+### Group compute usage
 
-When viewing the bar graph that displays compute history, you can filter the data **By Type**, **By Service** or **By Resource**.
+On the Consumption tab, **Group by** splits compute credits into rows and chart series. For the full
+list of groupings, see [Group by](/user-guide/cost-consumption#label-cost-consumption-group-by).
 
-> By Type:
-> :   Separates resource consumption into compute (virtual warehouses and serverless resources) and cloud services. For the purpose
->     of this filter, cloud services is separated out from the other types of compute resources.
->
-> By Service:
-> :   Separates resource consumption into warehouse consumption and consumption by each serverless feature. For example,
->     WAREHOUSE\_METERING represents credits consumed by warehouses while PIPE represents credits consumed by the serverless Snowpipe feature.
->     Cloud services compute is included in warehouse consumption.
->
-> By Resource:
-> :   Separates resource consumption by the Snowflake object that consumed credits. For example, each warehouse is represented,
->     as is every table that incurred serverless costs.
+Service:
+:   Separates resource consumption into warehouse consumption and consumption by each serverless feature. For example,
+    one row represents credits consumed by warehouses, while another represents credits consumed by the serverless Snowpipe feature.
+    Cloud services compute is included in warehouse consumption.
+
+Resource:
+:   Separates resource consumption by the Snowflake object that consumed credits. For example, each warehouse is represented,
+    as is every table that incurred serverless costs. When you select a warehouse, this grouping is labeled **Warehouse**.
+
+Credit type:
+:   Separates compute credits by the type of credit consumed.
 
 ## Querying data for compute cost
 

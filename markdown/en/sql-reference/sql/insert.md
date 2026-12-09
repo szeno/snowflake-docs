@@ -126,8 +126,9 @@ INSERT OVERWRITE INTO <target_table> [ AS <target_alias> ]
   [Iceberg tables](/user-guide/tables-iceberg). It doesn’t support versioned targets, such as an Iceberg branch, or other special
   table types such as hybrid, interactive, and event tables.
 - To use conditional overwrite in a [custom incremental dynamic table](/user-guide/dynamic-tables/custom-incrementalization),
-  specify `SELF` as the target inside `REFRESH USING`. Conditional overwrite isn’t supported as a direct statement against a
-  dynamic table.
+  specify `SELF` as the target inside `REFRESH USING`. You can also run conditional overwrite as a direct statement on an initialized
+  custom incremental dynamic table; other dynamic tables don’t support it. For details, see
+  [Replace rows with a conditional overwrite](/user-guide/dynamic-tables/insert-update-delete-rows#label-dynamic-tables-row-changes-ci-overwrite).
 - Conditional overwrite preserves duplicates in retained rows and inserted rows. It doesn’t deduplicate replacement rows.
   Deletion and insertion form one transactional operation: if insertion fails, the deletion isn’t committed.
 - Some types of expressions can’t be specified in the VALUES clause, including the following expressions:

@@ -4,84 +4,28 @@ Feature — Generally Available
 
 Openflow BYOC deployments are available to all accounts in AWS [Commercial regions](/user-guide/intro-regions#label-na-general-regions).
 
-This topic describes the steps to set up Openflow.
+This topic describes how to set up Openflow BYOC. Most steps happen in Snowflake, with one handoff to AWS to apply the CloudFormation template:
 
-Setting up Openflow involves the following steps:
+1. [Complete the prerequisites](#prerequisites) — prepare your AWS account, then your Snowflake account.
+2. [Create an Openflow deployment](#create-an-openflow-deployment) — create the deployment in Snowflake, apply the CloudFormation template in AWS, then finish configuration in Snowflake.
+3. [Create an Openflow runtime](#create-an-openflow-runtime) — in Snowflake.
+4. [Install a connector](#install-a-connector) — in Snowflake.
 
-- [Create an Openflow deployment](#create-an-openflow-deployment)
-- [Create an Openflow runtime](#create-an-openflow-runtime)
+Which prerequisites and options apply depends on how your deployment connects to the network:
+
+| Network setup | Requirements | More information |
+| --- | --- | --- |
+| Snowflake managed ingress (default) | Public subnets with egress to the internet, and egress for TLS certificate provisioning | [Prerequisites for BYO-VPC (existing VPC)](#prerequisites-for-byo-vpc-existing-vpc) |
+| Custom ingress | Your own ingress configuration; no public subnets | [Openflow BYOC - Set up custom ingress](/user-guide/data-integration/openflow/setup-openflow-byoc-custom-ingress) |
+| Private deployment | PrivateLink and custom ingress; no public internet ingress or egress | [Configuring private deployments](#configuring-private-deployments) |
+
+Expand
+
+Show lessSee more
 
 ## Prerequisites
 
-The prerequisites to be completed on your Snowflake and AWS accounts are as follows:
-
-### Accept the Openflow BYOC Terms
-
-Accept the Openflow BYOC Terms before you set up a BYOC deployment. You only need to accept them
-once for your organization.
-
-1. Sign in to Snowflake as an [organization administrator](/user-guide/organization-administrators).
-2. In the navigation menu, select **Admin** » **Terms**.
-3. In the **Openflow** section, locate **Openflow BYOC Terms**.
-4. Review the agreement and select **Accept**.
-
-   If the terms are already marked **Accepted**, someone in your organization accepted them
-   earlier and you can skip this step. If you can’t reach the **Terms** page at all, your role
-   doesn’t have permissions to accept terms.
-
-### Snowflake account
-
-First, grant the required privileges to the Openflow admin at the account level.
-
-1. Run the following SQL commands to grant the required privileges to the Openflow admin.
-   To understand gen 1 vs gen 2 differences, see [Openflow gen 1 and gen 2](/user-guide/data-integration/openflow/gen2/openflow-generations).
-
-   **Gen 2:**
-
-   Copy code
-
-   ```
-   USE ROLE ACCOUNTADMIN;
-
-   GRANT CREATE OPENFLOW DEPLOYMENT ON ACCOUNT TO ROLE openflow_admin;
-   GRANT CREATE DATABASE ON ACCOUNT TO ROLE openflow_admin;
-   -- Run these two after creating the database and schema for gen 2 objects:
-   -- GRANT CREATE OPENFLOW RUNTIME ON SCHEMA <db>.<schema> TO ROLE openflow_admin;
-   -- GRANT CREATE OPENFLOW CONNECTOR ON SCHEMA <db>.<schema> TO ROLE openflow_admin;
-   ```
-
-   **Gen 1 (existing deployments only):** New gen 1 deployments can’t be created. If you have an existing gen 1 deployment, grant this privilege to create additional runtimes on it:
-
-   Copy code
-
-   ```
-   USE ROLE ACCOUNTADMIN;
-
-   GRANT CREATE OPENFLOW RUNTIME INTEGRATION ON ACCOUNT TO ROLE openflow_admin;
-   ```
-
-   These privileges are assigned to the ACCOUNTADMIN role as part of the default set of privileges, and that role can grant the privileges to a role of their choosing for the Openflow admin, denoted as `openflow_admin` in the code.
-2. Next, optionally set `DEFAULT_SECONDARY_ROLES` to `ALL` for Openflow users. Snowflake recommends this setting, but it isn’t required:
-
-   1. Sign in with a role that can alter the Openflow users.
-
-      Runtime sign-in fails when the user’s default role is `ACCOUNTADMIN`, `ORGADMIN`, `GLOBALORGADMIN`, or `SECURITYADMIN`. If the runtime UI shows a blank screen, `Invalid consent request`, or `Unable to log in`, set `DEFAULT_ROLE` to an Openflow role such as `openflow_admin`. See [Openflow privileges](/user-guide/data-integration/openflow/privileges).
-   2. Run the following code, replacing `<openflow_user>` with each Openflow user:
-
-   Copy code
-
-   ```
-   USE ROLE ACCOUNTADMIN;
-   ALTER USER <openflow_user> SET DEFAULT_SECONDARY_ROLES = ('ALL');
-   ```
-
-   With secondary roles, Openflow authorizes actions against all of the user’s granted roles. Without them, users must choose a role that has the required Openflow privileges in the role picker. In gen 2, deployments are visible only through the selected role.
-
-For deployment and runtime object privileges (`OWNERSHIP`, `USAGE`, `OPERATE`, and `MONITOR`) and
-why the administrator grants exist, see [Openflow privileges](/user-guide/data-integration/openflow/privileges).
-
-For execute-as roles and an example that separates admin, editor, and viewer grants, see
-[Execute-as role](/user-guide/data-integration/openflow/privileges#label-openflow-execute-as-role).
+Prepare your AWS account first, then your Snowflake account so you can move directly into creating the deployment in Snowflake.
 
 ### AWS account
 
@@ -90,10 +34,11 @@ Ensure the following on your AWS account:
 - You have an AWS account with permissions required to create a CloudFormation stack.
 - An AWS administrator in your organization can execute a CloudFormation script to set up Amazon Elastic Kubernetes Service (EKS) inside a new VPC (created by
   CloudFormation) or an existing VPC. See [Prerequisites for BYO-VPC (existing VPC)](#prerequisites-for-byo-vpc-existing-vpc).
+- If your deployment uses PrivateLink or runs as a private deployment without internet egress, complete the AWS PrivateLink and VPC endpoint setup before creating the deployment. See [Appendix: Optional networking configurations](#appendix-optional-networking-configurations).
 
 Note
 
-To learn about how the Openflow installation happens in your AWS account and the permissions that are configured by the CloudFormation template, see [Installation process](#installation-process).
+To review what the CloudFormation template creates, the IAM permissions it configures, and AWS tagging or naming constraints before you deploy, see [BYOC deployment customization and tagging behavior](#label-openflow-byoc-customization-tagging) and [What the BYOC installer creates](#installation-process).
 
 #### Prerequisites for BYO-VPC (existing VPC)
 
@@ -136,13 +81,68 @@ If you want to use an existing VPC and your own subnets, ensure that you have th
 
     If your VPC has no public internet egress, use [custom ingress](/user-guide/data-integration/openflow/setup-openflow-byoc-custom-ingress) instead of Snowflake managed ingress. Custom ingress eliminates the Let’s Encrypt dependency. See [Configuring private deployments](#configuring-private-deployments).
 
+### Snowflake account
+
+Complete these steps in your Snowflake account:
+
+#### Accept the Openflow BYOC Terms
+
+Accept the Openflow BYOC Terms before you set up a BYOC deployment. You only need to accept them
+once for your organization.
+
+1. Sign in to Snowflake as an [organization administrator](/user-guide/organization-administrators).
+2. In the navigation menu, select **Admin** » **Terms**.
+3. In the **Openflow** section, locate **Openflow BYOC Terms**.
+4. Review the agreement and select **Accept**.
+
+   If the terms are already marked **Accepted**, someone in your organization accepted them
+   earlier and you can skip this step. If you can’t reach the **Terms** page at all, your role
+   doesn’t have permissions to accept terms.
+
+#### Set up Openflow roles, database, and schema
+
+Before you start, set up the Openflow admin role, and the database and schema that hold your gen 2 Openflow objects, as described in [Set up and access Openflow](/user-guide/data-integration/openflow/setup-openflow-roles-login). That topic also shows how to delegate access to deployments and runtimes to other roles. For the privileges that deployments and runtimes support, see [Authorization differences](/user-guide/data-integration/openflow/gen2/openflow-generations#label-openflow-generations-authorization) and [Openflow privileges](/user-guide/data-integration/openflow/privileges).
+
+Each runtime also needs an [execute-as role](/user-guide/data-integration/openflow/privileges#label-openflow-execute-as-role).
+
 ## Create an Openflow deployment
+
+Creating a deployment requires one handoff between Snowflake and AWS:
+
+1. **In Snowflake:** Create the deployment object and download the generated CloudFormation template.
+2. **In AWS:** Apply the CloudFormation template to provision the deployment infrastructure.
+3. **In Snowflake:** Allowlist the deployment’s NAT gateway IP (if you use network policies), optionally configure an event table, and verify the deployment is **Active**.
 
 ### Configure the deployment in your Snowflake account
 
 Important
 
 To create the deployment in Snowsight, use a role with the `CREATE OPENFLOW DEPLOYMENT` privilege on the account, such as `OPENFLOW_ADMIN`. Runtime sign-in fails when the user’s default role is `ACCOUNTADMIN`, `ORGADMIN`, `GLOBALORGADMIN`, or `SECURITYADMIN`. If the runtime UI shows a blank screen, `Invalid consent request`, or `Unable to log in`, set `DEFAULT_ROLE` to an Openflow role. See [Openflow privileges](/user-guide/data-integration/openflow/privileges).
+
+You can create the deployment with SQL (gen 2) or with the Openflow UI. Either way, you download the
+CloudFormation template from the Openflow UI to finish the installation in your AWS account.
+
+#### Using SQL (gen 2)
+
+Copy code
+
+```
+USE ROLE OPENFLOW_ADMIN;
+
+CREATE OPENFLOW DEPLOYMENT <deployment_name>
+  DEPLOYMENT_TYPE = BYOC
+  VPC_TYPE = 'MANAGED'            -- Use 'PROVIDED' for your own VPC; required for private deployments
+  -- USE_PRIVATE_LINK = TRUE
+  -- USE_USER_AUTH_OVER_PRIVATE_LINK = FALSE
+  DISPLAY_NAME = '<display_name>';
+```
+
+PrivateLink options can’t be changed after the deployment is created. For all parameters, see
+[CREATE OPENFLOW DEPLOYMENT](/sql-reference/sql/create-openflow-deployment). After you create the deployment, open it in the
+Openflow UI to download the CloudFormation template, and then continue with
+[Apply the CloudFormation template in your AWS account](#apply-the-cloudformation-template-in-your-aws-account).
+
+#### Using the Openflow UI
 
 1. In the navigation menu, select **Ingestion** » **Openflow**.
 2. Select **Launch Openflow**.
@@ -176,7 +176,7 @@ To create the deployment in Snowsight, use a role with the `CREATE OPENFLOW DEPL
 
 ### Apply the CloudFormation template in your AWS account
 
-1. In your AWS account, create a new CloudFormation Stack using the template. After the Openflow deployment agent’s Amazon Elastic Compute Cloud (EC2) instance is created, it completes the rest of the [Installation process](#installation-process) using infrastructure as code scripts.
+1. In your AWS account, create a new CloudFormation Stack using the template. After the Openflow deployment agent’s Amazon Elastic Compute Cloud (EC2) instance is created, it completes the rest of the setup automatically (see [What the BYOC installer creates](#installation-process)).
    You can track the installation progress as described in [Track the installation progress](#track-the-installation-progress).
 
    If you’re using an existing VPC, upon uploading the CloudFormation template, select the respective values in the drop-down lists for the two private subnets and your VPC.
@@ -185,37 +185,42 @@ To create the deployment in Snowsight, use a role with the `CREATE OPENFLOW DEPL
 
 This step is required only if you’re using network policies to control access to Snowflake. A network policy is a set of rules that control which IP addresses can access your Snowflake account.
 
+Note
+
+The following steps allow traffic from the NAT gateway public IP address. If your deployment uses PrivateLink, including private deployments, deployment communications to Snowflake use PrivateLink rather than the NAT gateway. In that case, create the network rule with `TYPE = AWSVPCEID`, and set `VALUE_LIST` to the ID (`vpce-...`) of the VPC endpoint that your deployment uses to connect to Snowflake over PrivateLink. For more information, see [Supported network identifiers](/user-guide/network-rules#label-network-rule-identifiers).
+
 1. Navigate to your Snowflake account.
 2. Identify the NAT gateway public IP address that was created as part of the CloudFormation stack. You can find this either by searching for NAT Gateway on AWS console or checking the output of the CloudFormation stack.
 
    The NAT gateway is responsible for Openflow egress for both the Data Plane Agent (DPA) and EKS. Both DPA and EKS run in the Private Subnet 1 of the installation.
-3. Create a network rule for Openflow and add it to your existing network policy. Replace {$NAT\_GATEWAY\_PUBLIC\_IP} in the following code snippet with the NAT gateway public IP address that was created as part of the CloudFormation stack.
+3. Create a network rule for Openflow and add it to your existing network policy. Replace `<NAT_GATEWAY_PUBLIC_IP>` in the following code snippet with the NAT gateway public IP address that was created as part of the CloudFormation stack.
 
    Copy code
 
    ```
-   USE ROLE ACCOUNTADMIN;
+   USE ROLE OPENFLOW_ADMIN;
    USE DATABASE <openflow_db>;
    USE SCHEMA <openflow_schema>;
 
    CREATE NETWORK RULE allow_openflow_deployment
    MODE = INGRESS
    TYPE = IPV4
-   VALUE_LIST = ('{$NAT_GATEWAY_PUBLIC_IP}/32');
+   VALUE_LIST = ('<NAT_GATEWAY_PUBLIC_IP>/32');
    ```
 4. Find your currently active network policy.
 
    Copy code
 
    ```
+   USE ROLE ACCOUNTADMIN;
    SHOW PARAMETERS LIKE 'NETWORK_POLICY' IN ACCOUNT;
    ```
-5. Copy the value column from the output, and use it to create a network rule:
+5. Copy the value column from the output, and use it to add the network rule:
 
    Copy code
 
    ```
-   ALTER NETWORK POLICY {ENTER_YOUR_ACTIVE_NETWORK_POLICY_NAME} ADD ALLOWED_NETWORK_RULE_LIST = (allow_openflow_deployment);
+   ALTER NETWORK POLICY <network_policy_name> ADD ALLOWED_NETWORK_RULE_LIST = (allow_openflow_deployment);
    ```
 
 ### [Optional] Configure an Openflow-specific event table
@@ -232,24 +237,23 @@ Use one of the following options:
   Copy code
 
   ```
-  USE ROLE ACCOUNTADMIN;
+  USE ROLE OPENFLOW_ADMIN;
   USE DATABASE <openflow_db>;
   USE SCHEMA <openflow_schema>;
 
-  GRANT CREATE EVENT TABLE
-    ON SCHEMA <openflow_db>.<openflow_schema>
-    TO ROLE <role_of_deployment_owner>;
-  USE ROLE <role_of_deployment_owner>;
   CREATE EVENT TABLE IF NOT EXISTS <openflow_db>.<openflow_schema>.openflow_events;
 
-  -- Find the deployment (gen 2: SHOW OPENFLOW DEPLOYMENTS; gen 1: SHOW OPENFLOW DATA PLANE INTEGRATIONS)
+  -- Find the deployment
   SHOW OPENFLOW DEPLOYMENTS;
 
-  -- Set event table (gen 2: ALTER OPENFLOW DEPLOYMENT; gen 1: ALTER OPENFLOW DATA PLANE INTEGRATION)
+  -- Set the event table
   ALTER OPENFLOW DEPLOYMENT
     <deployment_name>
     SET EVENT_TABLE = '<openflow_db>.<openflow_schema>.openflow_events';
   ```
+
+  For an existing gen 1 deployment, use `SHOW OPENFLOW DATA PLANE INTEGRATIONS` and
+  `ALTER OPENFLOW DATA PLANE INTEGRATION <integration_name> SET EVENT_TABLE = ...` instead.
 - Use an existing account-specific event table:
 
   Copy code
@@ -265,7 +269,43 @@ Use one of the following options:
 
 ## Create an Openflow runtime
 
-1. In **Openflow Control Plane**, select **Create a runtime**. The **Create Runtime** dialog box appears.
+Before you create a runtime, create the runtime’s
+[execute-as role](/user-guide/data-integration/openflow/privileges#label-openflow-execute-as-role).
+
+**Gen 1 (existing deployments only):** New gen 1 deployments can’t be created. If you have an
+existing gen 1 deployment, grant this privilege to create additional runtimes on it:
+
+Copy code
+
+```
+USE ROLE ACCOUNTADMIN;
+
+GRANT CREATE OPENFLOW RUNTIME INTEGRATION ON ACCOUNT TO ROLE openflow_admin;
+```
+
+### Using SQL (gen 2)
+
+Gen 2 runtimes are schema-level objects. You need `USAGE` on the deployment, `USAGE` on the
+database and schema, and `CREATE OPENFLOW RUNTIME` on the target schema.
+
+Copy code
+
+```
+CREATE OPENFLOW RUNTIME <openflow_db>.<openflow_schema>.<runtime_name>
+  IN DEPLOYMENT <deployment_name>
+  NODE_TYPE = SMALL
+  MIN_NODES = 1
+  MAX_NODES = 2
+  EXECUTE_AS_ROLE = OPENFLOW_<RUNTIME_NAME>_EXECUTE_AS_RL;
+```
+
+The command returns immediately and the runtime is provisioned in the background. For all
+parameters and how to wait for the runtime to become active, see
+[CREATE OPENFLOW RUNTIME](/sql-reference/sql/create-openflow-runtime).
+
+### Using the Openflow UI
+
+1. In the Openflow UI, select **Create a runtime**. The **Create Runtime** dialog box appears.
 2. From the **Deployment** drop-down list, choose the deployment in which you want to create a runtime.
 3. Enter a name for your runtime.
 4. Choose a node type from the **Node type** drop-down list. This specifies the size of your nodes. For guidance on choosing a size and node count, see [Runtime sizing and packing for CDC connectors](/user-guide/data-integration/openflow/connectors/cdc-runtime-sizing).
@@ -274,60 +314,32 @@ Use one of the following options:
    number of nodes that the runtime can scale up to, in the event of high data volume or CPU load.
 6. Select **Create**. The runtime takes a couple of minutes to get created.
 
-Once created, you can view your runtime by navigating to the **Runtimes** tab of the Openflow control plane. Click the runtime to open the Openflow canvas.
+After the runtime is created, it appears on the **Runtimes** tab of the Openflow UI. You select this runtime when you install a connector.
 
-## Next step
+## Install a connector
 
-Deploy a connector in a runtime. For a list of connectors available in Openflow, see [Openflow connectors](/user-guide/data-integration/openflow/connectors/about-openflow-connectors).
+With a deployment and runtime in place, install a connector to start moving data into Snowflake. During connector installation, you choose the runtime that the connector runs in.
 
-## Networking considerations: Openflow EKS to source systems
+1. Choose a connector from [Openflow connectors](/user-guide/data-integration/openflow/connectors/about-openflow-connectors).
+2. Follow the setup topic for that connector to install and configure it.
 
-For BYOC deployments, take note of the following considerations:
+If your source system is in a different network from your deployment, make sure that the runtime can reach it first. See [Networking considerations: Openflow EKS to source systems](#networking-considerations-openflow-eks-to-source-systems).
 
-- Openflow CloudFormation stack creates one VPC with two public subnets and two private subnets.
-- Public subnets host the AWS Network Load Balancer, which is created later. Private subnets host the EKS Cluster and all of the EC2 instances backing the node groups. Openflow runtimes run within Private subnet 1.
-- NAT Gateway is currently the egress for both DPA and EKS. Both DPA and EKS run in the Private subnet 1 of the installation.
+You have now completed the standard Openflow BYOC setup. The remaining sections are optional networking configurations and reference details.
 
-For BYO-VPC deployments, take note of the following considerations:
+---
 
-- Openflow requires you to enter the two private subnets that will run Openflow and two public subnets for the AWS Load Balancer.
-- You have to provide your own egress routing to the internet from those private subnets, which can be the central NAT Gateway.
-- No Internet Gateway is created by Openflow. You have to provide appropriate public internet egress routing.
+## Appendix: Optional networking configurations
 
-The network connectivity generally is as follows:
-**An Openflow EC2 Instance** (Agent or EKS) runs in a **private subnet** that requires **Route Table entries** to send egress traffic to a **Transit Gateway**, a **PrivateLink VPC Endpoint**, or a **NAT Gateway** connected to an **Internet Gateway**.
+Use these sections if your deployment uses AWS PrivateLink, runs without public internet egress (private deployment), or needs network connectivity from the Openflow EKS cluster to source systems such as Amazon RDS.
 
-### Example: Connect a BYOC deployment to RDS in the same AWS account
-
-To enable communication between the Openflow EKS cluster and the RDS instance, you need to create a new
-security group, with the EKS cluster security group as the source for the inbound rule for RDS connectivity, and attach the group in RDS.
-
-1. Find the EKS cluster security group, navigate to EKS and find your deployment key.
-   You can also find it on the Openflow UI by performing the following steps:
-
-   1. Sign in to Openflow.
-   2. Go to the **Deployments** tab.
-   3. Select the More options icon next to your deployment.
-   4. Select **View details**. The value in the field **Key** is your deployment key.
-2. After finding the deployment key, you can use it to filter your AWS resources by the key value.
-3. Create a new security group that allows access from the Openflow EKS cluster using the relevant database
-   port. For PostgreSQL, the default port is 5432.
-4. Attach it in RDS as a new security group.
-
-If you need to troubleshoot, the [Reachability Analyzer](https://docs.aws.amazon.com/vpc/latest/reachability/getting-started.html) can be useful.
-It will give you detailed information about what may be blocking connectivity by using tracing capabilities within the AWS platform.
-
-If the RDS instance is in a different VPC, you must also connect the VPCs, for example with VPC peering,
-and adjust your security group configuration to match. For details, see the following AWS docs:
-
-- [Scenarios for accessing a DB instance in a VPC - Amazon Relational Database Service](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.Scenarios.html#USER_VPC.Scenario3)
-- [Update your security groups to reference peer security groups - Amazon Virtual Private Cloud](https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-security-groups.html)
-
-## Configuring PrivateLink in AWS
+### Configuring PrivateLink in AWS
 
 This section explains how to access and configure Openflow using private connectivity.
 
-### Access Openflow over PrivateLink
+BYOC deployments run on AWS, so this section covers AWS PrivateLink only. To use Azure Private Link, use a Snowflake deployment and see [Set up PrivateLink UI access in Openflow - Snowflake Deployments](/user-guide/data-integration/openflow/setup-openflow-spcs-configure-pr-ui).
+
+#### Access Openflow over PrivateLink
 
 Before starting with the private link configuration, enable PrivateLink for your account as described in [AWS PrivateLink and Snowflake](/user-guide/admin-security-privatelink).
 
@@ -336,7 +348,7 @@ Before starting with the private link configuration, enable PrivateLink for your
 3. Confirm that your DNS settings can resolve the value.
 4. Confirm that you can connect to Openflow UI using this URL from your browser.
 
-### Configure a new deployment using PrivateLink
+#### Configure a new deployment using PrivateLink
 
 Note
 
@@ -423,29 +435,29 @@ Perform the following steps:
    1. Open the security group associated with your VPC endpoint.
    2. Add an inbound rule to the security group that allows **All traffic** from the security group assigned to your EKS cluster. The EKS cluster’s security group starts with `eks-cluster-sg-<deployment-key>-`.
 
-### Configuring VPC Gateway Endpoints for S3 in AWS
+#### Configuring VPC Gateway Endpoints for S3 in AWS
 
 Configuring an AWS VPC Gateway Endpoint for S3 is the primary method to allow an Agent EC2 instance in a private subnet to access the Amazon Linux 2023 repository privately,
-without requiring an Internet Gateway, a NAT Gateway, or a public IP address on the instance. The Agent EC2 instance uses this repository to install its dependencies, for instance Docker.
+without requiring an Internet Gateway, a NAT Gateway, or a public IP address on the instance. The Agent EC2 instance uses this repository to install its dependencies, such as Docker.
 
 To configure a VPC Gateway Endpoint for S3:
 
 1. Open a browser to the AWS VPC dashboard.
 2. In the navigation pane, select **Endpoints**.
-3. Click **Create endpoint** and create a new VPC endpoint with parameters:
+3. Select **Create endpoint** and create a new VPC endpoint with parameters:
    - Type: **AWS services**
    - Service: `com.amazonaws.<your-region>.s3` of type `Gateway`
    - VPC: Select the VPC of your deployment
-   - Route tables: Select the route table(s) that are associated with your private subnet(s)
+   - Route tables: Select the route tables associated with your private subnets
    - Policy: Choose **Full access**
 
-## Configuring private deployments
+### Configuring private deployments
 
-Private deployments are a feature that allows you to deploy Openflow in a VPC without the need for public internet ingress or egress.
+Private deployments let you deploy Openflow in a VPC without public internet ingress or egress.
 
 Important
 
-Private deployments must use custom ingress. Snowflake managed ingress requires DNS resolution of `snowflake-customer.app` subdomains and HTTPS egress to the Let’s Encrypt ACME API, as described in [Prerequisites for BYO-VPC (existing VPC)](#prerequisites-for-byo-vpc-existing-vpc). Deployments that use Snowflake managed ingress without this connectivity cannot issue or renew TLS certificates, and upgrades can fail.
+Private deployments must use custom ingress. Snowflake managed ingress requires DNS resolution of `snowflake-customer.app` subdomains and HTTPS egress to the Let’s Encrypt ACME API, as described in [Prerequisites for BYO-VPC (existing VPC)](#prerequisites-for-byo-vpc-existing-vpc). Deployments that use Snowflake managed ingress without this connectivity can’t issue or renew TLS certificates, and upgrades can fail.
 
 To configure private deployments, you need to choose the following options when creating a new deployment:
 
@@ -471,13 +483,60 @@ Private deployments require that your existing VPC is able to access the followi
 - `oidc-eks.<your-region>.api.aws`
 - `shield.us-east-1.amazonaws.com`
 
-## BYOC deployment customization and tagging behavior
+### Networking considerations: Openflow EKS to source systems
+
+For BYOC deployments, take note of the following considerations:
+
+- Openflow CloudFormation stack creates one VPC with two public subnets and two private subnets.
+- Public subnets host the AWS Network Load Balancer, which is created later. Private subnets host the EKS Cluster and all of the EC2 instances backing the node groups. Openflow runtimes run within Private subnet 1.
+- NAT Gateway is currently the egress for both DPA and EKS. Both DPA and EKS run in the Private subnet 1 of the installation.
+
+For BYO-VPC deployments, take note of the following considerations:
+
+- Openflow requires you to enter the two private subnets that will run Openflow and two public subnets for the AWS Load Balancer.
+- You have to provide your own egress routing to the internet from those private subnets, which can be the central NAT Gateway.
+- No Internet Gateway is created by Openflow. You have to provide appropriate public internet egress routing.
+
+The network connectivity generally is as follows:
+**An Openflow EC2 Instance** (Agent or EKS) runs in a **private subnet** that requires **Route Table entries** to send egress traffic to a **Transit Gateway**, a **PrivateLink VPC Endpoint**, or a **NAT Gateway** connected to an **Internet Gateway**.
+
+#### Example: Connect a BYOC deployment to RDS in the same AWS account
+
+To enable communication between the Openflow EKS cluster and the RDS instance, you need to create a new
+security group, with the EKS cluster security group as the source for the inbound rule for RDS connectivity, and attach the group in RDS.
+
+1. Find the EKS cluster security group, navigate to EKS and find your deployment key.
+   You can also find it on the Openflow UI by performing the following steps:
+
+   1. Sign in to Openflow.
+   2. Go to the **Deployments** tab.
+   3. Select the More options icon next to your deployment.
+   4. Select **View details**. The value in the field **Key** is your deployment key.
+2. After finding the deployment key, you can use it to filter your AWS resources by the key value.
+3. Create a new security group that allows access from the Openflow EKS cluster using the relevant database
+   port. For PostgreSQL, the default port is 5432.
+4. Attach it in RDS as a new security group.
+
+If you need to troubleshoot, the [Reachability Analyzer](https://docs.aws.amazon.com/vpc/latest/reachability/getting-started.html) can be useful.
+It will give you detailed information about what may be blocking connectivity by using tracing capabilities within the AWS platform.
+
+If the RDS instance is in a different VPC, you must also connect the VPCs, for example with VPC peering,
+and adjust your security group configuration to match. For details, see the following AWS docs:
+
+- [Scenarios for accessing a DB instance in a VPC - Amazon Relational Database Service](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.Scenarios.html#USER_VPC.Scenario3)
+- [Update your security groups to reference peer security groups - Amazon Virtual Private Cloud](https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-security-groups.html)
+
+## Reference: BYOC infrastructure and customization
+
+The following reference sections describe what Openflow BYOC creates and manages in your AWS account, including naming, tagging, and IAM permissions.
+
+### BYOC deployment customization and tagging behavior
 
 Openflow BYOC creates and manages AWS infrastructure using the generated CloudFormation template and
 the Openflow deployment agent. Some AWS resource names and configuration choices are controlled by
 Openflow so that deployments can be installed, upgraded, and operated consistently.
 
-### Container image source
+#### Container image source
 
 As part of the installation process, the Openflow deployment agent authenticates with the Snowflake
 System Image Registry to obtain Openflow container images, and configures the cluster to pull all
@@ -485,14 +544,14 @@ workload images from Snowflake-managed repositories. Pulling Openflow images fro
 ECR repository is not supported. You can optionally reach the Snowflake image registry over AWS
 PrivateLink by using the `spcs-registry-privatelink-url` value, but the registry itself is always the Snowflake System Image Registry.
 
-### EKS cluster naming
+#### EKS cluster naming
 
 Openflow uses the generated deployment key as the stable identifier for AWS resources created for a
 BYOC deployment. The EKS cluster name and related AWS resource names, such as the VPC, IAM roles, the
 Terraform state S3 bucket, and node groups, are derived from this deployment key. The EKS cluster name
 is not configurable during deployment creation.
 
-### AWS resource tagging
+#### AWS resource tagging
 
 You can apply AWS CloudFormation stack tags when you deploy Openflow BYOC. These tags can support cost
 allocation, ownership tracking, inventory, governance, and compliance workflows.
@@ -527,7 +586,7 @@ instance. Stack tags let you attribute infrastructure cost to a deployment, but 
 runtime. To see the Snowflake credits that each runtime uses, see
 [Openflow BYOC cost and scaling considerations](/user-guide/data-integration/openflow/cost-byoc).
 
-### Add or change tags on an existing deployment
+#### Add or change tags on an existing deployment
 
 To add tags to a deployment that already exists, apply the tags directly to the Openflow agent EC2 instance
 (`openflow-agent-{deployment-key}`) in the AWS console or with the AWS CLI. Openflow propagates the tags
@@ -541,7 +600,7 @@ Don’t add tags by updating the CloudFormation stack. A stack update might repl
 Tags that you add directly to other individual resources, such as a single EBS volume, aren’t guaranteed to be kept, because Openflow
 might overwrite them with the deployment’s baseline tags.
 
-## Installation process
+### What the BYOC installer creates
 
 Between the CloudFormation stack and the Openflow Agent, there are
 several coordinated steps that the BYOC deployment installation process
@@ -628,7 +687,7 @@ addresses primarily for their ability to remap the address to another
 instance in the case of instance failure, and to use DNS hostnames for
 all other inter-node communication.
 
-### Track the installation progress
+#### Track the installation progress
 
 After the CloudFormation stack moves into the CREATE\_COMPLETE state, the Openflow agent automatically creates the rest of the infrastructure.
 
@@ -664,7 +723,7 @@ can view logs on the Openflow agent to verify whether the BYOC deployment is rea
    {timestamp} - All resources applied successfully
    ```
 
-### Configured AWS permissions
+#### Configured AWS permissions
 
 Important
 

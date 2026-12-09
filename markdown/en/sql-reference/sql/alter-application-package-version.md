@@ -63,6 +63,8 @@ ALTER APPLICATION PACKAGE <name> ADD PATCH [<patch_number>] FOR VERSION [<versio
     removed in the background after the conditions above are met. Specify `ASYNC` in scripts and tools that depend on
     The optional `ASYNC` keyword requests an asynchronous drop. The command returns immediately, and Snowflake removes the version in the background after no release directive refers to it and no application uses it. Specify `ASYNC` in scripts and tools that depend on non-blocking behavior. `ASYNC` applies only to application packages that don’t use release channels.
 
+    To drop a single patch instead of a whole version, use [ALTER APPLICATION PACKAGE … DROP PATCH](/sql-reference/sql/alter-application-package-drop-patch). Unlike DROP VERSION, which is synchronous by default, DROP PATCH is asynchronous.
+
 `ADD PATCH patch_number` `FOR VERSION version_identifier` `USING path_to_version_directory [ LABEL = 'display_label' ]`
 :   Adds a patch for the specified version (`version_identifier`) using the application files located in the specified path to a
     stage location (`path_to_version_directory`).
@@ -73,7 +75,7 @@ ALTER APPLICATION PACKAGE <name> ADD PATCH [<patch_number>] FOR VERSION [<versio
 ## Usage notes
 
 - Version identifiers have a maximum limit of 30 characters.
-- A single version can have up to 130 patches.
+- A single version can have up to 130 patches. Patches can be dropped from a version using [ALTER APPLICATION PACKAGE … DROP PATCH](/sql-reference/sql/alter-application-package-drop-patch).
 - Modifying a version requires a role with `MANAGE VERSIONS` or `OWNERSHIP` on the application package.
 - If you do not specify the values for the optional properties, the command uses the values specified in the
   application manifest file.

@@ -170,7 +170,8 @@ To enable deletion vectors, complete the following steps:
    If the default Iceberg version for Iceberg tables is v2, Snowflake performs “merge-on-read” (MOR) operations by using
    positional delete files.
 2. Confirm that the [`ICEBERG_MERGE_ON_READ_BEHAVIOR`](#label-iceberg-merge-on-read-behavior) parameter resolves to merge-on-read for the table.
-   The default value `'AUTO'` enables merge-on-read for Snowflake-managed v3 tables and for all externally managed tables. To force
+   The default value `'AUTO'` enables merge-on-read for Snowflake-managed v3 tables and for externally managed tables, except
+   Databricks Unity Catalog v2 tables, which use copy-on-write. To force
    merge-on-read regardless of format version or management mode, set the parameter to `'ENABLED'`.
 3. To run DML operations in copy-on-write mode instead, set the parameter to `'DISABLED'`.
 
@@ -179,7 +180,8 @@ To enable deletion vectors, complete the following steps:
 - **Default behavior**
 
   - The system default for `ICEBERG_MERGE_ON_READ_BEHAVIOR` is `'AUTO'`, which enables merge-on-read for Snowflake-managed v3 tables
-    and for all externally managed tables, and uses copy-on-write for Snowflake-managed v2 tables. For details, see
+    and for externally managed tables, and uses copy-on-write for Snowflake-managed v2 tables and for Databricks Unity Catalog v2 tables.
+    For details, see
     [ICEBERG\_MERGE\_ON\_READ\_BEHAVIOR parameter](#label-iceberg-merge-on-read-behavior).
 - **Write method heuristics**
 
@@ -192,6 +194,8 @@ To enable deletion vectors, complete the following steps:
 
   - If you use compute engines that don’t yet support Iceberg v3 deletion vectors, set `ICEBERG_MERGE_ON_READ_BEHAVIOR` to `'DISABLED'` to enforce
     copy-on-write for all Snowflake writes.
+  - Databricks Unity Catalog doesn’t support position deletes for Iceberg v2 tables. For Unity Catalog tables, merge-on-read
+    requires Iceberg v3.
 - **Parameter precedence**
 
   - Snowflake uses `ICEBERG_MERGE_ON_READ_BEHAVIOR` to choose the write method for Snowflake DML. When that parameter is `'AUTO'`,
@@ -310,12 +314,16 @@ format version and whether the table is Snowflake-managed or externally managed:
 
 | Iceberg format version | Snowflake-managed Iceberg table | Externally managed Iceberg table |
 | --- | --- | --- |
-| **v2** | Copy-on-write | Merge-on-read |
+| **v2** | Copy-on-write | Merge-on-read, except Databricks Unity Catalog tables, which use copy-on-write |
 | **v3** | Merge-on-read | Merge-on-read |
 
 Expand
 
 Show lessSee more
+
+Databricks Unity Catalog doesn’t support Iceberg v2 position delete files or equality delete files. It supports row-level deletes
+only through Iceberg v3 deletion vectors. If you write DELETE, UPDATE, or MERGE statements against a Unity Catalog table that uses
+v2, Snowflake uses copy-on-write. To use merge-on-read with Unity Catalog, use an Iceberg v3 table.
 
 This matrix is chosen so that `'AUTO'` is safe by default for the most common interoperability scenarios. In particular, `'AUTO'`
 keeps Snowflake-managed v2 tables on copy-on-write so that external readers that don’t yet support v2 positional delete files
@@ -453,6 +461,7 @@ Consider the following information when you use row-level deletes with Iceberg t
 - Snowflake supports [position deletes](https://iceberg.apache.org/spec/#position-delete-files) only for v2 Iceberg tables, and
   [deletion vectors](https://iceberg.apache.org/spec/#deletion-vectors) for v3 Iceberg tables.
 - Snowflake only supports position deletes with externally managed Iceberg tables.
+- Databricks Unity Catalog doesn’t support position deletes for Iceberg v2 tables. It supports only deletion vectors for Iceberg v3 tables.
 - For the best read performance when you use row-level deletes, perform regular compaction and table maintenance to remove old delete files. For
   information, see [Maintain tables that use an external catalog](/user-guide/tables-iceberg-manage#label-tables-iceberg-manage-external-catalog).
 - Excessive position deletes, especially dangling position deletes, might prevent table creation and refresh operations.

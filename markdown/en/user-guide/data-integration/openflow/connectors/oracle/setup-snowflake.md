@@ -91,6 +91,11 @@ to create the service user.
    That’s the host and port from the connector’s connection URL, without the `jdbc:` scheme, the
    driver name, or the database path.
 
+   If you connect to the source through an Azure outbound private connectivity endpoint, such as a
+   customer-managed Azure Private Link Service, use the endpoint’s registered host name and a
+   `PRIVATE_HOST_PORT` network rule. See
+   [Azure Private Link Service](/user-guide/data-integration/openflow/setup-openflow-spcs-create-rr#label-azure-pls).
+
    BYOC deployments handle outbound connectivity in the cloud environment and don’t use EAIs or
    network rules.
 

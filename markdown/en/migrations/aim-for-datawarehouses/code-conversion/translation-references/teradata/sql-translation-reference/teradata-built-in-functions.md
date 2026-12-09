@@ -10,7 +10,7 @@ For more information about built-in functions and their Snowflake equivalents, a
 
 Note
 
-Some Teradata functions do not have a direct equivalent in Snowflake so they are transformed into a functional equivalent UDF, these can be easily spotted by the \_UDF postfix in the name of the function. For more information on the UDFs used, check this [git repository](https://github.com/MobilizeNet/SnowConvert_Support_Library/tree/main/UDFs).
+Some Teradata functions do not have a direct equivalent in Snowflake so they are transformed into a functional equivalent UDF, these can be easily spotted by the \_UDF postfix in the name of the function. For more information on the UDFs used, check this [git repository](https://github.com/Snowflake-Labs/SC.Support_Library/tree/main/UDFs/Teradata).
 
 ## Aggregate Functions
 

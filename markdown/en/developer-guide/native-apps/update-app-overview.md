@@ -25,7 +25,7 @@ The versions and patches of an app are specified in the application package.
 
 Caution
 
-An app can only have two active versions at one time. Each version of an app can have up to 130 patches.
+An app can only have two active versions at one time. Each version of an app can have up to 130 patches. You can drop patches from a version using [ALTER APPLICATION PACKAGE … DROP PATCH](/sql-reference/sql/alter-application-package-drop-patch).
 
 To add a new version to an application package that currently has two versions defined, providers must remove one of
 the existing versions. To remove a version, a provider must:

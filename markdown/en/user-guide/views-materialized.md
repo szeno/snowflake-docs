@@ -902,7 +902,7 @@ You can view the billing costs for maintaining materialized views using [Snowsig
 Snowsight:
 :   As a user with the [proper privileges](/user-guide/cost-access-control), In the navigation menu, select **Admin** » **Cost management**, and then select **Consumption**.
 
-    Use the **All Service Types** filter and select **Materialized View**.
+    From **Measure**, select **Compute (Platform credits)**. In the **Services** section, select **Materialized View**.
 
     The credit costs are tracked in a Snowflake-provided virtual warehouse named [![Snowflake logo in blue (no text)](/static/images/logo-snowflake-sans-text.png)](/static/images/logo-snowflake-sans-text.png) **MATERIALIZED\_VIEW\_MAINTENANCE**.
 

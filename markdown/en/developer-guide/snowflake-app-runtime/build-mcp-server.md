@@ -58,15 +58,16 @@ as your other routes do:
 
 These steps use a Next.js app built from the App Runtime template. To run it
 locally, see [Run locally](/developer-guide/snowflake-app-runtime/build-nodejs-app#label-snowflake-app-runtime-build-nodejs-app-run-locally).
-For Express, use `StreamableHTTPServerTransport`, the Node.js `http` variant of the
-transport.
+For Express, use `NodeStreamableHTTPServerTransport`, the Node.js `http` variant of the
+transport, from `@modelcontextprotocol/node`. Install that package as well.
 
-1. Install the MCP SDK and Zod, which describes each tool’s arguments:
+1. Install version 2 of the MCP TypeScript SDK and Zod, which describes each
+   tool’s arguments:
 
    Copy code
 
    ```
-   npm install @modelcontextprotocol/sdk zod
+   npm install @modelcontextprotocol/server zod
    ```
 2. Create `lib/tools.ts` with your tools. Each tool has a name, a description,
    an argument schema, and a function that calls the same queries your pages
@@ -119,8 +120,7 @@ transport.
    Copy code
 
    ```
-   import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-   import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
+   import { McpServer, WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/server";
    import { tools } from "@/lib/tools";
 
    export const dynamic = "force-dynamic";
@@ -130,7 +130,7 @@ transport.
      for (const tool of tools) {
        server.registerTool(
          tool.name,
-         { description: tool.description, inputSchema: tool.schema.shape },
+         { description: tool.description, inputSchema: tool.schema },
          async (args) => {
            console.log(`[mcp] tool=${tool.name}`);
            try {

@@ -190,7 +190,7 @@ schemaObjectPrivileges ::=
   -- For DCM PROJECT
      READ, MONITOR, PLAN [ , ... ]
   -- For DYNAMIC TABLE
-     MONITOR, OPERATE, SELECT [ , ... ]
+     { DELETE | INSERT | MONITOR | OPERATE | SELECT | TRUNCATE | UPDATE } [ , ... ]
   -- For EXPERIMENT
      { CREATE | MODIFY | USAGE } [ , ... ]
   -- For EVENT TABLE

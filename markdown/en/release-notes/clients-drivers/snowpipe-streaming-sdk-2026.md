@@ -8,6 +8,22 @@ This article contains the release notes for the Snowpipe Streaming SDK, includin
 
 Snowflake uses semantic versioning for Snowpipe Streaming SDK updates.
 
+## Version 1.10.0 (December 07, 2026)
+
+### New features and updates
+
+- Improved single-channel ingestion throughput by compressing and encrypting data batches concurrently.
+
+### Behavior changes
+
+- The SDK no longer reads host AWS environment variables (such as `AWS_ENDPOINT_URL_S3` and `AWS_USE_FIPS_ENDPOINT`) or `~/.aws` profile files when uploading data to Amazon S3. This prevents unrelated host AWS configuration from interfering with Snowpipe Streaming uploads, including uploads over AWS PrivateLink.
+
+### Bug fixes
+
+- Fixed an issue where Amazon S3 throttling (`SlowDown` / HTTP 503) bursts could cause channels to become invalidated instead of continuing to retry.
+- Fixed an issue in the Python, Node.js, and C++ SDKs where unquoted integer values in `profile.json` (for example, `"port": 443`) caused client creation to fail.
+- Updated Jackson in the Java SDK to address known security vulnerabilities.
+
 ## Version 1.9.4 (November 17, 2026)
 
 ### New features and updates

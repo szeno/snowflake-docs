@@ -15,7 +15,8 @@ This topic describes the creation of these resources.
 2. Associate the execute-as role with the runtime.
 3. Create external access integrations and associate them with the runtime.
    See [Creating network rules and external access integrations](#label-create-network-rules-and-external-access-integrations).
-4. Configure outbound PrivateLink if required to connect to a private system using SPCS egress.
+4. Configure outbound private connectivity if required to connect to a private system using SPCS egress.
+   See [Private connectivity for outbound network traffic](/user-guide/private-connectivity-outbound) and, for Azure, [Azure Private Link Service](#label-azure-pls).
 
 ## Create the execute-as role
 
@@ -24,13 +25,10 @@ execute as this role, so it’s called the execute-as role. You can reuse the sa
 across multiple runtimes. For more information, see
 [What is an execute-as role?](/user-guide/data-integration/openflow/about-spcs#label-openflow-spcs-what-is-runtime-role).
 
-Creating the role is a prerequisite for creating a runtime:
+Creating the role is a prerequisite for creating a runtime. In these examples, `<RUNTIME_NAME>` is the name of
+the associated runtime.
 
 1. Create the role.
-
-   Note
-
-   `<RUNTIME_NAME>` denotes the name of the associated runtime.
 
    Copy code
 
@@ -49,12 +47,8 @@ Creating the role is a prerequisite for creating a runtime:
    ```
    GRANT USAGE, OPERATE ON WAREHOUSE <OPENFLOW_INGEST_WAREHOUSE> TO ROLE OPENFLOW_<RUNTIME_NAME>_EXECUTE_AS_RL;
    ```
-3. Allow the execute-as role to use, create, or otherwise access Snowflake objects.
-
-   Note
-
-   Depending on the Openflow connector being created, the required underlying objects vary.
-   The example below is for illustration purposes only.
+3. Allow the execute-as role to use, create, or otherwise access Snowflake objects. The objects it needs depend on
+   the connector, so the following example is only an illustration.
 
    Copy code
 
@@ -79,13 +73,10 @@ There are three steps that are required to create network rules and external acc
 
 1. Create the network rule, grouping the network identifiers into logical areas.
 2. Create the external access integration (EAI), specifying the list of network rules and ensuring the execute-as role has USAGE on the EAI.
-3. Associate the EAI with the runtime in the Openflow UI when creating runtimes.
+3. Associate the EAI with the runtime, either when you create the runtime or afterward.
 
-To create the required network rule and EAI, perform the following steps:
-
-Note
-
-These examples use `<RUNTIME_NAME>` as a placeholder for the name of the runtime being created.
+To create the network rule and EAI and associate them with the runtime, perform the following steps. The examples
+use `<RUNTIME_NAME>` as a placeholder for the name of the runtime being created.
 
 Do not use CREATE OR REPLACE on network rules or EAIs
 
@@ -95,14 +86,9 @@ ones.
 
 1. Create an appropriate network rule. See [CREATE NETWORK RULE](/sql-reference/sql/create-network-rule) for more information.
 
-   Note
-
-   Snowflake recommends creating network rules in the same infrastructure schema
-   (`openflow_db.openflow_schema`) you’ve been using for Openflow objects, so that
-   everything is in one place. An EAI is an account-level object, so it has no
-   database or schema; a network rule is a schema-level object. Where you keep the
-   network rule is your choice as long as the execute-as role has access to the
-   EAI, but using the infrastructure schema keeps things simple and consistent.
+   Snowflake recommends creating the network rule in the infrastructure schema (`openflow_db.openflow_schema`)
+   that holds your other Openflow objects. A network rule is a schema-level object, but an EAI is account-level
+   and has no schema. You can keep the rule in another schema as long as the execute-as role has access to the EAI.
 
    Copy code
 
@@ -116,11 +102,7 @@ ones.
     VALUE_LIST = ('comma separated list of host:port pairs');
    ```
 
-   Note
-
-   For a private connection, use `TYPE = PRIVATE_HOST_PORT` and include the port explicitly. The hostname depends on the source and private connectivity configuration. For SQL Server through a customer-managed Azure Private Link Service, see [Azure Private Link Service for SQL Server](/user-guide/data-integration/openflow/connectors/sql-server/setup#label-sql-server-azure-privatelink).
-
-   Note
+   For a private connection, use `TYPE = PRIVATE_HOST_PORT` and include the port explicitly. The host name depends on the source and private connectivity configuration. For provisioning endpoints on each cloud, see [Private connectivity for outbound network traffic](/user-guide/private-connectivity-outbound). For Azure, see also [Azure Private Link Service](#label-azure-pls).
 
    If the source is behind an AWS Network Load Balancer that spans multiple Availability Zones and connections to some or all ports time out, verify that every listener’s target group has healthy targets in each enabled Availability Zone, or consider enabling [cross-zone load balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/network-load-balancers.html#cross-zone-load-balancing). Cross-zone load balancing is disabled by default at the load balancer level and can incur inter-Availability Zone data transfer charges.
 2. Create an external access integration, or add the network rule to an existing one.
@@ -163,19 +145,53 @@ ones.
       OPENFLOW_<RUNTIME_NAME>_NETWORK_RULE
    );
    ```
-3. Grant access to the EAI to the previously created execute-as role.
+
+   Then grant the execute-as role `USAGE` on the EAI:
 
    Copy code
 
    ```
    GRANT USAGE ON INTEGRATION OPENFLOW_<RUNTIME_NAME>_EAI TO ROLE OPENFLOW_<RUNTIME_NAME>_EXECUTE_AS_RL;
    ```
+3. Associate the EAI with the runtime.
 
-Do not use CREATE OR REPLACE on network rules or EAIs
+   - **New runtime:** select the EAI under **External Access Integrations** when you
+     [create the runtime](/user-guide/data-integration/openflow/setup-openflow-spcs-create-runtime) in the
+     Openflow UI, or list it in `EXTERNAL_ACCESS_INTEGRATIONS` in `CREATE OPENFLOW RUNTIME` (gen 2).
+   - **Existing runtime:** in the Openflow UI, on the **Runtimes** tab, open the runtime’s more menu and select
+     **External access integrations**. The change applies immediately; you don’t need to restart the runtime.
+     For the full steps, see [Set up Openflow - Snowflake Deployment: Configure allowed domains for Openflow connectors](/user-guide/data-integration/openflow/setup-openflow-spcs-sf-allow-list).
+     For gen 2, you can also run the following command as a role with `OWNERSHIP` on the runtime:
 
-Replacing a network rule or external access integration silently detaches it from every runtime
-that references it. Use `CREATE ... IF NOT EXISTS` for new objects, and `ALTER` to modify existing
-ones.
+     Copy code
+
+     ```
+     ALTER OPENFLOW RUNTIME <RUNTIME_NAME> ADD EXTERNAL_ACCESS_INTEGRATIONS = (OPENFLOW_<RUNTIME_NAME>_EAI);
+     ```
+
+### Azure Private Link Service
+
+This guidance applies to Snowflake on Azure when a connector reaches its source through an outbound private connectivity endpoint, for example a customer-managed Azure Private Link Service (PLS) in front of the source database.
+
+1. Provision the outbound private connectivity endpoint with `SYSTEM$PROVISION_PRIVATELINK_ENDPOINT`, then approve the connection in Azure. For these steps, see [External network access and private connectivity on Microsoft Azure](/developer-guide/external-network-access/creating-using-private-azure) and [Private connectivity for outbound network traffic](/user-guide/private-connectivity-outbound).
+2. Find the host name that Snowflake registered for the endpoint. Call `SYSTEM$GET_PRIVATELINK_ENDPOINTS_INFO()` and use the `host` value. This is the logical host name supplied when the endpoint was provisioned. The PLS alias or resource ID identifies the Azure service during provisioning, but it isn’t a host name.
+3. Use that host name and the source’s port in the connector’s connection URL.
+
+   If the connection verifies the server’s TLS host name, for example `sslMode=verify-full` for MySQL or `SSL_SERVER_DN_MATCH` for Oracle, the host name in the connection URL must match the server certificate. Before you turn on verification, confirm that the certificate includes the registered `host` value.
+4. Create the network rule with `TYPE = PRIVATE_HOST_PORT` and `MODE = EGRESS`, and include the port explicitly, for example `VALUE_LIST = ('<host>:<port>')`. If you don’t specify a port, it defaults to 443.
+5. For a customer-managed PLS, configure the PLS and its Standard Load Balancer or Direct Connect destination so that the backend route, health probe, database listener, and port forwarding deliver traffic for the same port.
+
+For a SQL Server example, see [Azure Private Link Service for SQL Server](/user-guide/data-integration/openflow/connectors/sql-server/setup#label-sql-server-azure-privatelink).
+
+#### Several host names through one Private Link Service
+
+You can provision only one outbound private endpoint per PLS. To reach more than one host name through the same PLS:
+
+1. Register each additional host name on the existing endpoint by calling [SYSTEM$ADD\_PRIVATELINK\_ENDPOINT\_HOSTNAME](/sql-reference/functions/system_add_privatelink_endpoint_hostname). `SYSTEM$GET_PRIVATELINK_ENDPOINTS_INFO()` returns these host names in the `additional_hostnames` field, not in `host`. For more information, see [Manage private connectivity endpoints: Azure](/user-guide/private-manage-endpoints-azure).
+2. Create a separate `PRIVATE_HOST_PORT` network rule for each host name, with the port included explicitly.
+3. Add every network rule to the runtime’s external access integration.
+
+This applies only to a customer-managed PLS or another resource that supports several host names on one endpoint. You can’t add a host name to an endpoint for a resource that supports only a single, fixed host name, such as Azure Database for PostgreSQL flexible server.
 
 ## Next steps
 

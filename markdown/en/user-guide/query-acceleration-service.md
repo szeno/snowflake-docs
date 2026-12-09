@@ -418,7 +418,8 @@ To see Query Acceleration Service spending, complete the following steps:
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
 2. In the navigation menu, select **Admin** » **Cost management**.
 3. Select the **Consumption** tab.
-4. Select **Query Acceleration** from the **Service Type** drop-down.
+4. From **Measure**, select **Compute (Platform credits)**.
+5. In the **Services** section, select **Query Acceleration**.
 
    Snowsight displays the Query Acceleration Service spending for your account.
 

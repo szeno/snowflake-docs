@@ -24,24 +24,22 @@ To explore storage costs:
 3. In the navigation menu, select **Admin** » **Cost management**.
 4. Select a warehouse to use to view the usage data. Snowflake recommends using an XS warehouse for this purpose.
 5. Select **Consumption**.
-6. Select **Storage** from the Usage Type drop-down.
+6. From **Measure**, select **Storage (TiB-Months)**.
 
-For usage notes related to the **Consumption** page, see [Usage notes](/user-guide/cost-exploring-overall#label-cost-exploring-consumption-page-notes).
+For a walkthrough of the Consumption tab, including usage notes, see [Exploring usage with the Consumption tab](/user-guide/cost-consumption).
 
 ### Filter by tag
 
-To help [attribute cost](/user-guide/cost-attributing) to a logical unit within your organization, you can filter the **Usage**
-dashboard to show storage associated with a specific tag/value combination. This ability to filter storage by tag is similar to filtering
-credit consumption by tag. For details, refer to [Exploring Compute Costs](/user-guide/cost-exploring-compute#label-cost-exploring-filter-tag).
+To help [attribute cost](/user-guide/cost-attributing) to a logical unit within your organization, you can filter the **Consumption**
+tab to show storage associated with a specific tag/value combination. This ability to filter storage by tag is similar to filtering
+credit consumption by tag, except that storage tags are available for the current account only. For details, refer to
+[Exploring compute costs](/user-guide/cost-exploring-compute#label-cost-exploring-filter-tag).
 
 ### View storage by type or object
 
-When viewing the bar graph that displays storage history, you can filter the data either **By Type** or **By Object**.
-
-Filtering **By Type** shows the size of storage for each storage type: **Database**, **Fail-safe**, and **Stage**. Storage
-associated with Time Travel is included in the Database category.
-
-Filtering **By Object** graphs the size of storage for each object, for example the size of a particular database or stage.
+The **Storage (TiB-Months)** measure covers table, archive, hybrid, and Postgres storage only. Use **Group by** to split the total by
+**Storage type** or by **Object**, such as a particular database. For the groupings, see
+[Group by](/user-guide/cost-consumption#label-cost-consumption-group-by).
 
 ## Viewing data usage for a table
 

@@ -1317,6 +1317,12 @@ POST /api/v2/databases/<database>/schemas/<schema>/mcp-servers/<name>
 
 `parent_message_id` is required when `thread_id` is set. Pass the `message_id` from the previous result to continue from that message. Pass `"0"` to start a new branch at the thread root. Send both ids as strings.
 
+#### Automatic backgrounding of long calls
+
+An agent tool call without `background` set waits for some time (about 45 seconds) for the answer. If the run finishes in time, the result is the same object that [`AGENT_RUN_RESULT`](#label-cortex-mcp-agent-supplementary-tools) returns: the assistant message plus `status`, `run_id`, `thread_id`, and `message_id`. Otherwise the call returns the run handle that a [background call](#label-cortex-mcp-background-agent-run) returns, and the run continues. Poll the handle and read the result with the supplementary tools. If the call set `content_cel_filter`, pass it again to `AGENT_RUN_RESULT`.
+
+This keeps agent calls within the tool-call timeouts that many MCP clients set.
+
 ### Answer a permission prompt
 
 A sandbox tool such as `write` can end the turn while it waits for approval. Each pending permission has `tool_use_id`, `tool`, `summary`, and `options`. Clients should take user input, and call the same tool with the `thread_id`, `parent_message_id` of the waiting message, and one decision in `permission_decisions` per pending permission. A decision is the `tool_use_id` and one offered option, or `Deny` with an optional `reason`. If a pending decision is left out, it is treated as a denial.
@@ -1356,7 +1362,7 @@ The calling client can set `content_cel_filter` on a synchronous agent call or o
 - `outline` replaces `content` with one short entry per block (its index, type, and size), so a later call can pick one part, for example `content.filter(c, c.type == 'table')` or `[content[3]]`.
 - Any other string is a [CEL](https://cel.dev) expression. `content` is the list of blocks and `response` is the whole message. The expression’s value replaces `content`. For example, `content.filter(c, c.type == 'text')` keeps the text blocks.
 
-If a CEL expression fails to evaluate, the result contains the outline and the error, so the client can retry with a corrected expression.
+If a CEL expression fails to evaluate, the result contains the outline and the error, so the client can retry with a corrected expression. On an agent call, the error also names the `run_id` to pass to `AGENT_RUN_RESULT` with the corrected expression, so the agent doesn’t run again.
 
 ### Cortex Agent supplementary tools
 
@@ -1434,7 +1440,7 @@ To stop a run, call `ASYNC_AGENT_RUN_CANCEL` with the same `run_id`.
 
 The Snowflake-managed MCP server supports the MCP lifecycle (`initialize` with protocol version negotiation, and `notifications/initialized`), `ping`, tools, and `notifications/progress` for in-progress `tools/call` requests. It doesn’t support the following constructs in the MCP protocol: resources, prompts, roots, and sampling.
 
-A `tools/call` request times out after 15 minutes. For agent runs that might take longer, call the agent tool with [`background` set to `true`](#label-cortex-mcp-background-agent-run).
+A `tools/call` request times out after 15 minutes. Agent tool calls don’t reach this limit because long-running calls are [automatically backgrounded](#label-cortex-mcp-agent-wait).
 
 Each MCP server supports a maximum of 50 tools. This limit includes all tool types: Cortex Search, Cortex Analyst, Cortex Agents, coding agents, SQL execution, and custom (generic) tools. If you need more tools, create additional MCP servers. Higher tool counts can degrade tool-selection accuracy. Tools generated from `tool_config` don’t count toward this limit. They have their own limit of 50 per caller. See [Serve every agent the caller can use](#label-cortex-mcp-agent-selection-all).
 
