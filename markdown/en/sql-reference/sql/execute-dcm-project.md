@@ -122,16 +122,24 @@ Where:
       rendered.
 
 `TEST ALL`
-:   [![Snowflake logo in black (no text)](/static/images/logo-snowflake-black.png)](/static/images/logo-snowflake-black.png) [Preview Feature](/release-notes/preview-features) — Open
+:   [Preview Feature](/release-notes/preview-features) — Open
 
     Available to all accounts.
+
+    The current behavior of the `TEST` command, which checks the data quality expectations attached to deployed objects
+    (`EXECUTE DCM PROJECT ... TEST ALL` and `snow dcm test`), is planned for deprecation in favor of a new testing capability in DCM Projects. To avoid disruption when the behavior changes, remove these commands from existing workflows and CI/CD
+    pipelines, and don’t add them to new ones.
 
     Tests all data quality expectations attached to tables, dynamic tables, or views which are currently managed by the DCM project.
 
 `PREVIEW fully_qualified_table_object_name`
-:   [![Snowflake logo in black (no text)](/static/images/logo-snowflake-black.png)](/static/images/logo-snowflake-black.png) [Preview Feature](/release-notes/preview-features) — Open
+:   [Preview Feature](/release-notes/preview-features) — Open
 
     Available to all accounts.
+
+    The `PREVIEW` command (`EXECUTE DCM PROJECT ... PREVIEW` and `snow dcm preview`) is planned for deprecation in favor of a new testing
+    capability in DCM Projects. To avoid disruption when the command is deprecated, remove it from existing workflows and CI/CD
+    pipelines, and don’t add it to new ones.
 
     Returns a data sample of the current definitions specified in the source path for the specified table, view, or dynamic table -
     independent of any deployed state.

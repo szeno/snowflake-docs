@@ -1,8 +1,8 @@
 # Viewing agent activity
 
-[Preview Feature](/release-notes/preview-features) — Open
+Note
 
-Available to accounts in Amazon Web Services (AWS) commercial regions only, excluding Asia Pacific (New Zealand) and Middle East (UAE). For the full list of AWS commercial regions, see [Supported cloud regions](/user-guide/intro-regions).
+Tools is available to accounts in all Snowflake commercial regions on Amazon Web Services (AWS), Microsoft Azure, and Google Cloud Platform (GCP). It isn’t available in government regions, Azure Southeast Asia (Singapore), or GCP Middle East Central2 (Dammam). For the full list of regions, see [Supported cloud regions](/user-guide/intro-regions).
 
 Tools records tool-call activity in your Snowflake account. Use the `AGENT_TRACE_TABLE` table function to review these traces. For how to query traces and the access requirements, see [Cortex AI Gateway observability](/user-guide/snowflake-cortex/cortex-ai-gateway/observability).
 

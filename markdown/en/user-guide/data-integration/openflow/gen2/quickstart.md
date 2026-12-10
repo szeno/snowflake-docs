@@ -27,7 +27,8 @@ the privilege model differs.
 ## Set up privileges
 
 An account administrator grants privileges; an Openflow administrator role creates the database,
-schema, and gen 2 objects.
+schema, and gen 2 objects. For the full reference, including how to delegate access to deployments
+and runtimes, see [Set up and access Openflow](/user-guide/data-integration/openflow/setup-openflow-roles-login).
 
 ### Grant privileges (account administrator)
 
@@ -37,7 +38,7 @@ Copy code
 USE ROLE ACCOUNTADMIN;
 
 CREATE ROLE IF NOT EXISTS openflow_admin;
-GRANT ROLE openflow_admin TO ROLE ACCOUNTADMIN;
+GRANT ROLE openflow_admin TO ROLE SYSADMIN;
 
 GRANT CREATE OPENFLOW DEPLOYMENT ON ACCOUNT TO ROLE openflow_admin;
 GRANT CREATE DATABASE ON ACCOUNT TO ROLE openflow_admin;

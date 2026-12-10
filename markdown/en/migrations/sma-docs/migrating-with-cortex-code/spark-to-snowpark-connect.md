@@ -15,7 +15,7 @@ components:
 
 ## Accessing and invoking the skill with the Snowflake CoCo CLI
 
-The **snowpark-connect** Snowflake CoCo skill is bundled [as part of the **spark-migration** skill](https://docs.snowflake.com/en/migrations/sma-docs/migrating-with-cortex-code/README) with the Snowflake CoCo CLI. You can
+The **snowpark-connect** Snowflake CoCo skill is bundled [as part of the **spark-migration** skill](/migrations/sma-docs/migrating-with-cortex-code/end-to-end-migration) with the Snowflake CoCo CLI. You can
 [check the skill list](https://docs.snowflake.com/en/user-guide/cortex-code/extensibility#using-skills)
 to validate that the **spark-migration** skill is available. If it is, so will the **snowpark-connect** skill be available.
 

@@ -54,6 +54,22 @@ The **Product** filter works with other filters as follows:
   selecting **Agents** in the **Product** filter and **Free to Try** in the **Pricing** filter shows only listings
   that include an agent and are labeled **Free to Try**.
 
+### Export listings to CSV
+
+When you browse or search listings on the Snowflake Marketplace in Snowsight, you can download the matching listings as a CSV file.
+
+To export listings to CSV:
+
+1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
+2. In the navigation menu, select **Marketplace** » **Snowflake Marketplace**.
+3. Enter a search term or select **Listings** at the top of the page.
+4. Optionally select filters such as **Product** and **Pricing** to narrow the results.
+5. In the results header, select **Export CSV**.
+
+Snowsight queries [AVAILABLE\_LISTINGS](/sql-reference/functions/available_listings) for the listings that match your current search or filter selections and downloads a CSV file (`marketplace-listings-YYYY-MM-DD-HHmm.csv`) in result order.
+
+You must be signed in to Snowsight and have an available default warehouse configured in your user preferences. To customize the output columns, query [AVAILABLE\_LISTINGS](/sql-reference/functions/available_listings) directly in SQL or use the [`marketplace-listing-catalog-query`](/user-guide/cortex-code/bundled-skills#label-bundled-skill-marketplace-listing-catalog-query) Cortex Code skill.
+
 ## Preview the contents of a listing with data dictionaries
 
 A data dictionary lets you preview the contents of a listing before you install it in your account. It displays the
@@ -75,8 +91,10 @@ To preview the contents of a listing, do the following:
 
 ## View listing information
 
-You can also use SQL to view information about listings available to you:
+You can also use SQL or Cortex Code to view and query information about listings available to you:
 
+- Query the [AVAILABLE\_LISTINGS](/sql-reference/functions/available_listings) Information Schema table function to filter, aggregate, or export metadata across listings available to you.
+- Ask Cortex Code catalog-wide questions or export listings with the [`marketplace-listing-catalog-query`](/user-guide/cortex-code/bundled-skills#label-bundled-skill-marketplace-listing-catalog-query) skill.
 - Run [SHOW AVAILABLE LISTINGS](/sql-reference/sql/show-available-listings) to list all the listings available to you.
 - Run [DESCRIBE AVAILABLE LISTING](/sql-reference/sql/desc-available-listing) to view detailed information about a listing.
 

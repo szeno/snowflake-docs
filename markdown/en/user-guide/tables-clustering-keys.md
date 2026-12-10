@@ -132,18 +132,26 @@ The number of distinct values (i.e. cardinality) in a column/expression is a cri
 
 A column with very low cardinality might yield only minimal pruning, such as a column named `IS_NEW_CUSTOMER`
 that contains only Boolean values.
-At the other extreme, a column with very high cardinality is also typically not a good candidate to use as a clustering key directly.
-For example, a column that contains nanosecond timestamp values would not make a good clustering key.
+At the other extreme, the effect of very high cardinality depends on whether the table uses Clustering Classic or Optima Clustering.
+For more information about the two versions, see [Optima Clustering](/user-guide/tables-auto-reclustering#label-optima-clustering).
+
+- **Clustering Classic:** A column with very high cardinality is typically not a good candidate to use as a clustering key directly.
+  For example, a column that contains nanosecond timestamp values would not make a good clustering key.
+  Well-clustering a table on a high cardinality key might require Snowflake to rewrite the data several times or more.
+  Clustering Classic bills based on the compute time that clustering jobs use for maintenance, so the cost of those rewrites can be high.
+- **Optima Clustering:** Optima Clustering bills a set rate per uncompressed GB of ingested data, regardless of how many times
+  Snowflake rewrites the data to cluster it. As a result, a column with high cardinality can be more cost effective as a clustering key
+  than it is with Clustering Classic. For details about billing, see [Optima Clustering costs](/user-guide/tables-auto-reclustering#label-optima-clustering-cost).
 
 Tip
 
-In general, if a column (or expression) has higher cardinality, then maintaining clustering on that column is
+With Clustering Classic, if a column (or expression) has higher cardinality, then maintaining clustering on that column is
 more expensive.
 
 The cost of clustering on a unique key might be more than the benefit of clustering on that key,
 especially if point lookups are not the primary use case for that table.
 
-If you want to use a column with very high cardinality as a clustering key, Snowflake recommends defining the key as an
+If you want to use a column with very high cardinality as a clustering key with Clustering Classic, Snowflake recommends defining the key as an
 expression on the column, rather than on the column directly, to reduce the number of distinct values. The
 expression should preserve the original ordering of the column so that the minimum and maximum values in each
 partition still enable pruning.
@@ -156,17 +164,17 @@ total number of days, which typically produces much better pruning results.
 As another example, you can truncate a number to fewer significant digits by using the `TRUNC` function and a
 negative value for the scale (e.g. `TRUNC(123456789, -5)`).
 
+Note
+
+Because Optima Clustering charges a flat per-GB rate, high cardinality clustering keys can still be cost-effective to maintain.
+For details, see [Optima Clustering costs](/user-guide/tables-auto-reclustering#label-optima-clustering-cost).
+
 Tip
 
 If you are defining a multi-column clustering key for a table, the order in which the columns are specified in
 the `CLUSTER BY` clause is important. As a general rule, Snowflake recommends ordering the columns from
 lowest cardinality to highest cardinality. Putting a higher cardinality column before a lower
 cardinality column will generally reduce the effectiveness of clustering on the latter column.
-
-Tip
-
-When clustering on a text field, the cluster key metadata tracks only the first several bytes (typically 5 or 6 bytes).
-Note that for multi-byte character sets, this can be fewer than 5 characters.
 
 In some cases, clustering on columns used in `GROUP BY` or `ORDER BY` clauses can be helpful. However, clustering
 on these columns is usually less helpful than clustering on columns that are heavily used in filter or `JOIN`

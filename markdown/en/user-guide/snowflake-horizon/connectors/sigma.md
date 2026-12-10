@@ -5,6 +5,12 @@
 To connect Sigma to Horizon Catalog, you will need…
 
 - Admin access to your Sigma account.
+- If your Sigma organization restricts API access by IP address, Snowflake’s stable egress IP
+  ranges on Sigma’s IP allowlist, kept current. The allowlist also applies to the API requests that
+  Horizon Catalog makes, so without the ranges **Test connection** fails. The ranges are shared by
+  Snowflake accounts in the region, so they don’t replace the API client credentials. For which
+  ranges to use on AWS and Azure, see
+  [Network access for Horizon Catalog connectors](/user-guide/snowflake-horizon/connectors/network-access).
 
 Complete the following steps to enable metadata, lineage, and popularity of your Sigma workbooks in
 Horizon Catalog.

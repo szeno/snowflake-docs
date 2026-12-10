@@ -5,7 +5,7 @@ description:
 
 The Snowpark Migration Accelerator (SMA) analyzes your source code and creates a detailed inventory of all its components and dependencies.
 
-[As mentioned previously](/migrations/sma-docs/general/introduction), the Snowpark Migration Accelerator (SMA) is more sophisticated than a simple pattern-matching or text replacement tool. It analyzes your source code and creates a comprehensive semantic model that captures all the functionality of your codebase.
+[As mentioned previously](/migrations/sma-docs/general/README), the Snowpark Migration Accelerator (SMA) is more sophisticated than a simple pattern-matching or text replacement tool. It analyzes your source code and creates a comprehensive semantic model that captures all the functionality of your codebase.
 
 The SMA assessment provides a comprehensive inventory of your source code files and evaluates how well your existing Spark API code will work with the Snowpark API. This assessment helps you start your migration project and gives you a clear overview of all the code in your workload.
 

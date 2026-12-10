@@ -21,21 +21,21 @@ This process is composed of three distinct phases:
 
 After all three phases are complete, the Assessment Results page is automatically displayed.
 
-## SCOS Conversion Process
+## Snowpark Connect Conversion Process
 
-The SCOS Conversion process converts your source code to Snowpark Connect (SCOS) code.
+The Snowpark Connect Conversion process converts your source code to Snowpark Connect code.
 
-[![SCOS Conversion process](/static/images/migrations/sma-assets/scos-conversion-process.png)](/static/images/migrations/sma-assets/scos-conversion-process.png)
+[![Snowpark Connect Conversion process](/static/images/migrations/sma-assets/scos-conversion-process.png)](/static/images/migrations/sma-assets/scos-conversion-process.png)
 
-The application begins scanning all files in the input directory. The SCOS Conversion process consists of three distinct phases:
+The application begins scanning all files in the input directory. The Snowpark Connect Conversion process consists of three distinct phases:
 
 - **Loading Source Code**: SMA scans all files in the input directory to create a file inventory. From this inventory, it builds a semantic model using code from the specified file extensions.
 - **Analyzing Source Code**: During this main phase, SMA creates an Abstract Syntax Tree (AST) to represent your source code’s functionality. While building the AST, it also creates a symbol table to track elements and functions throughout the conversion process. This symbol table helps generate all output reports. In conversion mode, SMA identifies elements in the AST that have Snowflake equivalents and maps them to their corresponding Snowflake functions.
-- **Writing Results**: In the final step, SMA generates output files. For the SCOS Conversion process, SMA produces the converted code in the specified output folder.
+- **Writing Results**: In the final step, SMA generates output files. For the Snowpark Connect Conversion process, SMA produces the converted code in the specified output folder.
 
-[![SCOS Conversion execution](/static/images/migrations/sma-assets/scos-conversion-execution.png)](/static/images/migrations/sma-assets/scos-conversion-execution.png)
+[![Snowpark Connect Conversion execution](/static/images/migrations/sma-assets/scos-conversion-execution.png)](/static/images/migrations/sma-assets/scos-conversion-execution.png)
 
-After all three phases are complete, the SCOS Conversion Results page is automatically displayed.
+After all three phases are complete, the Snowpark Connect Conversion Results page is automatically displayed.
 
 ## Snowpark API Conversion Process
 

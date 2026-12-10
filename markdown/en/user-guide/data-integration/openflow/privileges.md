@@ -248,8 +248,8 @@ or install connectors from the connector library.
 - Runtime sign-in fails when the user’s default role is `ACCOUNTADMIN`, `ORGADMIN`,
   `GLOBALORGADMIN`, or `SECURITYADMIN`. Set `DEFAULT_ROLE` to an Openflow role for users who
   open a runtime. Snowflake recommends also setting `DEFAULT_SECONDARY_ROLES = ('ALL')`.
-- If the runtime UI shows a blank screen, `Invalid consent request`, or `Unable to log in`,
-  check the user’s default role and secondary roles.
+- If the runtime UI shows `The role requested has been explicitly blocked for use with this application by an administrator`,
+  a blank screen, `Invalid consent request`, or `Unable to log in`, check the user’s default role and secondary roles.
 - Schema owners can create gen 2 runtimes in a schema without an explicit
   `CREATE OPENFLOW RUNTIME` grant. They still need `USAGE` on the parent deployment.
 - Each account supports up to three Snowflake Openflow deployments. Gen 1 and gen 2 Snowflake

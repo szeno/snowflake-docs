@@ -19,6 +19,8 @@ Using egress IP addresses you generate with Snowflake, you can allow ingress acc
   and Snowflake Openflow on Snowpark Container Services
 - [Snowflake Git integration](/developer-guide/git/git-setting-up) with IP-restricted Git servers
 - [Customer-hosted Python artifact repositories](/developer-guide/udf/python/customer-hosted-python-artifact-repositories)
+- [Horizon Catalog connectors](/user-guide/snowflake-horizon/connectors/network-access), when they connect to your data
+  sources and BI tools
 
 When the external resource is on a private network where IP allowlisting isn’t feasible (deny-all-inbound environments), use
 [Data Connectivity Proxy](/user-guide/data-connectivity-proxy) instead of stable egress IPs.
@@ -31,7 +33,7 @@ open the wrong path or fail to admit Snowflake traffic.
 
 | Snowflake account | Destination | Prefixes to allowlist | More information |
 | --- | --- | --- | --- |
-| AWS Commercial | Customer-hosted endpoint (Git, UDFs, SPCS, and similar) | The ranges the function returns. AWS output doesn’t include `usage`. | This topic |
+| AWS Commercial | Customer-hosted endpoint (Git, UDFs, SPCS, Horizon Catalog connectors, and similar) | The ranges the function returns. AWS output doesn’t include `usage`. | This topic |
 | Azure | Customer-hosted endpoint outside Azure | Ranges whose `usage` includes `Stable Egress IP` | This topic |
 | Azure | Azure Storage or Azure Key Vault | Ranges whose `usage` includes `Network Identifier` | [Use Snowflake Network Identifiers in Azure allowlists for Azure Storage and Azure Key Vault (August 2026) (Pending)](/release-notes/bcr-bundles/un-bundled/bcr-2391) |
 

@@ -1,10 +1,8 @@
 # ALTER JOIN POLICY
 
-[Preview Feature](/release-notes/preview-features) — Open
+[Enterprise Edition Feature](/user-guide/intro-editions)
 
-Available to all accounts that are Enterprise Edition (or higher).
-
-To inquire about upgrading, please contact [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support).
+This feature requires Enterprise Edition (or higher). To inquire about upgrading, please contact [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support).
 
 Replaces the existing rules or comment for a [join policy](/user-guide/join-policies). Also allows you to rename a join policy.
 

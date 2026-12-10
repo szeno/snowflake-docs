@@ -1,16 +1,20 @@
-# File I/O with Snowpark Connect for Spark
+# Read and write files with Snowpark Connect for Spark
 
 With Snowpark Connect for Spark, you can read and write data in several file formats using the standard Spark DataFrame reader and writer APIs.
 You can use internal stages, external stages, and cloud storage locations as sources and destinations. For how to configure stages
 and cloud URIs, see [External data sources with Snowpark Connect for Spark](/developer-guide/snowpark-connect/snowpark-connect-external-data-sources).
 
-This page describes Snowpark Connect for Spark 1.51.0 and later. For 1.50.0 and earlier, see
-[File I/O with Snowpark Connect for Spark 1.50.0 and earlier](/developer-guide/snowpark-connect/snowpark-connect-file-io-previous).
+This page describes Snowpark Connect for Spark 1.52.0 and later (including CSV, JSON, and XML changes introduced in 1.51.0, and Parquet
+changes introduced in 1.52.0). For 1.50.0 and earlier, see
+[Read and write files with Snowpark Connect for Spark 1.50.0 and earlier](/developer-guide/snowpark-connect/snowpark-connect-file-io-previous).
 
-CSV, JSON, and XML options that you set with `.option()` (such as `header`, `sep`, or `dateFormat`) are applied with
-Apache Spark semantics. Parquet and text options are translated into the corresponding Snowflake
-[file format options](/sql-reference/sql/create-file-format) before Snowpark Connect for Spark executes the operation. The tables in
-the [Format-specific options](#format-specific-options) section describe each option.
+Each format has its own page with options and examples:
+
+- [Read and write CSV files with Snowpark Connect for Spark](/developer-guide/snowpark-connect/snowpark-connect-file-io-csv)
+- [Read and write JSON files with Snowpark Connect for Spark](/developer-guide/snowpark-connect/snowpark-connect-file-io-json)
+- [Read XML files with Snowpark Connect for Spark](/developer-guide/snowpark-connect/snowpark-connect-file-io-xml)
+- [Read and write Parquet files with Snowpark Connect for Spark](/developer-guide/snowpark-connect/snowpark-connect-file-io-parquet)
+- [Read and write text files with Snowpark Connect for Spark](/developer-guide/snowpark-connect/snowpark-connect-file-io-text)
 
 ## Supported formats
 
@@ -34,21 +38,20 @@ Show lessSee more
 
 Available to all accounts.
 
-Starting in version 1.51.0, Snowpark Connect for Spark uses the next generation file reader and writer, which are designed to match
-Apache Spark behavior more closely. They handle these operations:
+Snowpark Connect for Spark uses the next generation file reader and writer, which are designed to match Apache Spark behavior more
+closely. They handle these operations:
 
-- **CSV**: reads and writes
-- **JSON**: reads and writes
-- **XML**: reads
+- **CSV**: reads and writes (1.51.0 and later)
+- **JSON**: reads and writes (1.51.0 and later)
+- **XML**: reads (1.51.0 and later)
+- **Parquet**: reads from external stages, and writes to both internal and external stages (1.52.0 and later)
 
-Parquet and text reads and writes work the same as in 1.50.0 and earlier. XML writes aren’t supported.
+Parquet reads from internal stages and local files, and all text reads and writes, continue to use the previous file
+reader and writer. XML writes aren’t supported.
 
-For more information, see:
-
-- [Migrate Snowpark Connect for Spark file I/O to version 1.51.0 (Preview)](/developer-guide/snowpark-connect/snowpark-connect-file-io-migrate): what changes when you upgrade an existing
-  workload from 1.50.0 or earlier, and how to update your code.
-- [Snowpark Connect for Spark file I/O differences from Apache Spark (Preview)](/developer-guide/snowpark-connect/snowpark-connect-file-io-spark-differences): how file I/O in Snowpark Connect for Spark 1.51.0
-  and later differs from Apache Spark, for workloads that you migrate from other Spark platforms.
+If you’re upgrading an existing workload from 1.51.0 or earlier, see
+[Upgrade Snowpark Connect for Spark file workloads to 1.52.0 (Preview)](/developer-guide/snowpark-connect/snowpark-connect-file-io-migrate). For workloads that you migrate from other Spark platforms, see
+[Differences from Apache Spark](#label-snowpark-connect-file-io-spark-differences).
 
 ## Reading data
 
@@ -355,10 +358,10 @@ df.write.mode("overwrite").parquet("@my_stage/out/")
 
 | Mode | Spark name | Behavior in Snowpark Connect for Spark |
 | --- | --- | --- |
-| Error if exists | `error` | Default. For table writes, fails if the table already exists. For CSV and JSON file writes, fails with `PATH_ALREADY_EXISTS` if the target path already contains files. For Parquet and text file writes, existing files aren’t detected, and new files are added alongside existing ones (the same behavior as `append`). The `errorifexists` alias isn’t supported. Use `error` instead. |
+| Error if exists | `error` | Default. For table writes, fails if the table already exists. For CSV, JSON, and Parquet file writes, fails with `PATH_ALREADY_EXISTS` if the target path already contains files. For text file writes (or when a CSV, JSON, or Parquet write falls back to the previous file writer), existing files aren’t detected, and new files are added alongside existing ones (the same behavior as `append`). The `errorifexists` alias isn’t supported. Use `error` instead. |
 | Overwrite | `overwrite` | Removes existing files at the target path before writing. For table writes, replaces the table. |
 | Append | `append` | Adds new files alongside existing ones. Each write adds a unique ID to its filenames to avoid conflicts. |
-| Ignore | `ignore` | For table writes, and for CSV and JSON file writes, skips the write if the target already exists or already contains files. For Parquet file writes, the mode is accepted, but existing files aren’t detected and new files are added. Text file writes raise an error for this mode. |
+| Ignore | `ignore` | For table writes, and for CSV, JSON, and Parquet file writes, skips the write if the target already exists or already contains files. If a Parquet write falls back to the previous file writer, existing files aren’t detected and new files are added. Text file writes raise an error for this mode. |
 
 Expand
 
@@ -366,36 +369,38 @@ Show lessSee more
 
 ## Controlling output file count and size
 
-By default, Snowflake decides how to split your output into files. For Parquet and text writes, you can control this
-with standard Spark APIs and Snowpark Connect for Spark-specific options. CSV and JSON writes don’t support these controls: Snowflake
-always determines the file count and size.
+By default, Snowflake decides how to split your output into files. For CSV, JSON, and Parquet writes, `coalesce(1)` and
+`repartition(n)` are ignored; for Parquet writes, you can cap rows per output file with `maxRecordsPerFile` (or
+`spark.sql.files.maxRecordsPerFile`). For text writes, you can control file count and size with `coalesce(1)`, `single`,
+and `snowflake_max_file_size`.
 
 ### `coalesce(1)` for a single output file
 
-For Parquet and text writes, the most common Spark idiom for producing one output file is honored:
+For text writes, the Spark idiom for producing one output file is honored:
 
 PythonJavaScala
 
 Copy code
 
 ```
-df.coalesce(1).write.parquet("@my_stage/single_output/")
+df.coalesce(1).write.text("@my_stage/single_output/")
 ```
 
 Copy code
 
 ```
-df.coalesce(1).write().parquet("@my_stage/single_output/");
+df.coalesce(1).write().text("@my_stage/single_output/");
 ```
 
 Copy code
 
 ```
-df.coalesce(1).write.parquet("@my_stage/single_output/")
+df.coalesce(1).write.text("@my_stage/single_output/")
 ```
 
-When `coalesce(1)` is used without `partitionBy`, Snowpark Connect for Spark routes the write into a single
-Snowflake file. For CSV and JSON writes, `coalesce(1)` is ignored, and the write can produce more than one file.
+When `coalesce(1)` is used without `partitionBy` on a text write, Snowpark Connect for Spark routes the write into a single
+Snowflake file. For CSV, JSON, and Parquet writes, `coalesce(1)` is ignored, and a large write can produce more than
+one file.
 
 ### `repartition(n)` and output file count
 
@@ -422,19 +427,20 @@ Copy code
 df.repartition(8).write.parquet("@my_stage/8way_output/")
 ```
 
-For Parquet and text writes, use `snowflake_max_file_size` to limit the size of each file, and `coalesce(1)` or the
-`single` option to produce a single file. When you combine `repartition(n)` with `partitionBy`, the
-per-partition directory layout takes precedence and Snowflake controls the file count inside each `col=value/`
-directory.
+When you combine `repartition(n)` with `partitionBy`, the per-partition directory layout takes precedence and Snowflake
+controls the file count inside each `col=value/` directory.
 
 ### `single` and `snowflake_max_file_size` write options
 
-Snowpark Connect for Spark provides two additional write options for explicit control over output layout. These options are supported
-for Parquet and text writes. CSV and JSON writes don’t support them.
+Snowpark Connect for Spark provides two additional write options for explicit control over output layout. They are native options on
+text writes. CSV, JSON, and Parquet writes also accept them, but setting either option falls back to the previous file
+writer, which disables `error` file-existence detection (and `ignore` file-existence detection for Parquet), reverts
+Parquet structured columns to JSON strings and integers to `DECIMAL(38, 0)`, writes partition columns into the files,
+and ignores JSON `dateFormat` and `timestampFormat`.
 
 | Option | Description |
 | --- | --- |
-| `single` | Set to `true` to force a single output file regardless of how many input partitions the DataFrame has. Equivalent to `coalesce(1)` for non-partitioned writes. Ignored when used with `partitionBy`. |
+| `single` | Set to `true` to force a single output file regardless of how many input partitions the DataFrame has. Equivalent to `coalesce(1)` for non-partitioned text writes. Ignored when used with `partitionBy`. |
 | `snowflake_max_file_size` | Maximum size in bytes per output file. Values below 1 MB (1048576) are treated as 1 MB. Larger values reduce the file count; smaller values produce more files. When single-file behavior is active and this option isn’t set, Snowpark Connect for Spark defaults the cap to 1 GB. With `single` set to `true`, the write fails if the output exceeds this size. |
 
 Expand
@@ -449,7 +455,7 @@ Copy code
 df.write \
     .option("single", "true") \
     .option("snowflake_max_file_size", str(256 * 1024 * 1024)) \
-    .parquet("@my_stage/sized_output/")
+    .text("@my_stage/sized_output/")
 ```
 
 Copy code
@@ -458,7 +464,7 @@ Copy code
 df.write()
     .option("single", "true")
     .option("snowflake_max_file_size", String.valueOf(256 * 1024 * 1024))
-    .parquet("@my_stage/sized_output/");
+    .text("@my_stage/sized_output/");
 ```
 
 Copy code
@@ -467,26 +473,36 @@ Copy code
 df.write
   .option("single", "true")
   .option("snowflake_max_file_size", (256 * 1024 * 1024).toString)
-  .parquet("@my_stage/sized_output/")
+  .text("@my_stage/sized_output/")
 ```
 
 ## Compression
 
-Set compression through `.option("compression", "<codec>")`. For writes, the default is `NONE` for CSV, JSON,
-and text, and `SNAPPY` for Parquet. For reads, GZIP, BZ2, ZSTD, and DEFLATE compression is auto-detected if not
-specified. For BROTLI and RAW\_DEFLATE files, set `compression` explicitly.
+Set compression through `.option("compression", "<codec>")` (for Parquet writes in Python, see the note below). For
+writes, the default is `NONE` for CSV, JSON, and text, and `SNAPPY` for Parquet. For reads, compression is auto-detected
+when not specified; for `BROTLI` and `RAW_DEFLATE` CSV, JSON, and text files, set `compression` explicitly.
 
 For best performance, use splittable compression formats such as `BZ2` (or `SNAPPY` for Parquet). Splittable formats
 allow Snowflake to decompress and process file chunks in parallel, which is significantly faster for large files than
 non-splittable formats like `GZIP`.
 
-For text, Snowpark Connect for Spark normalizes codec names: `UNCOMPRESSED` becomes `NONE`, and Spark’s `BZIP2` becomes `BZ2`. For CSV
-and JSON writes, use Spark codec names: `bzip2`, not `bz2`. Parquet writes always use `SNAPPY`. Compression can also be
-inferred from file extensions (`.gz`, `.bz2`, `.snappy`, `.deflate`).
+For CSV and JSON writes, use Spark codec names (`bzip2`, not `bz2`) to stay on the next generation writer; passing
+`bz2`, `zstd`, `brotli`, or `raw_deflate` falls back to the previous file writer. CSV writes also accept `snappy` and
+`lz4`, but CSV reads can’t read those codecs back. For Parquet writes, `snappy`, `gzip`, `zstd`, `lz4`, `lz4_raw`, and
+`none`/`uncompressed` run on the next generation writer, while `lzo` falls back to the previous file writer and `brotli`
+isn’t supported. For text, Snowpark Connect for Spark normalizes codec names: `UNCOMPRESSED` becomes `NONE`, and `BZIP2` becomes `BZ2`.
+Compression can also be inferred from file extensions (`.gz`, `.bz2`, `.snappy`, `.deflate`).
+
+Note
+
+In Python, calling `df.write.option("compression", "gzip").parquet(path)` silently writes `SNAPPY` because PySpark
+Connect’s `.parquet()` method resets `compression` to `None` when the keyword argument is omitted. Pass the codec with
+`df.write.parquet(path, compression="gzip")`, `df.write.format("parquet").option("compression", "gzip").save(path)`, or
+`spark.conf.set("spark.sql.parquet.compression.codec", "gzip")`.
 
 | CSV / JSON | Text | Parquet |
 | --- | --- | --- |
-| GZIP, BZIP2, DEFLATE, NONE (writes); GZIP, BZ2, BROTLI, ZSTD, DEFLATE, RAW\_DEFLATE, NONE (reads) | GZIP, BZ2, BROTLI, ZSTD, DEFLATE, RAW\_DEFLATE, NONE | SNAPPY (writes); SNAPPY, LZO, NONE (reads, auto-detected) |
+| GZIP, BZIP2, DEFLATE, NONE/UNCOMPRESSED (next generation writes; BZ2, ZSTD, BROTLI, RAW\_DEFLATE fall back to the previous writer); GZIP, BZ2, BROTLI, ZSTD, DEFLATE, RAW\_DEFLATE, NONE (reads) | GZIP, BZ2, BROTLI, ZSTD, DEFLATE, RAW\_DEFLATE, NONE | SNAPPY (default), GZIP, ZSTD, LZ4, LZ4\_RAW, NONE/UNCOMPRESSED (next generation writes; LZO falls back to the previous writer); SNAPPY, GZIP, ZSTD, LZ4, BROTLI, LZO, NONE (reads, auto-detected) |
 
 Expand
 
@@ -547,101 +563,11 @@ val df = spark.read.parquet(
 
 ### Single large file
 
-Snowpark Connect for Spark can also split a single large file into chunks and read them in parallel, so one large
-file doesn’t become a bottleneck. This is supported for CSV, JSON, and XML.
-
-**CSV**: The file must be uncompressed (`compression` set to `none`) and `multiLine` must be
-`false` (the default):
-
-PythonJavaScala
-
-Copy code
-
-```
-df = spark.read.format("csv") \
-    .option("compression", "none") \
-    .load("@my_stage/large_file.csv")
-```
-
-Copy code
-
-```
-Dataset<Row> df = spark.read().format("csv")
-    .option("compression", "none")
-    .load("@my_stage/large_file.csv");
-```
-
-Copy code
-
-```
-val df = spark.read.format("csv")
-  .option("compression", "none")
-  .load("@my_stage/large_file.csv")
-```
-
-**JSON**: The file must be uncompressed (`compression` set to `none`) or BZ2-compressed, and `multiLine`
-must be `false` (the default):
-
-PythonJavaScala
-
-Copy code
-
-```
-df = spark.read.option("compression", "none") \
-    .json("@my_stage/large_file.jsonl")
-
-# BZ2-compressed NDJSON also reads in parallel
-df = spark.read.option("compression", "bz2") \
-    .json("@my_stage/large_file.jsonl.bz2")
-```
-
-Copy code
-
-```
-Dataset<Row> df = spark.read().json("@my_stage/large_file.jsonl");
-
-// BZ2-compressed NDJSON also reads in parallel
-Dataset<Row> df = spark.read().option("compression", "bz2")
-    .json("@my_stage/large_file.jsonl.bz2");
-```
-
-Copy code
-
-```
-val df = spark.read.json("@my_stage/large_file.jsonl")
-
-// BZ2-compressed NDJSON also reads in parallel
-val df = spark.read.option("compression", "bz2")
-  .json("@my_stage/large_file.jsonl.bz2")
-```
-
-**XML**: Parallel reads are enabled by default:
-
-PythonJavaScala
-
-Copy code
-
-```
-df = spark.read.format("xml") \
-    .option("rowTag", "record") \
-    .load("@my_stage/large_export.xml")
-```
-
-Copy code
-
-```
-Dataset<Row> df = spark.read().format("xml")
-    .option("rowTag", "record")
-    .load("@my_stage/large_export.xml");
-```
-
-Copy code
-
-```
-val df = spark.read.format("xml")
-  .option("rowTag", "record")
-  .load("@my_stage/large_export.xml")
-```
+Snowpark Connect for Spark can also split a single large CSV, JSON, or XML file into chunks and read them in parallel, so one large
+file doesn’t become a bottleneck. For the requirements for each format, see
+[Read a large CSV file in parallel](/developer-guide/snowpark-connect/snowpark-connect-file-io-csv#label-snowpark-connect-file-io-csv-parallel),
+[Read a large JSON file in parallel](/developer-guide/snowpark-connect/snowpark-connect-file-io-json#label-snowpark-connect-file-io-json-parallel), and
+[Read a large XML file in parallel](/developer-guide/snowpark-connect/snowpark-connect-file-io-xml#label-snowpark-connect-file-io-xml-parallel).
 
 ## Automatic exclusion of metadata files
 
@@ -667,8 +593,9 @@ example, `*.csv`).
 Snowpark Connect for Spark also anchors read paths so that files outside your requested prefix are never picked up.
 For example, reading from `@stage/sales/` won’t accidentally include files from `@stage/sales_archive/`.
 
-`pathGlobFilter` doesn’t override automatic exclusion: files whose names start with `_` or `.` are always
-skipped, even if the pattern matches them.
+`pathGlobFilter` doesn’t override automatic exclusion on CSV, JSON, XML, or external-stage Parquet reads: files whose
+names start with `_` or `.` are always skipped, even if the pattern matches them. (On internal-stage Parquet reads, which
+use the previous reader, an explicit regular expression that matches a leading `_` can include that file.)
 
 ## Directory listing (recursiveFileLookup)
 
@@ -678,8 +605,9 @@ subdirectories when you pass a directory path.
 
 - `true`: list data files recursively under the read path. Hive-style partition discovery is skipped.
 - `false`: list only direct children of the read path (depth-0). Files under Hive-style partition directories
-  (`key=value/`) are still read. For Parquet reads, the partition values are also added as columns. CSV, JSON, and XML
-  reads don’t add partition columns. See [Partitioned data](#partitioned-data).
+  (`key=value/`) are still read. For Parquet reads, partition values are also discovered from the directory names and
+  added as columns. CSV, JSON, and XML reads don’t add directory-only partition columns. See
+  [Partitioned data](#partitioned-data).
 
 When you omit `recursiveFileLookup`, Snowpark Connect for Spark lists only direct children of the read path (depth-0), matching
 Apache Spark 3.5. Earlier versions, starting with 1.29.0, listed files recursively by default.
@@ -698,13 +626,16 @@ in the compatibility guide.
 
 ## Format-specific options
 
-CSV, JSON, and XML options that you set through `.option()` are applied with Apache Spark semantics. Parquet and text
-options are translated into Snowflake [file format options](/sql-reference/sql/create-file-format) before Snowpark Connect for Spark
-executes the read or write operation; their tables show the Snowflake counterpart of each option.
+CSV, JSON, XML, and external-stage Parquet options that you set through `.option()` are applied with Apache Spark
+semantics. Text options and internal-stage Parquet read options are translated into Snowflake
+[file format options](/sql-reference/sql/create-file-format) before Snowpark Connect for Spark executes the read or write operation.
+For the options for each format, see the format’s page:
 
-CSV, JSON, and XML reader options that aren’t recognized are ignored without a warning. CSV and JSON writes don’t accept
-writer options that they don’t recognize. For Parquet and text, options that don’t have a Snowflake equivalent are ignored,
-and Snowpark Connect for Spark logs a warning for each unsupported option.
+- [Read and write CSV files with Snowpark Connect for Spark](/developer-guide/snowpark-connect/snowpark-connect-file-io-csv)
+- [Read and write JSON files with Snowpark Connect for Spark](/developer-guide/snowpark-connect/snowpark-connect-file-io-json)
+- [Read XML files with Snowpark Connect for Spark](/developer-guide/snowpark-connect/snowpark-connect-file-io-xml)
+- [Read and write Parquet files with Snowpark Connect for Spark](/developer-guide/snowpark-connect/snowpark-connect-file-io-parquet)
+- [Read and write text files with Snowpark Connect for Spark](/developer-guide/snowpark-connect/snowpark-connect-file-io-text)
 
 ### Snowpark Connect read options
 
@@ -720,131 +651,13 @@ Expand
 
 Show lessSee more
 
-### CSV options
-
-| Spark option | Notes |
-| --- | --- |
-| `sep` / `delimiter` | Default `,`. `delimiter` is an alias for `sep`. A single backslash isn’t allowed as the delimiter; pass two backslashes (`"\\\\"` in Python) instead. |
-| `header` | When `true`, the reader uses column names from the first row. When writing, controls whether a header row is written. |
-| `quote` | Default `"`. An empty value turns off quoting. A doubled quote (`""`) inside a quoted field is unescaped only when `escape` is set to `"`. On write, values that contain the delimiter are enclosed in quotes, and embedded quotes are escaped with `\`. |
-| `escape` | Default `\`. A single `\` and `\\` behave the same. |
-| `nullValue` | Default `""`. Empty fields, quoted or unquoted, are read as null, and null values are written as empty fields. `\N` is read as the literal string `\N` unless you set `nullValue` to `\N`. |
-| `lineSep` | Default `\n`. The default also handles `\r\n` line endings on read. |
-| `encoding` / `charset` | Default `UTF-8`. `charset` is an alias for `encoding`. |
-| `multiLine` | Default `false`. Set to `true` to read quoted fields that contain line breaks. |
-| `dateFormat` | Java datetime pattern, for example `dd/MM/yyyy`. Snowflake format tokens such as `DD/MM/YYYY` aren’t supported and raise an error. See [Date and timestamp formats](#date-and-timestamp-formats). |
-| `timestampFormat` | Java datetime pattern, as for `dateFormat`. The default write format is `yyyy-MM-dd'T'HH:mm:ss.SSSXXX` (for example, `2025-01-09T15:04:05.123-08:00`). |
-| `compression` | See [Compression](#compression). |
-| `inferSchema` | Default `false` (read only). When `false`, all columns are read as strings. |
-| `rowsToInferSchema` | Not supported. The option is ignored without a warning, and the schema is inferred from all rows. |
-| `mode` | Default `PERMISSIVE`. Controls error handling on read: `PERMISSIVE`, `DROPMALFORMED`, or `FAILFAST`, as in Apache Spark. In `PERMISSIVE` mode, malformed rows are stored in the `_corrupt_record` column when that column is in the schema. |
-| `ignoreLeadingWhiteSpace` / `ignoreTrailingWhiteSpace` | Each option trims whitespace from its own side only. |
-| `mergeSchema` | When `true`, Snowpark Connect for Spark produces a union schema across files. New columns across files become nullable. Type widening (for example, `INT` to `STRING`) is supported. Multi-file reads with `header = true` produce a union schema whether or not `mergeSchema` or `inferSchema` is set. |
-| `pathGlobFilter` | Filters which files to read, using a glob pattern such as `*.csv`. Regular expressions aren’t supported. |
-| `recursiveFileLookup` | Controls whether reads descend into nested subdirectories. Defaults to depth-0 listing, matching Apache Spark. See [Directory listing](#label-snowpark-connect-file-io-recursive-file-lookup). |
-
-Expand
-
-Show lessSee more
-
-CSV reads treat backslashes in unquoted fields as literal characters, fill missing trailing fields with null, drop
-extra fields, and skip blank lines.
-
-### JSON options
-
-| Spark option | Notes |
-| --- | --- |
-| `multiLine` | Default `false`. When `true`, the reader handles files that contain a JSON array at the top level or a JSON document that spans multiple lines. |
-| `dateFormat` | Java datetime pattern, for example `dd/MM/yyyy`. Snowflake format tokens such as `DD/MM/YYYY` raise an error. Without this option, ISO dates are read into `DATE` columns of an explicit schema, but schema inference reads date strings as `STRING`. |
-| `timestampFormat` | Java datetime pattern, for example `dd/MM/yyyy HH:mm:ss`. Snowflake format tokens aren’t recognized, and values read with them are null, without an error. |
-| `encoding` | Default `UTF-8`. Encodings other than UTF-8 require `lineSep`. |
-| `mode` | Default `PERMISSIVE`. Controls error handling on read: `PERMISSIVE`, `DROPMALFORMED`, or `FAILFAST`, as in Apache Spark. In `PERMISSIVE` mode, malformed records are stored in the `_corrupt_record` column when that column is in the schema. |
-| `dropFieldIfAllNull` | When `true`, fields that are null in every sampled row are dropped from the inferred schema. |
-| `samplingRatio` | Fraction of rows to sample when inferring the schema. `rowsToInferSchema` isn’t supported for JSON and raises an error; use `samplingRatio` instead. |
-| `pathGlobFilter` | Filters which files to read, using a glob pattern such as `*.json`. Regular expressions aren’t supported. |
-| `recursiveFileLookup` | Controls whether reads descend into nested subdirectories. Defaults to depth-0 listing, matching Apache Spark. See [Directory listing](#label-snowpark-connect-file-io-recursive-file-lookup). |
-| `compression` | See [Compression](#compression). |
-
-Expand
-
-Show lessSee more
-
-JSON writes apply `compression`, `dateFormat`, `timestampFormat`, and `ignoreNullFields`, as in Apache Spark. The default
-timestamp write format is `yyyy-MM-dd'T'HH:mm:ss.SSSXXX`. `nullValue` isn’t supported for JSON writes.
-
-### Parquet options
-
-| Spark option | Snowflake file format option | Notes |
-| --- | --- | --- |
-| `pathGlobFilter` | `PATTERN` | Filters which files to read. The value is passed to Snowflake `PATTERN` and is interpreted as a regular expression, not a glob. For example, use `.*\.parquet` instead of `*.parquet`. |
-| `compression` | `COMPRESSION` | `AUTO` for reads. Parquet writes always use `SNAPPY`; the `compression` option is ignored on Parquet writes. |
-| `mergeSchema` | (internal) | When `true` and reading from multiple paths, Snowpark Connect for Spark infers the schema from each file and produces a union schema. New columns are added; type widening across files (for example, `INT` to `STRING`) isn’t supported. |
-| `rowsToInferSchema` | (internal) | Read only. Default 20000. Controls the sample size used by Snowpark Connect for Spark when discovering complex types (STRUCT, MAP, ARRAY) inside Parquet VARIANT columns. |
-| `nullValue` | `NULL_IF` | Write only. Passed to `NULL_IF` on unload. Parquet stores null values natively, so null values stay null in the output files and no string is written. |
-| `recursiveFileLookup` | (see [Directory listing](#label-snowpark-connect-file-io-recursive-file-lookup)) | Controls whether reads descend into nested subdirectories. Supported in 1.29.0+. Defaults to depth-0 listing, matching Apache Spark. |
-
-Expand
-
-Show lessSee more
-
-Snowpark Connect for Spark also sets these options automatically based on session configuration:
-
-- `BINARY_AS_TEXT = False` (always)
-- `USE_LOGICAL_TYPE`: controlled by `snowpark.connect.parquet.useLogicalType`
-
-When writing Parquet, structured complex types (ARRAY, MAP, STRUCT) are cast to VARIANT before
-unload so that Snowflake’s `COPY INTO` can produce valid Parquet files.
-
-### Text options
-
-Text I/O uses a CSV file format internally with `FIELD_DELIMITER = NONE`.
-
-| Spark option | Snowflake file format option | Notes |
-| --- | --- | --- |
-| `lineSep` / `linesep` | `RECORD_DELIMITER` | Default `\n`. Controls the line separator for both reads and writes. |
-| `wholetext` | `RECORD_DELIMITER = NONE` | When `true`, each file is read as a single row. |
-| `compression` | `COMPRESSION` | Default `auto` for reads, `NONE` for writes. |
-| `recursiveFileLookup` | (see [Directory listing](#label-snowpark-connect-file-io-recursive-file-lookup)) | Controls whether reads descend into nested subdirectories. Supported in 1.29.0+. Defaults to depth-0 listing, matching Apache Spark. |
-
-Expand
-
-Show lessSee more
-
-Text writes always set `ESCAPE_UNENCLOSED_FIELD = NONE` and `FILE_EXTENSION = txt`. The DataFrame must
-contain exactly one string column.
-
-### XML options (read only)
-
-XML supports schema inference. If no schema is provided, Snowpark Connect for Spark infers the schema from the data by reading
-the files and merging field types across all input. XML options are applied with Apache Spark semantics.
-
-| Spark option | Notes |
-| --- | --- |
-| `rowTag` | Specifies the XML element that maps to a DataFrame row. Defaults to `ROW` if not set. If `rowTag` doesn’t match an element in your data, the read returns no rows. |
-| `inferSchema` | Default `true`. When a user schema is provided, Snowpark Connect for Spark forces `inferSchema=false` to keep the read single-pass. |
-| `samplingRatio` | Default `1.0`. Fraction of rows to sample when inferring the schema. |
-| `mode` | Default `PERMISSIVE`. Controls error handling: `PERMISSIVE`, `DROPMALFORMED`, or `FAILFAST`. Values that can’t be converted to the specified schema type, and rows that fail `rowValidationXSDPath` validation, are handled according to the mode, as in Apache Spark. |
-| `columnNameOfCorruptRecord` | Default `_corrupt_record`. Column name used to store malformed rows in `PERMISSIVE` mode. |
-| `attributePrefix` | Default `_`. Prefix added to XML attribute names in the DataFrame schema. Can’t equal `valueTag`. |
-| `valueTag` | Default `_VALUE`. Tag name for the text content of mixed-content elements. Can’t be empty. |
-| `encoding` | Default `UTF-8`. |
-| `excludeAttribute` | Default `false`. When `true`, attributes aren’t included in the DataFrame. |
-| `ignoreSurroundingSpaces` | Default `false`. When `true`, whitespace around values is trimmed. |
-| `ignoreNamespace` | Default `false`. When `true`, namespace prefixes are removed from element names. For namespace-prefixed row tags, set `rowTag` to the prefixed name (for example, `p:item`). |
-| `nullValue` | String value to interpret as null. There’s no default, so empty elements are read as empty strings. Set `nullValue` to `""` to read them as null. |
-| `pathGlobFilter` | Filters which files to read, using a glob pattern such as `*.xml`. Regular expressions aren’t supported. |
-| `recursiveFileLookup` | Controls whether reads descend into nested subdirectories. Defaults to depth-0 listing, matching Apache Spark. See [Directory listing](#label-snowpark-connect-file-io-recursive-file-lookup). |
-| `rowValidationXSDPath` | Path to an XSD file on a stage (for example, `@my_stage/schema.xsd`) to validate each XML row against. Local XSD files are automatically uploaded to the stage. Rows that fail validation are handled according to the `mode` setting. |
-
-Expand
-
-Show lessSee more
-
 ## Date and timestamp formats
 
 For CSV and JSON reads and writes, set `dateFormat` and `timestampFormat` to Java datetime patterns, as in Apache Spark.
-Snowflake format tokens such as `DD/MM/YYYY` aren’t supported: for `dateFormat` they raise an error, and for JSON
-`timestampFormat` they produce null values without an error.
+Snowflake format tokens such as `DD/MM/YYYY` aren’t supported: they raise an error for CSV `dateFormat`, for JSON
+`dateFormat` with an explicit `DATE` schema, for writes, and for `timestampFormat` during schema inference; with an
+explicit `TimestampType` schema, Snowflake `timestampFormat` tokens such as `DD/MM/YYYY HH24:MI:SS` return null without
+an error on both CSV and JSON reads.
 
 The following table shows common patterns and their output for the timestamp `2025-01-09 15:04:05.123456` in the
 `America/Los_Angeles` time zone:
@@ -884,15 +697,16 @@ writes.
 Note
 
 CSV, JSON, and XML reads don’t support Hive-style partition discovery: files under `col=value/` directories are read,
-but partition columns that exist only in directory names aren’t added to the DataFrame. Because Snowpark Connect for Spark writes the
-partition columns into the data files, CSV and JSON data that Snowpark Connect for Spark writes with `partitionBy` keeps those
-columns when you read it back. For other partitioned CSV and JSON data, see
-[Migrate Snowpark Connect for Spark file I/O to version 1.51.0 (Preview)](/developer-guide/snowpark-connect/snowpark-connect-file-io-migrate).
+but partition columns aren’t added from directory names. Because Snowpark Connect for Spark writes partition columns only in the
+directory names (matching Apache Spark), reading back partitioned CSV or JSON files written by Snowpark Connect for Spark omits the
+partition columns unless you derive them from `input_file_name()`. See
+[Deriving partition columns from file paths](#label-snowpark-connect-file-io-partition-workaround).
 
 ### Writing partitioned data
 
-Use the standard `partitionBy(...)` API. Snowpark Connect for Spark produces the same `col=value/` directory tree that Spark
-does:
+Use the standard `partitionBy(...)` API. As in Apache Spark, Snowpark Connect for Spark produces a `col=value/` directory tree and
+excludes the partition columns from the written data files themselves (unless the write falls back to the previous file
+writer):
 
 PythonJavaScala
 
@@ -914,16 +728,13 @@ Copy code
 df.write.partitionBy("year", "month").parquet("@my_stage/out/partitioned/")
 ```
 
-Note
-
-Unlike open-source Spark, Snowpark Connect for Spark includes the partition columns in the written data files themselves, not
-only in the directory structure. The output files contain all columns of the DataFrame, including the ones used
-for partitioning.
+`null` and empty string (`""`) values in a partition column are written under the `__HIVE_DEFAULT_PARTITION__` directory
+segment.
 
 ### Reading partitioned data
 
-Point the reader at the root directory and Snowpark Connect for Spark discovers partition columns from the directory names
-automatically:
+For Parquet, point the reader at the partitioned root directory and Snowpark Connect for Spark discovers partition columns from the
+`col=value/` directory names automatically (unless `recursiveFileLookup` is set to `true`):
 
 PythonJavaScala
 
@@ -933,12 +744,12 @@ Copy code
 df = spark.read.parquet("@my_stage/out/partitioned/")
 df.printSchema()
 
-# Read a specific partition directly by path
-df = spark.read.parquet("@my_stage/out/partitioned/year=2025/month=1/")
+# Read a specific partition directly by path (returns only data columns inside the file)
+jan = spark.read.parquet("@my_stage/out/partitioned/year=2025/month=1/")
 
 # Read all partitions and filter on a partition column
-df = spark.read.parquet("@my_stage/out/partitioned/")
-recent = df.filter(df["year"] == 2025)
+all_rows = spark.read.parquet("@my_stage/out/partitioned/")
+recent = all_rows.filter(all_rows["year"] == 2025)
 recent.show()
 ```
 
@@ -948,7 +759,7 @@ Copy code
 Dataset<Row> df = spark.read().parquet("@my_stage/out/partitioned/");
 df.printSchema();
 
-// Read a specific partition directly by path
+// Read a specific partition directly by path (returns only data columns inside the file)
 Dataset<Row> jan = spark.read().parquet("@my_stage/out/partitioned/year=2025/month=1/");
 
 // Read all partitions and filter on a partition column
@@ -963,7 +774,7 @@ Copy code
 val df = spark.read.parquet("@my_stage/out/partitioned/")
 df.printSchema()
 
-// Read a specific partition directly by path
+// Read a specific partition directly by path (returns only data columns inside the file)
 val jan = spark.read.parquet("@my_stage/out/partitioned/year=2025/month=1/")
 
 // Read all partitions and filter on a partition column
@@ -972,16 +783,27 @@ val recent = all.filter($"year" === 2025)
 recent.show()
 ```
 
-Partition discovery behavior:
+For Parquet reads, `basePath` isn’t honored when you read a partition subdirectory directly, and reading a leaf
+partition directory returns only the columns stored inside the data files.
 
-- Partition columns appear at the **end** of the schema, in the order they appear in the directory tree.
-- Partition value types are inferred from the observed values: all integers become `LongType`, all
-  floating-point values become `DoubleType`, otherwise `StringType`. You can override a partition
-  column’s type by supplying a `.schema(...)` that includes it.
-- `null` values in a partition column are written as the directory segment `__HIVE_DEFAULT_PARTITION__`
-  and read back as `null`.
-- Mixed-depth or conflicting layouts (for example, the same key at two different depths) raise an error
-  rather than producing incorrect values.
+#### Deriving partition columns from file paths
+
+For partitioned CSV, JSON, and XML data whose partition values exist only in `col=value/` directory names, enable file
+metadata and extract the values from `input_file_name()`:
+
+Copy code
+
+```
+from pyspark.sql.functions import input_file_name, regexp_extract
+
+df = (
+    spark.read
+    .option("header", "true")
+    .option("snowpark.populateFileMetadata", "true")
+    .csv("@my_stage/sales/")
+    .withColumn("year", regexp_extract(input_file_name(), r"year=(\d+)", 1).cast("int"))
+)
+```
 
 Important
 
@@ -1033,3 +855,21 @@ Note
 
 The `.option("overwrite-mode", "dynamic")` writer option is supported only for
 Iceberg table writes. For stage-based file writes, use the session configuration shown in the previous example.
+
+## Differences from Apache Spark
+
+The following file I/O differences apply across formats compared with Apache Spark 3.5. For format-specific differences,
+see [CSV](/developer-guide/snowpark-connect/snowpark-connect-file-io-csv#label-snowpark-connect-spark-differences-csv),
+[JSON](/developer-guide/snowpark-connect/snowpark-connect-file-io-json#label-snowpark-connect-spark-differences-json),
+[XML](/developer-guide/snowpark-connect/snowpark-connect-file-io-xml#label-snowpark-connect-spark-differences-xml), and
+[Parquet](/developer-guide/snowpark-connect/snowpark-connect-file-io-parquet#label-snowpark-connect-spark-differences-parquet).
+For differences that aren’t specific to file I/O, see
+[Snowpark Connect for Spark known differences from Apache Spark](/developer-guide/snowpark-connect/snowpark-connect-limitations).
+
+- **No `_SUCCESS` marker**: File writes don’t create a `_SUCCESS` marker file.
+- **`bucketBy` and `sortBy` are ignored**: For table writes, no error is raised and the table is written without
+  bucketing or sorting. For file writes, Snowpark Connect for Spark falls back to the previous file writer and writes unbucketed,
+  unsorted files (Apache Spark rejects `bucketBy` and `sortBy` on file writes).
+- **Repeated input paths are read once**: Passing the same path multiple times in a read (for example, `[A, A]`) reads
+  that directory once instead of duplicating its rows.
+- **No Structured Streaming file sources**: `readStream` and `writeStream` with file sources aren’t supported.

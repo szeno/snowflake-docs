@@ -69,7 +69,7 @@ CREATE OR REPLACE TABLE MY_TABLE (
     data VARIANT,
     c1 NUMBER,
     c2 STRING
-);
+) ERROR_LOGGING = TRUE;
 ```
 
 Note
@@ -516,10 +516,16 @@ If rows are missing from the target table after a durable acknowledgement, check
 Copy code
 
 ```
-SELECT * FROM MY_DATABASE.MY_SCHEMA.MY_TABLE__ERRORS LIMIT 20;
+SELECT * FROM ERROR_TABLE(MY_DATABASE.MY_SCHEMA.MY_TABLE)
+WHERE error_metadata:service = 'snowpipe_streaming'
+ORDER BY timestamp DESC,
+  TRY_PARSE_JSON(error_data:"$1"):DATA:event_id::NUMBER DESC
+LIMIT 20;
 ```
 
-For more information on error tables, see [Error logging in Snowpipe Streaming with high-performance architecture](/user-guide/snowpipe-streaming/snowpipe-streaming-error-tables).
+The `timestamp` column records when Snowflake processed the failing rows, not when they were sent, and rows processed together can share the same value. To order errors within the same `timestamp`, add a sort key that your application carries in each row, read from the original payload in `error_data:"$1"`. This example uses `event_id` from the `DATA` column. `TRY_PARSE_JSON` returns NULL for payloads that aren’t valid JSON, so those errors don’t cause the query to fail.
+
+Rejected rows are captured only when error logging is turned on for the target table; the table in this tutorial is created with `ERROR_LOGGING = TRUE`. For more information on error tables, see [Error logging in Snowpipe Streaming with high-performance architecture](/user-guide/snowpipe-streaming/snowpipe-streaming-error-tables).
 
 ## Next steps
 

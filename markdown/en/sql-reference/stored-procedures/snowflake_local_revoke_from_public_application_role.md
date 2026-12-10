@@ -47,7 +47,7 @@ GRANT APPLICATION ROLE SNOWFLAKE.SNOWFLAKE_PUBLIC_GRANT_ADMIN TO ROLE my_role;
 - Use this stored procedure instead of a `REVOKE` statement. A `REVOKE` statement doesn’t remove the capability from `SNOWFLAKE.PUBLIC` or
   persist across Snowflake upgrades.
 - The stored procedure returns an error if the capability isn’t administrator-revocable.
-- Revoking a capability that is already revoked succeeds.
+- The procedure records the revocation even if the capability is absent from `SNOWFLAKE.PUBLIC`. Later Snowflake database upgrades honor the revocation.
 
 ## Examples
 
@@ -58,3 +58,15 @@ USE ROLE ACCOUNTADMIN;
 
 CALL SNOWFLAKE.LOCAL.REVOKE_FROM_PUBLIC_APPLICATION_ROLE('PRIVILEGE', 'USE_AI_FUNCTIONS');
 ```
+
+The following example revokes `EXECUTE DATA METRIC FUNCTION` in Snowflake 10.44 after setup or upgrade of the `SNOWFLAKE` database completes in your account.
+
+Copy code
+
+```
+USE ROLE ACCOUNTADMIN;
+
+CALL SNOWFLAKE.LOCAL.REVOKE_FROM_PUBLIC_APPLICATION_ROLE('PRIVILEGE', 'EXECUTE_DATA_METRIC_FUNCTION');
+```
+
+The call returns `Revoked EXECUTE_DATA_METRIC_FUNCTION` on success. See [Revoke or restore the grant](/release-notes/bcr-bundles/un-bundled/bcr-2471#label-bcr-2471-revoke).

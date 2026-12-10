@@ -1,10 +1,8 @@
 # DESCRIBE JOIN POLICY
 
-[Preview Feature](/release-notes/preview-features) — Open
+[Enterprise Edition Feature](/user-guide/intro-editions)
 
-Available to all accounts that are Enterprise Edition (or higher).
-
-To inquire about upgrading, please contact [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support).
+This feature requires Enterprise Edition (or higher). To inquire about upgrading, please contact [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support).
 
 Describes the details about a [join policy](/user-guide/join-policies), including the creation date, name, and the SQL expression.
 

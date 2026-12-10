@@ -21,6 +21,11 @@ using the platform **Admin Insights** data sources. By the time you finish this 
 - Permission to create and enable a Connected App on the site.
 - Admin Insights enabled on your site, with the platform-published data sources **TS Events** and
   **TS Users** available in the **Admin Insights** project.
+- If your site restricts access by IP address, Snowflake’s stable egress IP ranges on the site’s
+  allowed IP list, kept current. The ranges are shared by Snowflake accounts in the region, so
+  they don’t replace the Connected App’s authentication. For which ranges to use on AWS and
+  Azure, see
+  [Network access for Horizon Catalog connectors](/user-guide/snowflake-horizon/connectors/network-access).
 - Access to the Horizon Catalog connector wizard: sign in to Snowflake, open
   **Catalog > Connections**, and select **Tableau**.
 

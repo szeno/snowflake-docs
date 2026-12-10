@@ -92,16 +92,25 @@ publicly reachable — either set **Publicly accessible = Yes** on the RDS insta
 behind an internet-facing load balancer or proxy that you control and that forwards to the SQL Server port
 (default 1433).
 
-Horizon Catalog doesn’t guarantee stable egress IP addresses. The egress IPs it connects from
-can change at any time without notice. The simplest security-group rule is to allow inbound TCP
-on the SQL Server port from `0.0.0.0/0` and rely on SQL Server authentication (Step 1) plus TLS
-to protect the instance.
+Allow inbound TCP on the SQL Server port. You can allow `0.0.0.0/0` and rely on SQL Server
+authentication (Step 1) plus TLS to protect the instance, or restrict the rule to Snowflake’s
+stable egress IP ranges.
 
-Note
+About egress IPs
 
-If your policy requires an IP allowlist instead, contact Snowflake support for the egress IPs
-currently in use, and expect to update that allowlist when they change. For details, see
-[Horizon Catalog egress](/user-guide/snowflake-horizon/connectors/security#horizon-catalog-egress).
+Horizon Catalog connects from Snowflake’s stable egress IP ranges. To allow only those ranges
+instead of `0.0.0.0/0`, allowlist them and keep them current. The ranges are shared by Snowflake
+accounts in the region, so keep authentication and TLS on. For which ranges to use on AWS and
+Azure, see
+[Network access for Horizon Catalog connectors](/user-guide/snowflake-horizon/connectors/network-access).
+
+Azure SQL Database and Azure Synapse
+
+Connections from the stable egress IP ranges don’t support Azure SQL Database
+(`*.database.windows.net`) or Azure Synapse (`*.sql.azuresynapse.net`) yet, and there’s no
+workaround. **Test connection** fails for a new connector to one of those hosts, with the error
+“CEP egress is not supported for Azure SQL hosts yet”. Existing connectors to those hosts keep
+connecting as before.
 
 ## 3. Pick a query-log source
 
@@ -205,7 +214,7 @@ see [Security and data protection](/user-guide/snowflake-horizon/connectors/secu
 | Symptom | Most likely cause | Where to look |
 | --- | --- | --- |
 | Login failed for user | Wrong password, or `VIEW SERVER STATE` / `VIEW DEFINITION` missing | Step 1 |
-| Connection timeout | Instance not publicly reachable, or IP allowlist out of date | Step 2: confirm current egress IPs with Snowflake support |
+| Connection timeout | Instance not publicly reachable, or IP allowlist out of date | Step 2: [refresh the egress IP ranges](/user-guide/snowflake-horizon/connectors/network-access#label-horizoncatalog-network-access-refresh) |
 | `system` log source returns empty history | SQL Server ring buffers recycled; this is expected. Use `s3` for durable history | Step 3 |
 | `s3` test fails: AccessDenied on bucket | Cross-account role policy scope or name wrong | Check that role name matches `SnowflakeHorizon-*` or `/SnowflakeHorizon/` |
 | `s3` test passes but no data | Firehose buffer is 15 min; run a query and wait; check `errors/` prefix and Firehose CloudWatch logs | [Query Logs](/user-guide/snowflake-horizon/connectors/sqlserver/query-log) |

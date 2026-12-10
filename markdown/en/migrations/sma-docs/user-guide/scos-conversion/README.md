@@ -1,9 +1,9 @@
 description:
 :   Convert your source code to Snowpark Connect
 
-# Snowpark Migration Accelerator: SCOS Conversion
+# Snowpark Migration Accelerator: Snowpark Connect Conversion
 
-The Snowpark Migration Accelerator (SMA) can convert specific elements from your source code into Snowpark Connect (SCOS) compatible formats. Understanding the conversion process is essential to maximize its benefits and ensure successful migration.
+The Snowpark Migration Accelerator (SMA) can convert specific elements from your source code into Snowpark Connect compatible formats. Understanding the conversion process is essential to maximize its benefits and ensure successful migration.
 
 This section covers the following topics:
 
@@ -14,6 +14,7 @@ This section covers the following topics:
 - [Detailed Guide to Output Reports](/migrations/sma-docs/user-guide/scos-conversion/output-reports/README)
 - [Spark Reference Categories Guide](/migrations/sma-docs/user-guide/scos-conversion/spark-reference-categories)
 - [Understanding Output Logs](/migrations/sma-docs/user-guide/scos-conversion/output-logs)
+- [Compatible files](/migrations/sma-docs/user-guide/scos-conversion/identifying-fully-compatible-files)
 
 The following additional topics may be helpful for reference:
 

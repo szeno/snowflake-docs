@@ -14,7 +14,7 @@ Already installed? Here are some helpful resources to get you started:
 
 - [User Guide](/migrations/sma-docs/user-guide/overview) - Learn how to use the Snowpark Migration Accelerator.
 - [Snowflake SMA Training](https://learn.snowflake.com/en/courses/OD-SC-SMA/) - Official Snowflake training course for SMA.
-- [Assessment Walkthrough](/migrations/sma-docs/use-cases/assessment-walkthrough/README) - Step-by-step guide for conducting a migration assessment. We recommend performing an assessment before starting conversion.
+- [SMA assessment walkthrough](/migrations/sma-docs/use-cases/assessment-walkthrough/README) - Step-by-step guide for conducting a migration assessment. We recommend performing an assessment before starting conversion.
 
   - [Assessment Quick Start](/migrations/sma-docs/user-guide/assessment/assessment-quick-start) - Quick guide to start your assessment immediately.
   - [Assessment Overview [Video]](https://www.youtube.com/watch?v=78Ks4kxj3KI) - Brief video tutorial on running an assessment.

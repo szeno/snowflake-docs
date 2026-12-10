@@ -1,10 +1,8 @@
 # Join policies
 
-[Preview Feature](/release-notes/preview-features) — Open
+[Enterprise Edition Feature](/user-guide/intro-editions)
 
-Available to all accounts that are Enterprise Edition (or higher).
-
-To inquire about upgrading, please contact [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support).
+This feature requires Enterprise Edition (or higher). To inquire about upgrading, please contact [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support).
 
 A join policy is a schema-level object that controls the requirement to join a table when it is queried. When a join
 policy is applied to a table, queries against that table either require or do not require a join. When joins

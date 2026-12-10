@@ -121,7 +121,7 @@ where:
 
   ```
   windowFunctionMetricExpression ::=
-    [ { PRIVATE | PUBLIC } ] <table_alias>.<metric> AS
+    [ { PRIVATE | PUBLIC } ] [ <table_alias>. ]<metric> AS
    <window_function>( <metric> ) OVER (
      [ PARTITION BY { <exprs_using_dimensions_or_metrics> | EXCLUDING <dimensions> } ]
      [ ORDER BY <exprs_using_dimensions_or_metrics> [ ASC | DESC ] [ NULLS { FIRST | LAST } ] [, ...] ]
@@ -129,7 +129,9 @@ where:
    )
   ```
 
-  For information about this syntax, see [Parameters for window function metrics](#label-create-semantic-view-window-function).
+  To define a window function metric as a derived metric (a metric that isn’t scoped to a logical table), omit
+  `table_alias`. For information about this syntax, see
+  [Parameters for window function metrics](#label-create-semantic-view-window-function).
 
 - The [parameters for verified queries](#label-create-semantic-view-verified-queries) are:
 
@@ -480,6 +482,10 @@ These parameters are part of the
 :   Specifies a metric expression for this window function. You can specify a metric or any valid metric expression that you can use
     to define a metric in this entity.
 
+    For a window function metric that is a derived metric, you can specify a metric or a scalar expression of metrics from any
+    logical table in the semantic view. For more information, see
+    [Defining window function metrics](/user-guide/views-semantic/querying#label-semantic-views-querying-window-defining).
+
 `PARTITION BY ...`
 :   Groups rows into partitions. You can either partition by a specified set of expressions or by all dimensions (except selected
     dimensions) specified in the query:
@@ -487,8 +493,10 @@ These parameters are part of the
     `PARTITION BY exprs_using_dimensions_or_metrics`
     :   Groups rows into partitions by SQL expressions. In the SQL expression:
 
-        - Any dimensions in the expression must be accessible from the same entity that defines the window function metric.
-        - Any metrics must belong to the same table where this metric is being defined.
+        - Any dimensions in the expression must be accessible from the same entity that defines the window function metric. If the
+          window function metric is a derived metric, the dimensions can belong to any logical table.
+        - Any metrics must belong to the same table where this metric is being defined. If the window function metric is a derived
+          metric, the metrics can belong to any logical table.
         - You cannot specify aggregates, window functions, or subqueries.
 
     `PARTITION BY EXCLUDING dimensions`
@@ -497,6 +505,8 @@ These parameters are part of the
 
         `dimensions` must only refer to dimensions that are accessible from the entity that defines the window function
         metric.
+        If the window function metric is a derived metric, `dimensions` can refer to dimensions
+        from any logical table.
 
         For example, suppose that you exclude the dimension `table_1.dimension_1` from partitioning:
 
@@ -551,8 +561,10 @@ These parameters are part of the
 `ORDER BY exprs_using_dimensions_or_metrics [ ASC | DESC ] [ NULLS { FIRST | LAST } ] [, ... ]`
 :   Orders rows within each partition. In the SQL expression:
 
-    - Any dimensions in the expression must be accessible from the same entity that defines the window function metric.
-    - Any metrics must belong to the same table where this metric is being defined.
+    - Any dimensions in the expression must be accessible from the same entity that defines the window function metric. If the
+      window function metric is a derived metric, the dimensions can belong to any logical table.
+    - Any metrics must belong to the same table where this metric is being defined. If the window function metric is a derived
+      metric, the metrics can belong to any logical table.
     - You cannot specify aggregates, window functions, or subqueries.
 
 `windowFrameClause`

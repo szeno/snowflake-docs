@@ -5,6 +5,13 @@ This topic lists the feature updates that occurred earlier in 2026.
 For more recent feature updates, see [Snowflake server release notes and feature updates](/release-notes/new-features).
 
 - [Dec 14, 2026: Embedding Streamlit in Snowflake apps over private connectivity (General availability)](/release-notes/2026/other/2026-12-14-sis-embedding-private-connectivity-ga)
+- [Dec 9, 2026: CoCo Desktop v2.1.6](/release-notes/2026/other/2026-12-09-coco-desktop-v2-1-6)
+- [Dec 09, 2026: Stable egress IP addresses for Horizon Catalog connectors (Preview)](/release-notes/2026/other/2026-12-09-horizon-catalog-connectors-stable-egress-ips)
+- [Dec 9, 2026: Join policies (General availability)](/release-notes/2026/other/2026-12-09-join-policies-ga)
+- [Dec 9, 2026: INTEGRATIONS view in ORGANIZATION\_USAGE (Preview)](/release-notes/2026/other/2026-12-09-organization-usage-integrations-view-preview)
+- [Dec 9, 2026: Horizontal scaling for Snowflake App Runtime serverless apps (Preview)](/release-notes/2026/other/2026-12-09-snowflake-app-runtime-serverless-horizontal-scaling-preview)
+- [Dec 8, 2026: Cortex Agents for Slack (Preview)](/release-notes/2026/other/2026-12-08-cortex-agents-slack-preview)
+- [Dec 8, 2026: Tools for Cortex AI Gateway (General availability)](/release-notes/2026/other/2026-12-08-cortex-ai-gateway-tools-ga)
 - [Dec 8, 2026: HTTP rules for external access integrations (Preview)](/release-notes/2026/other/2026-12-08-http-rules-preview)
 - [December 8, 2026: Long-running agent tool calls in the Snowflake-managed MCP server are automatically backgrounded](/release-notes/2026/other/2026-12-08-mcp-agent-tool-wait)
 - [Dec 8, 2026: ALTER APPLICATION PACKAGE … DROP PATCH for Snowflake Native Apps (Preview)](/release-notes/2026/other/2026-12-08-native-apps-drop-patch-preview)
@@ -19,6 +26,7 @@ For more recent feature updates, see [Snowflake server release notes and feature
 - [Dec 03, 2026: CREATE OR ALTER and DCM Projects DEFINE for AI functions (General availability)](/release-notes/2026/other/2026-12-03-dcm-define-ai-function-ga)
 - [Dec 3, 2026: Snowflake Data Clean Rooms updates](/release-notes/2026/other/2026-12-03-dcr)
 - [Dec 03, 2026: Moonshot AI Kimi K3.1 Pro model (Preview)](/release-notes/2026/other/2026-12-03-kimi-k31-pro-preview)
+- [Dec 3, 2026: Semantic View Autopilot import of Looker explores from Horizon Catalog connectors (Preview)](/release-notes/2026/other/2026-12-03-semantic-view-autopilot-looker-import-preview)
 - [Dec 3, 2026: Data Movement Policy Events scanner in the Trust Center (General availability)](/release-notes/2026/other/2026-12-03-trust-center-data-movement-policy-events-scanner-ga)
 - [Dec 2, 2026: CoCo Desktop v2.1.2](/release-notes/2026/other/2026-12-02-coco-desktop-v2-1-2)
 - [Dec 1, 2026: Migrate Tableau and Power BI dashboards from Horizon Catalog connectors on Azure (Preview)](/release-notes/2026/other/2026-12-01-dashboards-connected-bi-migration-azure-preview)

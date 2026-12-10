@@ -152,6 +152,10 @@ For more information, see [snow dcm deploy](/developer-guide/snowflake-cli/comma
 
 Available to all accounts.
 
+The `PREVIEW` command (`EXECUTE DCM PROJECT ... PREVIEW` and `snow dcm preview`) is planned for deprecation in favor of a new testing
+capability in DCM Projects. To avoid disruption when the command is deprecated, remove it from existing workflows and CI/CD
+pipelines, and don’t add it to new ones.
+
 Use the `snow dcm preview` command to return rows from any table, view, or dynamic table defined in your project. This command is useful for testing your definitions before or after deployment.
 
 - Preview data from a table:
@@ -183,6 +187,10 @@ For more information, see [snow dcm preview](/developer-guide/snowflake-cli/comm
 [Preview Feature](/release-notes/preview-features) — Open
 
 Available to all accounts.
+
+The current behavior of the `TEST` command, which checks the data quality expectations attached to deployed objects
+(`EXECUTE DCM PROJECT ... TEST ALL` and `snow dcm test`), is planned for deprecation in favor of a new testing capability in DCM Projects. To avoid disruption when the behavior changes, remove these commands from existing workflows and CI/CD
+pipelines, and don’t add them to new ones.
 
 Use the `snow dcm test` command to run all expectations (data metric functions) defined in your project. This command validates data quality rules and returns pass/fail results.
 

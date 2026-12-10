@@ -67,9 +67,14 @@ Available to all accounts.
 These limits apply to
 [serverless compute](/developer-guide/snowflake-app-runtime/serverless):
 
-- Every app gets 2 vCPU and 4 GiB of memory. You can’t change the size.
-- An app runs as one instance. `min_instances` and `max_instances` don’t
-  apply.
+- Every instance gets 2 vCPU and 4 GiB of memory. You can’t change the size.
+- `max_instances` defaults to `1`, so an app scales out only after you raise
+  it. See
+  [Scale a serverless app](/developer-guide/snowflake-app-runtime/scale-and-suspend#label-snowflake-app-runtime-scale-serverless-instances).
+- When `min_instances` is `1` or higher, `auto_suspend_secs` doesn’t apply and
+  the app doesn’t suspend.
+- An app suspends when it receives no requests, even if a background job is
+  using CPU. The job stops when the app suspends.
 - `auto_suspend_secs` has a restricted range, and `auto_resume: false` isn’t
   allowed. See
   [`auto_suspend_secs`](/developer-guide/snowflake-app-runtime/app-yml#label-snowflake-apps-manifest-auto-suspend-secs).

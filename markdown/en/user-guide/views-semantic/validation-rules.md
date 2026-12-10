@@ -217,4 +217,11 @@ The following rules apply to aggregate-level expressions in metrics:
 These rules apply to [window function metrics](/user-guide/views-semantic/querying#label-semantic-views-querying-window):
 
 - Window function metrics cannot be used by row-level calculations (facts and dimensions).
-- Window function metrics cannot be used in the definitions of other metrics.
+- Window function metrics that belong to a logical table can be used only in the definitions of derived metrics. They cannot be
+  used in the definitions of other metrics that belong to a logical table.
+- A derived metric that calls a window function cannot be used in other derived metrics.
+- In a derived metric that calls a window function:
+  - The argument of the window function cannot refer directly to a dimension or fact, and cannot contain an aggregate function
+    that is applied to a metric.
+  - The PARTITION BY, PARTITION BY EXCLUDING, and ORDER BY clauses can refer only to dimensions and to metrics that belong to
+    a logical table. They cannot refer to facts or to derived metrics.

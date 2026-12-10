@@ -135,11 +135,6 @@ Timestamp functions like CURRENT\_TIMESTAMP are supported in WHERE/HAVING/QUALIF
 Changing the definition of a dynamic table (for example, adding columns) triggers reinitialization (Snowflake reprocesses the entire table). If your pipeline requires frequent schema changes without reprocessing all data, use streams
 and tasks with ALTER TABLE.
 
-### You need SCD Type 2 history tracking
-
-Dynamic tables represent the current state of the data, not a historical record. If your pipeline
-needs to track changes over time (slowly changing dimensions Type 2), use streams and tasks.
-
 ### Your definition is a simple single-table query
 
 If you only need to accelerate a query against a single base table without joins, a materialized view

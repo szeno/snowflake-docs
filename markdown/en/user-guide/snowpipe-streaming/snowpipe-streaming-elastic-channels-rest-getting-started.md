@@ -31,7 +31,7 @@ For the Named Channel REST path (ordered, exactly-once ingestion), see [Tutorial
       id NUMBER,
       c1 NUMBER,
       ts STRING
-  );
+  ) ERROR_LOGGING = TRUE;
   ```
 - `curl` and `jq`.
 - [Snowflake CLI](/developer-guide/snowflake-cli/index): For generating the JWT. The REST API streams the rows. It doesn’t generate that token, and it doesn’t develop or deploy Snowpark code, Streamlit in Snowflake apps, Snowflake Native Apps, Snowpark Container Services services, notebooks, Git repositories, or dbt and DCM Projects projects.
@@ -175,10 +175,16 @@ If rows are acknowledged but not visible in the target table, check the error ta
 Copy code
 
 ```
-SELECT * FROM MY_DATABASE.MY_SCHEMA.MY_TABLE__ERRORS LIMIT 20;
+SELECT * FROM ERROR_TABLE(MY_DATABASE.MY_SCHEMA.MY_TABLE)
+WHERE error_metadata:service = 'snowpipe_streaming'
+ORDER BY timestamp DESC,
+  TRY_PARSE_JSON(error_data:"$1"):id::NUMBER DESC
+LIMIT 20;
 ```
 
-For more information on error tables, see [Error logging in Snowpipe Streaming with high-performance architecture](/user-guide/snowpipe-streaming/snowpipe-streaming-error-tables).
+The `timestamp` column records when Snowflake processed the failing rows, not when they were sent, and rows processed together can share the same value. To order errors within the same `timestamp`, add a sort key that your application carries in each row, read from the original payload in `error_data:"$1"`. This example uses the `id` field from the sample rows. `TRY_PARSE_JSON` returns NULL for payloads that aren’t valid JSON, so those errors don’t cause the query to fail.
+
+Rejected rows are captured only when error logging is turned on for the target table; the table in this tutorial is created with `ERROR_LOGGING = TRUE`. For more information on error tables, see [Error logging in Snowpipe Streaming with high-performance architecture](/user-guide/snowpipe-streaming/snowpipe-streaming-error-tables).
 
 ## Step 6: Clean up (optional)
 

@@ -898,4 +898,4 @@ Show lessSee more
 
 - Maximum throughput for logs ingested to the event table per node is 1 MB/second for Snowflake accounts on AWS and Azure.
 - Maximum combined throughput for metrics and traces ingested to the event table is 1 MB/second per node for both Azure and AWS.
-- Maximum record size for logs ingested to the event table is 16 KiB.
+- Log lines longer than 16 KiB are split into multiple records.

@@ -90,8 +90,8 @@ Show lessSee more
 | [`label`](#label-snowflake-apps-manifest-profile), [`description`](#label-snowflake-apps-manifest-profile), [`icon`](#label-snowflake-apps-manifest-profile) | Presentation metadata on the deployed service |
 | [`execute_as_role`](#label-snowflake-apps-manifest-execute-as-role) | Execution role for a personal-database app |
 | [`auto_resume`](#label-snowflake-apps-manifest-auto-resume) | Resume the service when a request arrives. Managed compute only |
-| [`auto_suspend_secs`](#label-snowflake-apps-manifest-auto-suspend-secs) | Idle seconds before a serverless app suspends. Serverless only |
-| [`min_instances`](#label-snowflake-apps-manifest-min-instances), [`max_instances`](#label-snowflake-apps-manifest-max-instances) | Fewest and most instances while the app is up. Managed compute only |
+| [`auto_suspend_secs`](#label-snowflake-apps-manifest-auto-suspend-secs) | Idle seconds before a serverless app suspends. Serverless only. Doesn’t apply when `min_instances` is `1` or higher |
+| [`min_instances`](#label-snowflake-apps-manifest-min-instances), [`max_instances`](#label-snowflake-apps-manifest-max-instances) | Fewest and most instances while the app is up. Defaults differ by compute |
 | [`environment_variables`](#label-snowflake-apps-manifest-environment-variables) | Non-sensitive container environment variables |
 | [`secrets`](#label-snowflake-apps-manifest-secrets) | Snowflake secrets mounted under `/secrets/<name>/` |
 | [`external_access_integrations`](#label-snowflake-apps-manifest-external-access-integrations) | External access integrations for the running service |
@@ -298,8 +298,10 @@ app always starts on request, so you can’t set `auto_resume: false` when
 ### auto\_suspend\_secs
 
 Serverless only. The idle period, in seconds, after which Snowflake suspends a
-serverless app. The next request resumes it. Defaults to `3600` (1 hour),
-which is also the minimum.
+serverless app by scaling its last instance to zero. The next request resumes
+it. An app is idle when it receives no requests, and CPU use doesn’t count as
+activity. It applies only when `min_instances` is `0`. Defaults to `3600`
+(1 hour), which is also the minimum.
 
 Copy code
 
@@ -309,7 +311,8 @@ auto_suspend_secs: 7200
 
 The value must be a multiple of 60 from `3600` through `86400` (1 hour through
 24 hours). For example, `3600`, `7200`, and `86400` are valid. Snowflake rejects `0`,
-`1800`, and `3601`. You can’t turn off idle suspension on serverless compute.
+`1800`, and `3601`. To keep a serverless app from suspending, set `min_instances` to `1` or
+higher. In that case, `auto_suspend_secs` doesn’t apply.
 
 An app on managed compute runs until you suspend it. See
 [Start, stop, and scale a Snowflake App Runtime app](/developer-guide/snowflake-app-runtime/scale-and-suspend).
@@ -319,14 +322,29 @@ start an app that you explicitly disabled.
 
 ### min\_instances and max\_instances
 
-Managed compute only. The fewest and most instances Snowflake runs while the
-app is up. Equivalent to setting
-`MIN_INSTANCES` and `MAX_INSTANCES` in
-[CREATE APPLICATION SERVICE](/sql-reference/sql/create-application-service).
+The fewest and most instances Snowflake runs while the app is up. Equivalent
+to setting `MIN_INSTANCES` and `MAX_INSTANCES` in
+[CREATE APPLICATION SERVICE](/sql-reference/sql/create-application-service). The rules depend on
+`compute_resource`.
+
+On managed compute:
 
 - Both must be at least `1`, and `max_instances` can’t exceed `10`.
 - `min_instances` can’t exceed `max_instances`.
 - Both default to `1`.
+
+[![Snowflake logo in black (no text)](/static/images/logo-snowflake-black.png)](/static/images/logo-snowflake-black.png) [Preview Feature](/release-notes/preview-features) — Open
+
+Available to all accounts.
+
+On serverless compute:
+
+- `min_instances` can be `0`. It defaults to `0`.
+- `max_instances` can’t exceed `10`. It defaults to `1`. Set it higher than `1`
+  to let the app scale out.
+- `min_instances` can’t exceed `max_instances`.
+- When `min_instances` is `1` or higher, [`auto_suspend_secs`](#label-snowflake-apps-manifest-auto-suspend-secs)
+  doesn’t apply, and the app doesn’t suspend.
 
 Copy code
 
@@ -338,8 +356,8 @@ max_instances: 5
 For what these do to a running service, see
 [Start, stop, and scale a Snowflake App Runtime app](/developer-guide/snowflake-app-runtime/scale-and-suspend).
 
-A serverless app runs as one instance. See
-[limitations](/developer-guide/snowflake-app-runtime/limitations#label-snowflake-app-runtime-limitations-serverless).
+For scaling behavior on serverless compute, see
+[Scale a serverless app](/developer-guide/snowflake-app-runtime/scale-and-suspend#label-snowflake-app-runtime-scale-serverless-instances).
 
 ### environment\_variables
 

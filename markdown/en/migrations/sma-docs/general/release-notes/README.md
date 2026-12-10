@@ -38,7 +38,7 @@ Note that the release notes below are organized by release date. Version numbers
 - Included `FileName` column in the SnowConvert `Elements.csv` inventory.
 - Updated Snowpark Scala library version from `1.17.0` to `1.18.0`, adding support for new overloads with `Any` parameter types on existing `Column` methods (`cast`, `equal_to`, `not_equal`, `gt`, `lt`, `leq`, `geq`, `equal_null`, `plus`, `minus`, `multiply`, `divide`, `mod`) and functions (`try_to_date`, `try_to_timestamp` with format parameter).
 - `pyspark.sql.functions.array` with multiple arguments is now correctly mapped to `snowflake.snowpark.functions.array_construct` instead of `to_array`. Single-argument calls continue mapping to `to_array`.
-- Session creation is now converted to the standard SCOS pattern.
+- Session creation is now converted to the standard Snowpark Connect pattern.
   - For example, `session.server.init_spark_session()` → `session.init_spark_session()`
 
 ### Desktop Release Notes
@@ -64,8 +64,8 @@ Note that the release notes below are organized by release date. Version numbers
 #### Added
 
 - **Output folder validation:** The output folder selection now validates for existing project files (`.snowct`). If the selected folder already contains a project, the selection is blocked and an error is displayed, preventing accidental overwrites.
-- **Dual-assessment workflow:** Automatically evaluates both SCOS and Snowpark API conversion paths, recommending the best fit for the user’s workload.
-- **Two conversion modes:** Snowpark Connect (SCOS) and Snowpark API are now available as distinct conversion targets.
+- **Dual-assessment workflow:** Automatically evaluates both Snowpark Connect and Snowpark API conversion paths, recommending the best fit for the user’s workload.
+- **Two conversion modes:** Snowpark Connect and Snowpark API are now available as distinct conversion targets.
 - **Readiness score section:** Displays the recommended conversion target with a color-coded compatibility score badge.
 - **File compatibility breakdown:** KPI cards showing fully compatible files, files requiring changes, and files with unsupported APIs.
 - **Data distribution charts:** Stacked bar charts showing input data sources and output data targets, grouped by platform.

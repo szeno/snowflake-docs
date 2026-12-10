@@ -249,8 +249,7 @@ best practices to avoid inconsistent or misleading results:
 - When doing comparative benchmarks with other database systems, make sure that the clustering
   columns in your tables match the WHERE clause predicates in your queries. For more
   information about choosing the best clustering columns, see
-  [Clustering Keys & Clustered Tables](/user-guide/tables-clustering-keys). In particular, don’t cluster on columns with
-  high cardinality, such as unique IDs or timestamps.
+  [Clustering Keys & Clustered Tables](/user-guide/tables-clustering-keys).
 - If your queries are short and simple, you can achieve higher concurrency by setting the
   [MAX\_CONCURRENCY\_LEVEL](/sql-reference/parameters#label-max-concurrency-level) parameter to a higher value for
   your interactive warehouse.

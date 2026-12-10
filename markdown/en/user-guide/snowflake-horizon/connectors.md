@@ -15,6 +15,9 @@ For information about encryption, network security, credentials management, and 
 shared-responsibility model,
 see [Security and data protection](/user-guide/snowflake-horizon/connectors/security).
 
+To restrict inbound access on your data sources to the IP ranges that Horizon Catalog connects
+from, see [Network access for Horizon Catalog connectors](/user-guide/snowflake-horizon/connectors/network-access).
+
 ## Cost and refresh schedule
 
 There’s no charge for adding connectors, for ingesting metadata from connected sources, or for

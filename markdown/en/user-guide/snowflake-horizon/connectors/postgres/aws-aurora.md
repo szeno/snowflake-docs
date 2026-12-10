@@ -78,14 +78,13 @@ endpoint must be publicly reachable — either with **Publicly accessible = Yes*
 or by fronting it with an internet-facing load balancer or proxy you control. Open the security
 group (or firewall) on that path to allow inbound TCP on the PostgreSQL port (default 5432).
 
-Allowlisting specific IPs
+About egress IPs
 
-Horizon Catalog doesn’t guarantee stable egress IP addresses. The egress IPs it connects from
-can change at any time without notice. If your security posture requires pinning the ingress
-rule to Horizon Catalog’s egress IPs instead of allowing `0.0.0.0/0` on the PostgreSQL port,
-contact Snowflake support for the egress IPs currently in use, and expect to update that
-allowlist when they change. For details, see
-[Horizon Catalog egress](/user-guide/snowflake-horizon/connectors/security#horizon-catalog-egress).
+Horizon Catalog connects from Snowflake’s stable egress IP ranges. To allow only those ranges
+instead of `0.0.0.0/0`, allowlist them and keep them current. The ranges are shared by Snowflake
+accounts in the region, so keep authentication and TLS on. For which ranges to use on AWS and
+Azure, see
+[Network access for Horizon Catalog connectors](/user-guide/snowflake-horizon/connectors/network-access).
 
 ## 3. Enable query logging to CloudWatch
 
@@ -337,7 +336,7 @@ For more information about metadata access, see
 | `AccessDenied` on `sts:AssumeRole` | Trust-policy principal or External ID mismatch | Step 4b: re-copy from the wizard |
 | UI says “no query log found” | Log export not enabled on the cluster or parameter group not applied on instances | Step 3a/3d/3e |
 | Authentication failed for user `snowflake_horizon` | Wrong password, or user lacks `CONNECT` on the database | Step 1 |
-| Connection timeout to cluster writer | Cluster writer endpoint not publicly reachable, or IP allowlist out of date | Step 2: confirm with Snowflake support |
+| Connection timeout to cluster writer | Cluster writer endpoint not publicly reachable, or IP allowlist out of date | Step 2: [refresh the egress IP ranges](/user-guide/snowflake-horizon/connectors/network-access#label-horizoncatalog-network-access-refresh) |
 
 Expand
 

@@ -1,8 +1,9 @@
-# File I/O with Snowpark Connect for Spark 1.50.0 and earlier
+# Read and write files with Snowpark Connect for Spark 1.50.0 and earlier
 
 This page describes file reads and writes in Snowpark Connect for Spark 1.50.0 and earlier, which use the previous file reader and writer
-for all formats. For version 1.51.0 and later, see [File I/O with Snowpark Connect for Spark](/developer-guide/snowpark-connect/snowpark-connect-file-io). To move
-your workloads to 1.51.0, see [Migrate Snowpark Connect for Spark file I/O to version 1.51.0 (Preview)](/developer-guide/snowpark-connect/snowpark-connect-file-io-migrate).
+for all formats (and for Parquet in 1.51.0). For the current behavior, see
+[Read and write files with Snowpark Connect for Spark](/developer-guide/snowpark-connect/snowpark-connect-file-io). To upgrade your workloads to 1.52.0, see
+[Upgrade Snowpark Connect for Spark file workloads to 1.52.0 (Preview)](/developer-guide/snowpark-connect/snowpark-connect-file-io-migrate).
 
 With Snowpark Connect for Spark, you can read and write data in several file formats using the standard Spark DataFrame reader and writer APIs.
 You can use internal stages, external stages, and cloud storage locations as sources and destinations. For how to configure stages

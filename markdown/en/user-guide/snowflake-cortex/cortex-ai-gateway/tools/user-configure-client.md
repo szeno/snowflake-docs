@@ -1,12 +1,18 @@
 # Adding an MCP server to your AI client
 
-[Preview Feature](/release-notes/preview-features) — Open
+Note
 
-Available to accounts in Amazon Web Services (AWS) commercial regions only, excluding Asia Pacific (New Zealand) and Middle East (UAE). For the full list of AWS commercial regions, see [Supported cloud regions](/user-guide/intro-regions).
+Tools is available to accounts in all Snowflake commercial regions on Amazon Web Services (AWS), Microsoft Azure, and Google Cloud Platform (GCP). It isn’t available in government regions, Azure Southeast Asia (Singapore), or GCP Middle East Central2 (Dammam). For the full list of regions, see [Supported cloud regions](/user-guide/intro-regions).
 
-This page is for end users connecting to servers that their administrator has enabled in Tools. CoCo Desktop and CoCo CLI discover enabled servers automatically when your account role has the required access and database-role grant. You don’t need to copy a server URL or add a configuration file entry for those servers, but you must authorize your own connection when the server requires user authentication.
+This page is for end users connecting to servers that their administrator has enabled in Tools, and for agent builders who add those servers to agents and automations.
 
-Before you begin, confirm that your administrator has enabled the server, completed any provider-specific setup, and granted the `SNOWFLAKE$OPS.MCP$USER` database role to the account role you use to access the server. See [Grant access for automatic client configuration](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-personal-connections#label-gateway-tools-client-access-role). You also need an account with access to the third-party service when it requires user authorization. See [Available MCP servers](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers).
+When an administrator enables a server in Tools, the server is automatically available in CoCo (Desktop, CLI, and in Snowsight), Cortex Agents (including Snowflake CoWork), and Cortex Automations. You see only the servers and tools that you’re entitled to access. You don’t need to copy a server URL or add a configuration file entry for these surfaces, but you must authorize your own connection when the server requires user authentication.
+
+Before you begin, confirm that your administrator has enabled the server, completed any provider-specific setup, and given your role access to the server. You also need an account with access to the third-party service when it requires user authorization. See [Available MCP servers](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers).
+
+## Authorization applies to every surface
+
+When a server requires user authorization, you authorize it once with your own account in the third-party service. That authorization applies in every surface where you use the server, including non-Snowflake MCP clients that connect through Tools. For example, if you add a server in CoCo Desktop, you can use the same authorization when you use the server in Snowflake CoWork or in Claude.
 
 ## CoCo Desktop and CLI
 
@@ -28,6 +34,30 @@ For client controls and troubleshooting, see [MCP support in CoCo Desktop](/user
 3. Return to the session and ask CoCo to perform a task with that service.
 
 For MCP commands, connection management, and troubleshooting, see [MCP support in CoCo CLI](/user-guide/cortex-code/cortex-code-mcp). You don’t need to run `cortex mcp add` for a server that Tools has already made available to the client.
+
+## CoCo in Snowsight
+
+[Preview Feature](/release-notes/preview-features) — Open
+
+Using servers from Tools in CoCo in Snowsight is in public preview.
+
+Servers that your administrator enabled in Tools, and that you’re entitled to access, are available to CoCo in Snowsight. If a server requires user authorization, authorize it with your own account in the third-party service. Then ask CoCo to perform a task with that service.
+
+For more information about CoCo in Snowsight, see [CoCo in Snowsight](/user-guide/cortex-code/cortex-code-snowsight).
+
+## Cortex Agents (including Snowflake CoWork)
+
+[Preview Feature](/release-notes/preview-features) — Open
+
+Using servers from Tools in Cortex Agents, including Snowflake CoWork, is in public preview.
+
+MCP servers from Tools can be added to any agent or profile from the **Configuration** section. In Agent Studio, open the agent or profile and add the managed MCP server in **Configuration**, in the same way that you add any other MCP server. For more information about configuring agents and adding MCP servers, see [Create and manage agents](/user-guide/snowflake-cortex/cortex-agents-manage) and [MCP Connectors](/user-guide/snowflake-cortex/cortex-agents-mcp-connectors). For information about building agents and profiles in Snowflake CoWork, see [Build agents](/user-guide/snowflake-cortex/snowflake-cowork/build-agents).
+
+Users of the agent authorize the server with their own account in the third-party service. Authorization that you provided in another surface, such as CoCo Desktop, applies here too.
+
+## Cortex Automations
+
+You can attach a server that is enabled in Tools to an automation in the same way that you attach any other MCP server. For how to attach MCP servers to an automation, see [Create an automation in Snowsight](/user-guide/cortex-code/cortex-code-automations#label-cortex-code-automations-create-snowsight) and [Create an automation with CoCo CLI](/user-guide/cortex-code/cortex-code-automations#label-cortex-code-automations-create-cli).
 
 ## Other MCP clients
 
@@ -66,8 +96,8 @@ If the server uses per-user OAuth, complete the authorization prompt with your o
 
 If a server you expect isn’t available in your client, check the following:
 
-- Your administrator has enabled the server for your organization. See [Distributing access to MCP servers](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-personal-connections).
-- Your account role has access to the server and has been granted the `SNOWFLAKE$OPS.MCP$USER` database role. Ask your administrator to check both requirements.
+- Your administrator has enabled the server for your organization. See [Distributing and controlling access to MCP servers](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-personal-connections).
+- Your account role has access to the server. If your administrator restricts access to specific users or tools, your user must be included. Ask your administrator to check these requirements.
 - You’re using the Snowflake account where the administrator enabled the server.
 - You completed any required authorization prompt with an account that can access the third-party service. Discovery alone doesn’t complete authorization.
-- The tools you expect are enabled for that server. Your administrator can limit which tools a server exposes. See [Configuring tool availability for an MCP server](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-tool-policies).
+- The tools you expect are available to you. Your administrator can limit which tools a server exposes, and to whom. See [Distributing and controlling access to MCP servers](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-personal-connections#label-gateway-tools-access-control).

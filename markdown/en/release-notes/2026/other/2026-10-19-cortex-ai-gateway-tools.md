@@ -18,10 +18,10 @@ With this preview, you can:
   automatically. For automatic Snowflake client configuration, grant the `SNOWFLAKE$OPS.MCP$USER`
   database role to each account role that has access to the MCP server. Users still complete any
   required authorization with the third-party service. For details, see
-  [Distributing access to MCP servers](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-personal-connections).
+  [Distributing and controlling access to MCP servers](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-personal-connections).
 - **Limit what AI can do** by configuring which tools a server exposes, for example allowing
   read-only tools while keeping write and delete tools unavailable. For details, see
-  [Configuring tool availability for an MCP server](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-tool-policies).
+  [Distributing and controlling access to MCP servers](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-personal-connections).
 - **Add a custom MCP server** that isn’t in the catalog by providing its URL, which is useful for
   internal tools and your own integrations. For details, see
   [Adding a custom MCP server](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-custom-apps).

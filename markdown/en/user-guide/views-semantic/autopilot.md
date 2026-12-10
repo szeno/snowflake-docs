@@ -151,10 +151,10 @@ You can start an import from Semantic View Autopilot or from Horizon Catalog.
 
 1. [Open Semantic View Autopilot](#label-semantic-view-autopilot-entry-point).
 2. Select your BI tool.
-3. On the **Import from connected** tab, which is selected by default, select the model to import. To upload a file
-   instead, select **Upload file**. The list contains the models from every connector for that tool that your role can
-   see, and you can search it by name. Select a model to see its details, such as its project and when
-   it was last updated.
+3. Select the model to import. For Tableau and Power BI, the **Import from connected** tab is selected by default. To
+   upload a file instead, select **Upload file**. Looker has no file to upload, so selecting **Looker** opens the list
+   directly. The list contains the models from every connector for that tool that your role can see, and you can
+   search it by name. Select a model to see its details, such as its project and when it was last updated.
 
    By default, the list shows only models that Autopilot can import. A model can’t be imported if none of its tables
    reads from a single Snowflake table. To see those models too, clear **Only show importable models**. Models that can’t
@@ -170,7 +170,7 @@ To open Semantic View Autopilot from Horizon Catalog with a connector or model a
 following:
 
 - In the navigation menu, select **Catalog** » **Connections**. In the **Metadata connections** list, for a connector
-  that has completed a full ingestion, select **Import with Cortex**. Autopilot opens with only
+  that has completed a full ingestion, select **…** » **Import with Cortex**. Autopilot opens with only
   that connector’s models listed.
 - On the page for a model in Horizon Catalog, or on its node in a lineage graph, select **Create semantic view**. Autopilot opens with that model selected. **Create semantic view** is
   disabled for a model that has no lineage to Snowflake tables.
@@ -181,8 +181,36 @@ Then finish the import as described in [Start from Semantic View Autopilot](#lab
 
 Autopilot converts a model from a Horizon Catalog connector with similar rules to an uploaded file. For the supported BI
 tools, what is converted, and how an import from a connector differs, see
-[Tableau](/user-guide/views-semantic/tableau-ingestion#label-tableau-ingestion-connected) and
-[Power BI](/user-guide/views-semantic/power-bi-ingestion#label-power-bi-ingestion-connected).
+[Tableau](/user-guide/views-semantic/tableau-ingestion#label-tableau-ingestion-connected),
+[Power BI](/user-guide/views-semantic/power-bi-ingestion#label-power-bi-ingestion-connected), and
+[Looker](#label-semantic-view-autopilot-connected-bi-looker).
+
+##### Looker
+
+Looker has no file to upload, so you can import a Looker model only from a Horizon Catalog connector. Each Looker
+explore is one model in the list, and Autopilot creates one semantic view from it:
+
+- Each view in the explore becomes a logical table on the Snowflake table that the view reads, except the views listed
+  below.
+- Dimensions become dimensions. A dimension with its own SQL becomes the single Snowflake column that its lineage leads
+  to. Its SQL isn’t kept, so its values are that column’s raw values, and measures over it aggregate the raw column.
+  Check such dimensions after the import.
+- A measure becomes a metric when it’s a single sum, count of rows, count distinct, average, minimum, or maximum over
+  a column or an expression of columns of the measure’s own view, such as price times quantity. The expression can use
+  arithmetic, `CASE`, `IFF`, and `COALESCE`.
+- The explore’s joins become relationships.
+
+The following parts of a Looker explore aren’t converted. Add them to the semantic view yourself if you need them:
+
+- Measures with a LookML `filters` parameter, and measures of other types or that read columns of another view.
+- Dimensions whose lineage doesn’t lead to exactly one Snowflake column.
+- Joins whose `sql_on` isn’t a single equality between two fields, including joins that use `foreign_key`.
+- Joins that don’t join to the explore’s base view directly, such as a join from `users` to `countries` in an `orders`
+  explore.
+- Joins on a dimension that has its own SQL instead of reading one column.
+- Views that don’t read exactly one Snowflake table.
+- Views based on a derived table (`derived_table`). The derived SQL isn’t converted, so Autopilot leaves these views
+  out of the semantic view.
 
 ### Using CoCo to create a semantic view
 

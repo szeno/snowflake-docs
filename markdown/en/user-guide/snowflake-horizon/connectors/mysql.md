@@ -50,11 +50,11 @@ port (default 3306).
 
 About egress IPs
 
-Horizon Catalog doesn’t guarantee stable egress IPs. The egress IPs it connects from can change
-at any time without notice. If you’d rather allowlist specific CIDRs instead of allowing
-`0.0.0.0/0`, contact Snowflake support for the egress IPs currently in use, and expect to update
-that allowlist when they change. For details, see
-[Horizon Catalog egress](/user-guide/snowflake-horizon/connectors/security#horizon-catalog-egress).
+Horizon Catalog connects from Snowflake’s stable egress IP ranges. To allow only those ranges
+instead of `0.0.0.0/0`, allowlist them and keep them current. The ranges are shared by Snowflake
+accounts in the region, so keep authentication and TLS on. For which ranges to use on AWS and
+Azure, see
+[Network access for Horizon Catalog connectors](/user-guide/snowflake-horizon/connectors/network-access).
 
 ## 3. Choose a query-log source
 
@@ -141,7 +141,7 @@ For more details on the shared-responsibility model for Horizon Catalog connecto
 | Symptom | Most likely cause | Where to look |
 | --- | --- | --- |
 | Access denied for user | Wrong password, or the service account is missing `SELECT` / `SHOW VIEW` | Step 1 |
-| Connection timeout | Instance not publicly reachable, or IP allowlist out of date | Step 2 |
+| Connection timeout | Instance not publicly reachable, or IP allowlist out of date | Step 2: [refresh the egress IP ranges](/user-guide/snowflake-horizon/connectors/network-access#label-horizoncatalog-network-access-refresh) |
 | UI rejects Role ARN | Role name doesn’t match `SnowflakeHorizon-*` or `/SnowflakeHorizon/` | [Query Logs](/user-guide/snowflake-horizon/connectors/mysql/query-log) |
 | UI says “no query log found” | General log not enabled or not exported to CloudWatch | [Query Logs](/user-guide/snowflake-horizon/connectors/mysql/query-log) |
 

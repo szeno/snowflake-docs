@@ -3,11 +3,11 @@ description:
 
 # Snowpark Migration Accelerator: Migrating to Snowpark Connect Walkthrough
 
-This walkthrough explains how to migrate a PySpark codebase to [Snowpark Connect for Spark](/developer-guide/snowpark-connect/snowpark-connect-getting-started) using the [**spark-migration** skill](/migrations/sma-docs/migrating-with-cortex-code/README) in Snowflake CoCo. It follows the skill’s migration phases end to end, including what to expect at each gate and what to do after conversion.
+This walkthrough explains how to migrate a PySpark codebase to [Snowpark Connect for Spark](/developer-guide/snowpark-connect/snowpark-connect-getting-started) using the [**spark-migration** skill](/migrations/sma-docs/migrating-with-cortex-code/end-to-end-migration) in Snowflake CoCo. It follows the skill’s migration phases end to end, including what to expect at each gate and what to do after conversion.
 
 **Sample workload used in this guide:** the open-source `pyspark-examples` collection (about 97 Python files). Timings and counts in later sections are from that sample so you can scale expectations to your own project size.
 
-For Snowpark Connect product documentation, see [Snowpark Connect for Apache Spark](/developer-guide/snowpark-connect/snowpark-connect-apache-spark). For the Snowpark API conversion path (SMA CLI), see the [conversion walkthrough](/migrations/sma-docs/use-cases/conversion-walkthrough).
+For Snowpark Connect product documentation, see [Snowpark Connect for Apache Spark](/developer-guide/snowpark-connect/snowpark-connect-apache-spark). For the Snowpark API conversion path with the SMA application, see the [SMA End to End walkthrough](/migrations/sma-docs/use-cases/migration-lab/README).
 
 Note
 

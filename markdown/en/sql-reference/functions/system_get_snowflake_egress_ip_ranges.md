@@ -8,6 +8,7 @@ Using egress IP addresses you generate with Snowflake, you can allow ingress acc
 - External access from UDFs and procedures
 - Snowpark Container Services external access and Snowflake Openflow on Snowpark Container Services
 - Snowflake Git integration with IP-restricted Git servers
+- Horizon Catalog connectors, when they connect to your data sources and BI tools
 
 Returns a list of egress IP address ranges (as Classless Inter-Domain Routing (CIDR) IP addresses) that you can use to represent
 Snowflake in a server’s IP allowlist.

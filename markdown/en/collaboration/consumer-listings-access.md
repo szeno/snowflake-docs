@@ -74,8 +74,7 @@ roles that use it. Users with those roles can then connect to the server.
 3. Grant access to the roles that should use the server.
 
 For details on enabling servers, granting access, and configuring which tools are available, see
-[Distributing access to MCP servers](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-personal-connections) and
-[Configuring tool availability for an MCP server](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-tool-policies).
+[Distributing and controlling access to MCP servers](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-personal-connections).
 
 ### Connect to a remote MCP server (users)
 

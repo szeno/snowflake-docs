@@ -49,3 +49,7 @@ Administrators can also configure MCP Connectors using the Snowsight interface:
 3. Click **MCP Connectors** under **Account**.
 
 From this page, you can enable web search, manage existing MCP connectors, and add custom ones.
+
+## Availability
+
+MCP Connectors in CoCo in Snowsight aren’t available in government, FedRAMP, or DoD deployments.

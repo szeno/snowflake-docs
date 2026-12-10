@@ -66,8 +66,8 @@ The command returns one row per service with the following columns:
 | `comment` | Service comment, if any. |
 | `additional_properties` | JSON object of additional presentation metadata from your optional `app.yml` manifest (for example, `label` and `description` from the `profile` section of [app.yml reference](/developer-guide/snowflake-app-runtime/app-yml)). |
 | `execute_as_role` | For a service in a personal database, the role that owner’s rights queries run as, set with `EXECUTE_AS_ROLE`. Empty for a service in a standard database. |
-| `min_instances` | Minimum instance count. `1` when not set. |
-| `max_instances` | Maximum instance count. Matches `MIN_INSTANCES` when not set. |
+| `min_instances` | Minimum instance count. When not set, `1` on managed compute and `0` on serverless compute. |
+| `max_instances` | Maximum instance count. When not set, matches `MIN_INSTANCES` on managed compute and is `1` on serverless compute. |
 | `current_instances` | Current number of running instances. |
 
 Expand

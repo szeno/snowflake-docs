@@ -3,11 +3,11 @@ description:
 
 # Using Snowflake CoCo for assessment
 
-The [**spark-migration**](/migrations/sma-docs/migrating-with-cortex-code/README) skill in Snowflake CoCo can assess a codebase written in Python, Scala, Java, and/or SQL. It can also convert and validate a migration from a Spark-based platform to Snowflake. This page focuses on **assessment only**.
+The [**spark-migration**](/migrations/sma-docs/migrating-with-cortex-code/end-to-end-migration) skill in Snowflake CoCo can assess a codebase written in Python, Scala, Java, and/or SQL. It can also convert and validate a migration from a Spark-based platform to Snowflake. This page focuses on **assessment only**.
 
 The assessment generates an HTML report and additional data files in the output `Reports` directory. You can review all of this before sharing any of it with Snowflake.
 
-For the full Snowpark Connect conversion walkthrough, see [Migrating to Snowpark Connect walkthrough](/migrations/sma-docs/use-cases/migrating-to-snowpark-connect-walkthrough). For the classic SMA desktop assessment flow, see the [Assessment walkthrough](/migrations/sma-docs/use-cases/assessment-walkthrough/README).
+For the full Snowpark Connect conversion walkthrough, see [Migrating to Snowpark Connect walkthrough](/migrations/sma-docs/use-cases/migrating-to-snowpark-connect-walkthrough). For the classic SMA desktop assessment flow, see the [SMA assessment walkthrough](/migrations/sma-docs/use-cases/assessment-walkthrough/README).
 
 Note
 
@@ -83,11 +83,12 @@ The output can be large. Snowflake can help you interpret it. After you review t
 
 At the end, the skill asks whether to continue into the full migration. Answer **No** for an assessment-only engagement. The workspace stays saved, and the skill can resume from the completed assessment later if you re-invoke it on the same source.
 
-If you want to go beyond assessment, such as converting your workload or validating that it runs in Snowflake, you can continue with the remaining spark-migration steps. See [Apply fixes](/migrations/sma-docs/migrating-with-cortex-code/README#label-spark-migration-apply-fixes) for conversion and [Validation](/migrations/sma-docs/migrating-with-cortex-code/README#label-spark-migration-validation) on the [Migrating with Snowflake CoCo](/migrations/sma-docs/migrating-with-cortex-code/README) page.
+If you want to go beyond assessment, such as converting your workload or validating that it runs in Snowflake, you can continue with the remaining spark-migration steps. See [Apply fixes](/migrations/sma-docs/migrating-with-cortex-code/end-to-end-migration#label-spark-migration-apply-fixes) for conversion and [Validation](/migrations/sma-docs/migrating-with-cortex-code/end-to-end-migration#label-spark-migration-validation) on the [Agentic end-to-end migration](/migrations/sma-docs/migrating-with-cortex-code/end-to-end-migration) page.
 
 ## Related documentation
 
-- [Migrating with Snowflake CoCo](/migrations/sma-docs/migrating-with-cortex-code/README): spark-migration overview
+- [Agentic end-to-end migration](/migrations/sma-docs/migrating-with-cortex-code/end-to-end-migration): full spark-migration walkthrough
+- [Migrating with Snowflake CoCo](/migrations/sma-docs/migrating-with-cortex-code/README): section overview
 - [Migrating to Snowpark Connect walkthrough](/migrations/sma-docs/use-cases/migrating-to-snowpark-connect-walkthrough): end-to-end conversion path
-- [Assessment walkthrough](/migrations/sma-docs/use-cases/assessment-walkthrough/README): SMA desktop assessment flow
+- [SMA assessment walkthrough](/migrations/sma-docs/use-cases/assessment-walkthrough/README): SMA desktop assessment flow
 - [Spark to Snowpark Connect](/migrations/sma-docs/migrating-with-cortex-code/spark-to-snowpark-connect): CoCo Snowpark Connect skill overview

@@ -36,25 +36,21 @@ to enforce encryption.
 Horizon Catalog connects to your data sources over the network. You control network access to
 your instances:
 
-- **Firewalls and security groups**: Open inbound access on the data source port. Because
-  Horizon Catalog doesn’t guarantee stable egress IP addresses (see
-  [Horizon Catalog egress](#horizon-catalog-egress)), protect the data source with
-  authentication and TLS rather than relying on an IP allowlist.
+- **Firewalls and security groups**: Open inbound access on the data source port. To restrict
+  that access to Snowflake’s egress, allowlist Snowflake’s stable egress IP ranges (see
+  [Horizon Catalog egress](#horizon-catalog-egress)), and keep protecting the data source with
+  authentication and TLS.
 - **Public accessibility**: The data source must be reachable from the internet, either
-  directly (e.g. RDS with *Publicly accessible = Yes*) or through an internet-facing proxy or
-  load balancer you control.
+  directly (for example, RDS with *Publicly accessible = Yes*) or through an internet-facing
+  proxy or load balancer you control.
 
 ### Horizon Catalog egress
 
-Horizon Catalog doesn’t provide static or dedicated egress IP addresses, and Snowflake doesn’t
-guarantee that the egress IP addresses Horizon Catalog connects from stay the same. These
-addresses can change at any time without notice, which breaks any connection that depends on an
-IP allowlist.
-
-If your security policy requires an IP allowlist rather than `0.0.0.0/0` on the data source
-port, contact Snowflake support for the egress IP addresses currently in use for your Snowflake
-account. Treat that list as a point-in-time snapshot rather than a guarantee, and expect to
-update your allowlist when the addresses change.
+Horizon Catalog connects to your data sources from Snowflake’s stable egress IP ranges. You get
+the current and upcoming ranges by calling
+[SYSTEM$GET\_SNOWFLAKE\_EGRESS\_IP\_RANGES](/sql-reference/functions/system_get_snowflake_egress_ip_ranges) in your Snowflake account, and
+you’re responsible for keeping your allowlist current as the ranges change. For details, see
+[Network access for Horizon Catalog connectors](/user-guide/snowflake-horizon/connectors/network-access).
 
 ## IAM role security (AWS connectors)
 

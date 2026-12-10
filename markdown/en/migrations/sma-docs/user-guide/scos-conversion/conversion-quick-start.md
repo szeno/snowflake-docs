@@ -1,15 +1,15 @@
 description:
-:   Running a SCOS conversion using the Snowpark Migration Accelerator
+:   Running a Snowpark Connect conversion using the Snowpark Migration Accelerator
 
-# Snowpark Migration Accelerator: SCOS Conversion Quick Start
+# Snowpark Migration Accelerator: Snowpark Connect Conversion Quick Start
 
-The Snowpark Migration Accelerator (SMA) helps you convert your source code to Snowpark Connect (SCOS) compatible formats. This guide will show you how to begin the conversion process.
+The Snowpark Migration Accelerator (SMA) helps you convert your source code to Snowpark Connect compatible formats. This guide will show you how to begin the conversion process.
 
 ## How to Execute a Conversion
 
 Run the conversion process by selecting the **Convert to Snowpark Connect** card on the project home page.
 
-[![Executing SCOS Conversion](/static/images/migrations/sma-assets/executing-scos.png)](/static/images/migrations/sma-assets/executing-scos.png)
+[![Executing Snowpark Connect Conversion](/static/images/migrations/sma-assets/executing-scos.png)](/static/images/migrations/sma-assets/executing-scos.png)
 
 ## Next Steps
 

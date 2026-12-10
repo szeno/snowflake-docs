@@ -228,7 +228,7 @@ Plain-language prompts that mention SMA or Snowpark API also route here when int
 
 ## Related documentation
 
-- [Migrating with Snowflake CoCo](/migrations/sma-docs/migrating-with-cortex-code/README): spark-migration overview
+- [Agentic end-to-end migration](/migrations/sma-docs/migrating-with-cortex-code/end-to-end-migration): full spark-migration walkthrough
 - [Spark to Snowpark Connect](/migrations/sma-docs/migrating-with-cortex-code/spark-to-snowpark-connect): default conversion path
 - [Migrating to Snowpark Connect walkthrough](/migrations/sma-docs/use-cases/migrating-to-snowpark-connect-walkthrough): phase walkthrough for Snowpark Connect
 - [Snowpark Migration Accelerator](/migrations/sma-docs/general/getting-started/README): SMA install and getting started

@@ -84,6 +84,10 @@ The pipeline-specific commands don’t apply to all object types. They extend th
 
 Available to all accounts.
 
+The current behavior of the `TEST` command, which checks the data quality expectations attached to deployed objects
+(`EXECUTE DCM PROJECT ... TEST ALL` and `snow dcm test`), is planned for deprecation in favor of a new testing capability in DCM Projects. To avoid disruption when the behavior changes, remove these commands from existing workflows and CI/CD
+pipelines, and don’t add them to new ones.
+
 You can set data quality expectations as quality gates on all stages of your data transformation:
 
 - Attach expectations to raw data in your bronze layer landing tables to ensure your raw input meets expectations and does not cause errors
@@ -140,6 +144,10 @@ For the TEST ALL output format, including the JSON schema and examples, see the
 [Preview Feature](/release-notes/preview-features) — Open
 
 Available to all accounts.
+
+The `PREVIEW` command (`EXECUTE DCM PROJECT ... PREVIEW` and `snow dcm preview`) is planned for deprecation in favor of a new testing
+capability in DCM Projects. To avoid disruption when the command is deprecated, remove it from existing workflows and CI/CD
+pipelines, and don’t add it to new ones.
 
 When you write or alter the SELECT statement of a dynamic table or view, a sample output helps validate the shape of
 the data. For complex lineage graphs with multiple transformation steps, you can check the output of a downstream view or

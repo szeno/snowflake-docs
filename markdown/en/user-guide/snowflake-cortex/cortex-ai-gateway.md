@@ -20,7 +20,7 @@ To open Cortex AI Gateway, sign in to Snowsight and select **AI Gateway** in the
 | [Observability](/user-guide/snowflake-cortex/cortex-ai-gateway/observability) | Records traces and spans for every request, including the models called, step timing, token counts, errors, and custom attributes. |
 | [Trace analytics](/user-guide/snowflake-cortex/cortex-ai-gateway/observability/trace-analytics) (Preview) | Charts model usage, reliability, MCP tool calls, and sessions from the trace table in Snowsight. |
 | [Cost management](/user-guide/snowflake-cortex/cortex-ai-gateway/cost-management) | Attributes gateway spend to teams and users, and applies budgets and per-user quotas to it. |
-| [Tools](/user-guide/snowflake-cortex/cortex-ai-gateway/tools) (Preview) | Connects AI clients to business tools over the Model Context Protocol (MCP), and controls which servers and tools they can reach. |
+| [Tools](/user-guide/snowflake-cortex/cortex-ai-gateway/tools) | Connects AI clients to business tools over the Model Context Protocol (MCP), and controls which servers and tools they can reach. Tools is generally available and is a Covered AI Feature. |
 
 Expand
 
@@ -280,7 +280,7 @@ The data classification of inputs and outputs are as set forth in the following 
 
 | Input data classification | Output data classification | Designation |
 | --- | --- | --- |
-| Usage Data | Inference and Tool results: Customer Data | Inference: Covered AI Features [[1]](#footnote-1)  Tools: Preview AI Features [[2]](#footnote-2) |
+| Usage Data | Inference and Tool results: Customer Data | Inference: Covered AI Features [[1]](#footnote-1)  Tools: Covered AI Features [[1]](#footnote-1) |
 
 Expand
 
@@ -288,8 +288,5 @@ Show lessSee more
 
 [1]
 Represents the defined term used in the AI Terms and Acceptable Use Policy.
-
-[2]
-Represents the defined term used in the Preview AI Terms and Acceptable Use Policy.
 
 For additional information, refer to [Snowflake AI and ML](/guides-overview-ai-features).

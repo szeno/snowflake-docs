@@ -18,12 +18,11 @@ Network access
 
 Horizon Catalog connects to your instance over the public internet, so the instance must be
 reachable from the internet on the PostgreSQL port (default 5432), either directly or through an
-internet-facing load balancer or proxy you control. Horizon Catalog doesn’t guarantee stable
-egress IPs. The egress IPs it connects from can change at any time without notice. If you’d
-rather allowlist specific CIDRs instead of allowing `0.0.0.0/0`, contact Snowflake support for
-the egress IPs currently in use, and expect to update that allowlist when they change. For
-details, see
-[Horizon Catalog egress](/user-guide/snowflake-horizon/connectors/security#horizon-catalog-egress).
+internet-facing load balancer or proxy you control. Horizon Catalog connects from Snowflake’s
+stable egress IP ranges. To allow only those ranges instead of `0.0.0.0/0`, allowlist them and
+keep them current. The ranges are shared by Snowflake accounts in the region, so keep
+authentication and TLS on. For which ranges to use on AWS and Azure, see
+[Network access for Horizon Catalog connectors](/user-guide/snowflake-horizon/connectors/network-access).
 
 ## 1. Create PostgreSQL user
 

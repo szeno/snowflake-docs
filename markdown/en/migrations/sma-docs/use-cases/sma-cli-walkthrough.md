@@ -37,7 +37,7 @@ The SMA Command Line Interface (CLI) is a local application that runs on your co
 
 Note
 
-**NOTE**: To test the CLI functionality, you can use the sample codebase provided in [the Assessment](/migrations/sma-docs/use-cases/assessment-walkthrough/walkthrough-setup/README) section or refer to the Conversion walkthroughs in the SMA documentation.
+**NOTE**: To test the CLI functionality, you can use the sample codebase provided in [the Assessment](/migrations/sma-docs/use-cases/assessment-walkthrough/walkthrough-setup/README) section or refer to the [SMA End to End walkthrough](/migrations/sma-docs/use-cases/migration-lab/README).
 
 The SMA documentation contains a complete list of CLI arguments. Let’s explore the most important ones in this section.
 
@@ -92,7 +92,7 @@ The SMA CLI produces the same output as the SMA application. When you run the to
 
 [![Output Directory from the SMA](/static/images/migrations/sma-assets/outputDirectory.png)](/static/images/migrations/sma-assets/outputDirectory.png)
 
-For detailed guidance on working with code that has been converted by the Snowpark Migration Accelerator (SMA), refer to [the conversion walkthrough](/migrations/sma-docs/use-cases/conversion-walkthrough).
+For detailed guidance on working with code that has been converted by the Snowpark Migration Accelerator (SMA), refer to the [SMA End to End walkthrough](/migrations/sma-docs/use-cases/migration-lab/README).
 
 ## Using the Workspace Estimator
 

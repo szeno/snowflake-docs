@@ -117,7 +117,7 @@ Creating a deployment requires one handoff between Snowflake and AWS:
 
 Important
 
-To create the deployment in Snowsight, use a role with the `CREATE OPENFLOW DEPLOYMENT` privilege on the account, such as `OPENFLOW_ADMIN`. Runtime sign-in fails when the user’s default role is `ACCOUNTADMIN`, `ORGADMIN`, `GLOBALORGADMIN`, or `SECURITYADMIN`. If the runtime UI shows a blank screen, `Invalid consent request`, or `Unable to log in`, set `DEFAULT_ROLE` to an Openflow role. See [Openflow privileges](/user-guide/data-integration/openflow/privileges).
+To create the deployment in Snowsight, use a role with the `CREATE OPENFLOW DEPLOYMENT` privilege on the account, such as `OPENFLOW_ADMIN`. Runtime sign-in fails when the user’s default role is `ACCOUNTADMIN`, `ORGADMIN`, `GLOBALORGADMIN`, or `SECURITYADMIN`. If the runtime UI shows `The role requested has been explicitly blocked for use with this application by an administrator`, a blank screen, `Invalid consent request`, or `Unable to log in`, set `DEFAULT_ROLE` to an Openflow role. See [Openflow privileges](/user-guide/data-integration/openflow/privileges).
 
 You can create the deployment with SQL (gen 2) or with the Openflow UI. Either way, you download the
 CloudFormation template from the Openflow UI to finish the installation in your AWS account.
@@ -272,16 +272,9 @@ Use one of the following options:
 Before you create a runtime, create the runtime’s
 [execute-as role](/user-guide/data-integration/openflow/privileges#label-openflow-execute-as-role).
 
-**Gen 1 (existing deployments only):** New gen 1 deployments can’t be created. If you have an
-existing gen 1 deployment, grant this privilege to create additional runtimes on it:
-
-Copy code
-
-```
-USE ROLE ACCOUNTADMIN;
-
-GRANT CREATE OPENFLOW RUNTIME INTEGRATION ON ACCOUNT TO ROLE openflow_admin;
-```
+**Gen 1 (existing deployments only):** New gen 1 deployments can’t be created. To add a runtime to
+an existing gen 1 deployment, the Openflow admin role also needs the `CREATE OPENFLOW RUNTIME INTEGRATION`
+privilege on the account. See [Set up the Openflow admin roles](/user-guide/data-integration/openflow/setup-openflow-roles-login#label-openflow-admin-role).
 
 ### Using SQL (gen 2)
 

@@ -1,14 +1,12 @@
 # Adding a custom MCP server
 
-[Preview Feature](/release-notes/preview-features) — Open
+Note
 
-Available to accounts in Amazon Web Services (AWS) commercial regions only, excluding Asia Pacific (New Zealand) and Middle East (UAE). For the full list of AWS commercial regions, see [Supported cloud regions](/user-guide/intro-regions).
+Tools is available to accounts in all Snowflake commercial regions on Amazon Web Services (AWS), Microsoft Azure, and Google Cloud Platform (GCP). It isn’t available in government regions, Azure Southeast Asia (Singapore), or GCP Middle East Central2 (Dammam). For the full list of regions, see [Supported cloud regions](/user-guide/intro-regions).
 
 As an administrator, you can connect any MCP server not already in the catalog by providing its URL. This is useful for internal tools, custom integrations, or servers that aren’t yet listed in the Tools catalog.
 
 ## Requirements
-
-Currently, only users with the `ACCOUNTADMIN` role can administer MCP servers in Tools, including adding custom servers.
 
 The server must:
 
@@ -25,13 +23,13 @@ The server must:
 6. Enter an app name.
 7. Select **Save**.
 
-After saving, follow the standard steps to enable the server for your users. See [Distributing access to MCP servers](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-personal-connections).
+After saving, follow the standard steps to enable the server for your users. See [Distributing and controlling access to MCP servers](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-personal-connections).
 
 ## Connection URL and identifier
 
 The default identifier for a custom server is `custom-{appName}`, where `{appName}` is the name you gave the app in lowercase with hyphens replacing spaces. For example, an app named `My Internal Tool` gets the identifier `custom-my-internal-tool`.
 
-After an administrator enables the server and grants the `SNOWFLAKE$OPS.MCP$USER` database role to the account roles that have server access, CoCo Desktop and CLI discover it automatically. Users still complete any required authorization.
+After an administrator enables the server and grants access, CoCo, Cortex Agents, and Cortex Automations discover it automatically. Users still complete any required authorization.
 
 For other MCP clients, users select **AI Gateway** > **MCP & Tools** in Snowsight, then select **MCP Connections** in the new tab. Find the server to view its connection URL and client instructions.
 
@@ -39,4 +37,4 @@ See [Adding an MCP server to your AI client](/user-guide/snowflake-cortex/cortex
 
 ## Next step
 
-[Configuring tool availability for an MCP server](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-tool-policies)
+[Distributing and controlling access to MCP servers](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-personal-connections)

@@ -164,7 +164,7 @@ Snowflake also provides several ways to transform data, including the following 
   tool and framework to define, test, and deploy SQL transformations.
 
 In addition, [SnowConvert AI](/migrations/snowconvert-docs/overview) can ingest and transform data, and
-[Snowpark Migration Accelerator](/migrations/sma-docs/general/introduction) can convert code from various platforms
+[Snowpark Migration Accelerator](/migrations/sma-docs/general/README) can convert code from various platforms
 to Snowflake.
 
 For more information, see [Overview of data loading](/user-guide/data-load-overview).

@@ -4,6 +4,10 @@
 
 Available to all accounts.
 
+The current behavior of the `TEST` command, which checks the data quality expectations attached to deployed objects
+(`EXECUTE DCM PROJECT ... TEST ALL` and `snow dcm test`), is planned for deprecation in favor of a new testing capability in DCM Projects. To avoid disruption when the behavior changes, remove these commands from existing workflows and CI/CD
+pipelines, and don’t add them to new ones.
+
 Tests all expectations defined in the DCM project. It applies only to deployed objects.
 
 ## Syntax

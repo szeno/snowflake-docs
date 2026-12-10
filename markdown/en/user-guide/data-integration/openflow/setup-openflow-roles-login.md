@@ -18,7 +18,7 @@ The **Openflow Admin role** is used by a deployment engineer to set up Openflow 
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
 2. Open a SQL worksheet.
-3. Create a role for the Openflow admin, granting it the permissions to manage integrations and compute pools required for deployments. In the SQL below, OPENFLOW\_ADMIN is the default name for the Openflow admin, but you can choose any name.
+3. Create a role for the Openflow admin, granting it the permissions to manage integrations required for deployments and, for Snowflake deployments, compute pools. In the SQL below, `OPENFLOW_ADMIN` is a suggested name for the Openflow admin role. You can use any name.
 
    Copy code
 
@@ -27,6 +27,10 @@ The **Openflow Admin role** is used by a deployment engineer to set up Openflow 
 
    CREATE ROLE IF NOT EXISTS OPENFLOW_ADMIN;
 
+   -- Add the role to the role hierarchy so that account administrators can manage
+   -- the objects it creates. See https://docs.snowflake.com/en/user-guide/security-access-control-considerations
+   GRANT ROLE OPENFLOW_ADMIN TO ROLE SYSADMIN;
+
    GRANT CREATE ROLE ON ACCOUNT TO ROLE OPENFLOW_ADMIN;
 
    -- Gen 2 privileges:
@@ -34,12 +38,15 @@ The **Openflow Admin role** is used by a deployment engineer to set up Openflow 
    GRANT CREATE DATABASE ON ACCOUNT TO ROLE OPENFLOW_ADMIN;
    GRANT CREATE INTEGRATION ON ACCOUNT TO ROLE OPENFLOW_ADMIN;
 
+   -- Snowflake deployments (DEPLOYMENT_TYPE = SNOWFLAKE) only:
+   GRANT CREATE COMPUTE POOL ON ACCOUNT TO ROLE OPENFLOW_ADMIN;
+
    -- To add a runtime to an existing gen 1 deployment, also grant:
    -- GRANT CREATE OPENFLOW RUNTIME INTEGRATION ON ACCOUNT TO ROLE OPENFLOW_ADMIN;
    ```
-4. Grant the admin role and secondary roles to a user.
+4. Grant the admin role and secondary roles to the Openflow administrator.
 
-   When you create an Openflow user, grant the Openflow administrator role and set it as `DEFAULT_ROLE`. Runtime sign-in fails when the default role is `ACCOUNTADMIN`, `ORGADMIN`, `GLOBALORGADMIN`, or `SECURITYADMIN`. While the user is signed in, Openflow can authorize actions with any of that user’s roles.
+   Runtime sign-in fails when a user’s default role is `ACCOUNTADMIN`, `ORGADMIN`, `GLOBALORGADMIN`, or `SECURITYADMIN`. If the Openflow administrator’s default role is one of these, change it to a different role. While a user is signed in, Openflow can authorize actions with any of that user’s roles, not just the default role.
 
    Setting `DEFAULT_SECONDARY_ROLES = ('ALL')` is recommended but not required. Users who don’t have it set can select a role by using the role picker in the Openflow UI. The selected role must hold the required Openflow grants, and in gen 2, deployments are visible only through that role. For details, see [Openflow privileges](/user-guide/data-integration/openflow/privileges).
 
@@ -50,7 +57,8 @@ The **Openflow Admin role** is used by a deployment engineer to set up Openflow 
    ```
    USE ROLE ACCOUNTADMIN;
    GRANT ROLE OPENFLOW_ADMIN TO USER <OPENFLOW_USER>;
-   ALTER USER <OPENFLOW_USER> SET DEFAULT_ROLE = OPENFLOW_ADMIN;
+   -- Only if the user's default role is ACCOUNTADMIN, ORGADMIN, GLOBALORGADMIN, or SECURITYADMIN:
+   -- ALTER USER <OPENFLOW_USER> SET DEFAULT_ROLE = OPENFLOW_ADMIN;
    ALTER USER <OPENFLOW_USER> SET DEFAULT_SECONDARY_ROLES = ('ALL');
    ```
 
@@ -70,12 +78,17 @@ Snowflake recommends designating one database and schema to hold your Openflow i
    CREATE SCHEMA IF NOT EXISTS openflow_db.openflow_schema;
    ```
 
-   This is your Openflow **infrastructure database and schema**. Your deployments’ runtimes, your connectors, and any secrets those connectors reference live here. You create it once and reuse it.
+   This is your Openflow **infrastructure database and schema**, also referred to as the control schema. Your deployments’ runtimes, your connectors, and any secrets those connectors reference live here. You create it once and reuse it.
 
    Important
 
    Keep the infrastructure database separate from the databases your connectors write data to.
    Snowflake recommends a dedicated destination database per connector.
+
+   A connector creates destination schemas and tables named after the source’s schemas and tables.
+   Those names aren’t under your control and can change as the source changes, so pointing a
+   connector at your infrastructure database risks collisions with the Openflow objects that live
+   there.
 2. Grant the Openflow admin role the ability to create gen 2 objects in that schema:
 
    Copy code
@@ -193,7 +206,7 @@ Log in to Openflow by performing the following steps:
 ### Troubleshooting login issues
 
 - If you can sign in to Snowflake but can’t sign in to a runtime, try the following:
-  - Set the user’s `DEFAULT_ROLE` to a role other than `ACCOUNTADMIN`, `ORGADMIN`, `GLOBALORGADMIN`, or `SECURITYADMIN`. Signing in with one of these as the default role can show a blank screen or the error “message: Invalid consent request”.
+  - Set the user’s `DEFAULT_ROLE` to a role other than `ACCOUNTADMIN`, `ORGADMIN`, `GLOBALORGADMIN`, or `SECURITYADMIN`. Signing in with one of these as the default role can show the error “The role requested has been explicitly blocked for use with this application by an administrator”, a blank screen, or the error “message: Invalid consent request”.
   - If you rely on secondary roles for Openflow privileges, add default secondary roles to the user:
 
     Copy code

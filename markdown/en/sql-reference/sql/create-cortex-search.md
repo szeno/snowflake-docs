@@ -371,7 +371,7 @@ UPDATE business_documents SET document_embeddings = AI_EMBED('snowflake-arctic-e
 -- Create the Cortex Search Service
 CREATE OR REPLACE CORTEX SEARCH SERVICE managed_vector_search_service
   TEXT INDEXES document_contents
-  VECTOR INDEXES document_embedding(query_model='snowflake-arctic-embed-m-v1.5')
+  VECTOR INDEXES document_embeddings(query_model='snowflake-arctic-embed-m-v1.5')
   WAREHOUSE = mywh
   TARGET_LAG = '1 minute'
   AS SELECT * FROM business_documents;

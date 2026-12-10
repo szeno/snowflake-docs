@@ -4,6 +4,10 @@
 
 Available to all accounts.
 
+The `PREVIEW` command (`EXECUTE DCM PROJECT ... PREVIEW` and `snow dcm preview`) is planned for deprecation in favor of a new testing
+capability in DCM Projects. To avoid disruption when the command is deprecated, remove it from existing workflows and CI/CD
+pipelines, and don’t add it to new ones.
+
 Returns rows from any table, view, or dynamic table.
 
 ## Syntax

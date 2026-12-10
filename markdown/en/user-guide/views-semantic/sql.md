@@ -783,11 +783,15 @@ Note the following restrictions when you define a derived metric:
 - In the expression for a derived metric, you cannot use the following:
 
   - Aggregations of metrics.
-  - Window functions.
   - References to physical columns.
   - References to facts or dimensions that are not aggregated.
+- You can call a window function in the expression for a derived metric. For information, see
+  [Defining window function metrics](/user-guide/views-semantic/querying#label-semantic-views-querying-window-defining). In this case, you can refer to facts and dimensions only in the
+  PARTITION BY, PARTITION BY EXCLUDING, and ORDER BY clauses of the window function.
+- You can use a window function metric that belongs to a logical table in the expression for a derived metric.
 - You cannot use a derived metric in the expression for a regular metric, dimension, or fact. Only another derived metric
-  can use a derived metric in its expression.
+  can use a derived metric in its expression, except for a derived metric that calls a window function, which you cannot use in
+  other derived metrics.
 
 ### Specifying the relationship for a metric when multiple relationship paths exist
 

@@ -75,8 +75,9 @@ The returned string is in JSON format and contains the following name/value pair
     For more information, see [Optima Clustering](/user-guide/tables-auto-reclustering#label-optima-clustering).
 
 `notes`
-:   This column can contain suggestions to make clustering more efficient. For example, this field might contain a warning
-    if the cardinality of the clustering column is extremely high.
+:   This column can contain suggestions to make clustering more efficient. For example, for tables that use Clustering Classic,
+    this field might contain a warning if the cardinality of the clustering column is extremely high. This warning doesn’t
+    appear for tables that use Optima Clustering.
 
     This column can be empty.
 

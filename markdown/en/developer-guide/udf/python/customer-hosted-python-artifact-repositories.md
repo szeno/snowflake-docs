@@ -684,8 +684,6 @@ SHOW GRANTS ON ARTIFACT REPOSITORY <your_repo>;
 DESCRIBE SECRET <your_secret>;
 DESCRIBE INTEGRATION <your_api_integration>;
 DESCRIBE ARTIFACT REPOSITORY <your_repo>;
-
-SELECT SYSTEM$GET_ARTIFACT_REPOSITORY_INFO('<your_repo>');
 ```
 
 Confirm:
@@ -693,7 +691,6 @@ Confirm:
 - `SHOW GRANTS` shows `USAGE` on the artifact repository for the role that runs the UDF / stored procedure.
 - `DESCRIBE INTEGRATION` shows `API_PROVIDER = ARTIFACT_REPOSITORY_API`, `ENABLED = TRUE`, your secret in `ALLOWED_AUTHENTICATION_SECRETS`, and every host from Repro #3 in `API_ALLOWED_PREFIXES`.
 - `DESCRIBE ARTIFACT REPOSITORY` shows an `INDEX_URL` ending in `/simple/`, pointing at a host that is in `API_ALLOWED_PREFIXES`, with `AUTHENTICATION_SECRET` set to the same secret as on the API integration.
-- `SYSTEM$GET_ARTIFACT_REPOSITORY_INFO` shows the same view of the API integration, secret, and index URL.
 
 **If this did not resolve the issue,** include the output of all of the commands above (with the secret password redacted — `DESCRIBE SECRET` does not display it, but double-check) when you contact Snowflake support.
 
@@ -829,7 +826,6 @@ If the steps above have not resolved the issue, [submit a support case](/user-gu
 - The `query_id` from the failing call (`SELECT LAST_QUERY_ID();` right after the failure).
 - The **full** error message — do not truncate. The upstream URL embedded in the error is the most diagnostic single piece of information.
 - DDL of the `SECRET` (with `PASSWORD` redacted), the `API INTEGRATION`, and the `ARTIFACT REPOSITORY`, exactly as `DESCRIBE` returns them.
-- Output of `SELECT SYSTEM$GET_ARTIFACT_REPOSITORY_INFO('<repo>');`.
 - Output of `SELECT SYSTEM$GET_PRIVATELINK_ENDPOINTS_INFO();` if you’re using PrivateLink.
 - The exact `curl` and `pip install` commands you ran in Repros #2 and #3, **with credentials redacted**, and their outputs.
 - Repository platform and edition (JFrog Cloud, JFrog self-hosted, Sonatype Nexus, Azure DevOps Artifacts, GCP Artifact Registry, AWS CodeArtifact, other).

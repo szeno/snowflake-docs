@@ -47,7 +47,7 @@ You aren’t billed per request or per concurrent user. Cost depends on how
 long the underlying compute nodes run, regardless of whether your app is
 handling traffic.
 
-You pay for nodes, not instances. App Runtime packs multiple instances onto
+On managed compute, you pay for nodes, not instances. App Runtime packs multiple instances onto
 a node when resource requests allow it, so a new node is added only when
 existing ones are full.
 
@@ -63,6 +63,11 @@ need, see [Start, stop, and scale a Snowflake App Runtime app](/developer-guide/
 On serverless compute, an app accrues credits only while it runs. Snowflake
 starts the app on the first request and suspends it after the idle period set by
 `auto_suspend_secs`, so an app with no traffic doesn’t consume compute.
+Credits are per instance, so they grow with the number of instances the app
+runs. An app that scales out to more instances accrues credits faster. An app
+with `min_instances` of `1` or higher doesn’t suspend, so it accrues credits
+for those instances for as long as it’s up. See
+[Scale a serverless app](/developer-guide/snowflake-app-runtime/scale-and-suspend#label-snowflake-app-runtime-scale-serverless-instances).
 
 ## Find App Runtime usage in metering views
 
@@ -252,7 +257,8 @@ On managed compute, an app runs until you suspend or drop it, so a deployed
 app that nobody uses still consumes compute. To control cost:
 
 - **Migrate to serverless compute** for apps with intermittent traffic.
-  Serverless apps suspend when idle and report credits for each app. See
+  Serverless apps suspend when idle, unless `min_instances` is `1` or higher, and
+  report credits for each app. See
   [Move an existing app to serverless compute](/developer-guide/snowflake-app-runtime/serverless#label-snowflake-app-runtime-serverless-switch).
 - **Drop unused apps.** Use
   [`DROP APPLICATION SERVICE`](/sql-reference/sql/drop-application-service)

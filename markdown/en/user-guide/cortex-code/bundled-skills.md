@@ -376,11 +376,11 @@ For more information about migrating dashboards, see [Migrating dashboards from 
 
 ### `bi-migration`
 
-Plan and run a migration of BI content from Tableau or Power BI to Snowflake. The skill builds the semantic layer first, as one or more semantic views (it can reuse an existing semantic view on the same tables, with your approval), and then the dashboards and Cortex Agents that read from it, so every dashboard and agent shares the same definitions. It uses [`agent-studio`](#label-bundled-skill-agent-studio) for semantic views and agents, and [`dashboard`](#label-bundled-skill-dashboard) for dashboards.
+Plan and run a migration of BI content from Tableau, Power BI, or Looker to Snowflake. The skill builds the semantic layer first, as one or more semantic views (it can reuse an existing semantic view on the same tables, with your approval), and then the dashboards and Cortex Agents that read from it, so every dashboard and agent shares the same definitions. It uses [`agent-studio`](#label-bundled-skill-agent-studio) for semantic views and agents, and [`dashboard`](#label-bundled-skill-dashboard) for dashboards.
 
 Ways to use it:
 
-- Migrate Tableau or Power BI content that a [Horizon Catalog connector](/user-guide/snowflake-horizon/connectors) ingests, without exporting files, or migrate from exported files
+- Migrate Tableau, Power BI, or Looker content that a [Horizon Catalog connector](/user-guide/snowflake-horizon/connectors) ingests, without exporting files, or migrate Tableau or Power BI content from exported files. A Looker dashboard is rebuilt on a semantic view of its explore, not copied tile by tile
 - Decide what to migrate first by ranking dashboards by how often they query Snowflake
 - Build a semantic view from a BI model, and then rebuild its dashboards, create an agent, or both
 - Help you check the migrated numbers against the source dashboard
@@ -895,6 +895,17 @@ Ways to use it:
 - Get an overview of one listing by title or global name, including provider, coverage, refresh rate, certifications, and pricing
 - Understand why a product may be helpful for the work you are currently doing
 - Generate runnable SQL examples for a data listing, joined against tables you already have where possible
+
+### `marketplace-listing-catalog-query`
+
+Answer catalog-wide questions about listings on the Snowflake Marketplace by running SQL against the [AVAILABLE\_LISTINGS](/sql-reference/functions/available_listings) Information Schema table function, and export listings to a CSV file, a JSON file, or a Snowflake table. Cortex Code loads this skill when you ask for counts, percentages, or breakdowns across the catalog, filter listings by attributes that search doesn’t express (such as region availability, refresh frequency, auto-fulfillment, compliance badges, or Cortex Knowledge Extensions), or ask to export listings, including listings returned earlier by [`marketplace-search`](/user-guide/cortex-code/bundled-skills#label-bundled-skill-marketplace-search).
+
+Ways to use it:
+
+- Count and break down listings on the Snowflake Marketplace by category, product type, access type, provider, or compliance badge
+- Find listings published or updated within a specific time window, or filter by data refresh frequency, region availability, or auto-fulfillment
+- Export matching listings, or listings returned earlier in the conversation, to a CSV or JSON file, or save them to a Snowflake table (Cortex Code confirms the table name before creating or replacing a table)
+- Generate snapshot and diff queries to detect newly published listings in scheduled tasks or alerts
 
 ## Platform and cost management
 

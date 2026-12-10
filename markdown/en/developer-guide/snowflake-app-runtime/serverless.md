@@ -4,10 +4,13 @@
 
 Available to all accounts.
 
-With serverless compute, a Snowflake App Runtime app runs only while people use
-it. Snowflake starts the app when a request arrives and suspends it after an idle
-period, so you don’t pay to keep it running between uses. You opt in per app by
-setting `compute_resource: SERVERLESS` in
+With serverless compute, a Snowflake App Runtime app by default runs only while
+people use it. Snowflake starts the app when a request arrives and suspends it
+after an idle period, so you don’t pay to keep it running between uses. To keep
+the app running, or to let it scale out when demand rises and back in when it
+falls, set `min_instances` and `max_instances`. See
+[Scale a serverless app](/developer-guide/snowflake-app-runtime/scale-and-suspend#label-snowflake-app-runtime-scale-serverless-instances).
+You opt in per app by setting `compute_resource: SERVERLESS` in
 [`app.yml`](/developer-guide/snowflake-app-runtime/app-yml).
 
 Serverless compute suits apps that people open at different times: a dashboard
@@ -42,8 +45,11 @@ app. See [Runtime environment for Snowflake App Runtime apps](/developer-guide/s
   [URL prefix](/developer-guide/snowflake-app-runtime/app-yml#label-snowflake-app-runtime-app-yml-serverless-url).
 - **Per-app cost.** Each serverless app has its own
   [credit usage](/developer-guide/snowflake-app-runtime/cost#label-snowflake-app-runtime-cost-per-app).
-- **Fixed size.** The app runs as one instance with 2 vCPU and 4 GiB of
-  memory. Test your busiest apps under realistic load before you move them.
+- **Scaling.** Each instance has 2 vCPU and 4 GiB of memory. By default the
+  app runs as one instance. Set `max_instances` higher to let it scale out, and
+  `min_instances` to `1` or higher to keep it running. See
+  [Scale a serverless app](/developer-guide/snowflake-app-runtime/scale-and-suspend#label-snowflake-app-runtime-scale-serverless-instances).
+  Test your busiest apps under realistic load before you move them.
 - **Disable and enable.** Use `DISABLE` and `ENABLE` to take the app offline
   and bring it back. See
   [Disable and enable a serverless app](/developer-guide/snowflake-app-runtime/scale-and-suspend#label-snowflake-app-runtime-scale-serverless-disable).
@@ -173,6 +179,11 @@ Design your app so it can serve requests after starting with an empty cache.
 When a serverless app suspends, in-process caches and files written to its local
 filesystem don’t persist. The next request starts a new runtime.
 
+A serverless app suspends when it receives no requests, even if a background job
+is using CPU, and the job stops when the app suspends. To keep background work
+running, set `min_instances` to `1` or higher. See
+[Keep a serverless app running](/developer-guide/snowflake-app-runtime/scale-and-suspend#label-snowflake-app-runtime-scale-serverless-keep-running).
+
 Check for data held in module-level variables, in-memory caches, or local
 files. Store anything the app must retain in durable storage.
 
@@ -211,8 +222,9 @@ it later.
 | Feature | Serverless compute | Managed compute |
 | --- | --- | --- |
 | Status | Public Preview, opt in with `compute_resource: SERVERLESS` | Generally available, the default |
-| Start and suspend | Starts on the first request and suspends after an idle period | Always on until you suspend the app |
+| Start and suspend | Starts on the first request and suspends after an idle period, unless `min_instances` is `1` or higher | Always on until you suspend the app |
 | Requests while suspended | The request waits while the app resumes, then gets its response | Requests fail with an error until the app finishes resuming |
+| Instances | One by default. Scales out to `max_instances` when CPU is high | Scales between `min_instances` and `max_instances` |
 | URL | `<url_prefix>-apps.<org>-<account>.<region>.<cloud>.snowflake.app` | `<id>-<org>-<account>-<region>.snowflakecomputing.app` |
 | Cost attribution | Each app has its own [credit usage](/developer-guide/snowflake-app-runtime/cost#label-snowflake-app-runtime-cost-per-app) | Credits are reported for the account’s compute, not for each app |
 | Observability | Event-table logs only | Event-table logs, metrics, and lifecycle events |

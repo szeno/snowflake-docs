@@ -11,11 +11,11 @@ To connect Salesforce Analytics to Horizon Catalog, you need the following:
 - Administrator access to your Salesforce org, so you can create a user and reset a security token.
 - A Salesforce user that signs in with a username and password. Horizon Catalog authenticates as this
   user.
-- Don’t set **Login IP Ranges** on that user’s profile. Those ranges block Salesforce API logins from
-  outside the range, including Horizon Catalog, even when you send a security token. Org-level
-  **Network Access** trusted IPs don’t block a login that includes a security token. Horizon Catalog
-  doesn’t publish static egress IPs; see
-  [Horizon Catalog egress](/user-guide/snowflake-horizon/connectors/security#horizon-catalog-egress).
+- **Login IP Ranges** on that user’s profile block Salesforce API logins from outside the ranges,
+  even when you send a security token. If you set them, include Snowflake’s stable egress IP ranges
+  and keep them current. For which ranges to use on AWS and Azure, see
+  [Network access for Horizon Catalog connectors](/user-guide/snowflake-horizon/connectors/network-access).
+  Org-level **Network Access** trusted IPs don’t block a login that includes a security token.
 - Access to CRM Analytics, Lightning Reports & Dashboards, or both, depending on the content you
   connect.
 

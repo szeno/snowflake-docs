@@ -1,8 +1,8 @@
 # Available MCP servers
 
-[Preview Feature](/release-notes/preview-features) — Open
+Note
 
-Available to accounts in Amazon Web Services (AWS) commercial regions only, excluding Asia Pacific (New Zealand) and Middle East (UAE). For the full list of AWS commercial regions, see [Supported cloud regions](/user-guide/intro-regions).
+Tools is available to accounts in all Snowflake commercial regions on Amazon Web Services (AWS), Microsoft Azure, and Google Cloud Platform (GCP). It isn’t available in government regions, Azure Southeast Asia (Singapore), or GCP Middle East Central2 (Dammam). For the full list of regions, see [Supported cloud regions](/user-guide/intro-regions).
 
 Tools provides the following MCP servers. Select a server in the table for its connection details and any setup it requires.
 
@@ -10,9 +10,9 @@ To add a server that isn’t listed here, see [Adding a custom MCP server](/user
 
 ## Connecting to a server
 
-Before you can connect to any of these servers, an administrator must enable it for your organization. Currently, only users with the `ACCOUNTADMIN` role can administer MCP servers in Tools. See [Distributing access to MCP servers](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-personal-connections).
+Before you can connect to any of these servers, an administrator must enable it for your organization. See [Distributing and controlling access to MCP servers](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-personal-connections).
 
-When a user access to a role that has been granted the `SNOWFLAKE$OPS.MCP$USER` database role, MCP servers they can access are automatically discoverable in CoCo Desktop and CLI. Users must still authorize the servers before they can be used by any agent.
+MCP servers that a user can access are automatically available in CoCo (Desktop, CLI, and in Snowsight), Cortex Agents (including Snowflake CoWork), and Cortex Automations. Users must still authorize the servers before they can be used by any agent.
 
 For any other MCP client, select **AI Gateway** > **MCP & Tools** in Snowsight. In the new tab, select **MCP Connections** to find the server’s connection URL and client instructions. See [Adding an MCP server to your AI client](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/user-configure-client).
 
@@ -28,6 +28,7 @@ All serversPrivate Preview
 | --- | --- | --- | --- |
 | [Adobe CX Coworker Gateway](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers#label-gateway-tools-server-adobe-cx-coworker) | Generally available | OAuth | [Review provider access and consent](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-provider-access) |
 | [Amplitude](#label-gateway-tools-server-amplitude) | Generally available | OAuth | [Review provider access and consent](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-provider-access) |
+| [Anomalo](#label-gateway-tools-server-anomalo) | Generally available | OAuth | [Review provider access and consent](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-provider-access) |
 | [Apiiro](#label-gateway-tools-server-apiiro) | Generally available | OAuth | [Review provider access and consent](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-provider-access) |
 | [Apollo](#label-gateway-tools-server-apollo) | Private Preview | OAuth | [GraphQL deployment and authorization](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-oauth-apollo) |
 | [Asana](#label-gateway-tools-server-asana) | Generally available | OAuth | [Workspace access; custom OAuth client if needed](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-oauth-asana) |
@@ -77,6 +78,8 @@ All serversPrivate Preview
 | [incident.io](#label-gateway-tools-server-incidentio) | Generally available | OAuth | [Review provider access and consent](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-provider-access) |
 | [Intercom](#label-gateway-tools-server-intercom) | Generally available | OAuth | [Review provider access and consent](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-provider-access) |
 | [IPinfo](#label-gateway-tools-server-ipinfo) | Generally available | OAuth | [Review provider access and consent](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-provider-access) |
+| [Iterable (EU)](#label-gateway-tools-server-iterable-eu) | Generally available | OAuth | [Review provider access and consent](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-provider-access) |
+| [Iterable (US)](#label-gateway-tools-server-iterable-us) | Generally available | OAuth | [Review provider access and consent](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-provider-access) |
 | [Jedify](#label-gateway-tools-server-jedify) | Private Preview | OAuth | [Review provider access and consent](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-provider-access) |
 | [Kensho](#label-gateway-tools-server-kensho) | Private Preview | OAuth | [Review provider access and consent](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-provider-access) |
 | [LaunchDarkly](#label-gateway-tools-server-launchdarkly) | Generally available | OAuth | [Review provider access and consent](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-provider-access) |
@@ -110,6 +113,7 @@ All serversPrivate Preview
 | [Prisma](#label-gateway-tools-server-prisma) | Generally available | OAuth | [Review provider access and consent](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-provider-access) |
 | [S&P Global Energy: AI Ready Data](#label-gateway-tools-server-sp-global-energy-ai-ready-data) | Generally available | OAuth | [Request OAuth client credentials](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-oauth-sp-global-energy) |
 | [Salesforce](#label-gateway-tools-server-salesforce) | Generally available | OAuth | [External Client App and MCP scopes](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-oauth-salesforce) |
+| [Seek Insight Cloud](#label-gateway-tools-server-seek-insight-cloud) | Generally available | OAuth | [Review provider access and consent](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-provider-access) |
 | [Semgrep](#label-gateway-tools-server-semgrep) | Generally available | None | [No provider credentials](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-personal-connections) |
 | [Sentry](#label-gateway-tools-server-sentry) | Generally available | OAuth | [Review provider access and consent](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-provider-access) |
 | [ServiceNow](#label-gateway-tools-server-servicenow) | Private Preview | OAuth | [Instance values; register an inbound OAuth integration](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-oauth-servicenow) |
@@ -209,6 +213,27 @@ Show lessSee more
 ### Setup and authorization
 
 Use an account with access to the Amplitude resources you want the AI client to use. Review [review provider access and consent](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-provider-access) before enabling the server.
+
+When connecting, complete the provider’s authorization flow and review the requested permissions. If consent is blocked, ask the provider administrator to check application approval and the authorizing account’s access.
+
+## Anomalo
+
+Anomalo gives agents current and historical data-quality findings and data issue context, so they can make better decisions when querying data and answering questions.
+
+| Property | Value |
+| --- | --- |
+| Server identifier | `anomalo` |
+| Authentication | OAuth |
+| Transport | Streamable HTTP |
+| Additional administrator setup | [Review provider access and consent](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-provider-access) |
+
+Expand
+
+Show lessSee more
+
+### Setup and authorization
+
+Use an account with access to the Anomalo resources you want the AI client to use. Review [provider access and consent](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-provider-access) before enabling the server.
 
 When connecting, complete the provider’s authorization flow and review the requested permissions. If consent is blocked, ask the provider administrator to check application approval and the authorizing account’s access.
 
@@ -1320,6 +1345,48 @@ Use an account with access to the IPinfo resources you want the AI client to use
 
 When connecting, complete the provider’s authorization flow and review the requested permissions. If consent is blocked, ask the provider administrator to check application approval and the authorizing account’s access.
 
+## Iterable (EU)
+
+Iterable is a cross-channel customer engagement platform for building and running marketing campaigns, journeys, and experiments. Use this server for Iterable projects hosted in the EU data center.
+
+| Property | Value |
+| --- | --- |
+| Server identifier | `iterable-eu` |
+| Authentication | OAuth |
+| Transport | Streamable HTTP |
+| Additional administrator setup | [Review provider access and consent](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-provider-access) |
+
+Expand
+
+Show lessSee more
+
+### Setup and authorization
+
+Use an account with access to the Iterable resources you want the AI client to use. Review [provider access and consent](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-provider-access) before enabling the server.
+
+When connecting, complete the provider’s authorization flow and review the requested permissions. If consent is blocked, ask the provider administrator to check application approval and the authorizing account’s access.
+
+## Iterable (US)
+
+Iterable is a cross-channel customer engagement platform for building and running marketing campaigns, journeys, and experiments. Use this server for Iterable projects hosted in the US data center.
+
+| Property | Value |
+| --- | --- |
+| Server identifier | `iterable-us` |
+| Authentication | OAuth |
+| Transport | Streamable HTTP |
+| Additional administrator setup | [Review provider access and consent](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-provider-access) |
+
+Expand
+
+Show lessSee more
+
+### Setup and authorization
+
+Use an account with access to the Iterable resources you want the AI client to use. Review [provider access and consent](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-provider-access) before enabling the server.
+
+When connecting, complete the provider’s authorization flow and review the requested permissions. If consent is blocked, ask the provider administrator to check application approval and the authorizing account’s access.
+
 ## Jedify
 
 Note
@@ -2148,6 +2215,27 @@ Use an account with access to the Salesforce resources you want the AI client to
 
 When connecting, complete the provider’s authorization flow and review the requested permissions. If consent is blocked, ask the provider administrator to check application approval and the authorizing account’s access.
 
+## Seek Insight Cloud
+
+Seek Insight Cloud lets you ask questions across your apps and bring Insight Cloud intelligence into your conversations and agents.
+
+| Property | Value |
+| --- | --- |
+| Server identifier | `seek-insight-cloud` |
+| Authentication | OAuth |
+| Transport | Streamable HTTP |
+| Additional administrator setup | [Review provider access and consent](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-provider-access) |
+
+Expand
+
+Show lessSee more
+
+### Setup and authorization
+
+Use an account with access to the Seek Insight Cloud resources you want the AI client to use. Review [provider access and consent](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-server-oauth-setup#label-gateway-tools-provider-access) before enabling the server.
+
+When connecting, complete the provider’s authorization flow and review the requested permissions. If consent is blocked, ask the provider administrator to check application approval and the authorizing account’s access.
+
 ## Semgrep
 
 Semgrep MCP Server - AI-powered code security scanning and vulnerability detection
@@ -2682,4 +2770,4 @@ When connecting, complete the provider’s authorization flow and review the req
 
 ## Next step
 
-[Distributing access to MCP servers](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-personal-connections)
+[Distributing and controlling access to MCP servers](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-personal-connections)

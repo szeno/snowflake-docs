@@ -887,7 +887,105 @@ METRICS (
 
 Note
 
-You can’t use window function metrics in row-level calculations (facts and dimensions) or in the definitions of other metrics.
+You can’t use window function metrics in row-level calculations (facts and dimensions). You can use a window function metric
+in the definition of a [derived metric](/user-guide/views-semantic/sql#label-semantic-views-create-derived-metrics).
+
+#### Defining window function metrics in derived metrics
+
+Like other metrics, a window function metric can be a [derived metric](/user-guide/views-semantic/sql#label-semantic-views-create-derived-metrics). To define
+one, omit the logical table name from the metric name and call a window function in the expression.
+
+For a window function metric that belongs to a logical table, Snowflake evaluates the window function on the rows for that
+logical table. For a window function in a derived metric, Snowflake evaluates the window function after it combines the
+results of the metrics from the different logical tables. This lets you apply a window function across metrics from different
+logical tables.
+
+In the following example, `rolling_7_days_total_quantity` is a derived metric that applies a rolling average to the sum of
+metrics from two logical tables. The example uses tables from the [TPC-DS](/user-guide/sample-data-tpcds) sample database:
+
+Copy code
+
+```
+CREATE OR REPLACE SEMANTIC VIEW sv_derived_window_function_example
+  TABLES (
+    store_sales AS SNOWFLAKE_SAMPLE_DATA.TPCDS_SF10TCL.store_sales,
+    web_sales AS SNOWFLAKE_SAMPLE_DATA.TPCDS_SF10TCL.web_sales,
+    date AS SNOWFLAKE_SAMPLE_DATA.TPCDS_SF10TCL.date_dim PRIMARY KEY (d_date_sk)
+  )
+  RELATIONSHIPS (
+    store_sales_to_date AS store_sales(ss_sold_date_sk) REFERENCES date(d_date_sk),
+    web_sales_to_date AS web_sales(ws_sold_date_sk) REFERENCES date(d_date_sk)
+  )
+  DIMENSIONS (
+    date.date AS d_date
+  )
+  METRICS (
+    store_sales.total_quantity AS SUM(ss_quantity),
+    web_sales.total_quantity AS SUM(ws_quantity),
+    rolling_7_days_total_quantity AS AVG(store_sales.total_quantity + web_sales.total_quantity) OVER (
+      ORDER BY date.date
+      ROWS BETWEEN 6 PRECEDING AND CURRENT ROW
+    )
+  );
+```
+
+Note
+
+Because Snowflake evaluates a window function in a derived metric after combining the results of the metrics, the window
+function processes the rows from all of the logical tables whose metrics are in the query. A ROWS window frame counts
+these combined rows. For example, if `web_sales` has sales on a date for which `store_sales` has none, that date is still a
+row in the combined result, and it counts toward the 6 preceding rows in the example above. As a result, the value that a
+derived metric returns with a ROWS frame can differ from the value that you get from a window function metric defined on one
+logical table, which only processes the rows for that logical table. To avoid this dependency on the other logical tables,
+use a RANGE window frame that is based on the values of the ORDER BY dimension, for example,
+`RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW`.
+
+Alternatively, you can define a window function metric in each logical table and add the results in a derived metric that
+doesn’t call a window function:
+
+Copy code
+
+```
+METRICS (
+  store_sales.total_quantity AS SUM(ss_quantity),
+  web_sales.total_quantity AS SUM(ws_quantity),
+  store_sales.rolling_7_days_quantity AS AVG(store_sales.total_quantity) OVER (
+    ORDER BY date.date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW),
+  web_sales.rolling_7_days_quantity AS AVG(web_sales.total_quantity) OVER (
+    ORDER BY date.date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW),
+  rolling_7_days_total_quantity AS store_sales.rolling_7_days_quantity + web_sales.rolling_7_days_quantity
+)
+```
+
+The results differ from the previous example. Each window function metric is evaluated on the rows for its own logical table,
+so a ROWS frame counts only the dates that have data in that table. The previous example applies one window function to the
+combined rows, so a ROWS frame counts the dates that have data in either table.
+
+The following rules apply to window function metrics in derived metrics:
+
+- The argument of the window function can be a metric or a scalar expression of metrics from any logical table in the semantic
+  view. The argument can’t contain a dimension or fact directly, and it can’t contain an aggregate function that is applied to
+  a metric, such as `SUM(SUM(table_1.metric_1))`.
+- The PARTITION BY, PARTITION BY EXCLUDING, and ORDER BY clauses can refer to dimensions from any logical table in the
+  semantic view and to metrics that belong to a logical table. The dimensions don’t need to be accessible from a single
+  logical table.
+- The PARTITION BY and ORDER BY clauses can’t refer to facts or to other derived metrics.
+- The argument of the window function can be a window function metric that belongs to a logical table. For example:
+
+  Copy code
+
+  ```
+  METRICS (
+    store_sales.total_quantity AS SUM(ss_quantity),
+    store_sales.rolling_3_days_avg AS AVG(store_sales.total_quantity) OVER (
+      ORDER BY date.date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW),
+    max_rolling_avg AS MAX(store_sales.rolling_3_days_avg) OVER (
+      ORDER BY date.date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)
+  )
+  ```
+- A derived metric can also refer to a window function metric that belongs to a logical table without calling a window
+  function itself. For example, `rolling_avg_plus_one AS store_sales.rolling_3_days_avg + 1`.
+- You can’t use a derived metric that calls a window function in other derived metrics.
 
 ### Querying window function metrics
 

@@ -77,8 +77,8 @@ ALTER APPLICATION SERVICE [ IF EXISTS ] <name> UNSET
     You can’t upgrade, redeploy, or change the configuration of a disabled
     service. Enable it first.
 
-    A serverless service that stopped after its `AUTO_SUSPEND_SECS` idle period
-    isn’t disabled: the next request starts it again.
+    A serverless service that suspended after its `AUTO_SUSPEND_SECS` idle period
+    isn’t disabled: the next request resumes it.
 
 `UPGRADE [ TO VERSION version_alias ]`
 :   Upgrades the service to a different version of its package.
@@ -137,8 +137,9 @@ For general information about roles and privilege grants for performing SQL acti
   `Application service 'my_app' cannot be resumed because its runtime image is blocked. Upgrade the service to a new version before resuming.` Deploy a new
   package version (for example with `UPGRADE` or `snow app deploy`) that uses a
   supported runtime image, then resume the service.
-- If `MAX_INSTANCES` isn’t set, it matches `MIN_INSTANCES`. If neither is set,
-  Snowflake runs one instance.
+- On managed compute, if `MAX_INSTANCES` isn’t set, it matches
+  `MIN_INSTANCES`. If neither is set, Snowflake runs one instance. On serverless
+  compute, the defaults are `MIN_INSTANCES = 0` and `MAX_INSTANCES = 1`.
 - To change both values in one statement, include both in the same `SET`
   clause.
 - You can’t set a `SPECIFICATION` with `ALTER APPLICATION SERVICE ... SET`. To update

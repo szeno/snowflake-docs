@@ -100,7 +100,8 @@ CREATE OR ALTER APPLICATION SERVICE <name>
 
     Specifies where the app runs. `MANAGED_COMPUTE_POOL` runs the app on managed
     compute. `SERVERLESS` runs the app on serverless compute, which starts the app
-    on the first request and stops it after an idle period. See
+    on the first request and suspends it after an idle period, unless
+    `MIN_INSTANCES` is 1 or higher. See
     [Serverless compute for Snowflake App Runtime](/developer-guide/snowflake-app-runtime/serverless).
 
     You can’t change the compute resource of an existing Application Service. To
@@ -144,15 +145,17 @@ CREATE OR ALTER APPLICATION SERVICE <name>
 
 `AUTO_SUSPEND_SECS = num`
 :   Specifies the idle timeout, in seconds, for a service on serverless compute.
-    When no request arrives for this period, Snowflake stops the app. The next
-    request starts it again.
+    When no request arrives for this period and `MIN_INSTANCES` is 0, Snowflake
+    suspends the app by scaling its last instance to zero. The next request resumes
+    it.
 
     [![Snowflake logo in black (no text)](/static/images/logo-snowflake-black.png)](/static/images/logo-snowflake-black.png) [Preview Feature](/release-notes/preview-features) — Open
 
     Available to all accounts.
 
     The value must be a multiple of 60 from `3600` through `86400` (1 hour through
-    24 hours). You can’t turn off the idle stop on serverless compute.
+    24 hours). To prevent the app from suspending, set `MIN_INSTANCES` to 1 or
+    higher. In that case, `AUTO_SUSPEND_SECS` doesn’t apply.
 
     A service on managed compute runs until you suspend it with
     [ALTER APPLICATION SERVICE](/sql-reference/sql/alter-application-service). For more information, see
@@ -162,13 +165,23 @@ CREATE OR ALTER APPLICATION SERVICE <name>
 
 `MIN_INSTANCES = num`
 :   Specifies the minimum number of instances Snowflake keeps running.
-    Snowflake never runs fewer than this, even if the app is idle.
+    On managed compute, Snowflake never runs fewer than this, even if the app is
+    idle.
 
-    - Must be at least 1.
+    - Must be at least 1 on managed compute. On serverless compute (Public
+      Preview), can be `0`.
     - Can’t be greater than `MAX_INSTANCES`.
 
-    **DEFAULT:** Not set. Defaults to `1` when `MAX_INSTANCES` is set. If both
-    are unset, Snowflake runs one instance.
+    [![Snowflake logo in black (no text)](/static/images/logo-snowflake-black.png)](/static/images/logo-snowflake-black.png) [Preview Feature](/release-notes/preview-features) — Open
+
+    Available to all accounts.
+
+    On serverless compute, a `MIN_INSTANCES` of 1 or higher keeps the instances
+    running, and `AUTO_SUSPEND_SECS` doesn’t apply.
+
+    **DEFAULT:** On managed compute, not set. Defaults to `1` when `MAX_INSTANCES`
+    is set. If both are unset, Snowflake runs one instance. On serverless compute,
+    `0`.
 
 `MAX_INSTANCES = num`
 :   Specifies the maximum number of instances Snowflake runs. Snowflake
@@ -177,7 +190,8 @@ CREATE OR ALTER APPLICATION SERVICE <name>
     - Must be at least 1 and no more than `10`.
     - Can’t be less than `MIN_INSTANCES`.
 
-    **DEFAULT:** Not set. If unset, this matches `MIN_INSTANCES`.
+    **DEFAULT:** On managed compute, not set. If unset, this matches
+    `MIN_INSTANCES`. On serverless compute, `1`.
 
 `COMMENT = 'string_literal'`
 :   Specifies a comment for the Application Service.

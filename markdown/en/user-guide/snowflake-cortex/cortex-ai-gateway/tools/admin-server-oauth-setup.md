@@ -1,10 +1,10 @@
 # Setting up MCP servers needing additional configuration
 
-[Preview Feature](/release-notes/preview-features) — Open
+Note
 
-Available to accounts in Amazon Web Services (AWS) commercial regions only, excluding Asia Pacific (New Zealand) and Middle East (UAE). For the full list of AWS commercial regions, see [Supported cloud regions](/user-guide/intro-regions).
+Tools is available to accounts in all Snowflake commercial regions on Amazon Web Services (AWS), Microsoft Azure, and Google Cloud Platform (GCP). It isn’t available in government regions, Azure Southeast Asia (Singapore), or GCP Middle East Central2 (Dammam). For the full list of regions, see [Supported cloud regions](/user-guide/intro-regions).
 
-Currently, only users with the `ACCOUNTADMIN` role can administer MCP servers in Tools. Provider-side setup can also require administrator permissions in the third-party service.
+Provider-side setup can also require administrator permissions in the third-party service.
 
 Server setup can include instance-specific configuration values, provider-side permissions, and OAuth application or service-account credentials. Check both sections below: a server with no required configuration fields can still need setup in the third-party service.
 
@@ -38,7 +38,7 @@ Expand
 
 Show lessSee more
 
-After you finish the setup for a server, follow the steps in [Distributing access to MCP servers](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-personal-connections) to enable it for your organization.
+After you finish the setup for a server, follow the steps in [Distributing and controlling access to MCP servers](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/admin-personal-connections) to enable it for your organization.
 
 ## Servers that require a configuration value
 

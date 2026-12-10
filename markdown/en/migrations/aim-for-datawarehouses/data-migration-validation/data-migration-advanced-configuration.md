@@ -131,6 +131,22 @@ Warning
 
 `full-replace` removes every row in the target table before loading it. Rows that you added to the target by hand, or that other processes wrote, are removed by the next run. Confirm that the target table belongs to the migration before you choose this strategy.
 
+## Reloading specific partitions
+
+When only part of a migrated table is wrong on the target, for example after the source corrected the rows of one month, reload just the partitions that hold those rows instead of the whole table.
+
+**Prompt:**
+
+Copy code
+
+```
+Reload partitions 3, 7 and 12 of the ORDERS table
+```
+
+The agent sets `replacePartitions: [3, 7, 12]` on the ORDERS table entry for one run. Each listed partition is extracted in full, its rows are deleted from the target, and it’s loaded again. The table’s other partitions aren’t touched, and later incremental runs continue from the reloaded state. The numbers are the `PARTITION_NUMBER`s from the table’s last migration. To find the partitions that hold a date range or key range, see [Replacing partitions](../manual-migration/data-migration-configuration-reference#replacing-partitions). Remove the option after the run, or every run reloads those partitions again.
+
+`replacePartitions` needs an earlier migration of the table, and it isn’t supported on Iceberg targets, with Snowpipe loading, or together with `resetPartitions`. It applies to migration only. Data validation doesn’t select partitions this way.
+
 ## Running a migration on a schedule
 
 To repeat a migration on a timetable, for example a nightly incremental sync, create a Snowflake task that inserts a new workflow and resumes the SPCS services. [Submitting a validation from a Snowflake task](./data-validation-advanced-configuration#submitting-a-validation-from-a-snowflake-task) shows that task. For a migration, set `WORKFLOW_TYPE` to `data-migration` and `TARGET_CLOUD_STAGE_NAME` to `@SNOWCONVERT_AI.DATA_MIGRATION.TASK_RESULTS`. AIM DMV doesn’t create the task or start the next run itself. Each insert is one new workflow. You can also run `scai data migrate create-workflow` from a scheduler on a host. That command names the workflow with a timestamp and a unique suffix.

@@ -1,26 +1,18 @@
 description:
-:   Everything you need to know about assessment and conversion to Snowpark in Snowflake.
+:   Migrate Apache Spark workloads to Snowflake with Snowflake CoCo, or with the Snowpark Migration Accelerator application.
 
-# Snowpark Migration Accelerator Documentation
+# Snowflake AIM Agent for Spark Workloads
 
-Traditional data platforms and big data solutions often fail to achieve their main goal: allowing users to work with data without restrictions on size, speed, or adaptability. Snowflake’s Data Cloud offers a complete solution that benefits everyone working with data, including:
+This guide covers migrating Apache Spark and Spark-based workloads to Snowflake. The preferred tool is Snowflake CoCo and the spark-migration skill. The Snowpark Migration Accelerator (SMA) application remains available for offline or non-CoCo migrations.
 
-- Data analysts
-- Data scientists
-- Data engineers
-- Business professionals
-- Technology professionals
+Every migration follows the same phases: assessment, conversion, validation, and deployment. Start with [Migration Approach](/migrations/sma-docs/migration-approach/README) if you want that sequence before you pick a tool.
 
-Moving to Snowflake, the leading cloud-based data platform, can provide significant advantages.
+## Where to start
 
-- *Multi-Cluster and Shared Data*: Processes large amounts of data quickly and efficiently by using multiple clusters that can access the same data.
-- *Micro-Partitioning*: Stores customer data in small, manageable chunks for better security and efficiency.
-- *Delivered as a Service*: No need to manage or maintain the platform yourself - everything is handled for you.
-- *Data Platform Built for Any Cloud*: Multiple teams can work with the same data simultaneously because storage and computing resources are separate.
-- *Improved Performance and Throughput*: Works faster than traditional data processing methods.
-- *Support for All Data*: Can work with both regular structured data and semi-structured data like JSON, Avro, XML, and Parquet files.
-- *Build in Your Language of Choice*: Write code in Python, Scala, or Java using Snowpark’s secure libraries and runtime environments.
-
-Snowflake’s Snowpark Migration Accelerator (SMA) is a user-friendly tool that helps you modernize your traditional data platform by moving it to the Snowflake Data Cloud. SMA scans your Python and Scala source code that contains Spark API calls, analyzes it, and creates an inventory. It then converts this Spark code into equivalent code that uses the [Snowpark API](https://docs.snowflake.com/en/developer-guide/snowpark/index). After the conversion is complete, you can start taking advantage of Snowflake’s features.
+- [Migration Approach](/migrations/sma-docs/migration-approach/README): the shared phases, and which tool to use.
+- [Getting started with Snowflake CoCo](/migrations/sma-docs/migrating-with-cortex-code/getting-started): access CoCo and invoke the spark-migration skill. The full walkthrough is on [Agentic end-to-end migration](/migrations/sma-docs/migrating-with-cortex-code/end-to-end-migration).
+- [Migrating with the SMA Application](/migrations/sma-docs/sma-application/README): download, install, assess, and convert with the SMA application.
+- [Additional tools](/migrations/sma-docs/additional-tools/README): Workspace Estimator, Interactive Assessment Application, and the Snowflake VS Code extension.
+- [Migrating to Snowpark Connect walkthrough](/migrations/sma-docs/use-cases/migrating-to-snowpark-connect-walkthrough): a worked example. Other use cases are listed in the navigation under Use cases and walkthroughs.
 
 Please note: The Snowpark Migration Accelerator (SMA) is not an official Snowflake Inc. product and is not included in the Snowflake Service. SMA is provided as-is under its own terms. Snowflake’s support team does not provide assistance for SMA, and it is not covered by Snowflake’s standard support and service level agreements. For more information, please contact [sma-info@snowflake.com](mailto:sma-info@snowflake.com).

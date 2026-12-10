@@ -178,6 +178,7 @@ Defines the settings for migrating a single table.
 | `onUntranslatable` | `String` (`"substitute"`, `"fail"`) |  | Teradata only. How untranslatable characters in non-Latin Teradata character sets (`KANJISJIS`, `KANJI1`, `GRAPHIC`) are handled during extraction. `"substitute"` (default) replaces each one with U+FFFD; `"fail"` fails the table’s extraction. See [Character set handling](../data-migration-validation/migrate-teradata#character-set-handling). |
 | `continueIdentityColumns` | `Boolean` |  | When `true`, continues each target identity and sequence-default column past the migrated keys after the final load. Native targets only. Defaults to `false`. See [Identity columns and sequences](#identity-columns-and-sequences). |
 | `resetPartitions` | `String` (`"disabled"`, `"enabled"`, `"enabledWithDedup"`) |  | Discards the partitions a previous workflow created for the table and repartitions it. Defaults to `"disabled"`. `true` and `false` work as aliases for `"enabled"` and `"disabled"`. Neither enabled value empties the target. Set it for one run, then remove it. See [Resetting partitions](#resetting-partitions). |
+| `replacePartitions` | `Integer[]` |  | The `PARTITION_NUMBER`s of an already migrated table to extract again in full, delete from the target, and load again, whatever the synchronization strategy. The table’s other partitions aren’t touched. Set it on a table entry only, not under `defaultTableConfiguration`. Can’t be combined with `resetPartitions`, an Iceberg target, or Snowpipe loading. Set it for one run, then remove it. See [Replacing partitions](#replacing-partitions). |
 
 Expand
 
@@ -597,6 +598,73 @@ What a reset run does to rows already in the target depends on the synchronizati
 - **Iceberg targets:** A reset run follows the path of a fresh migration, so it fails when the Iceberg table already exists, as a fresh migration does.
 
 The next run without the option reuses the new partitions and the checksums or watermarks that the reset run stored. Remove the option after the reset run. While it’s set, every run re-extracts the whole table.
+
+#### Replacing partitions
+
+To extract and overwrite only some partitions of a table that’s already migrated, for example after the source corrected the rows of one month, list their partition numbers in `replacePartitions` on that table for one run:
+
+Copy code
+
+```
+tables:
+  - source:
+      databaseName: SRC_DB
+      schemaName: dbo
+      tableName: orders
+    target:
+      databaseName: TARGET_DB
+      schemaName: dbo
+      tableName: orders
+    replacePartitions: [3, 7, 12]
+```
+
+The numbers are the `PARTITION_NUMBER`s that the table’s last migration stored in `PARTITION_METADATA`. Runs that reuse the partitions keep the same numbers until a run repartitions the table with [`resetPartitions`](#resetting-partitions). To pick the partitions that hold the rows you want to replace, read each partition’s bounds from the table’s last migration. Replace `SRC_DB.DBO.ORDERS` with the table’s source identifier:
+
+Copy code
+
+```
+SELECT p.PARTITION_NUMBER, p.MIN_VALUE, p.MAX_VALUE, p.UPPER_INCLUSIVE, p.N_ROWS
+FROM SNOWCONVERT_AI.DATA_MIGRATION.PARTITION_METADATA p
+JOIN SNOWCONVERT_AI.DATA_MIGRATION.TABLE_METADATA t ON t.ID = p.TABLE_ID
+WHERE t.SOURCE_IDENTIFIER = 'SRC_DB.DBO.ORDERS'
+  AND t.WORKFLOW_ID = (
+      SELECT MAX(WORKFLOW_ID) FROM SNOWCONVERT_AI.DATA_MIGRATION.TABLE_METADATA
+      WHERE SOURCE_IDENTIFIER = 'SRC_DB.DBO.ORDERS'
+  )
+ORDER BY p.PARTITION_NUMBER;
+```
+
+Read each partition’s bounds as follows:
+
+- `MIN_VALUE` is inclusive. `MAX_VALUE` is exclusive, or inclusive when `UPPER_INCLUSIVE` is `TRUE`.
+- A SQL `NULL` in `MIN_VALUE` or `MAX_VALUE` means the range has no bound on that side. The lower edge partition, with no `MIN_VALUE`, holds every value below its `MAX_VALUE`. The upper edge partition, with no `MAX_VALUE`, holds every value above the partition before it.
+- A `NULL` partition key value isn’t stored as SQL `NULL`. It’s stored as the one-character string `CHR(127)`, which can look empty in query results. To find it, compare the bound with it, for example `p.MAX_VALUE::STRING = CHR(127)`.
+- For a key of several columns, each bound joins the column values with `CHR(31)`, in `columnNamesToPartitionBy` order, and the range compares the columns in that order.
+
+Which partition holds the newest values and the rows with a `NULL` key depends on when the table’s partitions were planned, so check the bounds instead of assuming:
+
+- If the last partition that holds data has `UPPER_INCLUSIVE` set to `TRUE` and a `MAX_VALUE` of `CHR(127)`, it holds every value from its `MIN_VALUE` up, the rows with a `NULL` key, and values added after the partitions were planned. The upper edge partition after it is empty.
+- If that partition has `UPPER_INCLUSIVE` set to `TRUE` and a `MAX_VALUE` that’s a regular value, it ends at that value. Values above it, including values added after the partitions were planned, are in the upper edge partition. To replace the newest rows, list the upper edge partition too.
+- A partition whose `MIN_VALUE` is `CHR(127)` holds only rows with a `NULL` key. With `partitionByDate`, these rows are in their own partition, numbered first.
+
+To replace a date range, list every partition whose range overlaps it. For example, with `partitionByDate: month`, a large month can span several partitions.
+
+The run reuses the table’s stored partitions and doesn’t analyze the partition boundaries again:
+
+- Each listed partition is extracted in full, with no watermark filter or checksum comparison. Its rows are deleted from the target by the partition’s bounds, and then it’s loaded again.
+- Every other partition gets no tasks, and its target rows, row count, and stored checksum or watermark stay as they are.
+- A replaced partition stores new synchronization state, as a first load would: `watermark` stores the maximum value it reloaded, and `checksum` stores the checksum of the new source rows. Later incremental runs continue from that state.
+
+The run fails with an error that says why when:
+
+- The table has no earlier migration. Nothing is scheduled for the table, so the target isn’t changed.
+- A listed number isn’t stored for the table, or appears more than once.
+- The table also sets `resetPartitions`, which discards the stored partitions that the numbers refer to.
+- The target is an Iceberg table, or the table uses Snowpipe loading (`loading.strategy: snowpipe`).
+- A partition key column exists only on the source, so the target rows can’t be deleted by range.
+- `replacePartitions` is set under `defaultTableConfiguration`. Partition numbers belong to one table.
+
+Remove `replacePartitions` after the run. While it’s set, every run replaces the same partitions again.
 
 ### Adopting an existing target
 

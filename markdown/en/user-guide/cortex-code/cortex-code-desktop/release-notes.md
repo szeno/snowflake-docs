@@ -13,6 +13,7 @@ For information about CoCo Desktop, see [CoCo Desktop](/user-guide/cortex-code/c
 
 | Version | Date | Highlights |
 | --- | --- | --- |
+| [v2.1.6](/user-guide/cortex-code/cortex-code-desktop/release-notes/v2-1-6) | December 2026 | Live previews for every HTML file, skill installs from pasted catalog links, faster Snowflake-managed dbt runs, and an Electron security update |
 | [v2.1.2](/user-guide/cortex-code/cortex-code-desktop/release-notes/v2-1-2) | December 2026 | A Sessions row for chats outside a project, an admin policy to turn off the Agentic Browser, Auto mode approval for automations, and SSH and split pane fixes |
 | [v2.1.1](/user-guide/cortex-code/cortex-code-desktop/release-notes/v2-1-1) | November 2026 | A fix so that Gemini reasoning no longer appears as answer text |
 | [v2.1.0](/user-guide/cortex-code/cortex-code-desktop/release-notes/v2-1-0) | November 2026 | Plan mode without a confirmation, a model and effort for each subagent, a lighter Agentic Browser, and broader Snowflake object discovery |

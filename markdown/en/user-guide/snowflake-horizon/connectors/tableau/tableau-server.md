@@ -38,10 +38,11 @@ complete this step.
   administrator.
 - Admin access to Tableau Services Manager (TSM) on the initial node, to enable the Metadata API.
 - A Tableau Server URL that is reachable from the internet over HTTPS, either directly or
-  through an internet-facing load balancer or proxy you control. Horizon Catalog doesn’t
-  guarantee stable egress IPs, so an IP allowlist can stop working without notice. For details,
-  see
-  [Horizon Catalog egress](/user-guide/snowflake-horizon/connectors/security#horizon-catalog-egress).
+  through an internet-facing load balancer or proxy you control. To restrict access to
+  Snowflake’s egress, allowlist Snowflake’s stable egress IP ranges and keep them current. The
+  ranges are shared by Snowflake accounts in the region, so keep authentication on. For which
+  ranges to use on AWS and Azure, see
+  [Network access for Horizon Catalog connectors](/user-guide/snowflake-horizon/connectors/network-access).
 - Access to the Horizon Catalog connector wizard: sign in to Snowflake, open
   **Catalog > Connections**, and select **Tableau**.
 

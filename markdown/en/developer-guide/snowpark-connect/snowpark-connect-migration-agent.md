@@ -28,7 +28,7 @@ For full details on the conversion and validation workflow, see
 ## Assessing compatibility with SMA
 
 If you can’t use Cortex Code, the
-[Snowpark Migration Accelerator (SMA)](/migrations/sma-docs/general/introduction) provides a
+[Snowpark Migration Accelerator (SMA)](/migrations/sma-docs/general/README) provides a
 static analysis alternative. SMA scans your PySpark codebase and produces a **Snowpark Connect
 Readiness Score** that measures how compatible your code is with Snowpark Connect for Spark. Unlike Cortex Code,
 SMA doesn’t rewrite your code. It generates reports that you use to plan and perform manual fixes.
@@ -53,8 +53,8 @@ on how to interpret scores and reports, see
    [Snowpark Migration Accelerator: Getting Started](/migrations/sma-docs/general/getting-started/README).
 2. Point it at your existing Spark codebase.
 3. Review the [compatibility report](/migrations/sma-docs/user-guide/scos-conversion/understanding-the-conversion-summary).
-4. Identify [files that are fully compatible](/migrations/sma-docs/use-cases/snowpark-connect/identifying-fully-compatible-files) and can
-   run on Snowpark Connect for Spark immediately.
+4. For assessment-focused guidance in Snowflake CoCo, see
+   [Using Snowflake CoCo for assessment](/migrations/sma-docs/use-cases/spark-migration-assessment-walkthrough).
 5. Review remaining issues using the [issue codes](/migrations/sma-docs/issue-analysis/approach) and plan manual fixes.
 
 ## Related resources
@@ -62,7 +62,7 @@ on how to interpret scores and reports, see
 - [Migrating with Snowflake CoCo](/migrations/sma-docs/migrating-with-cortex-code/README) for migrating with the Cortex Code
   CLI
 - [CoCo CLI](/user-guide/cortex-code/cortex-code-cli) for Cortex Code CLI setup and usage
-- [Snowpark Migration Accelerator: Introduction](/migrations/sma-docs/general/introduction) for an overview of the Snowpark Migration
+- [Snowpark Migration Accelerator: General](/migrations/sma-docs/general/README) for an overview of the Snowpark Migration
   Accelerator
-- [Snowpark Migration Accelerator: Snowpark Connect](/migrations/sma-docs/use-cases/snowpark-connect/README) for step-by-step Snowpark Connect for Spark
+- [Snowpark Migration Accelerator: Migrating to Snowpark Connect Walkthrough](/migrations/sma-docs/use-cases/migrating-to-snowpark-connect-walkthrough) for step-by-step Snowpark Connect for Spark
   migration instructions

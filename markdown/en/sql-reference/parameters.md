@@ -1730,7 +1730,7 @@ Data Type:
 Description:
 :   Controls whether Snowflake grants the EXECUTE DATA METRIC FUNCTION privilege to the `SNOWFLAKE.PUBLIC` application role.
 
-    Set this parameter to `TRUE` before the grant exists if you don’t want account roles to inherit the privilege. The setting takes effect the next time Snowflake runs setup or upgrade for the account. It doesn’t revoke a grant that already exists. After the grant exists, revoke it with `SNOWFLAKE.LOCAL.REVOKE_FROM_PUBLIC_APPLICATION_ROLE`. For the revoke and restore statements, see [Data quality: EXECUTE DATA METRIC FUNCTION granted to SNOWFLAKE.PUBLIC by default (Pending)](/release-notes/bcr-bundles/un-bundled/bcr-2471).
+    Set this parameter to `TRUE` before the `SNOWFLAKE` database setup or upgrade for Snowflake 10.44 to prevent the automatic grant. After setup or upgrade completes in your account, use `SNOWFLAKE.LOCAL.REVOKE_FROM_PUBLIC_APPLICATION_ROLE` to remove the grant. For the revoke and restore statements, see [Revoke or restore the grant](/release-notes/bcr-bundles/un-bundled/bcr-2471#label-bcr-2471-revoke).
 
 Values:
 :   `TRUE`: Snowflake doesn’t grant EXECUTE DATA METRIC FUNCTION to `SNOWFLAKE.PUBLIC` during setup or upgrade.

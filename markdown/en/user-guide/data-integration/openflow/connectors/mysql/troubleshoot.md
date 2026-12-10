@@ -82,3 +82,35 @@ re-snapshot completed. For more information, see
 
 The journal tables of the old connector remain in Snowflake. To remove them, see
 [Reclaim journal table storage](/user-guide/data-integration/openflow/connectors/mysql/maintenance#label-of-mysql-reclaim-journal-table-storage).
+
+## Changes were skipped after a compressed transaction
+
+Some changes committed right after a highly compressible transaction are missing from the
+destination table. Before Runtime Extensions version `2026.12.8.14`, the connector could skip these
+changes when it was tracking by binary log position and the MySQL source had
+`binlog_transaction_compression` set to `ON`.
+
+A highly compressible transaction is one whose compressed binary log entry takes up fewer bytes
+than the number of binary log events it contains. This is typically a large transaction that
+repeats similar changes, such as updating the same rows many times.
+
+This doesn’t happen when the connector tracks by GTID. For how the connector chooses, see
+[Openflow Connector for MySQL: GTID-based replication](/user-guide/data-integration/openflow/connectors/mysql/gtid).
+
+**Solution**
+
+1. Upgrade the runtime to the latest release. The fix is included in Runtime Extensions version
+   `2026.12.8.14` and later. It applies to both gen 1 and gen 2 connectors when the runtime is
+   upgraded, so you don’t need to upgrade the connector. For the procedure, see
+   [Upgrade a runtime](/user-guide/data-integration/openflow/manage#label-openflow-upgrading-a-runtime).
+
+   Upgrade before you recover the tables. Without the fix, the connector can skip changes again,
+   including during a re-read. Upgrading doesn’t bring back changes that were already skipped.
+2. Recover each affected table:
+
+   - If the source still has the binary logs from that time, re-read them. See
+     [Recover a table using incremental-only mode](/user-guide/data-integration/openflow/connectors/mysql/incremental-replication#label-of-mysql-recover-table-incremental-only).
+     That procedure sets `Ingestion Type` to `incremental` and `Starting Binlog Position` to
+     `Earliest`.
+   - If the source has already removed those binary logs, reload the table. See
+     [Restart table replication](/user-guide/data-integration/openflow/connectors/mysql/maintenance#label-of-mysql-restart-table-replication).

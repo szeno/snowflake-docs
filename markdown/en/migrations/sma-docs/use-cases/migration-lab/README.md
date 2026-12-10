@@ -1,7 +1,7 @@
 description:
 :   A complete walkthrough
 
-# Snowpark Migration Accelerator: Migration Lab
+# Snowpark Migration Accelerator: SMA End to End walkthrough
 
 Note
 
