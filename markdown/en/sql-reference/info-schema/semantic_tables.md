@@ -21,10 +21,19 @@ See also:
 | `distinct_ranges` | ARRAY(OBJECT) | Array of OBJECT values, which describe the [constraints for the logical table containing the range](/user-guide/views-semantic/sql#label-semantic-views-custom-range-joins). Each object contains the following key-value pairs:   - `constraint_name`: The name of the constraint. - `end_column`: The name of the column that represents the end of the range. - `start_column`: The name of the column that represents the start of the range. |
 | `comment` | VARCHAR | Description of the semantic table. |
 | `definition` | VARCHAR | The SQL query that defines the logical table, if the table is defined as a [SQL query](/user-guide/views-semantic/inline-view) rather than a physical table. NULL if the table uses a physical base table. |
+| `source_import` | VARCHAR | Name of the import that the semantic table comes from, if the semantic view imports the semantic table from another semantic view. NULL if the semantic view defines the semantic table. |
+| `source_semantic_view_catalog` | VARCHAR | Database of the directly imported semantic view through which the semantic table comes. NULL if the semantic view defines the semantic table. |
+| `source_semantic_view_schema` | VARCHAR | Schema of the directly imported semantic view through which the semantic table comes. NULL if the semantic view defines the semantic table. |
+| `source_semantic_view_name` | VARCHAR | Name of the directly imported semantic view through which the semantic table comes. NULL if the semantic view defines the semantic table. |
 
 Expand
 
 Show lessSee more
+
+If a semantic view [imports other semantic views](/user-guide/views-semantic/composable-semantic-views) (Public Preview), the view lists the semantic tables that the semantic view imports, as well as the ones that it defines.
+
+The `source_import` column identifies the import in the semantic view that you query. To find the imported semantic view for an import, join
+`source_import` to the `name` column of [SEMANTIC\_VIEW\_IMPORTS view](/sql-reference/info-schema/semantic_view_imports). For a transitive import, the `source_semantic_view_*` columns contain the semantic view that you import directly, not the semantic view that defines the table.
 
 ## Examples
 

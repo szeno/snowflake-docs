@@ -28,9 +28,9 @@ The role that submits the job needs:
 
 ## Bring your notebook
 
-The notebook must be a [Snowpark Connect application](/developer-guide/snowpark-connect/snowpark-connect-overview): it
+The notebook must be a [Snowpark Connect application](/developer-guide/snowpark-connect/snowpark-connect-apache-spark): it
 initializes a Snowpark Connect session and then uses the Spark API against Snowflake compute. For how to write one, see
-[Run Spark workloads on Snowflake](/developer-guide/snowpark-connect/snowpark-connect-overview) and
+[Run Spark workloads on Snowflake](/developer-guide/snowpark-connect/snowpark-connect-apache-spark) and
 [Spark application examples](/developer-guide/snowpark-connect/snowpark-connect-samples). Initialize the session near the
 top of the notebook:
 

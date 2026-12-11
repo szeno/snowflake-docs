@@ -199,6 +199,7 @@ The following survive a full round-trip (write OSI YAML then read it back):
 | Multi-dialect expressions | Only `SNOWFLAKE` dialect returned. | Snowflake stores a single resolved expression. |
 | Table-level metrics | Moved to dataset `custom_extensions`. | OSI only supports model-level metrics. |
 | Table-level filters | Moved to dataset `custom_extensions`. | No OSI equivalent. Preserved for round-trip via extension. |
+| Imported objects (`IMPORTS`) | Silently dropped from output. | Only the objects that the semantic view defines are exported. |
 
 Expand
 

@@ -6,6 +6,52 @@ To apply the latest updates to your deployment, runtimes, or connectors, see [Ma
 
 Show entries for:DeploymentRuntime / ConnectorControl Plane
 
+## December 8, 2026
+
+### Runtime Server 2026.12.8.2
+
+- Applied security patches and dependency upgrades.
+- Observability: Fixed runtime metric export staying stuck after a telemetry collector outage until the runtime was restarted. Queued metrics are now sent one snapshot at a time, oldest first.
+
+### Runtime Extensions 2026.12.8.14
+
+- Snowflake: Fixed runtime out-of-memory failures when `PutSnowflakeInternalStageFile` uploads large files to an internal stage on Azure deployments.
+- CDC Databases: Fixed journal merge processors getting stuck polling a Snowflake query whose result had expired after a long runtime stop. They now submit a new merge instead.
+- CDC Databases: Fixed database CDC connectors stopping processing table removals when several removal requests for the same table were queued at once.
+- CDC Databases: Fixed merge queries using the reduced journal read failing with error `300005` after growing far beyond the input size, when a batch contained primary key changes that swapped keys back and forth.
+- CDC MySQL (GA): Fixed an issue where the MySQL connector skipped changes committed after a highly compressible transaction and didn’t advance its saved position. This occurred when binary log transaction compression was enabled and positions were tracked by binlog file and position. The upgrade doesn’t recover changes skipped by earlier versions; re-read or re-snapshot affected tables.
+- CDC SQL Server (GA): Fixed an issue where a table that uses a logical key stopped replicating when its key column was excluded in Replication Columns.
+- CDC SQL Server (GA): Added a warning bulletin when a capture instance rotation adds columns. It names the table, the added columns, and the window in which updates that changed only those columns may not have been captured.
+- MongoDB (Public Preview): Changed MongoDB change streams to filter out changes to untracked collections on the source server, and to update the filter as tracked collections change.
+- MongoDB (Public Preview): Changed `CaptureChangeMongoDB` to mark replicating collections `FAILED` and restart the stream at the current cluster time when it can no longer resume from the saved change stream position. Remove those collections from replication and add them again to re-snapshot them. When authentication, deployment, or pipeline configuration prevents the change stream, the processor keeps its position, logs an error on every trigger, and stops reading until it is restarted.
+- Salesforce (GA): Changed blob field values larger than the maximum supported size to be ingested as empty values with a logged warning, instead of failing ingestion of the whole batch. Raised the default maximum blob field size from 50 MB to 64 MB, the Snowflake limit for `BINARY` columns.
+- Microsoft Dataverse (GA): Fixed Money and Decimal column values being rounded, which could shift values by several cents. They are now replicated with full double precision. Values already replicated are only corrected when the row next changes in Dataverse; run a full reload of the affected tables to correct all existing data.
+- Shopify (Public Preview): Fixed incremental syncs of Shopify inventory items marking inventory levels as deleted, or dropping their updates, when different inventory items had levels at the same location. To restore affected rows, reset the inventory items object.
+
+#### Gen 2 Connectors
+
+- CDC MySQL (Public Preview): Added a Merge Strategy tuning property. Adaptive (preview) reduces merge query compile time and elapsed time. The default stays Base merge, so existing connectors are unchanged.
+- CDC MySQL, CDC PostgreSQL (Public Preview): Changed source database connection failures while listing tables to be logged as warnings and retried, instead of being treated as failures.
+- CDC SQL Server (Private Preview): Added a Merge Strategy tuning option. Adaptive (preview) runs more efficient merge queries that read the journal stream once, reducing merge costs. The default remains Base merge.
+- CDC SQL Server (Private Preview): Fixed re-snapshots of physically partitioned tables omitting rows that were mistaken for previously loaded data.
+- CDC SQL Server (Private Preview): Fixed Verify Config on the Replication Table Schema step checking the wrong capture mode. It could report “There are no tables” for a database with only Change Data Capture tables, or pass for a database with only Change Tracking tables when Change Data Capture was selected. It now checks for tables eligible for the selected Capture Mode, and the error names that mode.
+- CDC SQL Server (Private Preview): Clarified the wizard’s key requirements and what happens when a selected table lacks a usable key.
+- CDC Oracle (Private Preview): Changed new Oracle connectors to default the Error Handling Strategy to Log Errors and Continue, so a row rejected by Snowflake no longer stops replication for the table. Existing connectors keep their configured value.
+
+#### Gen 1 Connectors
+
+- CDC SQL Server 0.67.0, SQL Server CDC 0.61.0 (GA): Fixed re-snapshots of partitioned tables into the same destination table silently skipping rows. Each snapshot now uses its own Snowpipe Streaming channels.
+- CDC SQL Server 0.67.0, SQL Server CDC 0.61.0 (GA): Increased retries for processors that connect to Snowflake or the source database, so they ride out an outage of up to 72 hours.
+- Oracle Embedded License 0.58.0, Oracle Embedded License Public Sector 0.58.0, Oracle Independent License 0.57.0 (GA): Added a Merge Strategy parameter (`BASE` or `ADAPTIVE`) for the journal merge. The default `BASE` keeps the previous behavior.
+- Oracle Embedded License 0.58.0, Oracle Embedded License Public Sector 0.58.0, Oracle Independent License 0.57.0 (GA): Increased retries for processors that connect to Snowflake or the source database, so they ride out an outage of up to 72 hours.
+- CDC MySQL 0.67.0, CDC PostgreSQL 0.76.0 (GA): Increased retries for processors that connect to Snowflake or the source database, so they ride out an outage of up to 72 hours.
+- MongoDB 0.32.0 (Public Preview): Increased retries for processors that connect to Snowflake or the source database, so they ride out an outage of up to 72 hours.
+- Jira Core 0.19.0 (GA): Added an optional `ISSUE_LINK` table, enabled through Enabled Tables, that replicates links between issues (blocks, relates to, duplicates, clones). Enabling it on an already ingested project only covers issues updated afterwards.
+- Jira Core 0.19.0 (GA): Fixed an issue where the connector skipped issue updates that Jira hadn’t yet indexed for search at the start of a run. Previously they stayed stale in Snowflake until the issue was edited again.
+- Salesforce Bulk API 1.22.0 (GA): Raised blob size limits from 50 MB to 64 MB, the Snowflake `BINARY` limit, so blob values up to 64 MB once base64-encoded no longer fail the page.
+- Shopify 0.4.0 (Public Preview): Fixed incremental syncs of inventory items marking inventory levels as deleted, or dropping their updates, when different inventory items had levels at the same location. To restore affected rows, reset the inventory items object.
+- Veeva Vault 0.9.0 (Private Preview): Added authentication to Veeva Vault with Snowflake Workload Identity Federation through a Microsoft Entra ID application, without using a password.
+
 ## December 3, 2026
 
 ### Runtime Server 2026.12.3.10

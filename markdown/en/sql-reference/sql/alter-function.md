@@ -149,6 +149,19 @@ ALTER FUNCTION [ IF EXISTS ] <name> ( [ <arg_data_type> , ... ] ) UNSET
               { COMMENT | HEADERS | CONTEXT_HEADERS | MAX_BATCH_ROWS | COMPRESSION | SECURE | REQUEST_TRANSLATOR | RESPONSE_TRANSLATOR }
 ```
 
+### Inverse functions
+
+Use the following syntax to associate an inverse function with a SQL UDF or an external function, or to remove the association:
+
+Copy code
+
+```
+ALTER FUNCTION [ IF EXISTS ] <name> ( [ <arg_data_type> , ... ] )
+  SET INVERSE FUNCTION <inverse_function_name> ( [ <arg_data_type> , ... ] ) RELY
+
+ALTER FUNCTION [ IF EXISTS ] <name> ( [ <arg_data_type> , ... ] ) UNSET INVERSE FUNCTION
+```
+
 ## Parameters
 
 ### User-defined and external functions
@@ -295,6 +308,26 @@ ALTER FUNCTION [ IF EXISTS ] <name> ( [ <arg_data_type> , ... ] ) UNSET
     or response translator by specifying the name of a previously-created JavaScript UDF.
     For more information, see [Using request and response translators with data for a remote service](/sql-reference/external-functions-translators).
 
+### Inverse functions
+
+`SET INVERSE FUNCTION inverse_function_name ( [ arg_data_type , ... ] ) RELY`
+:   Specifies a function that computes the inverse of the function that you’re altering. The inverse relationship must hold in both
+    directions for every relevant value. For example, if you alter `detok_fn` and specify `tok_fn` as its inverse function:
+
+    - `detok_fn(tok_fn(plaintext)) = plaintext`
+    - `tok_fn(detok_fn(stored_token)) = stored_token`
+
+    The join rewrite (`detok_fn(a) = detok_fn(b)` to `a = b`, and the `!=` form) depends on the second condition.
+
+    The argument data types after `inverse_function_name` identify the inverse function, because functions support name overloading.
+
+    The `RELY` keyword is required. It instructs the query optimizer that it can trust the inverse relationship and rewrite predicates on the
+    function. For example, the optimizer can rewrite `detok_fn(col) = 'literal'` to `col = tok_fn('literal')`. This rewrite enables
+    micro-partition pruning and reduces the number of function evaluations.
+
+`UNSET INVERSE FUNCTION`
+:   Removes the association between the function and its inverse function.
+
 ## Access control requirements
 
 A [role](/user-guide/security-access-control-overview#label-access-control-overview-roles) used to execute this operation must have the following
@@ -304,6 +337,8 @@ A [role](/user-guide/security-access-control-overview#label-access-control-overv
 | --- | --- | --- |
 | USAGE | Function | Enables calling a UDF or external function. |
 | APPLY | Tag | Enables setting a tag on the UDF or external function. |
+| OWNERSHIP | Function | Required on the function that you alter, including when you set or unset its inverse function. |
+| OWNERSHIP | Function | Required on the inverse function when you use SET INVERSE FUNCTION. |
 
 Expand
 
@@ -333,6 +368,54 @@ For general information about roles and privilege grants for performing SQL acti
 
 - There is no UNSET command for API\_INTEGRATION. You can change the API\_INTEGRATION, but you cannot unset it. For more, see
   [ALTER API INTEGRATION](/sql-reference/sql/alter-api-integration).
+
+### Inverse functions
+
+- **Correctness guarantee (RELY):** Snowflake doesn’t validate that the specified function is a true inverse. When you specify RELY, you’re
+  responsible for ensuring that both functions are deterministic and form a strict one-to-one (bijective) mapping over the domain of queried
+  values. Specifying a function that isn’t a true inverse, or a non-deterministic function, with RELY can produce incorrect query results.
+- **Supported function types:**
+
+  - You can set an inverse function only for SQL UDFs (`LANGUAGE SQL`) and external functions, including service functions. The
+    SET INVERSE FUNCTION statement fails for UDFs with a Python, Java, JavaScript, or Scala handler.
+  - The statement also fails for secure functions, temporary functions, table functions, and functions that have no arguments.
+  - Both functions must be `IMMUTABLE`. Otherwise, the statement fails. External functions are `VOLATILE` by default, so specify
+    `IMMUTABLE` when you create them.
+  - Functions with multiple arguments are supported. The first argument is the value, and the remaining arguments are context arguments
+    that must be literals or a tag lookup. Both functions must have the same number of arguments. For more information, see
+    [Declaring an inverse function for query optimization](/developer-guide/udf/udf-overview#label-udf-inverse-function).
+- **Supported predicates:**
+
+  - The query optimizer can rewrite the following predicates on the function:
+    - `=` and `!=` or `<>` against a constant
+    - `IN` and `NOT IN` with constants only, up to 100 values
+    - `f(a) = f(b)` and `f(a) != f(b)`, when both sides use the same function and context. The optimizer doesn’t rewrite `f(a) = b`.
+  - The optimizer doesn’t rewrite the following predicates:
+    - Range predicates
+    - `LIKE` predicates
+    - Collated comparisons
+    - Comparisons on FLOAT, DECFLOAT, TIMESTAMP\_TZ, or semi-structured values
+- **NULL handling:** When you specify RELY, the functions must meet the following requirements:
+
+  - A NULL input produces NULL through both functions.
+  - The inverse function returns a non-NULL value, without an error, for every non-NULL input.
+
+  If either requirement isn’t met, predicates that use `!=` or `NOT IN` can return incorrect rows, or the query can fail. Snowflake
+  doesn’t check these requirements when you run the ALTER FUNCTION command.
+- **Data types:** The input and output data types of the two functions must match exactly, including length, precision, and scale.
+  Otherwise, the ALTER FUNCTION command fails. If `f` accepts type A and returns type B, then `f_inv` must accept type B and return
+  type A.
+- **Dropping or replacing a function:**
+
+  - If you replace the altered function with CREATE OR REPLACE, Snowflake clears its inverse function declaration. The optimization
+    stops until you run SET INVERSE FUNCTION again.
+  - If you drop or replace the inverse function, the declaration is left unresolved and the optimizer stops using it.
+- **Best-effort optimization:** The rewrite is best effort. If any condition isn’t met, Snowflake doesn’t apply the optimization and runs the
+  original predicate. For example, the rewrite doesn’t apply if the querying role, or the masking policy owner for a masked column, lacks
+  the USAGE privilege on the inverse function.
+- You can view the inverse function declarations in the [FUNCTION\_INVERSES view](/sql-reference/info-schema/function_inverses) view.
+
+For more information about using inverse functions, see [Declaring an inverse function for query optimization](/developer-guide/udf/udf-overview#label-udf-inverse-function).
 
 ## Examples
 
@@ -368,4 +451,23 @@ Copy code
 
 ```
 ALTER FUNCTION function5(number) SET MAX_BATCH_ROWS = 100;
+```
+
+### Inverse functions
+
+Associate a tokenization function as the inverse of a detokenization function, and let the query optimizer rely on the relationship:
+
+Copy code
+
+```
+ALTER FUNCTION detok_fn(VARCHAR)
+  SET INVERSE FUNCTION tok_fn(VARCHAR) RELY;
+```
+
+Remove the association between a function and its inverse function:
+
+Copy code
+
+```
+ALTER FUNCTION detok_fn(VARCHAR) UNSET INVERSE FUNCTION;
 ```

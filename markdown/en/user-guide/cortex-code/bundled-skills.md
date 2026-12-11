@@ -765,12 +765,12 @@ Ways to use it:
 
 ### `sharing`
 
-Router for Snowflake sharing and collaboration: compare Secure Data Sharing, Declarative Sharing, Native Apps, and Data Clean Rooms, then hand off to the matching skill, or generate RBAC grants for same-account access.
+Router for Snowflake sharing and collaboration: compare Secure Data Sharing, Native Apps, and Data Clean Rooms, then hand off to the matching skill, or generate RBAC grants for same-account access.
 
 Ways to use it:
 
-- Decide between Secure Data Sharing, Declarative Sharing, Native Apps, and Data Clean Rooms when the right construct isn’t obvious from the request
-- Compare the four sharing constructs side by side: zero-copy live access, packaged data products, consumer-side apps, and multi-party clean rooms
+- Decide between Secure Data Sharing, Native Apps, and Data Clean Rooms when the right construct isn’t obvious from the request
+- Compare the three sharing constructs side by side: zero-copy live access, consumer-side apps, and multi-party clean rooms
 - Generate RBAC grants for same-account access between roles without a share or listing
 
 ### `data-sharing`
@@ -835,16 +835,6 @@ Ways to use it:
 - Set up a clean room with a partner to analyze overlapping customer segments securely
 - Run audience overlap analysis to find shared customers without sharing raw data
 - Activate and export a matched audience segment for a targeted marketing campaign
-
-### `declarative-sharing`
-
-Declaratively share data products across Snowflake accounts using application packages with versioning: for Internal Marketplace and cross-account distribution.
-
-Ways to use it:
-
-- Share a curated dataset with another Snowflake account via the Internal Marketplace
-- Publish a versioned data product with controlled access tiers for different consumers
-- Create an application package for cross-region data distribution with release channels
 
 ### `native-app-consumer`
 

@@ -29,8 +29,10 @@ Copy code
     > [Type of service](/user-guide/budgets#label-budgets-supported-serverless-features) that is consuming credits, which can be one of the following:
     >
     > - `AUTO_CLUSTERING`
+    > - `CORTEX_SENSE`
     > - `DATA_QUALITY_MONITORING`
     > - `HYBRID_TABLE_REQUESTS`
+    > - `ICEBERG_DATA_REGISTRATION`
     > - `MATERIALIZED_VIEW`
     > - `PIPE`
     > - `QUERY_ACCELERATION`

@@ -77,12 +77,17 @@ If the table returns zero rows after successful creation, the most common cause 
 
 With `INITIALIZE = ON_SCHEDULE`, the table is empty until the initial refresh. Queries return a `Dynamic table is not initialized` error. To populate immediately, run `ALTER DYNAMIC TABLE <name> REFRESH`.
 
-## Refresh mode resolves to FULL when you expected INCREMENTAL
+## Refresh mode resolves to FULL when you expected incremental refresh
 
-When you create a dynamic table with `REFRESH_MODE = AUTO` (the default), Snowflake evaluates the
-definition at creation time and chooses ADAPTIVE or FULL. This decision is permanent and can’t
-be changed with ALTER. If the definition contains constructs that do not support incremental refresh,
-AUTO resolves to FULL without a warning.
+`REFRESH_MODE = AUTO` is the default. For a SELECT-based dynamic table, AUTO resolves to ADAPTIVE when you create
+the table only when the definition supports incremental refresh and Snowflake expects incremental refresh to be more cost- and time-effective than full refresh.
+Otherwise, AUTO resolves to FULL. AUTO can therefore resolve to FULL even when every construct supports
+incremental refresh. If AUTO resolves to FULL, the CREATE statement still succeeds, and its result message
+explains why FULL was chosen. If you created a dynamic table before November 20, 2026, and its AUTO setting
+resolved to INCREMENTAL, the table keeps INCREMENTAL. For details, see
+[AUTO refresh](/user-guide/dynamic-tables/refresh-modes#label-dynamic-tables-refresh-auto). To change the refresh
+mode later, use CREATE OR ALTER DYNAMIC TABLE; see
+[Refresh mode transitions](/user-guide/dynamic-tables/modify#label-dynamic-tables-refresh-mode-transitions).
 
 1. Check the resolved refresh mode:
 
@@ -99,12 +104,12 @@ AUTO resolves to FULL without a warning.
    +------------+--------------+
    | name       | refresh_mode |
    +------------+--------------+
-   | DT_ORDERS | FULL         |
+   | DT_ORDERS  | FULL         |
    +------------+--------------+
    ```
-2. If you need incremental refresh, set `REFRESH_MODE = INCREMENTAL` explicitly. This causes
-   creation to fail if the definition contains unsupported constructs, rather than falling
-   back to FULL without a warning:
+2. If you need incremental refresh, explicitly set `REFRESH_MODE = INCREMENTAL` or `REFRESH_MODE = ADAPTIVE`.
+   Either mode causes creation to fail if the definition contains unsupported constructs, rather than
+   falling back to FULL:
 
    Copy code
 
@@ -112,20 +117,20 @@ AUTO resolves to FULL without a warning.
    CREATE OR REPLACE DYNAMIC TABLE mydb.myschema.dt_orders
        TARGET_LAG = '10 minutes'
        WAREHOUSE = transform_wh
-       REFRESH_MODE = INCREMENTAL
+       REFRESH_MODE = ADAPTIVE
    AS
        SELECT order_id, customer_id, order_date
        FROM mydb.myschema.raw_orders;
    ```
-3. If creation fails with `REFRESH_MODE = INCREMENTAL`, review the error message to identify which
-   construct is unsupported. For a list of constructs that support incremental refresh, see
-   [Supported queries for dynamic tables](/user-guide/dynamic-tables/supported-queries).
+3. If creation fails with `REFRESH_MODE = INCREMENTAL` or `REFRESH_MODE = ADAPTIVE`, review the error
+   message to identify which construct is unsupported. For a list of constructs that support incremental
+   refresh, see [Supported queries for dynamic tables](/user-guide/dynamic-tables/supported-queries).
 
 Tip
 
 Always set `REFRESH_MODE` explicitly to avoid unexpected costs from full refreshes.
-Use `REFRESH_MODE = INCREMENTAL` to get a clear error at creation time if your definition
-is not incrementally refreshable.
+Use `REFRESH_MODE = INCREMENTAL` or `REFRESH_MODE = ADAPTIVE` to get a clear error at creation
+time if your definition is not incrementally refreshable.
 
 ## EXECUTE AS USER errors
 

@@ -172,6 +172,16 @@ when practical:
   usually more efficient to extract the relevant piece using Snowflake SQL and send only that piece, rather
   than send the entire column and have the remote service do the extraction of the small piece before processing.
 
+## Reduce external function calls in filtered queries
+
+If an external function transforms stored column values (for example, detokenization or decryption) and appears in a WHERE clause or a
+masking policy, you can declare its inverse function by using
+[`ALTER FUNCTION ... SET INVERSE FUNCTION ... RELY`](/sql-reference/sql/alter-function). Snowflake can then evaluate the inverse function
+on the filter literals instead of calling the original external function on every row. This approach reduces API call volume,
+latency, and egress costs.
+
+For requirements and examples, see [Declaring an inverse function for query optimization](/developer-guide/udf/udf-overview#label-udf-inverse-function).
+
 ## Develop and test external functions one step at a time
 
 Snowflake recommends that you test without Snowflake before testing with Snowflake.

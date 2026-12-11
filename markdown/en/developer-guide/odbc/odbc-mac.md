@@ -20,11 +20,25 @@ For a list of the operating systems supported by Snowflake clients, see [Operati
 
 The following instructions use iODBC. If your application uses unixODBC, configure the driver-manager encoding as described below.
 
+**Install with Homebrew**
+
+To install iODBC with [Homebrew](https://brew.sh), run:
+
+Copy code
+
+```
+brew install libiodbc
+```
+
+**Install the SDK package**
+
+Alternatively, install the iODBC SDK package.
+
 You can download the iODBC from:
 
 > <https://www.iodbc.org/dataspace/doc/iodbc/wiki/iodbcWiki/Downloads>
 
-To install iODBC:
+To install the iODBC SDK package:
 
 1. After downloading iODBC, double-click on the downloaded .dmg file.
 2. Double-click on the installer file, `iODBC-SDK.pkg`, and follow the prompts.
@@ -34,7 +48,27 @@ To install iODBC:
 
 ## Step 1: Install the ODBC Driver
 
-To install the Snowflake ODBC driver for macOS:
+**Install with Homebrew**
+
+To install the Snowflake ODBC driver for macOS with [Homebrew](https://brew.sh), run:
+
+Copy code
+
+```
+brew install --cask snowflake-odbc
+```
+
+To upgrade the driver later, run:
+
+Copy code
+
+```
+brew upgrade --cask snowflake-odbc
+```
+
+**Install the driver package manually**
+
+Alternatively, to install the driver manually:
 
 1. If you haven’t already downloaded the driver, download it now. For details, see [Downloading the ODBC Driver 4.x](/developer-guide/odbc/odbc-download).
 2. Open the downloaded disk image, `snowflake-odbc-<version>.universal.dmg`.
@@ -49,7 +83,8 @@ If you choose the default directory when prompted, the installer installs the OD
 > `/Library/ODBC`
 
 The 4.x installer places a default `sf.odbc.ini` at `/opt/snowflake/snowflakeodbc/` with `DriverManagerEncoding=UTF-32`,
-which matches macOS’s stock iODBC. If you use unixODBC on macOS, create a user-level file at
+which matches iODBC. macOS 27 and later doesn’t have a built-in driver manager, so you must install one
+(iODBC or unixODBC) before you use the driver. If you use unixODBC on macOS, create a user-level file at
 `~/.snowflake/sf.odbc.ini` and set `DriverManagerEncoding=UTF-16`. See
 [Configuration differences](/developer-guide/odbc/odbc-migration#label-odbc-migration-config).
 
@@ -119,9 +154,13 @@ Note the following:
 ## Step 3: Test the ODBC Driver
 
 You can use the `iodbctest` command-line utility provided with iODBC to test the DSNs you create. If the utility isn’t installed,
-install the iODBC SDK package (`iODBC-SDK.pkg`) described in the iODBC section of this topic. That package installs the utility
-in `/Library/Application Support/iODBC/bin`, which is the path used in the example below. If you installed iODBC another way,
-use the `iodbctest` executable from that installation instead.
+install iODBC as described in the iODBC section of this topic.
+
+- The Homebrew `libiodbc` formula is keg-only, so `iodbctest` isn’t linked into your `PATH`. It’s at
+  `$(brew --prefix libiodbc)/bin/iodbctest`.
+- The iODBC SDK package installs the utility in `/Library/Application Support/iODBC/bin`.
+
+If you installed iODBC another way, use the `iodbctest` executable from that installation instead.
 
 When prompted for the ODBC connect string, enter the required connection parameters (DSN name, server, user login name, and password), as well as any other parameters that you would like to enter as part of the connect string. The
 connect string takes parameters in the form of `<parameter_name>=<value>`, e.g. `dsn=testodbc2`, with each parameter separated by a semi-colon (`;`) and no blank spaces. For the list of supported parameters, see
@@ -131,7 +170,15 @@ Note
 
 If you set the server and user login name in the DSN, the only required parameters in the connect string are the DSN name and user password.
 
-Start the test utility:
+Start the test utility. If you installed iODBC with Homebrew:
+
+Copy code
+
+```
+"$(brew --prefix libiodbc)/bin/iodbctest"
+```
+
+If you installed iODBC with the SDK package:
 
 Copy code
 

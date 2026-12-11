@@ -172,7 +172,7 @@ This agreement is between the Provider and Stripe; Snowflake is not a party to i
 7. Complete the required information to create and set up your Stripe account. You get payouts in the official currency of the country as
    specified in your Snowflake billing entity. To get payouts in USD, your Snowflake billing address must be in the United States. For
    more information, see
-   [Supported accounts and settlement currencies](https://stripe.com/docs/payouts?account-country=TR#supported-accounts-and-settlement-currencies)
+   [Supported accounts and settlement currencies](https://stripe.com/docs/payouts#supported-accounts-and-settlement-currencies)
    in the Stripe documentation.
 
 After you set up your Stripe account and provide a payout method, the **Provider payouts** section of the **Marketplace billing** page reports the current status of the method.

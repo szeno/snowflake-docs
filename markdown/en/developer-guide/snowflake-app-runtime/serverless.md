@@ -213,6 +213,42 @@ Restrict who can read the cache and verify that each user is authorized to
 receive the cached data. See
 [Stateless design and session isolation](/developer-guide/snowflake-app-runtime/secure-development#label-snowflake-app-runtime-secure-development-stateless).
 
+## Restrict users to apps only
+
+To restrict a user to serverless App Runtime apps and Streamlit apps, set the
+user’s `ALLOWED_INTERFACES` property to `APPS`. This option is available in
+commercial regions only. It isn’t available in government regions.
+
+Copy code
+
+```
+ALTER USER <user_name> SET ALLOWED_INTERFACES = (APPS);
+```
+
+`ALLOWED_INTERFACES` is a list, so you must include the parentheses. `APPS`
+includes Streamlit apps, so you don’t need to list `STREAMLIT` separately. Other
+interface values don’t grant access to App Runtime apps. You can combine `APPS`
+with other values, but each value you add grants that interface too, so the user
+is no longer limited to apps.
+
+To change the property, you need the MODIFY privilege on the user. The OWNERSHIP
+privilege includes MODIFY. To set it when you create a user, use
+`CREATE USER <user_name> ALLOWED_INTERFACES = (APPS)`. You can also set it
+with the `allowedInterfaces` SCIM attribute. To check the setting, run
+`DESCRIBE USER <user_name>`. The `ALLOWED_INTERFACES` property shows `[APPS]`.
+To remove the restriction, run `ALTER USER <user_name> UNSET ALLOWED_INTERFACES`.
+
+### Limitations for users restricted to apps
+
+- A restricted user opens an app from its endpoint URL and signs in there. Share
+  the URL with them.
+- A restricted user can’t run `DESCRIBE APPLICATION SERVICE` or `snow app open`.
+- Streamlit apps work only through their app-viewer URLs, not inside Snowsight.
+- Apps on managed compute don’t support users restricted to `APPS`.
+
+For other limits that apply during the preview, see
+[Snowflake App Runtime limitations](/developer-guide/snowflake-app-runtime/limitations).
+
 ## Serverless and managed compute
 
 An app without `compute_resource` runs on managed compute, which is generally

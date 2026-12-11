@@ -10,6 +10,18 @@ Snowflake uses semantic versioning for Node.js Driver updates.
 
 See [Node.js Driver](/developer-guide/node-js/nodejs-driver) for documentation.
 
+## Version 3.5.0 (December 10, 2026)
+
+### Changes
+
+- Changed the token cache key format to match other Snowflake drivers. The driver doesn’t reuse tokens cached by versions 3.2.0 through 3.4.1, including ID tokens, MFA tokens, and OAuth access and refresh tokens, so users must authenticate once more after they upgrade.
+
+### Bug fixes
+
+- Fixed `PUT` and `GET` on S3 stages using the S3 endpoint from AWS SDK settings instead of the endpoint that Snowflake provides. The affected settings are the `AWS_USE_FIPS_ENDPOINT`, `AWS_USE_DUALSTACK_ENDPOINT`, `AWS_ENDPOINT_URL`, and `AWS_ENDPOINT_URL_S3` environment variables and their equivalents in the AWS config file.
+- Fixed statement and connection callbacks receiving `null` instead of `undefined` as the `err` argument on success, which didn’t match the `SnowflakeError | undefined` TypeScript type.
+- Fixed connections to the same Snowflake host on different ports sharing cached tokens. The port can come from the `port` option or from `accessUrl`.
+
 ## Version 4.0.0-beta.0 (November 12, 2026)
 
 Initial public preview release of the Node.js Driver built on the [Universal Core](/developer-guide/universal-core/universal-core). This is a new major version line, published under the existing `snowflake-sdk` package name with the npm `beta` tag. The npm `latest` tag still points to version 3.x, so install this version explicitly with `npm install snowflake-sdk@beta`. Version 3.x remains the version recommended for production.

@@ -11,6 +11,10 @@ Not available in government and VPS deployments.
 - If the Snowflake Data Clean Room environment is not installed for your account, follow the installation instructions on this page.
 - If the clean rooms environment is installed for your account, and you want access to it, ask an administrator to provide you appropriate privileges to conduct clean room operations in your account.
 
+[Preview Feature](/release-notes/preview-features) — Open
+
+To use clean rooms without installing the environment, see [Native availability of Snowflake Data Clean Rooms](/user-guide/cleanrooms/native/overview).
+
 ## Supported regions
 
 Snowflake Data Clean Rooms are available for Snowflake accounts in the following cloud regions:

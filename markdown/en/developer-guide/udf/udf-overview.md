@@ -122,6 +122,59 @@ Copy code
 SELECT addone(3);
 ```
 
+## Declaring an inverse function for query optimization
+
+You can associate an inverse function with a SQL UDF (`LANGUAGE SQL`) or an external function, including a service function, by using
+[`ALTER FUNCTION ... SET INVERSE FUNCTION <inverse_fn> RELY`](/sql-reference/sql/alter-function). Both functions must be non-secure and
+`IMMUTABLE`. When you specify RELY, the Snowflake query optimizer can rewrite predicates of the form `f(col) = <constant>` into
+`col = f_inv(<constant>)`. This rewrite allows Snowflake to push filters down to the base table and reduces the number of UDF invocations.
+A comparison with a column, as in `f(a) = b`, isn’t rewritten.
+
+- The rewrite also covers `!=` and `<>`, `IN` and `NOT IN` (constants only, up to 100 values), and `f(a) = f(b)` and `f(a) != f(b)` when
+  both sides use the same function and context.
+- The rewrite is best effort. If any condition isn’t met, Snowflake keeps the original predicate. For example, a collated comparison, a
+  non-constant context argument, or a masking-policy owner who lacks USAGE on the inverse function prevents the rewrite.
+
+For example, the following statement declares `tok_fn` as the inverse of `detok_fn`:
+
+Copy code
+
+```
+ALTER FUNCTION detok_fn(VARCHAR)
+  SET INVERSE FUNCTION tok_fn(VARCHAR) RELY;
+```
+
+To view the inverse function declarations, query the [FUNCTION\_INVERSES view](/sql-reference/info-schema/function_inverses) view.
+
+Requirements for RELY:
+
+- Both functions must be deterministic: the same input must always produce the same output.
+- The inverse relationship must hold in both directions for every relevant value:
+
+  - `detok_fn(tok_fn(plaintext)) = plaintext`
+  - `tok_fn(detok_fn(stored_token)) = stored_token`
+
+  The join rewrite (`detok_fn(a) = detok_fn(b)` to `a = b`, and the `!=` form) depends on the second condition.
+- The data types must match exactly, including length, precision, and scale: `f: A -> B` and `f_inv: B -> A`. Otherwise, ALTER FUNCTION
+  fails.
+- Arguments after the first are context arguments, such as a field type or tenant. Both functions must have the same number of arguments
+  and the same types in each context position. Snowflake passes the same context values to the inverse function. In a masking policy, each
+  context argument must be a literal or `SYSTEM$GET_TAG_ON_CURRENT_COLUMN('<tag_name>')`. Otherwise, Snowflake doesn’t rewrite the
+  predicate. For more information, see [SYSTEM$GET\_TAG\_ON\_CURRENT\_COLUMN](/sql-reference/functions/system_get_tag_on_current_column).
+- If NULL can be an input, both functions return NULL for NULL.
+- The tokenization function returns a non-NULL value, without an error, for every non-NULL search value.
+- Every value that the detokenization function is applied to, with a given context, was produced by the tokenization function with that
+  same context.
+
+If any of these conditions isn’t true, the rewritten predicate can return missing or extra rows.
+
+Important
+
+Snowflake doesn’t verify the inverse property at DDL time or at query time. A RELY inverse function that’s misconfigured can return incorrect
+results.
+
+To remove the association, use `ALTER FUNCTION ... UNSET INVERSE FUNCTION`. For more information, see [ALTER FUNCTION](/sql-reference/sql/alter-function).
+
 ## Guidelines and constraints
 
 Snowflake constraints:

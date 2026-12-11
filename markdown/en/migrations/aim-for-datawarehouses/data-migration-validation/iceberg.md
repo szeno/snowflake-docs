@@ -57,7 +57,7 @@ Important
 
 Except for Oracle, and SQL Server with `use_bcp = false`, `regular` is not an Iceberg extract. Iceberg registration reads Parquet from an external stage, and `regular` writes to a Snowflake internal stage.
 
-For Google BigQuery, set `exportDataGcsBucket`, and `exportDataGcsPrefix` when you use one, on the workflow. The URL of `extraction.externalStage` must be `gcs://<exportDataGcsBucket>/<exportDataGcsPrefix>/`. `scai data doctor` checks that the stage and the export location match. The `EXPORT DATA` format must be Parquet. See [Migrating Data from Google BigQuery](./migrate-bigquery).
+For Google BigQuery, set `exportDataGcsBucket`, and `exportDataGcsPrefix` when you use one, on the workflow. The URL of `extraction.externalStage` must be `gcs://<exportDataGcsBucket>/<exportDataGcsPrefix>/`. `scai data doctor` checks that the stage and the export location match. The `EXPORT DATA` format must be Parquet: the Worker writes it with `SNAPPY` compression for an Iceberg target and rejects `export_data_file_format = csv`. Spec v2, spec v3 compatible, and spec v3 native are all supported, with `ADD_FILES_COPY` or `FULL_INGEST`. A regular Worker extract isn’t an Iceberg path for BigQuery. See [Migrating Data from Google BigQuery](./migrate-bigquery#iceberg-targets).
 
 The external stage and the external volume are different locations. `extraction.externalStage` is where the Parquet lands and where `ADD_FILES_COPY` reads it. `externalVolume` is where the Iceberg table stores its data and metadata. The stage URL has to match the path the extract writes. If it does not, registration finds no files and the table is created empty.
 
@@ -212,6 +212,29 @@ Show lessSee more
 
 For IBM DB2, `FLOAT`, `REAL`, `DOUBLE`, and `DOUBLE PRECISION` land as `DOUBLE`, and `DECFLOAT` and `GRAPHIC` land as `VARCHAR`. `VARGRAPHIC` and `LONG VARGRAPHIC` stay `BINARY`.
 
+Google BigQuery `EXPORT DATA` also writes some types with its own Parquet encoding. The Parquet footer decides the Iceberg column type, so these differ from the native Snowflake mapping on [Migrating Data from Google BigQuery](./migrate-bigquery#data-type-mappings):
+
+| BigQuery type | Parquet footer | Iceberg spec v2 type |
+| --- | --- | --- |
+| `INT64` and the integer aliases | `INT64` | `BIGINT` |
+| `FLOAT64` | `DOUBLE` | `DOUBLE` |
+| `NUMERIC`, `DECIMAL` | `decimal128(38,9)` | `NUMBER(38,9)` |
+| `BIGNUMERIC`, `BIGDECIMAL` | `decimal256` | `VARCHAR` |
+| `BOOL` | `BOOLEAN` | `BOOLEAN` |
+| `STRING` | `UTF8` | `VARCHAR` |
+| `BYTES` | `BYTE_ARRAY` | `BINARY` |
+| `DATE` | `DATE` | `DATE` |
+| `TIME`, `DATETIME`, `TIMESTAMP` | Time or timestamp without a UTC adjustment | `VARCHAR` |
+| `GEOGRAPHY` | WKB with GeoParquet metadata | `VARCHAR` (written as WKT) |
+| `JSON`, `STRUCT`, `ARRAY` | Text from `TO_JSON_STRING` | `VARCHAR` |
+| `INTERVAL`, `RANGE` | Text from `CAST AS STRING` | `VARCHAR` |
+
+Expand
+
+Show lessSee more
+
+A `NUMERIC` or `DECIMAL` column is always `NUMBER(38,9)` on an Iceberg target, whatever precision and scale the BigQuery column declares. The Parquet footer is `decimal128(38,9)`, and a narrower `NUMBER(p,s)` fails to register. `BIGNUMERIC` is stored as `VARCHAR` because it is cast to text during the export, which drops trailing zeros in the scale.
+
 `columnTypeMappings` still overrides a single source type when you need a different target type. See [ColumnTypeMapping and ColumnNameMapping models](../manual-migration/data-migration-configuration-reference#columntypemapping-model).
 
 ## Spec v3 profiles
@@ -308,6 +331,8 @@ Warning
 `TIMESTAMP_LTZ` stores the instant in UTC and shows it in the session time zone.
 
 Spec v2 with `FULL_INGEST` keeps the spec v2 types, including temporal and geospatial values as `VARCHAR`. Pre-staged tables that use `sourceDataStage` take their column types from `INFER_SCHEMA` and are not retyped from a source mapping.
+
+For Google BigQuery, `FULL_INGEST` keeps `TIME`, `DATETIME`, and `TIMESTAMP` as `VARCHAR` on spec v2 and on spec v3, because it promotes a temporal type only when every value fits the Iceberg type. `GEOGRAPHY` becomes `GEOGRAPHY` on spec v3 only. Every other type follows [Data types on spec v2](#data-types-on-spec-v2). To store BigQuery `TIMESTAMP` and `DATETIME` as `TIMESTAMP_NTZ(6)`, use spec v3 with `storageMode: native` and `ADD_FILES_COPY`.
 
 `FULL_INGEST` is supported for these Parquet-producing paths:
 

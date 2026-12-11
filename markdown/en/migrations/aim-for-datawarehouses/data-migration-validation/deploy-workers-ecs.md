@@ -254,6 +254,39 @@ Copy code
 - The `doctor` command checks the Worker’s resources. With 4 vCPU, 8 GB of memory, and 60 GiB of ephemeral storage, all its checks pass. On a smaller task, such as 1 vCPU and 2 GB with the default 20 GiB of storage, the memory and disk checks fail.
 - `initProcessEnabled` is recommended for ECS Exec sessions.
 
+#### Google BigQuery source
+
+An `aws-sm:///` reference can’t carry the BigQuery service-account key. The image decodes `BIGQUERY_CREDENTIALS_JSON_BASE64` in its entrypoint, before the Worker starts, so the variable must hold the base64-encoded key itself and not a reference. Use the container definition’s `secrets` setting, which makes ECS put the secret’s value into the environment variable when the task starts.
+
+Store the base64-encoded key as the secret’s plain-text value:
+
+Copy code
+
+```
+aws secretsmanager create-secret --name aim-dmv/prod/bigquery-key \
+  --secret-string "$(base64 < key.json | tr -d '\n')"
+```
+
+Then, in the Worker container definition, replace the `DATA_SOURCE_HOST`, `DATA_SOURCE_PORT`, `DATA_SOURCE_USERNAME`, and `DATA_SOURCE_PASSWORD` entries with the BigQuery settings, and add a `secrets` list next to `environment`:
+
+Copy code
+
+```
+"environment": [
+  { "name": "DATA_SOURCE_TYPE", "value": "bigquery" },
+  { "name": "DATA_SOURCE_PROJECT_ID", "value": "<gcp-project-id>" },
+  { "name": "DATA_SOURCE_DATABASE", "value": "<bigquery-dataset>" }
+],
+"secrets": [
+  {
+    "name": "BIGQUERY_CREDENTIALS_JSON_BASE64",
+    "valueFrom": "arn:aws:secretsmanager:us-west-2:<account-id>:secret:aim-dmv/prod/bigquery-key-<suffix>"
+  }
+]
+```
+
+ECS reads the secret with the task execution role, not the task role. Add `secretsmanager:GetSecretValue` on this secret to `dmv-ecs-task-execution`. ECS reads the value only when it starts the task, so after you rotate the key, force a new deployment. BigQuery doesn’t use `DATA_SOURCE_HOST`, `DATA_SOURCE_PORT`, `DATA_SOURCE_USERNAME`, or `DATA_SOURCE_PASSWORD`. See [Worker container: Google BigQuery](../manual-migration/data-migration-configuration-reference#worker-container-bigquery).
+
 ### Orchestrator
 
 The Orchestrator image starts its loop by default, so don’t set `command`. Save this task definition as `orchestrator-taskdef.json`:

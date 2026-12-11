@@ -170,6 +170,15 @@ For general information about roles and privilege grants for performing SQL acti
 - Executing the command for schema-level objects only returns an object if the current role also has at least one privilege on the
   parent database and schema.
 
+- If you specify the name of a semantic view that [imports other semantic views](/user-guide/views-semantic/composable-semantic-views)
+  in the IN clause, the output includes the facts that the semantic view imports, in addition to the ones that it defines.
+  If you specify a schema, database, or account in the IN clause, the output includes only the facts that each semantic view
+  defines, not the ones that it imports.
+- For a fact that a semantic view imports from another semantic view, the `database_name`, `schema_name`, and
+  `semantic_view_name` columns identify the semantic view that defines the fact, even if the semantic view that you specified
+  imports that semantic view only indirectly. For a fact that the semantic view defines itself, including a fact that it defines on
+  an imported logical table, the columns identify the semantic view that you specified.
+
 ## Examples
 
 The following example lists the facts for semantic views that you have any privilege on. The list includes facts in semantic

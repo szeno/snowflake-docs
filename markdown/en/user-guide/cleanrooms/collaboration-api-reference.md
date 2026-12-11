@@ -303,6 +303,9 @@ Schema:
 
 Sends a request to link a template to an existing collaboration. If the sender is affected by the request, the sender automatically approves the request; all other affected collaborators must approve the request for the change to be applied. All collaborators need to call this procedure to link a template to an existing collaboration, even the collaboration owner.
 
+If the collaboration specification sets [`template_providers: owner_only`](/user-guide/cleanrooms/spec-collaboration#label-dcr-collaboration-template-providers) (preview),
+only the collaboration owner can call this procedure. A call from any other collaborator fails with an error.
+
 To add additional template sharers, you can call this procedure again with their aliases. Each call adds the users listed in `share_with` to the existing list of sharers.
 
 To see the status of the request, call VIEW\_UPDATE\_REQUESTS.
@@ -1650,6 +1653,7 @@ The following fields cannot be changed with EDIT:
 - `description`
 - `owner`
 - `activation_destinations`
+- [`template_providers`](/user-guide/cleanrooms/spec-collaboration#label-dcr-collaboration-template-providers)
 
 You can add `distribution: external`, but you can’t remove it or change its value after it’s set. A request that drops the field returns an error.
 

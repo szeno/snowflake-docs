@@ -35,8 +35,31 @@ Copy code
 name: <name>
 description: <string>
 
+# Optional rights mode for the semantic view.
+execute_as: <CALLER | OWNER>  # Default is OWNER.
+
+# Semantic views to import (optional).
+# A semantic view can contain imports, logical tables, or both.
+imports:
+  - database_name: <database>
+    schema_name: <schema>
+    name: <semantic view name>
+    # Optional. Each selection lists calculations to import. Use calculation: '*' to select all.
+    facts_selection:
+      - table: <table alias>
+        calculation: <calculation name>
+    dimensions_selection:
+      - table: <table alias>
+        calculation: <calculation name>
+    metrics_selection:
+      - table: <table alias>
+        calculation: <calculation name>
+    # Optional. Each field is include or ignore.
+    ai_sql_generation_selection: <include | ignore>
+    ai_question_categorization_selection: <include | ignore>
+    ai_verified_queries_selection: <include | ignore>
+
 # Logical table-level concepts
-# A semantic view can contain one or more logical tables.
 tables:
   # A logical table on top of a base table.
   - name: <name>
@@ -194,10 +217,11 @@ module_custom_instructions:
   sql_generation: <string>            # Instructions for SQL generation
   question_categorization: <string>   # Instructions for classifying user questions
 
-# Maximum staleness for materializations (in seconds).
+# Maximum staleness for materializations: an integer number of seconds,
+# or a string such as '2 hours'.
 # Required to add materializations to the semantic view.
 # Example: 7200 sets a 2-hour maximum staleness.
-max_staleness: <integer>
+max_staleness: <integer_or_string>
 
 # Optional tags for the semantic view itself.
 tags:
@@ -955,8 +979,9 @@ metrics:
 ### `max_staleness`
 
 Set `max_staleness` at the top level of your YAML specification to enable [materializations](/user-guide/views-semantic/materializations)
-on the semantic view. The value is an integer number of seconds representing the maximum acceptable staleness for
-materialized data before a refresh is triggered.
+on the semantic view. The value represents the maximum acceptable staleness for materialized data before a refresh is
+triggered. Specify either an integer number of seconds or a string in the form `'<num> { seconds | minutes | hours | days }'`.
+The following settings are equivalent:
 
 Copy code
 
@@ -964,10 +989,46 @@ Copy code
 max_staleness: 7200  # 2 hours
 ```
 
+Copy code
+
+```
+max_staleness: '2 hours'
+```
+
+In the SQL DDL, `MAX_STALENESS` accepts only the string form. See [CREATE SEMANTIC VIEW](/sql-reference/sql/create-semantic-view).
+
 The minimum allowed value is 120 seconds. You can’t unset `max_staleness` while materializations exist on the
 semantic view. Drop all materializations first if you need to remove the property.
 
 For more information, see [Setting the maximum staleness of the materialized dimensions and metrics](/user-guide/views-semantic/materializations#label-semantic-views-materializing-prereqs-staleness).
+
+## Caller’s rights (`execute_as`)
+
+[![Snowflake logo in black (no text)](/static/images/logo-snowflake-black.png)](/static/images/logo-snowflake-black.png) [Preview Feature](/release-notes/preview-features) — Open
+
+Available to all accounts.
+
+Set `execute_as` at the top level of your YAML specification to control whether Snowflake authorizes access to the
+underlying tables and functions as the owner of the semantic view or as the role that queries it:
+
+- `CALLER`: The semantic view runs with caller’s rights. The querying role must have the privileges on the tables and
+  functions that the query uses, in addition to the SELECT privilege on the semantic view.
+- `OWNER`: The semantic view runs with owner’s rights. This is the default.
+
+Copy code
+
+```
+name: my_semantic_view
+execute_as: CALLER
+tables:
+  ...
+```
+
+This key is equivalent to the `EXECUTE AS` clause of [CREATE SEMANTIC VIEW](/sql-reference/sql/create-semantic-view).
+You can’t change the rights mode of an existing semantic view in place. See
+[Changing the rights mode](/user-guide/views-semantic/callers-rights#label-semantic-views-callers-rights-change).
+
+For more information, see [Caller’s-rights semantic views](/user-guide/views-semantic/callers-rights).
 
 ## Level of detail (LOD) metrics
 
@@ -1026,6 +1087,15 @@ metrics:
 
 For the full set of LOD examples in DDL and YAML, see [Defining level of detail (LOD) metrics](/user-guide/views-semantic/sql#label-semantic-views-lod).
 LOD metrics work in SQL queries against semantic views. Cortex Analyst and Cortex Agents don’t use LOD metrics yet.
+
+## Imports
+
+[![Snowflake logo in black (no text)](/static/images/logo-snowflake-black.png)](/static/images/logo-snowflake-black.png) [Preview Feature](/release-notes/preview-features) — Open
+
+Available to all accounts.
+
+To build a semantic view from other semantic views, add an `imports` block. For the full YAML format, including the
+`is_imported` field on tables, see [Composable semantic views](/user-guide/views-semantic/composable-semantic-views).
 
 ## Example semantic view YAML
 

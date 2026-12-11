@@ -41,7 +41,7 @@ Copy code
 CREATE OR REPLACE DYNAMIC TABLE dt_orders_enriched
     TARGET_LAG = DOWNSTREAM
     WAREHOUSE = transform_wh
-    REFRESH_MODE = INCREMENTAL
+    REFRESH_MODE = ADAPTIVE
 AS
     SELECT
         o.order_id,
@@ -58,7 +58,7 @@ AS
 CREATE OR REPLACE DYNAMIC TABLE dt_orders_daily
     TARGET_LAG = '30 minutes'
     WAREHOUSE = transform_wh
-    REFRESH_MODE = INCREMENTAL
+    REFRESH_MODE = ADAPTIVE
 AS
     SELECT
         DATE_TRUNC('day', order_date) AS order_day,
@@ -133,7 +133,7 @@ Copy code
 CREATE OR REPLACE DYNAMIC TABLE dt_customers_current
     TARGET_LAG = '10 minutes'
     WAREHOUSE = transform_wh
-    REFRESH_MODE = INCREMENTAL
+    REFRESH_MODE = ADAPTIVE
 AS
     SELECT * EXCLUDE (raw_metadata_col)
     FROM raw_customers_cdc

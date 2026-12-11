@@ -63,6 +63,7 @@ apps, regular databases, or personal databases) that supports creating that obje
 - SCHEMA
 - SECRET
 - STAGES
+- STREAMLIT
 - TABLES
 - TASKS
 - VIEWS

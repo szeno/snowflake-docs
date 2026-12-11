@@ -12,6 +12,7 @@ Copy code
 
 ```
 { DESCRIBE | DESC } SEMANTIC VIEW <name>
+  [ MODE = { EXPANDED | COMPACT } ]
 ```
 
 ## Parameters
@@ -24,6 +25,23 @@ Copy code
 
     For more information, see [Identifier requirements](/sql-reference/identifiers-syntax).
 
+`MODE = { EXPANDED | COMPACT }`
+:   [Preview Feature](/release-notes/preview-features) — Open
+
+    Available to all accounts.
+
+    Specifies how the command represents a semantic view that [imports other semantic views](/user-guide/views-semantic/composable-semantic-views):
+
+    - `EXPANDED`: Returns the logical tables, relationships, facts, dimensions, and metrics of the semantic view, including the
+      objects that the semantic view imports (directly or transitively).
+    - `COMPACT`: Returns only the objects that the semantic view defines, along with an `IMPORT` row for each semantic view that it
+      imports directly. If an import selects specific calculations by using the FACTS, DIMENSIONS, or METRICS sub-clause, the
+      output also includes those calculations and the logical tables that they belong to.
+
+    For a semantic view that doesn’t import other semantic views, the output is the same in both modes.
+
+    Default: `EXPANDED`
+
 ## Output
 
 The command output provides the properties and metadata about the logical tables, relationships, facts, dimensions, metrics, and
@@ -32,6 +50,7 @@ the semantic view itself.
 Each row in the view represents a property of:
 
 - A logical table
+- An imported semantic view
 - A relationship
 - A fact
 - A dimension
@@ -69,10 +88,10 @@ The view includes the following columns:
 
 | Column | Description |
 | --- | --- |
-| `object_kind` | Type of the object that has the property for this row. The value can be one of the following:   - `TABLE` (the logical tables for the view) - `RELATIONSHIP` - `DIMENSION` - `FACT` - `METRIC` - `DERIVED_METRIC` (for [derived metrics](/user-guide/views-semantic/sql#label-semantic-views-create-derived-metrics)) - `CUSTOM_INSTRUCTIONS` (for [custom instructions](/user-guide/views-semantic/sql#label-semantic-views-custom-instructions)) - `AI_VERIFIED_QUERY` (for [verified queries](/user-guide/views-semantic/sql#label-semantic-views-verified-queries)) - `NULL` (properties that apply to the semantic view itself, such as a comment) |
+| `object_kind` | Type of the object that has the property for this row. The value can be one of the following:   - `TABLE` (the logical tables for the view) - `IMPORT` (the semantic views that the view [imports](/user-guide/views-semantic/composable-semantic-views)) - `RELATIONSHIP` - `DIMENSION` - `FACT` - `METRIC` - `DERIVED_METRIC` (for [derived metrics](/user-guide/views-semantic/sql#label-semantic-views-create-derived-metrics)) - `CUSTOM_INSTRUCTIONS` (for [custom instructions](/user-guide/views-semantic/sql#label-semantic-views-custom-instructions)) - `AI_VERIFIED_QUERY` (for [verified queries](/user-guide/views-semantic/sql#label-semantic-views-verified-queries)) - `NULL` (properties that apply to the semantic view itself, such as a comment) |
 | `object_name` | Name of the dimension, fact, metric, logical table, relationship, or verified query that has the property for this row.  For rows that represent properties of the semantic view itself and rows that represent custom instructions, the value in this column is NULL. |
 | `parent_entity` | Name of the parent entity of the dimension, fact, metric, or relationship.  The value of this column is NULL for rows that represent:   - The semantic view itself. - Properties of logical tables. - Properties of [derived metrics](/user-guide/views-semantic/sql#label-semantic-views-create-derived-metrics). - Properties of [custom instructions](/user-guide/views-semantic/sql#label-semantic-views-custom-instructions). - Properties of [verified queries](/user-guide/views-semantic/sql#label-semantic-views-verified-queries). |
-| `property` | Name of the property of the logical table, constraint, relationship, dimension, fact, metric, custom instruction, or semantic view.  The value in this column depends on the type of the object (`object_kind`).  See the following sections for details about the properties and their possible values, based on the value in the `object_kind` column:   - For `TABLE`, see [Properties for logical tables](#label-desc-semantic-view-properties-tables). - For `CONSTRAINT`, see [Properties for constraints](#label-desc-semantic-view-properties-constraints). - For `RELATIONSHIP`, see [Properties for relationships](#label-desc-semantic-view-properties-relationships). - For `FACT`, `DIMENSION`, and `METRIC`, see [Properties for facts, dimensions, and metrics](#label-desc-semantic-view-properties-semantic-expressions). - For `CUSTOM_INSTRUCTIONS`, see [Properties for custom instructions](#label-desc-semantic-view-properties-custom-instructions). - For `AI_VERIFIED_QUERY`, see [Properties for verified queries](#label-desc-semantic-view-properties-verified-queries). - For `NULL`, see [Properties for semantic views](#label-desc-semantic-view-properties). |
+| `property` | Name of the property of the logical table, constraint, relationship, dimension, fact, metric, custom instruction, or semantic view.  The value in this column depends on the type of the object (`object_kind`).  See the following sections for details about the properties and their possible values, based on the value in the `object_kind` column:   - For `TABLE`, see [Properties for logical tables](#label-desc-semantic-view-properties-tables). - For `IMPORT`, see [Properties for imports](#label-desc-semantic-view-properties-imports). - For `CONSTRAINT`, see [Properties for constraints](#label-desc-semantic-view-properties-constraints). - For `RELATIONSHIP`, see [Properties for relationships](#label-desc-semantic-view-properties-relationships). - For `FACT`, `DIMENSION`, and `METRIC`, see [Properties for facts, dimensions, and metrics](#label-desc-semantic-view-properties-semantic-expressions). - For `CUSTOM_INSTRUCTIONS`, see [Properties for custom instructions](#label-desc-semantic-view-properties-custom-instructions). - For `AI_VERIFIED_QUERY`, see [Properties for verified queries](#label-desc-semantic-view-properties-verified-queries). - For `NULL`, see [Properties for semantic views](#label-desc-semantic-view-properties). |
 | `property_value` | Value of the property of the logical table, relationship, dimension, fact, metric, custom instruction, or semantic view. |
 
 Expand
@@ -95,6 +114,48 @@ If the `object_kind` column contains `TABLE`, the `property` column can contain 
 Expand
 
 Show lessSee more
+
+### Properties for imports
+
+[Preview Feature](/release-notes/preview-features) — Open
+
+Available to all accounts.
+
+If the `object_kind` column contains `IMPORT`, the row represents a semantic view that this semantic view imports directly. The
+`object_name` column contains a system-generated name for the import (for example, `SYS_IMPORT_<uuid>`), and the `parent_entity`
+column is NULL. Each import has one row for each of the following values of the `property` column:
+
+| Property name | Description |
+| --- | --- |
+| `IMPORTED_SEMANTIC_VIEW_DATABASE_NAME` | Name of the database that contains the imported semantic view. |
+| `IMPORTED_SEMANTIC_VIEW_SCHEMA_NAME` | Name of the schema that contains the imported semantic view. |
+| `IMPORTED_SEMANTIC_VIEW_NAME` | Name of the imported semantic view. |
+
+Expand
+
+Show lessSee more
+
+#### Properties for objects that come from an imported semantic view
+
+For a logical table, relationship, or calculation that comes from an imported semantic view, the output includes additional rows
+that have the following values in the `property` column:
+
+| Property name | Applies to | Description |
+| --- | --- | --- |
+| `SOURCE_IMPORT` | Logical tables, relationships, and calculations | Name of the `IMPORT` object (the `object_name` of the `IMPORT` rows) through which the object comes into this semantic view. |
+| `SOURCE_SEMANTIC_VIEW_DATABASE_NAME` | Logical tables and view-level calculations | Database of the directly imported semantic view that the object comes through. |
+| `SOURCE_SEMANTIC_VIEW_SCHEMA_NAME` | Logical tables and view-level calculations | Schema of the directly imported semantic view that the object comes through. |
+| `SOURCE_SEMANTIC_VIEW_NAME` | Logical tables and view-level calculations | Name of the directly imported semantic view that the object comes through. |
+
+Expand
+
+Show lessSee more
+
+View-level calculations are metrics that don’t belong to a logical table, such as derived metrics.
+
+In the output of a `MODE = EXPANDED` command, these rows appear for every imported object of the types in the previous table. In the output of a
+`MODE = COMPACT` command, these rows appear for the logical tables and calculations that the import selects, and for
+logical tables that the semantic view extends with its own calculations.
 
 ### Properties for constraints
 
@@ -203,6 +264,7 @@ If the `object_kind` column is NULL, the `property` column can contain the follo
 | Property name | Description |
 | --- | --- |
 | `COMMENT` | Comment about the semantic view. |
+| `EXECUTE_AS` | Rights mode of the semantic view: `OWNER` (default) or `CALLER`. See [Caller’s-rights semantic views](/user-guide/views-semantic/callers-rights). This property is in [preview](/release-notes/preview-features). |
 
 Expand
 
@@ -259,6 +321,7 @@ DESC SEMANTIC VIEW tpch_rev_analysis;
 | object_kind  | object_name                  | parent_entity | property                 | property_value                         |
 |--------------+------------------------------+---------------+--------------------------+----------------------------------------|
 | NULL         | NULL                         | NULL          | COMMENT                  | Comment about the semantic view        |
+| NULL         | NULL                         | NULL          | EXECUTE_AS               | OWNER                                  |
 | TABLE        | CUSTOMERS                    | NULL          | BASE_TABLE_DATABASE_NAME | SNOWFLAKE_SAMPLE_DATA                  |
 | TABLE        | CUSTOMERS                    | NULL          | BASE_TABLE_SCHEMA_NAME   | TPCH_SF1                               |
 | TABLE        | CUSTOMERS                    | NULL          | BASE_TABLE_NAME          | CUSTOMER                               |

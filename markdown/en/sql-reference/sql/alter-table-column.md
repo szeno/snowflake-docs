@@ -32,6 +32,8 @@ The following table describes the supported/unsupported actions for modifying co
 | Set or unset a [masking policy](/user-guide/security-column-intro) on a column. | ✔ |  |  |
 | **Projection Policy** |  |  |  |
 | Set or unset a [projection policy](/user-guide/projection-policies) on a column. | ✔ |  |  |
+| **Tokenization Policy** |  |  |  |
+| Set or unset a [tokenization policy](/user-guide/tokenization-policies#label-tokenization-policy-apply) on a column. | ✔ |  | Use the `MODIFY COLUMN` form of the command. The `SET` form supports the optional `USING` and `FORCE` parameters. For syntax and examples, see [Apply a tokenization policy to a column](/user-guide/tokenization-policies#label-tokenization-policy-apply). |
 | **Object Tagging** |  |  |  |
 | Set or unset a [tag](/user-guide/object-tagging/introduction) on a column | ✔ |  | A column can support up to 20 tags, and the maximum number of characters for a tag string value is 256. |
 

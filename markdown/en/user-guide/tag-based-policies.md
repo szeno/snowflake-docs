@@ -18,22 +18,21 @@ Snowflake supports the following tag-based data protection policies:
 | Policy type | Description | Availability | Documentation |
 | --- | --- | --- | --- |
 | Masking policies | Protect column data by masking values based on conditions. | Generally available | [Tag-based masking policies](/user-guide/tag-based-masking-policies) |
-| Aggregation policies | Require queries to aggregate data into groups of a minimum size. | Public preview | [Tag-based aggregation policies](/user-guide/tag-based-aggregation-policies) |
-| Row access policies | Filter rows in a table or view based on conditions. | Public preview | [Tag-based row access policies](/user-guide/tag-based-row-access-policies) |
-| Projection policies | Control whether a column can be projected (included) in query results. | Public preview | [Tag-based projection policies](/user-guide/tag-based-projection-policies) |
-| Join policies | Control whether a column can be used as a join column. | Public preview | [Tag-based join policies](/user-guide/tag-based-join-policies) |
+| Aggregation policies | Require queries to aggregate data into groups of a minimum size. | Generally available | [Tag-based aggregation policies](/user-guide/tag-based-aggregation-policies) |
+| Row access policies | Filter rows in a table or view based on conditions. | Generally available | [Tag-based row access policies](/user-guide/tag-based-row-access-policies) |
+| Projection policies | Control whether a column can be projected (included) in query results. | Generally available | [Tag-based projection policies](/user-guide/tag-based-projection-policies) |
+| Join policies | Control whether a column can be used as a join column. | Generally available | [Tag-based join policies](/user-guide/tag-based-join-policies) |
 
 Expand
 
 Show lessSee more
 
-Tag-based aggregation, row access, projection, and join policies are in public preview:
+Tag-based policies require Enterprise Edition:
 
-[Preview Feature](/release-notes/preview-features) — Open
+[Enterprise Edition Feature](/user-guide/intro-editions)
 
-Available to all accounts that are Enterprise Edition (or higher).
-
-To inquire about upgrading, please contact [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support).
+This feature requires Enterprise Edition. To inquire about upgrading, please contact
+[Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support).
 
 ## Benefits
 

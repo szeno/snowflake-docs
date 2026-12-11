@@ -10,11 +10,11 @@ This page covers how to convert streams-and-tasks pipelines to dynamic tables on
 | --- | --- | --- |
 | Base table | Base table | Same object, no change required. |
 | Stream on base table | (built in) | Snowflake tracks changes automatically. You don’t create a separate stream. |
-| Task body (`INSERT INTO ... SELECT ...`) | The definition in CREATE DYNAMIC TABLE … AS SELECT | Write only the SELECT. No DML statements (such as INSERT INTO or MERGE). |
+| Task body (`INSERT INTO ... SELECT ...`) | The definition in CREATE DYNAMIC TABLE … AS SELECT | Write only the SELECT. To keep existing INSERT or MERGE logic, use a [custom incremental dynamic table](#label-dynamic-tables-migrate-custom-incremental). |
 | Task schedule (`SCHEDULE = '10 MINUTE'`) | TARGET\_LAG = ’10 minutes’ | TARGET\_LAG is a freshness goal, not a fixed interval. Snowflake decides when to refresh. |
 | Task DAG (root task + child tasks) | Pipeline of dynamic tables | Intermediate dynamic tables use `TARGET_LAG = DOWNSTREAM`. The terminal dynamic table carries the freshness goal. |
 | Root task | Terminal dynamic table (or controller dynamic table) | The terminal dynamic table drives the refresh schedule for the whole pipeline. |
-| MERGE ON key WHEN MATCHED UPDATE … | `QUALIFY ROW_NUMBER() OVER (...) = 1` | Dynamic tables express “latest state per key” as a window function, not as DML. See the [SCD Type 1 example](#label-dynamic-tables-migrate-scd1). |
+| MERGE ON key WHEN MATCHED UPDATE … | `QUALIFY ROW_NUMBER() OVER (...) = 1` | Express “latest state per key” as a window function, or keep the MERGE in a [custom incremental dynamic table](#label-dynamic-tables-migrate-custom-incremental). See the [SCD Type 1 example](#label-dynamic-tables-migrate-scd1). |
 | `SYSTEM$STREAM_HAS_DATA()` check | (not needed) | Snowflake skips refreshes automatically when base tables haven’t changed. |
 
 Expand
@@ -48,7 +48,9 @@ Best for:
 
 ### Orchestrator-managed dynamic tables (SCHEDULER = DISABLE)
 
-If you already run an orchestrator (dbt, Airflow, or even tasks), create dynamic tables with `SCHEDULER = DISABLE`. Snowflake does not schedule refreshes automatically. You trigger each refresh manually or from your orchestrator. Refreshes do not cascade upstream or downstream.
+If you already run an orchestrator (dbt, Airflow, or tasks), create dynamic tables with `SCHEDULER = DISABLE`. Snowflake doesn’t schedule refreshes for these tables; your orchestrator triggers each one with `ALTER DYNAMIC TABLE ... REFRESH`. Set `SCHEDULER = DISABLE` on every dynamic table in the pipeline that your orchestrator manages, rather than mixing scheduled and orchestrator-managed dynamic tables in one pipeline.
+
+Refreshing a `SCHEDULER = DISABLE` dynamic table refreshes only that table; it doesn’t cascade upstream or downstream. Have your orchestrator refresh upstream dynamic tables first, or list several dynamic tables in one `ALTER DYNAMIC TABLE ... REFRESH` statement to refresh them at one data timestamp. For details, see [Refresh multiple dynamic tables in one statement](/user-guide/dynamic-tables/manage#label-dynamic-tables-manage-multi-refresh).
 
 Copy code
 
@@ -68,7 +70,7 @@ ALTER DYNAMIC TABLE dt_orders REFRESH;
 Key behaviors:
 
 - You can’t set TARGET\_LAG when using `SCHEDULER = DISABLE`.
-- Refreshes with `SCHEDULER = DISABLE` do not cascade upstream or downstream. Each dynamic table refreshes independently.
+- A refresh of one `SCHEDULER = DISABLE` dynamic table doesn’t cascade upstream or downstream.
 - Your orchestrator controls the order, timing, and error handling.
 - GA since March 2026.
 
@@ -85,9 +87,9 @@ Evaluate each task individually against these criteria to decide whether it shou
 | --- | --- | --- |
 | Pipeline logic | Pure SQL: SELECT, JOIN, GROUP BY, CASE WHEN, window functions, custom UDFs | Loops, cursors, multi-statement procedural blocks |
 | DML operations | Inserts, updates, and deletes propagate from base tables through incremental refresh. | DELETE, TRUNCATE, or delete-before-insert steps in the pipeline |
-| Data sources | Snowflake tables, views | External tables, directory tables (not supported as dynamic table inputs) |
+| Data sources | Snowflake tables, views, other dynamic tables, Iceberg tables (Snowflake-managed or externally managed), and [Delta Direct tables](/user-guide/tables-iceberg-delta-direct). For the full list, see [Supported queries for dynamic tables](/user-guide/dynamic-tables/supported-queries). | External tables, directory tables, streams, materialized views (not supported as base objects for dynamic tables) |
 | Latency requirement | One minute minimum (TARGET\_LAG floor). Actual freshness depends on refresh duration and pipeline depth. | Sub-minute orchestration (tasks support one-second schedules) |
-| Non-deterministic functions (RANDOM) | Forces FULL refresh with `REFRESH_MODE = AUTO`. Fails with explicit `REFRESH_MODE = INCREMENTAL`. | Supported natively |
+| Non-deterministic functions (RANDOM, UUID\_STRING, SEQ1, SEQ2) | Force FULL refresh with `REFRESH_MODE = AUTO`. Fail with explicit `REFRESH_MODE = INCREMENTAL` or `REFRESH_MODE = ADAPTIVE`. | Supported natively |
 | Side effects or external API calls | Not possible. Dynamic tables are pure SELECT statements. | Supported: external functions, notifications, stored procedure calls |
 | Multi-table writes in one transaction | Not supported. Each dynamic table produces exactly one output. | One task can write to multiple tables in a single transaction. |
 | Multi-statement transactions | One definition per dynamic table (single SELECT) | Tasks can execute arbitrary multi-statement transactions |
@@ -96,6 +98,10 @@ Evaluate each task individually against these criteria to decide whether it shou
 Expand
 
 Show lessSee more
+
+VOLATILE scalar UDFs and the APPROX\_COUNT\_DISTINCT, APPROX\_PERCENTILE, and APPROX\_TOP\_K aggregate functions support
+incremental refresh only in the SELECT clause. For details, see
+[Supported non-deterministic functions](/user-guide/dynamic-tables/supported-queries#label-dynamic-tables-intro-supported-nondeterministic-functions).
 
 Important
 
@@ -509,10 +515,11 @@ then move to the next. This approach limits blast radius and makes rollback stra
 1. **Choose a migration strategy.** Decide between self-refreshing (set a TARGET\_LAG) and orchestrator-managed
    (set SCHEDULER = DISABLE). If you are migrating incrementally and want to keep your existing orchestration
    for now, SCHEDULER = DISABLE lets you adopt the declarative model without changing your scheduling approach.
-2. **Choose a refresh mode.** Use `REFRESH_MODE = INCREMENTAL` for append-heavy workloads with supported
-   operators. Use `REFRESH_MODE = FULL` for definitions with non-deterministic functions or unsupported
-   operators. Use `REFRESH_MODE = AUTO` to let Snowflake decide at creation time. For details, see
-   [Dynamic table refresh modes](/user-guide/dynamic-tables/refresh-modes).
+2. **Choose a refresh mode.** Set `REFRESH_MODE` explicitly in production. Prefer `REFRESH_MODE = ADAPTIVE` for
+   definitions that support incremental refresh, and use `REFRESH_MODE = FULL` otherwise. For a SELECT-based dynamic
+   table, AUTO resolves to ADAPTIVE when you create the table only when the definition supports incremental
+   refresh and Snowflake expects incremental refresh to be more cost- and time-effective than full refresh. Otherwise, AUTO resolves to FULL. For details, see
+   [AUTO refresh](/user-guide/dynamic-tables/refresh-modes#label-dynamic-tables-refresh-auto).
 3. **Validate the output.** Compare the dynamic table’s contents against the old target table. Check the
    refresh status and compare row counts:
 

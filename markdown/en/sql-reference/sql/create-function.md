@@ -944,6 +944,12 @@ For general information about roles and privilege grants for performing SQL acti
 
 - Currently, the NOT NULL clause is not enforced for SQL UDFs.
 
+Tip
+
+To allow the query optimizer to push predicates through a UDF, such as a detokenization or decryption function, you can associate an
+inverse function after you create the UDF. Use [ALTER FUNCTION](/sql-reference/sql/alter-function) with the `SET INVERSE FUNCTION ... RELY` clause. For more
+information, see [Declaring an inverse function for query optimization](/developer-guide/udf/udf-overview#label-udf-inverse-function).
+
 ## CREATE OR ALTER FUNCTION usage notes
 
 - All limitations of the [ALTER FUNCTION](/sql-reference/sql/alter-function) command apply.

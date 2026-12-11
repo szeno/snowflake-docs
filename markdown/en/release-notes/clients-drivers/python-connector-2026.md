@@ -10,6 +10,82 @@ Snowflake uses semantic versioning for Snowflake Connector for Python updates.
 
 See [Snowflake Connector for Python](/developer-guide/python-connector/python-connector) for documentation.
 
+## Version 5.3.0 (Dec 7, 2026)
+
+### New features and updates
+
+- Added the `enable_dpop_bound_session` connection option, which, on accounts where the server supports DPoP-bound sessions, binds key-pair and workload identity sessions to a key generated at login so that a copied session token cannot be used without that key.
+- Added the `SNOWFLAKE_PLATFORM_DETECTION_TIMEOUT_MS` environment variable, which sets the per-probe platform-detection timeout in milliseconds.
+- Added the `converter_class` connection parameter, which takes an `ArrowConverterContext` subclass whose `deserialize` method converts fetched values.
+- Added the type-code constants (`FIXED`, `TEXT`, `VARIANT`, and the rest) and `FIELD_NAME_TO_ID`, the inverse of `FIELD_ID_TO_NAME`, to `snowflake.connector.constants`, so `converter_class` implementations can build `deserialized_types` and compare `column.type_code` without importing private modules.
+- Added a once-per-process `INFO` log when the server forces a post-quantum TLS HelloRetryRequest. When TCP retransmits also occur, the retransmit warning now says so.
+- Added native IPADDRESS support: results are returned as `ipaddress.IPv4Address` / `IPv6Address`, `cursor.description` reports the `IPADDRESS` type code, and IP address objects can be bound as parameters.
+- JSON and schema-only results with an `ipaddress` rowtype no longer fail with “Unsupported column type”. The column maps to a Utf8 Arrow field with `logicalType` `IPADDRESS`, the same shape as Arrow results.
+- Added the `open_external_browser_callback` connection parameter, which receives the `EXTERNALBROWSER` or OAuth authorization code login URL instead of the driver opening the system browser.
+- Added a public `statement_parameters` argument on `execute` and `execute_async` for per-query parameters such as `CLIENT_RESULT_CHUNK_SIZE`, with `_statement_params` still working and warning to use `statement_parameters`.
+- Added `Connection.get_query_status_info` (sync and async) returning a `QueryStatusInfo` object with server-reported timings, warehouse details, and error fields, while `get_query_status` continues to return the `QueryStatus` enum.
+- Added `snowflake.connector.token_cache.set_token_cache_backend()`, which stores cached SSO, MFA, and OAuth tokens through a keyring-style backend on every OS, the same kind of backend that you could pass to `keyring.set_keyring()` with the 4.x connector.
+- Added a warning when the TCP connections opened for the first login in a process on Linux or macOS retransmitted data, which points to packet loss on the network path.
+- Added support for GET with `PATTERN` inside Python stored procedures.
+- Added support for downloading files from stages inside Python stored procedures through `session.file.get` and `session.file.get_stream`, reading the bytes through the host instead of cloud storage.
+- Added support for uploading files to stages inside Python stored procedures through `session.file.put`, `session.file.put_stream`, and `cursor.upload_stream`, sending the bytes through the host instead of cloud storage.
+- Added support for result sets with remote chunks inside Python stored procedures, fetching the chunks through the host instead of cloud storage.
+- Added support for large array binds inside Python stored procedures, uploading the bind data through the host instead of a `PUT`.
+
+### Bug fixes
+
+- Fixed native Arrow text fetches so a value that is not valid UTF-8 raises InterfaceError instead of aborting the iterator.
+- Fixed result chunk downloads failing on the first interrupted response body when `chunk_download_read_timeout` is disabled or unset; the download is now retried up to `retry_max_attempts` total attempts.
+- Fixed result chunk download errors omitting the underlying network cause, such as a TLS, connection, or truncated-response failure.
+- Fixed result set fetches hanging indefinitely when a chunk download stalls; downloads now time out after 30 seconds without data and are retried, configurable with `chunk_download_read_timeout`.
+- Fixed result chunk download retries ignoring `retry_max_attempts` and `retry_backoff_*` connection settings.
+- Fixed an issue where HTTP requests retried up to 5 times after a TLS handshake or CRL certificate revocation failure instead of failing immediately.
+- Fixed `Cursor.download_stream` returning a different stage file whose name starts with the requested name; a request that matches more than one stage file now raises `OperationalError`.
+- Fixed `ProgrammingError.query` being `None` for errors from `execute` and `describe`; it now holds the SQL that was sent, as in the old driver.
+- Fixed `cursor.execute(timeout=...)` being ignored; the query now runs with that statement timeout.
+- Fixed a panic on macOS when the system configuration store is unavailable during proxy detection.
+- Fixed Azure workload identity authentication on Azure ML by requesting the token from `MSI_ENDPOINT` with the protocol Azure ML expects, using `DEFAULT_IDENTITY_CLIENT_ID` when no managed identity client ID is set, and falling back to IMDS when `MSI_ENDPOINT` or `MSI_SECRET` is empty.
+- Fixed Azure workload identity login ignoring `AZURE_CLIENT_ID` when selecting the managed identity. `MANAGED_IDENTITY_CLIENT_ID` still takes precedence.
+- Fixed `ADVISORY` certificate revocation checking (`crl_check_mode=ADVISORY`) so that CRL download, verification, and missing-distribution-point errors log a warning and allow the connection instead of failing with `CRL validation failed: chain revoked`.
+- Fixed `ADVISORY` certificate revocation checking so that when the server presents several candidate certificate chains, a revoked chain combined with a chain whose CRL check could not be completed allows the connection instead of failing.
+- Fixed a possible crash when the application changes environment variables while the CRL background threads look up the default CRL cache directory; the directory is now chosen once, when the driver is initialized.
+- Fixed the CRL background refresher stopping when a cached CRL was valid for more than about four years; background refreshes are now between one minute and one day apart.
+- Fixed the driver repeatedly re-downloading a CRL that had not changed since its last download.
+- Fixed GET from a stage without client-side encryption, such as an external S3 stage, failing with `data did not match any variant of untagged enum OneOrMany`.
+- Fixed OAuth authorization-code login so a supplied client id is kept when no client secret is set, and the token request sends that client id without HTTP Basic authentication. When the client id is unset and Snowflake is the identity provider, the default local application client is still used.
+- Fixed OAuth login to retry temporary identity provider token endpoint failures: client-credentials and authorization-code requests retry timeouts, dropped connections, and HTTP 408, 429, and 5xx, while refresh-token requests, whose tokens may rotate, retry only failed connection attempts and HTTP 429 and 503, all within the authentication timeout.
+- Fixed OAuth authorization-code login to keep the cached refresh token when the refresh request fails for a temporary reason, and to leave half of the remaining authentication timeout for the browser login when the refresh stalls.
+- Fixed a crash on Python 3.14 process exit when background driver log events arrive during interpreter shutdown.
+- Fixed an issue where `send_http` accepted relative paths that resolve to a different host than the connection’s server; such paths are now rejected.
+- Fixed a synchronous query that is still running at its second or later session-token expiry failing with `390112 Session expired - reauthentication required`; the driver now refreshes the session at every expiry while it waits for the result.
+- Fixed a session-token expiry while waiting on an async-execution-mode query or a metadata (`SHOW`) query re-sending the statement; the driver now retries only the request that hit the expiry and keeps waiting on the same query.
+- Fixed the connection diagnostic warning for an invalid `connection_diag_allowlist_path`, which claimed the driver would fetch the allowlist from Snowflake; it now says only the account host is probed and how to supply the allowlist file. The report no longer says the driver could not connect to Snowflake to get the allowlist.
+- Fixed `connect()` hanging in a process forked after the connector was used; the child now raises `ProgrammingError` that says fork() has to happen before the connector is first used.
+- Fixed queries and result fetches blocking every request in a gunicorn gevent worker; set `SNOWFLAKE_GEVENT_THREADPOOL_SIZE` (default 32) to at least the number of concurrent Snowflake calls per worker.
+- Fixed `Ctrl-C` and exceptions raised by signal handlers (for example a `SIGALRM` timeout or Celery’s soft time limit) being ignored while `cursor.execute()` waits for a query; the exception is now raised promptly and the running query is aborted on the server.
+- Fixed `import snowflake.connector` starting native worker threads, which made `connect()` hang in a process forked after the import, such as a gunicorn worker with `preload_app=True`.
+- Fixed a hang when opening a result whose chunks are too large for the prefetch memory limit to hold a full prefetch window.
+- Fixed a false `Unknown parameter 'use_core_arrow'` warning when `use_core_arrow` is set.
+- Fixed Windows Credential Manager rejecting ASCII OAuth tokens over about 1280 characters by storing them as UTF-8 bytes.
+
+### Changes
+
+- Improved fetch performance for `NUMBER` columns with a scale and for DECFLOAT columns when `use_core_arrow` is enabled.
+- Changed `cursor.execute()` to warn about unknown public keyword arguments instead of raising `TypeError`.
+- Improved `fetchone` and row iteration latency.
+- Improved fetch latency for small results when `use_core_arrow` is enabled.
+- Improved key-pair login errors to say why the private key could not be loaded, for example that the passphrase is wrong, instead of only “Authentication failed”.
+- Changed the native core to log each HTTP request, response and HTTP retry at DEBUG instead of INFO or WARN.
+- Improved download throughput for large results by starting the next chunk download as soon as any download finishes.
+- Improved multi-file PUT and GET throughput by starting the next file as soon as any transfer finishes, instead of waiting for the oldest one.
+- Improved driver performance by building the native library optimized for speed, at the cost of a larger package size.
+- Changed a new connection to reuse the driver’s most recent REST HTTP client, and its idle sockets, when the TLS, proxy, and connect-timeout settings are unchanged, which makes reconnecting within 30 seconds faster; setting `SNOWFLAKE_DISABLE_HTTP_CLIENT_CACHE` to `true` or `1` builds a new client for every connection. A macOS or Windows system proxy change applies once a connection’s settings differ from the cached client’s or the process restarts.
+- Improved `fetch_arrow_all` and `fetch_pandas_all` latency for small results when `use_core_arrow` is enabled.
+- Changed GCS PUT/GET to use the `endPoint` and `useVirtualUrl` the server returns in stage info when present, and declared the `GCS_ENDPOINT_IN_STAGE_LOCATIONINFO` login capability so the server can send them.
+- Changed the TLS handshake to send a classical key share first so the ClientHello fits in one packet, with the new `tls_prefer_post_quantum` connection parameter restoring the post-quantum-first order.
+- Changed the connection diagnostic’s TLS check to honor `min_tls_version` and `max_tls_version` when `tls_skip_verify` is set.
+- Changed OAuth authorization-code login to report that the first token request may have used the code when its retry is rejected with `invalid_grant`, instead of showing only `invalid_grant`.
+
 ## Version 5.2.0 (Nov 4, 2026)
 
 ### New features and updates

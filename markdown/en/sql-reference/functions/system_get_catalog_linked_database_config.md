@@ -28,7 +28,8 @@ The function returns a string that contains a JSON object with the database’s 
 | --- | --- |
 | `catalog_integration` | Name of the catalog integration used by the catalog-linked database. |
 | `catalog_name` | Name of the catalog namespace in the external catalog. Returns `null` if not specified. |
-| `external_volume` | Name of the external volume used for table storage. |
+| `external_volume` | Name of the external volume used for table storage when the database is configured with `EXTERNAL_VOLUME`. |
+| `external_volumes` | Array of attached external volume names when the database is configured with `EXTERNAL_VOLUMES`, including a list with one volume. Returned instead of `external_volume` for these databases. |
 | `sync_interval_seconds` | Interval (in seconds) that Snowflake polls the remote catalog to detect changes. |
 | `namespace_mode` | Mode for handling namespaces. Possible values: `FLATTEN_NESTED_NAMESPACE`, `IGNORE_NESTED_NAMESPACE`. |
 | `namespace_flatten_delimiter` | Delimiter used when flattening nested namespaces. Only applicable when `namespace_mode` is `FLATTEN_NESTED_NAMESPACE`. |

@@ -65,6 +65,7 @@ For all policy objects:
     - [row access policy](/user-guide/security-row-intro)
     - [session policy](/user-guide/session-policies)
     - [storage lifecycle policies](/user-guide/storage-management/storage-lifecycle-policies)
+    - [tokenization policies](/user-guide/tokenization-policies)
 
 `POLICY_KIND => 'NETWORK_POLICY'`
 :   Use this argument only when the `POLICY_NAME` value is a network policy. Do not use this argument when you specify the name of

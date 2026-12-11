@@ -63,8 +63,8 @@ specific user). A user-level setting overrides the account-level setting for tha
 
 Note
 
-Only users with the `ACCOUNTADMIN` role (or a role with sufficient privileges to modify the account or user object)
-can set these parameters.
+Only users with the `ACCOUNTADMIN` role can set these parameters. A role that owns the user, or that has other
+privileges on the account or user object, can’t set them and receives an “Insufficient privileges” error.
 
 ## CoCo CLI limits
 

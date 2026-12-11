@@ -7,4 +7,4 @@ need to configure an external volume or manage storage credentials separately. T
 currently supported on AWS and Azure.
 
 For more information, see
-[Configure a catalog integration for Snowflake Postgres](/user-guide/tables-iceberg-configure-catalog-integration-snowflake-postgres).
+[pg\_lake](/user-guide/snowflake-postgres/postgres-pg_lake).

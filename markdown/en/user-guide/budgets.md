@@ -90,7 +90,9 @@ service types in the Account Usage [METERING\_HISTORY view](/sql-reference/accou
 | AI\_SERVICES | ✔ | ✔ | Snowflake CoWork, Cortex Agent |
 | AUTO\_CLUSTERING | ✔ | ✔ | Table |
 | COPY\_FILES | ✔ | ✔ | Database |
+| CORTEX\_SENSE | ✔ | ✔ | Cortex Sense (by tag only) |
 | DATA\_QUALITY\_MONITORING | ✔ | ✔ | Table |
+| ICEBERG\_DATA\_REGISTRATION | ✔ | ✔ | Table |
 | MATERIALIZED\_VIEW | ✔ | ✔ | Materialized view |
 | PIPE | ✔ | ✔ | Pipe |
 | QUERY\_ACCELERATION | ✔ | ✔ | Warehouse |

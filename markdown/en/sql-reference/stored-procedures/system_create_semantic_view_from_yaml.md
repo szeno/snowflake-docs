@@ -108,6 +108,10 @@ CALL SYSTEM$CREATE_SEMANTIC_VIEW_FROM_YAML(
 );
 ```
 
+The YAML specification can include an `imports` block to build the semantic view from other semantic views. Your role
+must have the REFERENCES privilege on each semantic view that you import. For details, see
+[Composable semantic views](/user-guide/views-semantic/composable-semantic-views).
+
 ## Examples
 
 The following example verifies that you can use a given semantic model specification in YAML to create a semantic view named

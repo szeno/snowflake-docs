@@ -528,6 +528,11 @@ enabled. If your administrator enabled a [user-assigned managed identity](https:
 MANAGED\_IDENTITY\_CLIENT\_ID environment variable to the client ID of the managed identity that you want to use for authenticating to
 Snowflake.
 
+With the Snowflake Connector for Python 5.3.0 and later, the `AZURE_CLIENT_ID` environment variable also selects the managed identity
+when `MANAGED_IDENTITY_CLIENT_ID` isn’t set. `MANAGED_IDENTITY_CLIENT_ID` takes precedence. On Azure Machine Learning, the connector
+requests the token from the `MSI_ENDPOINT` endpoint, uses `DEFAULT_IDENTITY_CLIENT_ID` when no managed identity client ID is set, and falls back
+to the instance metadata service when `MSI_ENDPOINT` or `MSI_SECRET` is empty.
+
 ### Authenticate using Google Cloud service accounts and a Snowflake Python driver
 
 Complete the following tasks to use WIF to authenticate to Snowflake from your Google Cloud service:

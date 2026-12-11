@@ -101,7 +101,9 @@ connect(parameters…)
         | `token_file_path` |  | Path to a file that contains a PAT, OAuth, or OIDC bearer token. A path that starts with `~`, such as `~/.snowflake/pat.token`, is read from the home directory. When both `token` and `token_file_path` are set, the file contents are used. See [Authenticating with a programmatic access token (PAT)](/developer-guide/python-connector/python-connector-connect#label-python-authenticate-pat). |
         | `connect_timeout` |  | Timeout in seconds for establishing a single HTTP connection. There is no default cap. |
         | `retry_timeout` |  | Hard wall-clock cap in seconds on one HTTP attempt, including the response body. There is no default cap. See [Managing connection timeouts](/developer-guide/python-connector/python-connector-connect#label-python-manage-timeouts). |
+        | `chunk_download_read_timeout` |  | Seconds a result chunk download can receive no data, while waiting for the response or between body reads, before the connector retries the download. The default is 30. `0` or a negative value disables the timer. When you leave it unset and set `retry_timeout`, the `retry_timeout` value is used. See [Managing connection timeouts](/developer-guide/python-connector/python-connector-connect#label-python-manage-timeouts). |
         | `socket_timeout` |  | Deprecated. Passing it emits a `DeprecationWarning` and copies the value to `connect_timeout` and `retry_timeout` unless you set one of those yourself. `conn.socket_timeout` returns `retry_timeout`. The same number can abort an active chunk download because `retry_timeout` caps the whole attempt.  Note  Before version 5.0, this was a per-attempt read-inactivity timeout that reset when bytes arrived, so an active download did not trip it. |
+        | `retry_max_attempts` |  | Maximum total attempts for general HTTP calls (login, query, and logout) and result chunk downloads. The default is 6. `1` means no retry. See [Managing retry backoff](/developer-guide/python-connector/python-connector-connect#label-python-manage-retries). |
         | `retry_backoff_base_ms` |  | Initial retry delay in milliseconds. The default is 250.  Note  Before version 5.0, the default initial delay was 1 second, set through `backoff_policy`. |
         | `retry_backoff_factor` |  | Multiplier applied to the retry delay after each attempt. The default is 2. |
         | `retry_backoff_cap_ms` |  | Maximum retry delay in milliseconds. The default is 16000. |
@@ -123,10 +125,13 @@ connect(parameters…)
         | `oauth_enable_single_use_refresh_tokens` |  | Whether to opt-in to single-use refresh token semantics. |
         | `oauth_credentials_in_body` |  | When `True`, send `client_id` and `client_secret` in the token-request body only (the default is `False`, which uses HTTP Basic).  Note  Before version 5.0, `True` added the credentials to the body and still sent the HTTP Basic header, so the secret was in both places. |
         | `oauth_socket_uri` |  | URI to use for the OAuth socket connection. Default: `http://127.0.0.1:{randomAvailablePort}`. |
+        | `open_external_browser_callback` |  | A callable that receives the login URL as a string instead of the connector opening the system browser. It applies to the `EXTERNALBROWSER` and `OAUTH_AUTHORIZATION_CODE` authenticators. The connector keeps listening for the identity provider redirect while the callback runs, so the callback can complete the login itself before it returns. A synchronous connection calls it on the thread that calls `connect()`. An asynchronous connection calls it on the event loop, and it can return an awaitable. An exception that the callback raises fails the login. You can’t combine it with `mfa_callback`. See [Using single sign-on (SSO) for authentication](/developer-guide/python-connector/python-connector-connect#label-python-sso). |
         | `client_store_temporary_credential` |  | Whether to cache ID, OAuth, and MFA tokens on the client. Caching must also be enabled on the server. See [Using connection caching to minimize the number of prompts for authentication — \*Optional\*](/user-guide/admin-security-fed-auth-use#label-browser-based-sso-connection-caching) and [Using MFA token caching to minimize the number of prompts during authentication — \*optional\*](/user-guide/security-mfa#label-mfa-token-caching). The default is `True` on every platform. Set it to `False` to disable caching, including external-browser login on macOS and Windows. `client_request_mfa_token` is a deprecated alias and still maps to this parameter with a `DeprecationWarning`.  Note  Before version 5.0, the parameter defaulted to `False`. External-browser login on macOS and Windows still cached an ID token when you omitted the flag. Linux and OAuth authorization-code caching followed the parameter. `client_request_mfa_token` enabled MFA token caching only. |
         | `workload_identity_provider` |  | Platform of the workload identity provider. Possible values include: `AWS`, `AZURE`, `GCP`, and `OIDC`. |
         | `workload_identity_impersonation_path` |  | An array of strings that provide an identity chain to use when connecting to Snowflake. Array elements are either a full service account address or a service account’s unique ID.  Impersonation works by following each array entry in order to obtain a token that allows authorization of the next service account. Each account in the identity chain needs permissions to impersonate the next account only. The final account in the list obtains your Snowflake connection token and is used to connect to Snowflake.  Account impersonation is supported only for Google Cloud and AWS workloads. |
+        | `enable_dpop_bound_session` |  | Whether to bind the session to a DPoP (Demonstrating Proof of Possession, RFC 9449) key that the connector generates at login. Every request then carries a proof signed with that key, so a copied session token can’t be used without it. The default is `False`. It works only with key-pair authentication (`SNOWFLAKE_JWT`) and the `WORKLOAD_IDENTITY` authenticator; with another authenticator, `connect()` fails. The account must support DPoP-bound sessions. See [Binding a session to a DPoP key](/developer-guide/python-connector/python-connector-connect#label-python-dpop). |
         | `unsafe_skip_file_permissions_check` |  | Whether to skip permissions checks on file access. Default is `False`. |
+        | `tls_prefer_post_quantum` |  | Whether to list the post-quantum `X25519MLKEM768` key exchange group first in the TLS handshake. The default is `False`: the connector sends a classical key share first so that the ClientHello fits in one packet. Servers that honor the client’s order negotiate the preferred group. It applies to the connection’s login, query, and stage transfer requests. See [Choosing the TLS key exchange group](/developer-guide/python-connector/python-connector-connect#label-python-tls-key-exchange). |
         | `crl_check_mode` |  | CRL check mode: `DISABLED` (default), `ADVISORY`, or `ENABLED`. See [Module:](#label-python-crl-validation-options). `cert_revocation_check_mode` is still accepted as a silent alias.  Note  Before version 5.0, the parameter was `cert_revocation_check_mode` and took the `CertRevocationCheckMode` enum. |
         | `crl_allow_certificates_without_crl_url` |  | Whether to allow certificates without certificate revocation list distribution points. Default is `False`. `allow_certificates_without_crl_url` is still accepted as a silent alias.  Note  Before version 5.0, the parameter was named `allow_certificates_without_crl_url`. |
         | `crl_connection_timeout` |  | The connection timeout for certificate revocation list downloads, in seconds. Default is `10`. `crl_connection_timeout_ms` is still accepted and converted to seconds.  Note  Before version 5.0, `crl_connection_timeout_ms` set the same timeout in milliseconds (default `3000`). |
@@ -349,6 +354,27 @@ get\_query\_status(query\_id)
     Example:
     :   See [Checking the status of a query](/developer-guide/python-connector/python-connector-example#label-python-connector-check-query-status).
 
+get\_query\_status\_info(query\_id)
+:   Purpose:
+    :   Returns the status of a query together with the execution details that Snowflake reports. Use it instead of `get_query_status` when you also need timings, warehouse details, or the error of a failed query. Version 5.3.0 and later.
+
+    Parameters:
+    :   `query_id`
+
+        > The ID of the query. See [Retrieving the Snowflake query ID](/developer-guide/python-connector/python-connector-example#label-python-connector-retrieve-query-id).
+
+    Returns:
+    :   Returns a `QueryStatusInfo` object with these attributes:
+
+        - `status`: The `QueryStatus` value that `get_query_status` returns.
+        - `query_id`, `session_id`, `sql_text`, and `state`: The query ID, the session ID, the SQL text, and the state name that Snowflake reports.
+        - `start_time` and `end_time`: Start and end of the query in milliseconds since the Unix epoch.
+        - `total_duration`: Duration of the query in milliseconds.
+        - `error_code` and `error_message`: The error of a failed query, or `None` when Snowflake doesn’t report one.
+        - `warehouse_id`, `warehouse_name`, `warehouse_external_size`, and `warehouse_server_type`: Details of the warehouse that ran the query. The name, size, and type are `None` when Snowflake omits them.
+
+        The object also has the methods `is_still_running()`, `is_an_error()`, and `is_success()`. The `get_query_status` method still returns only the `QueryStatus` value.
+
 get\_query\_status\_throw\_if\_error(query\_id)
 :   Purpose:
     :   Returns the status of a query. If the query results in an error, this method raises a `ProgrammingError` (as the
@@ -446,7 +472,7 @@ describe(command [, parameters][, timeout][, file\_stream])
     Example:
     :   See [Retrieving column metadata](/developer-guide/python-connector/python-connector-example#label-python-connector-column-metadata).
 
-execute(command [, parameters][, timeout][, file\_stream])
+execute(command [, parameters][, timeout][, file\_stream][, statement\_parameters])
 :   Purpose:
     :   Prepares and executes a database command.
 
@@ -465,8 +491,11 @@ execute(command [, parameters][, timeout][, file\_stream])
 
         `timeout`
 
-        > (Optional) Number of seconds to wait for the query to complete. If the query has not completed after this time has
-        > passed, the query should be aborted.
+        > (Optional) Number of seconds the query can run, rounded up to a whole second. The connector sends it as
+        > `STATEMENT_TIMEOUT_IN_SECONDS` for this query only. If the query runs longer, Snowflake cancels it and the call raises
+        > the timeout error. `None`, or a value of `0` or less, keeps the statement timeout of the session.
+        >
+        > In versions before 5.3.0, the connector ignored this argument.
 
         `file_stream`
 
@@ -497,17 +526,28 @@ execute(command [, parameters][, timeout][, file\_stream])
         >     file_stream=<io_object>)
         > ```
 
-        `_statement_params`
+        `statement_parameters`
 
-        > (Optional) Session parameters to send with this query only, such as `TIMEZONE` or `QUERY_TAG`. The values do not change the session and are not kept on the cursor.
+        > (Optional) Parameters to send with this query only, such as `TIMEZONE`, `QUERY_TAG`, or `CLIENT_RESULT_CHUNK_SIZE`. The
+        > values do not change the session and are not kept on the cursor. The `execute_async` method accepts the same argument.
         >
         > Copy code
         >
         > ```
         > cursor.execute(
         >     "SELECT CURRENT_TIMESTAMP()",
-        >     _statement_params={"TIMEZONE": "America/Los_Angeles"})
+        >     statement_parameters={"TIMEZONE": "America/Los_Angeles"})
         > ```
+
+        `_statement_params`
+
+        > Deprecated name of `statement_parameters`. It still works and emits a `DeprecationWarning`. When you pass both, the connector uses
+        > `statement_parameters`.
+
+        Other keyword arguments
+
+        > The connector emits a warning for a keyword argument that `execute` doesn’t recognize and ignores it. Before version 5.3.0, an
+        > unknown keyword argument raised `TypeError`.
 
     Returns:
     :   Returns the reference of a `Cursor` object.
@@ -841,7 +881,10 @@ columns in the result set.
 
 In a tuple, the value at the index `1` (the `type_code` attribute In the `ResultMetadata` object) represents the
 column data type. The Snowflake Connector for Python uses the following map to get the string representation, based on the type
-code:
+code. The `snowflake.connector.constants` module has a constant for each type code, such as `FIXED`, `TEXT`, and
+`VARIANT`, and the `FIELD_ID_TO_NAME` dictionary that maps a code to its name. Version 5.3.0 added the type-code constants and
+`FIELD_NAME_TO_ID`, the inverse of `FIELD_ID_TO_NAME`. `IPADDRESS` values are returned as `ipaddress.IPv4Address` or
+`ipaddress.IPv6Address` objects.
 
 | type\_code | String Representation | Data Type |
 | --- | --- | --- |
@@ -862,6 +905,7 @@ code:
 | 14 | GEOGRAPHY | GEOGRAPHY |
 | 15 | GEOMETRY | GEOMETRY |
 | 16 | VECTOR | VECTOR |
+| 21 | IPADDRESS | IPADDRESS |
 
 Expand
 
@@ -888,6 +932,7 @@ Python to Snowflake data type are used:
 | `timedelta` | TIME |
 | `datetime` | TIMESTAMP\_NTZ |
 | `struct_time` | TIMESTAMP\_NTZ |
+| `ipaddress.IPv4Address`, `ipaddress.IPv6Address` | IPADDRESS |
 
 Expand
 

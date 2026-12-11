@@ -34,6 +34,7 @@ To create a semantic view, you must use a role with the following privileges:
 - CREATE SEMANTIC VIEW on the schema where you are creating the semantic view.
 - USAGE on the database and schema where you are creating the semantic view.
 - SELECT on the tables and views used in the semantic view.
+- REFERENCES on each semantic view that the semantic view imports by using the `IMPORTS` clause.
 
 You can export a model from Tableau and use it to automatically generate a semantic view. In addition to the preceding
 prerequisites, the Tableau ingestion feature requires:

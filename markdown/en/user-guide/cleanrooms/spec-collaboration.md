@@ -26,6 +26,7 @@ name: <collaboration_name>      # Required: Unique name (max 75 chars)
 description: <collaboration_description>  # Optional: Description (max 1,000 chars)
 owner: <owner_alias>            # Required: Alias of owner
 distribution: external          # Optional: Always run automated security scan
+template_providers: owner_only  # Optional: Who can add templates after creation
 
 collaborator_identifier_aliases:  # Required: Map aliases to account identifiers
   <alias_1>: <account_identifier_1>  # One or more alias mappings...
@@ -76,6 +77,32 @@ analysis_runners:               # Required: Who can run analyses
     Set this field to override a same-organization collaboration to `EXTERNAL`, so that Snowflake scans it anyway. Setting it is
     permanent: you can’t remove the field or set it to `INTERNAL`. The field has no effect on a cross-organization collaboration,
     because those are already `EXTERNAL`.
+
+    The field appears in the specification returned by
+    [VIEW\_COLLABORATIONS](/user-guide/cleanrooms/collaboration-api-reference#label-dcr-collaboration-view-collaborations-reference)
+    only when you set it.
+
+`template_providers: owner_only` (*Optional*)
+:   [Preview Feature](/release-notes/preview-features) — Open
+
+    Available to all accounts.
+
+    Set this field so that only the collaboration owner can call
+    [ADD\_TEMPLATE\_REQUEST](/user-guide/cleanrooms/collaboration-api-reference#label-dcr-collaboration-add-template-request-reference)
+    to add templates after the collaboration is created. When another collaborator calls ADD\_TEMPLATE\_REQUEST, the call fails with the
+    following error:
+
+    Copy code
+
+    ```
+    Cannot add template request: collaboration '<collaboration_name>' only allows template requests from its owner '<owner_alias>'.
+    ```
+
+    By default, when this field isn’t set, all collaborators can request to add templates in the collaboration.
+
+    Collaborators affected by a template request must still approve it.
+
+    This field can only be set at time of collaboration creation.
 
     The field appears in the specification returned by
     [VIEW\_COLLABORATIONS](/user-guide/cleanrooms/collaboration-api-reference#label-dcr-collaboration-view-collaborations-reference)

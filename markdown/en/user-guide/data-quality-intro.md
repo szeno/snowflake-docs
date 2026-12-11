@@ -14,13 +14,12 @@ action.
 
 ## Get started
 
-Snowflake provides a web interface to set up data quality checks and monitor the results of these checks.
+In Snowsight, start with the [data quality monitoring dashboard](/user-guide/data-quality-centralized-dashboard) to add
+freshness and volume checks to a schema you own. Use the dashboard to review the latest results across the objects your role can
+access. See [Set up your first monitors](/user-guide/data-quality-centralized-dashboard#label-dq-dashboard-first-monitors).
 
-To get started, do one of the following:
-
-- To set up data quality checks for your data, see [Use Snowsight to set up data quality checks](/user-guide/data-quality-ui-setup).
-- To monitor the results of your existing data quality checks on a specific table or view, see [Monitoring data quality checks in Snowsight](/user-guide/data-quality-ui-monitor).
-- To monitor data quality health across your entire account, see [Using the data quality monitoring dashboard](/user-guide/data-quality-centralized-dashboard).
+To work on a specific table or view, you can open its **Data Quality** tab to [set up checks](/user-guide/data-quality-ui-setup) or
+[review its results](/user-guide/data-quality-ui-monitor).
 
 ## Core concepts of data quality checks
 
@@ -93,9 +92,8 @@ schema-level checks, see [Monitor the data quality of a schema](/user-guide/data
   [Adjust the schedule for DMFs](/user-guide/data-quality-working#label-data-quality-schedule).
 - The logging infrastructure consolidates metric outputs in the event table. Consumption incurred by the logging service shows up on
   your monthly bill as “Logging.”
-- During this preview, Snowflake runs automatic checks in the background to identify popular
-  schemas with preliminary data quality issues. These checks are provided by Snowflake and do not
-  incur any charges to your account. See [Using the data quality monitoring dashboard](/user-guide/data-quality-centralized-dashboard).
+- Snowflake runs automatic checks on popular tables in the background. These checks don’t incur compute charges. For results, see
+  [AUTOMATIC\_DATA\_QUALITY\_MONITORING\_RESULTS](/sql-reference/local/automatic_data_quality_monitoring_results).
 
 Tip
 

@@ -13,6 +13,11 @@ isn’t guaranteed.
 
 **Current DCR Collaboration API version:** 2.0.0
 
+[Preview Feature](/release-notes/preview-features) — Open
+
+For the specification changes in [native availability](/user-guide/cleanrooms/native/overview), see
+[Specification changes](/user-guide/cleanrooms/native/overview#label-dcr-native-spec-changes).
+
 ## Resource specifications
 
 - [Collaboration specification](/user-guide/cleanrooms/spec-collaboration): Defines the high-level collaboration, including which

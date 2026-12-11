@@ -140,6 +140,9 @@ The following notes apply to all supported objects:
   the view and vice-versa.
 - If `object_type` is `FUNCTION` (i.e. UDF) and the UDF has arguments, you must include the argument data types as part of the function name, in the form of
   `'function_name( [ arg_data_type [ , ... ] ] )'`, where `function_name` is the name of the function and `arg_data_type` is the data type of the argument.
+- If `object_type` is `FUNCTION` and you associated an inverse function with the function by using
+  [`ALTER FUNCTION ... SET INVERSE FUNCTION`](/sql-reference/sql/alter-function), the returned DDL includes a separate
+  `ALTER FUNCTION ... SET INVERSE FUNCTION ... RELY;` statement after the CREATE statements.
 - If `object_type` is `PROCEDURE` and the stored procedure has arguments, then you must include the
   argument data types as part of the function name, in the form of
   `'procedure_name( [ arg_data_type [ , ... ] ] )'`.

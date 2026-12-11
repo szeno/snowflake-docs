@@ -6,7 +6,8 @@ Data Quality Monitoring requires Enterprise Edition. To inquire about upgrading,
 [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support).
 
 This topic is a reference for the system data metric functions (DMFs) that Snowflake provides to all accounts. DMFs are the building block
-of [data quality checks](/user-guide/data-quality-intro).
+of [data quality checks](/user-guide/data-quality-intro). To browse metrics and supported argument types in Snowsight, use the
+[Metric library](/user-guide/data-quality-centralized-dashboard#label-dq-dashboard-metric-library).
 
 ## About system DMFs
 

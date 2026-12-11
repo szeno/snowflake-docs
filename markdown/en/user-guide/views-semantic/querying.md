@@ -42,6 +42,9 @@ SELECT privilege on the semantic view itself.
 
 This behavior is consistent with [the privileges required to query standard views](/user-guide/views-introduction#label-views-privileges).
 
+This exemption doesn’t apply to [caller’s-rights semantic views](/user-guide/views-semantic/callers-rights) (`EXECUTE AS CALLER`),
+which require the querying role to also have the SELECT privilege on the tables that the query uses.
+
 For information about granting privileges on semantic views, see [Granting privileges on semantic views](/user-guide/views-semantic/sql#label-semantic-views-privileges).
 
 ## Specifying the SEMANTIC\_VIEW clause in the FROM clause

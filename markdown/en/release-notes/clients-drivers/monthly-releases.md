@@ -22,16 +22,16 @@ To view a list of release note announcements, filtered by date and release type,
 
 | Client | Version | Date | BCR? |
 | --- | --- | --- | --- |
-| [.NET Driver](/release-notes/clients-drivers/dotnet) | TBD | TBD |  |
+| [.NET Driver](/release-notes/clients-drivers/dotnet) | 6.6.0 | 09-Dec-2026 |  |
 | [Go Snowflake Driver](/release-notes/clients-drivers/golang) | TBD | TBD |  |
 | [Ingest Java SDK](/release-notes/clients-drivers/ingest-java-sdk) | TBD | TBD |  |
 | [JDBC Driver](/release-notes/clients-drivers/jdbc) | TBD | TBD |  |
-| [Node.js Driver](/release-notes/clients-drivers/nodejs) | TBD | TBD |  |
-| [ODBC Driver](/release-notes/clients-drivers/odbc) | TBD | TBD |  |
+| [Node.js Driver](/release-notes/clients-drivers/nodejs) | 3.5.0 | 10-Dec-2026 |  |
+| [ODBC Driver](/release-notes/clients-drivers/odbc) | 4.5.0 | 10-Dec-2026 |  |
 | [PHP PDO Driver for Snowflake](/release-notes/clients-drivers/php-pdo) | 4.4.0 | 03-Dec-2026 |  |
 | [Snowflake CLI](/release-notes/clients-drivers/snowflake-cli) | TBD | TBD |  |
 | [Snowflake Connector for Kafka](/release-notes/clients-drivers/kafka-connector) | TBD | TBD |  |
-| [Snowflake Connector for Python](/release-notes/clients-drivers/python-connector) | TBD | TBD |  |
+| [Snowflake Connector for Python](/release-notes/clients-drivers/python-connector) | 5.3.0 | 07-Dec-2026 |  |
 | [Snowflake Connector for Spark](/release-notes/clients-drivers/spark-connector) | TBD | TBD |  |
 | [Snowpipe Streaming SDK](/release-notes/clients-drivers/snowpipe-streaming-sdk) | TBD | TBD |  |
 | [Snowflake Python APIs](/release-notes/clients-drivers/snowapi-python) | TBD | TBD |  |

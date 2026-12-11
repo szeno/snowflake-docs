@@ -5,14 +5,21 @@
 Data Quality Monitoring requires Enterprise Edition. To inquire about upgrading, please contact
 [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support).
 
-This topic describes how to use [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in) to set up data quality checks. You can use the following strategies to set up data
-quality checks:
+To configure data quality checks in Snowsight, choose the setup that fits what you want to monitor:
+
+- Add freshness and volume anomaly detection across a schema you own with
+  [Quick setup](/user-guide/data-quality-centralized-dashboard#label-dq-dashboard-monitored-schemas).
+- Choose system or custom metrics for a table or related tables with
+  [Advanced setup](/user-guide/data-quality-centralized-dashboard#label-dq-dashboard-advanced-setup).
+
+The following procedures use the **Data Quality** tab on a specific table or view. From this tab, you can choose between the following
+setup options:
 
 - Use AI to intelligently suggest data quality checks based on characteristics of your data and usage patterns.
   See [Set up quality checks using Cortex Data Quality](#label-data-quality-ui-setup-cortex).
 - Manually define the expected values to be returned by a data metric function (DMF). See [Set up quality checks manually](#label-data-quality-ui-setup-manual).
 
-For an introduction to concepts of data quality checks, see [Core concepts of data quality checks](/user-guide/data-quality-intro#label-data-quality-core-concepts).
+For an introduction to data quality checks, see [Core concepts of data quality checks](/user-guide/data-quality-intro#label-data-quality-core-concepts).
 
 ## Set up quality checks using Cortex Data Quality
 

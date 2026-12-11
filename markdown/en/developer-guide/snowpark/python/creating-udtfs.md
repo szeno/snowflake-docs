@@ -91,7 +91,7 @@ You specify the following for the UDTF when registering it:
   optional if you provide type hints in the `process` method’s declaration.
 
   Specify this value as a list of types based on
-  [snowflake.snowpark.types.DataType](https://docs.snowflake.com/en/developer-guide/snowpark/reference/python/latest/types).
+  [snowflake.snowpark.types.DataType](https://docs.snowflake.com/en/developer-guide/snowpark/reference/python/latest/snowpark/types).
   For example, you might specify `input_types=[StringType(), IntegerType()]`.
 - Schema of its tabular output as a value of the registering function’s `output_schema` parameter.
 

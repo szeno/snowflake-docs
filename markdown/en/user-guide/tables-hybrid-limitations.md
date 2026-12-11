@@ -2,7 +2,7 @@
 
 Feature — Generally Available
 
-Generally available to accounts in AWS, Microsoft Azure, and Google Cloud commercial regions. For more information, see [Clouds and regions](/user-guide/tables-hybrid-limitations#label-hybrid-tables-limitations-regions).
+Generally available to accounts in AWS, Microsoft Azure, and Google Cloud commercial regions, and in the China region. For more information, see [Clouds and regions](/user-guide/tables-hybrid-limitations#label-hybrid-tables-limitations-regions).
 
 The following guidance on [limitations](#label-hybrid-tables-limitations) and
 [unsupported features](#label-hybrid-tables-unsupported) applies to hybrid tables, and is subject
@@ -37,7 +37,7 @@ Reach out to your account team if you have questions.
 
 Clouds and regions
 :   Hybrid tables are generally available in all commercial Amazon Web Services (AWS), Microsoft Azure,
-    and Google Cloud [regions](/user-guide/intro-regions).
+    and Google Cloud [regions](/user-guide/intro-regions), and in the [China region](/user-guide/intro-regions#label-asia-pacific-regions).
 
     Note the following restrictions:
 

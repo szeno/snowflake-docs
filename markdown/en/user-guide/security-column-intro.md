@@ -14,11 +14,13 @@ To learn more about using a masking policy with a tag, see [Tag-based masking po
 Column-level Security in Snowflake allows the application of a masking policy to a column within a table or view. Currently, Column-level Security includes two features:
 
 1. [Dynamic Data Masking](/user-guide/security-column-ddm-intro)
-2. [External Tokenization](/user-guide/security-column-ext-token-intro)
+2. [External Tokenization](/user-guide/tokenization#label-tokenization-detokenize)
 
 Dynamic Data Masking is a Column-level Security feature that uses masking policies to selectively mask plain-text data in table and view columns at query time.
 
 External Tokenization enables accounts to tokenize data before loading it into Snowflake and detokenize the data at query runtime. Tokenization is the process of removing sensitive data by replacing it with an undecipherable token. External Tokenization makes use of masking policies with [external functions](/sql-reference/external-functions).
+
+To tokenize data when it’s written to a column, use a [tokenization policy](/user-guide/tokenization-policies). For an overview of tokenization, see [Tokenization](/user-guide/tokenization).
 
 ### What are masking policies?
 
@@ -57,7 +59,7 @@ In some cases, error messages related to masking policies might be redacted. For
 
 Masking policies for Dynamic Data Masking and External Tokenization adopt the same structure and format with one notable exception: masking policies for External Tokenization require using [Writing external functions](/sql-reference/external-functions) in the masking policy body.
 
-The reason for this exception is that External Tokenization requires a third-party tokenization provider to tokenize data before loading data into Snowflake. At query runtime, Snowflake uses the external function to make a REST API call to the tokenization provider, which then evaluates a tokenization policy (that is created outside of Snowflake) to return either tokenized or detokenized data based on the masking policy conditions. Note that role mapping must exist in Snowflake and the tokenization provider to ensure that the correct data can be returned from a given query.
+The reason for this exception is that External Tokenization requires a third-party tokenization provider to tokenize data, either before the data is loaded into Snowflake or by calling the provider from a [tokenization policy](/user-guide/tokenization-policies) when the data is written. At query runtime, Snowflake uses the external function to make a REST API call to the tokenization provider, which then evaluates the provider’s own tokenization rules (which are created outside of Snowflake) to return either tokenized or detokenized data based on the masking policy conditions. Note that role mapping must exist in Snowflake and the tokenization provider to ensure that the correct data can be returned from a given query.
 
 Snowflake supports creating masking policies using [CREATE MASKING POLICY](/sql-reference/sql/create-masking-policy). For example:
 
@@ -87,7 +89,7 @@ Where:
 > :   The name of the Dynamic Data Masking policy.
 >
 > `employee_ssn_detokenize`
-> :   The name of the External Tokenization policy.
+> :   The name of the masking policy that is used for External Tokenization.
 >
 > `AS (val string) RETURNS string`
 > :   Specifies the input and output data types. The data types must match.
@@ -115,7 +117,7 @@ For more details on using masking policies, see:
 
 - [Using Column-level Security on Tables and Views](#using-column-level-security-on-tables-and-views) (in this topic)
 - [Dynamic Data Masking](/user-guide/security-column-ddm-intro)
-- [External Tokenization](/user-guide/security-column-ext-token-intro)
+- [External Tokenization](/user-guide/tokenization#label-tokenization-detokenize)
 - [Advanced Column-level Security topics](/user-guide/security-column-advanced)
 - [IS\_ROLE\_IN\_SESSION](/sql-reference/functions/is_role_in_session) (for policy examples when role hierarchy and role activation is important)
 
@@ -913,7 +915,7 @@ This section provides information useful for determining your overall management
 
 ### Choosing a centralized, hybrid, or decentralized approach
 
-To manage Dynamic Data Masking and External Tokenization policies effectively, it is helpful to consider whether your approach to masking data in columns should follow a centralized security approach, a decentralized approach, or a hybrid of each of these two approaches.
+To manage the masking policies for Dynamic Data Masking and External Tokenization effectively, it is helpful to consider whether your approach to masking data in columns should follow a centralized security approach, a decentralized approach, or a hybrid of each of these two approaches.
 
 The following table summarizes some of the considerations with each of these two approaches.
 
@@ -1042,7 +1044,7 @@ The following examples show how granting privileges apply to different managemen
 For more information on masking policy privileges, see:
 
 - [Using Dynamic Data Masking](/user-guide/security-column-ddm-use)
-- [Using External Tokenization](/user-guide/security-column-ext-token-use)
+- [Tokenization](/user-guide/tokenization)
 
 ### Masking policy DDL
 

@@ -97,9 +97,12 @@ While you’re in the process of setting up grants, keep the following additiona
 
 ### Limit access with masking policies and row access policies
 
-Semantic views use *owner’s rights*, meaning that a user with access to a semantic view does not require separate access to its underlying tables;
+By default, semantic views use *owner’s rights*, meaning that a user with access to a semantic view does not require separate access to its underlying tables;
 the view’s owner (role) controls access. As long as a user has SELECT privilege on the semantic view object itself, privileges to see the base data
 are not required. This behavior is consistent with the privileges [required to query standard views](/user-guide/views-introduction#label-views-privileges).
+
+If you want direct SQL queries against a semantic view to check the querying role’s privileges on the underlying tables instead, create a
+[caller’s-rights semantic view](/user-guide/views-semantic/callers-rights) by specifying `EXECUTE AS CALLER`.
 
 Depending on the underlying data in your semantic views and Cortex Agents, you might not want all end users to have unlimited access to all
 of that data, even though they have been granted privileges through your custom role. You can use

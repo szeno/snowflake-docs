@@ -162,14 +162,6 @@ New features, enhancements, and important behavior changes introduced in the mos
 
 [preview
 
-On September 30th, 2025
-
-Declarative Sharing - Preview
-
-Snowflake is pleased to announce the preview of Declarative Sharing. Declarative Sharing in the Snowflake Native App Framework enables providers to share and sell data products, and to enhance those apps by including notebooks that help Snowflake consumers visualize data.](/en/developer-guide/declarative-sharing/about)
-
-[preview
-
 On June 2nd, 2025
 
 Snowpipe Streaming with High-Performance Architecture

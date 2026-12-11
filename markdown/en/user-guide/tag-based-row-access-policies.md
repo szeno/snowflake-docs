@@ -1,10 +1,9 @@
 # Tag-based row access policies
 
-[Preview Feature](/release-notes/preview-features) — Open
+[Enterprise Edition Feature](/user-guide/intro-editions)
 
-Available to all accounts that are Enterprise Edition (or higher).
-
-To inquire about upgrading, please contact [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support).
+This feature requires Enterprise Edition. To inquire about upgrading, please contact
+[Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support).
 
 A [row access policy](/user-guide/security-row-intro) is used to control which rows are returned in a query result. It lets you filter
 out rows based on the values in one or more columns of the table. A [tag](/user-guide/object-tagging/introduction) is a schema-level
@@ -117,6 +116,10 @@ When the tag is set on a table or view, Snowflake resolves signature aliases in 
 4. If no alias tuple matches, the policy isn’t enforced on that table.
 
 ## Combine multiple tag-based row access policies (*Preview*)
+
+[Preview Feature](/release-notes/preview-features) — Open
+
+Available to all accounts.
 
 Use multiple tag-based row access policies when independent tags each carry their own row filter. For example, keep residency rules on a
 country tag and business-unit access on a department tag, then let Snowflake combine those filters at query time instead of merging every

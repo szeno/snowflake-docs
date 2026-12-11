@@ -66,12 +66,14 @@ YAML and DDL conventions.
 | Range relationships | Yes (`type: range`, `right_range`) | Yes (`BETWEEN <start> AND <end> EXCLUSIVE`) | Both support range-based joins with `CONSTRAINT DISTINCT RANGE` on the target table. |
 | Many-to-many (through bridge table) (Public Preview) | Yes | Yes | Expressed through two relationships from a bridge table. The system infers the M2M path. |
 | Many-to-many (direct) (Public Preview) | Yes | Yes | Expressed through a relationship whose referenced columns aren’t a primary key or unique key. The system infers the M2M path. |
+| Imports (composable semantic views) (Public Preview) | Yes (`imports`) | Yes (`IMPORTS (...)`) | Both import other semantic views and control which AI metadata the semantic view inherits. For more information, see [Composable semantic views](/user-guide/views-semantic/composable-semantic-views). |
 | Role-playing tables | Yes (multiple `name` entries with same `base_table`) | Yes (multiple aliases: `alias1 AS table`, `alias2 AS table`) | Both support aliasing a single physical table for different roles. |
 | Cross-table dimension references | No | Yes (`<table>.<dim> AS <other_table>.<dim>`) | **DDL only.** A dimension on one table can reference a dimension from a related table. |
 | Metrics using specific relationship | Yes (`using_relationships`) | Yes (`USING (<relationship>)`) | Both support specifying which relationship path a metric should use. |
 | Access modifiers (PUBLIC / PRIVATE) | Yes (`access_modifier`) | Yes (`PUBLIC` / `PRIVATE` keyword) | Supported on facts, metrics, and derived metrics. Dimensions are always public. |
 | Variables | Yes (`variables`) | Yes (`VARIABLES (...)`) | Both support parameterized semantic views with typed variables and default values. |
 | Object tagging | Yes (`tags`) | Yes (`[ WITH ] TAG (...)`) | Supported on views, tables, dimensions, facts, and metrics. |
+| [Caller’s rights](/user-guide/views-semantic/callers-rights) (Public Preview) | Yes (`execute_as: CALLER | OWNER`) | Yes (`EXECUTE AS { CALLER | OWNER }`) | Equivalent. Both default to owner’s rights. Neither format can change the rights mode of an existing semantic view in place. |
 | `data_type` | Yes (set in YAML, inferred on read) | No | **YAML only.** You can set `data_type` in YAML, but the value returned on the read path is what the compiler infers. DDL always infers types. |
 | `OR REPLACE` / `IF NOT EXISTS` | No | Yes | **DDL only.** Standard object creation modifiers. |
 | `COPY GRANTS` | Always applied (not configurable) | Yes (opt-in clause) | YAML always preserves grants when replacing a view. DDL requires the explicit `COPY GRANTS` clause. |

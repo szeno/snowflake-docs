@@ -5,6 +5,31 @@ Snowflake uses semantic versioning for Snowpark Connect for Spark updates.
 For documentation, see [Snowpark Connect for Apache Spark](/developer-guide/snowpark-connect/snowpark-connect-apache-spark) and
 [Orchestrating Snowpark Connect for Spark workloads](/developer-guide/snowpark-connect/snowpark-connect-orchestration).
 
+## 1.52.0 (December 9, 2026)
+
+### Snowpark Connect for Spark
+
+#### Behavior changes
+
+- Starting with this version, a next-generation file reader and writer handle Parquet reads and writes by default. See [Read and write Parquet files with Snowpark Connect for Spark](/developer-guide/snowpark-connect/snowpark-connect-file-io-parquet) for details
+- Resolve `insertInto` columns by position, matching Spark behavior
+- Honor Spark’s `(trimStr, str)` argument order for two-argument `ltrim`, `rtrim` and `trim`
+- Return year-month interval results as integer months
+
+#### Bug fixes
+
+- Keep declared integer widths for `drop()`, Parquet reads, and nested types in Parquet writes
+- Fix `insertInto` for Iceberg tables and partitioned writes to match Spark behavior
+- Fix Scala UDFs and typed `map` and `flatMap` failing on wide struct arguments and rows
+- Support all Scala map types in Scala UDF inputs and outputs
+- Keep timestamp microseconds, binary values, and `NaN` and `Infinity` in Scala UDF nested values
+- Improve performance of `concat_ws` and `RLIKE` expressions
+
+#### New features
+
+- Support `partitionBy` and dynamic partition overwrite in the next-generation file writer
+- Support map literals created with `typedLit(Map(...))`
+
 ## 1.51.0 (November 19, 2026)
 
 ### Snowpark Connect for Spark

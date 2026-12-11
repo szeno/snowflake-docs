@@ -177,6 +177,7 @@ The ACCOUNT\_USAGE schema contains the following views. The **Type** column iden
 | [GRANTS\_TO\_USERS](/sql-reference/account-usage/grants_to_users) | Object | 2 hours |  |  |
 | [HYBRID\_TABLES](/sql-reference/account-usage/hybrid_tables) | Object | 3 hours |  |  |
 | [HYBRID\_TABLE\_USAGE\_HISTORY](/sql-reference/account-usage/hybrid_table_usage_history) | Historical | 3 hours |  | Data retained for 1 year. (As of March 1, 2026, hybrid table requests are no longer billed, and metering was disabled soon after this pricing change took effect.) |
+| [ICEBERG\_DATA\_REGISTRATION\_HISTORY](/sql-reference/account-usage/iceberg_data_registration_history) | Historical | 3 hours |  | Data retained for 1 year. |
 | [ICEBERG\_ORPHAN\_FILE\_CANDIDATES\_HISTORY](/sql-reference/account-usage/iceberg_orphan_file_candidates_history) | Historical |  |  | Data retained for 1 year. |
 | [ICEBERG\_ORPHAN\_FILE\_DETECTION\_HISTORY](/sql-reference/account-usage/iceberg_orphan_file_detection_history) | Historical |  |  | Data retained for 1 year. |
 | [ICEBERG\_STORAGE\_OPTIMIZATION\_HISTORY](/sql-reference/account-usage/iceberg_storage_optimization_history) | Historical | 2 hours |  | Data retained for 1 year. |
@@ -240,6 +241,7 @@ The ACCOUNT\_USAGE schema contains the following views. The **Type** column iden
 | [SEMANTIC\_RELATIONSHIPS](/sql-reference/account-usage/semantic_relationships) | Object | 2 hours |  |  |
 | [SEMANTIC\_TABLES](/sql-reference/account-usage/semantic_tables) | Object | 2 hours |  |  |
 | [SEMANTIC\_VIEWS](/sql-reference/account-usage/semantic_views) | Object | 2 hours |  |  |
+| [SEMANTIC\_VIEW\_IMPORTS](/sql-reference/account-usage/semantic_view_imports) | Object | 2 hours |  |  |
 | [SEQUENCES](/sql-reference/account-usage/sequences) | Object | 2 hours |  |  |
 | [SERVERLESS\_ALERT\_HISTORY](/sql-reference/account-usage/serverless_alert_history) | Historical | 3 hours |  | Data retained for 1 year. |
 | [SERVERLESS\_TASK\_HISTORY](/sql-reference/account-usage/serverless_task_history) | Historical | 3 hours |  | Data retained for 1 year. |
@@ -466,6 +468,7 @@ The [USAGE\_ADMIN](/sql-reference/snowflake-db-roles#label-snowflake-db-roles-us
 | [GRANTS\_TO\_USERS view](/sql-reference/account-usage/grants_to_users) | SECURITY\_VIEWER |
 | [HYBRID\_TABLE\_USAGE\_HISTORY view](/sql-reference/account-usage/hybrid_table_usage_history) | USAGE\_VIEWER |
 | [HYBRID\_TABLES view](/sql-reference/account-usage/hybrid_tables) | OBJECT\_VIEWER |
+| [ICEBERG\_DATA\_REGISTRATION\_HISTORY view](/sql-reference/account-usage/iceberg_data_registration_history) | USAGE\_VIEWER |
 | [ICEBERG\_STORAGE\_OPTIMIZATION\_HISTORY view](/sql-reference/account-usage/iceberg_storage_optimization_history) | USAGE\_VIEWER |
 | [INDEX\_COLUMNS view](/sql-reference/account-usage/index_columns) | OBJECT\_VIEWER |
 | [INDEXES view](/sql-reference/account-usage/indexes) | OBJECT\_VIEWER |

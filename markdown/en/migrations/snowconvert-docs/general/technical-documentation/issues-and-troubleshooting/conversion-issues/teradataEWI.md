@@ -1032,7 +1032,7 @@ Copy code
 #### Best Practices
 
 - Manually create TIMESTAMP columns with default values such as CURRENT\_TIMESTAMP.
-- Leverage the use of table streams, they can record data manipulation changes made to tables as well as metadata about each change. ([Guide](https://docs.snowflake.com/en/user-guide/streams))
+- Leverage the use of table streams, they can record data manipulation changes made to tables as well as metadata about each change. ([Guide](https://docs.snowflake.com/en/user-guide/streams-intro))
 - If you need more support, you can email us at [aim-support@snowflake.com](mailto:aim-support@snowflake.com)
 
 ## SSC-EWI-TD0029
@@ -1862,7 +1862,7 @@ The JSON\_TABLE function can be transformed, however, this transformation requir
 
 This message is generated to warn the user that the column names were not explicitly put in the subquery (for example, a SELECT \* was used) and the semantic information of the tables being referenced was not found, meaning the column names could not be extracted.
 
-If you want know how to load JSON data into a table check this [page](https://docs.snowflake.com/en/user-guide/script-data-load-transform-json)
+If you want know how to load JSON data into a table check this [page](https://docs.snowflake.com/en/user-guide/tutorials/script-data-load-transform-json)
 
 #### Example code
 
@@ -3547,7 +3547,7 @@ $$
 
 ### Best Practices
 
-- **Replace the file round-trip with in-memory state**: if the checkpoint carries values from one stage of the workflow to the next, use a Snowflake [session variable](https://docs.snowflake.com/en/sql-reference/session-variables), a temporary table, or a [stored procedure](https://docs.snowflake.com/en/sql-reference/stored-procedures-overview) return value. None of these require a file round-trip.
+- **Replace the file round-trip with in-memory state**: if the checkpoint carries values from one stage of the workflow to the next, use a Snowflake [session variable](https://docs.snowflake.com/en/sql-reference/session-variables), a temporary table, or a [stored procedure](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-overview) return value. None of these require a file round-trip.
 - **Split the workflow at the checkpoint**: write the file in script A, end script A’s session, and read the file in script B — outside of `EXECUTE IMMEDIATE FROM` semantics. This reproduces BTEQ’s two-pass semantics at the orchestration layer (e.g. via a calling shell script or task graph).
 - If you need more support, you can email us at [aim-support@snowflake.com](mailto:aim-support@snowflake.com)
 

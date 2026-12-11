@@ -453,7 +453,7 @@ the data:
 
 Note
 
-Snowflake ignores the account-level and user-level settings for these parameters. In order to change the format of the values in SQL API results, you must set these output parameters in the body of the request.
+Snowflake ignores the account-level and user-level settings for these parameters, other than `TIMEZONE`. In order to change the format of the values in SQL API results, you must set those parameters in the body of the request.
 
 ## Including row numbers in the `resultSet` object
 

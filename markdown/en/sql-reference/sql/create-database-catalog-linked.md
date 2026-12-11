@@ -12,7 +12,8 @@ Copy code
 ```
 CREATE DATABASE <name>
   LINKED_CATALOG = ( catalogParams ),
-  [ EXTERNAL_VOLUME = '<external_vol>' ]
+  [ EXTERNAL_VOLUME = '<external_vol>' |
+    EXTERNAL_VOLUMES = ( '<external_vol>' [ , ... ] ) ]
   [ COMMENT = '<string_literal>' ]
   [ [ WITH ] TAG ( <tag_name> = '<tag_value>' [ , <tag_name> = '<tag_value>' , ... ] ) ]
   [ CATALOG_CASE_SENSITIVITY = { CASE_SENSITIVE | CASE_INSENSITIVE } ]
@@ -52,6 +53,21 @@ Where:
     that provides access to the data and metadata for your remote Iceberg tables.
 
     Not required if using [vended credentials](/user-guide/tables-iceberg-configure-catalog-integration-vended-credentials).
+
+`EXTERNAL_VOLUMES = ( 'external_vol' [ , ... ] )`
+:   Specifies the external volumes that provide access to the data and metadata for remote Iceberg
+    tables. Snowflake selects one attached volume for each table by matching the table’s storage
+    location to a volume’s storage prefix.
+
+    - Account enablement is required. Contact your Snowflake account team to confirm availability.
+    - Specify at least one volume. The default limit is 10 attached volumes.
+    - Storage prefixes must not overlap. A volume with several storage locations must have an active
+      location before you attach it to a database with multiple volumes.
+    - Specify `EXTERNAL_VOLUMES` at the database level, outside `LINKED_CATALOG`. You can’t combine it
+      with `EXTERNAL_VOLUME` or catalog-vended credentials.
+
+    For setup instructions and limitations, see
+    [Use multiple external volumes with a catalog-linked database](/user-guide/tables-iceberg-catalog-linked-database-multiple-external-volumes).
 
 `COMMENT = 'string_literal'`
 :   Specifies a comment for the database.
@@ -290,6 +306,22 @@ For general information about roles and privilege grants for performing SQL acti
   Customers should ensure that no personal data (other than for a User object), sensitive data, export-controlled data, or other regulated data is entered as metadata when using the Snowflake service. For more information, see [Metadata fields in Snowflake](/sql-reference/metadata).
 
 ## Examples
+
+Create a catalog-linked database that accesses tables through two external volumes:
+
+Copy code
+
+```
+CREATE DATABASE lake_db
+  LINKED_CATALOG = (
+    CATALOG = 'lake_catalog_integration'
+    ALLOWED_WRITE_OPERATIONS = 'ALL'
+  )
+  EXTERNAL_VOLUMES = ('EV_A', 'EV_B');
+```
+
+The external volumes must meet the
+[storage layout requirements](/user-guide/tables-iceberg-catalog-linked-database-multiple-external-volumes#label-cld-multiple-external-volumes-storage-layout).
 
 Create a catalog-linked database with flattened, nested namespaces that uses an external volume.
 

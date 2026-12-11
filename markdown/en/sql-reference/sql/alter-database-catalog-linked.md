@@ -10,6 +10,7 @@ Database modifications include the following actions:
 - Changing the allowed and blocked namespaces.
 - Changing the time interval that Snowflake should use for automatically discovering schemas and tables in your remote catalog.
 - Changing whether your remote catalog is read only or writable.
+- Adding or removing attached external volumes.
 
 ## Syntax
 
@@ -21,6 +22,12 @@ ALTER DATABASE [ IF EXISTS ] <name> RENAME TO <new_name>
 ALTER DATABASE [ IF EXISTS ] <name> SUSPEND DISCOVERY
 
 ALTER DATABASE [ IF EXISTS ] <name> RESUME DISCOVERY
+
+ALTER DATABASE [ IF EXISTS ] <name>
+  ADD ( '<external_vol>' [ , ... ] ) TO EXTERNAL_VOLUMES
+
+ALTER DATABASE [ IF EXISTS ] <name>
+  REMOVE ( '<external_vol>' [ , ... ] ) FROM EXTERNAL_VOLUMES
 
 ALTER DATABASE [ IF EXISTS ] <name> UPDATE LINKED_CATALOG
   ADD ( '<namespace>' [ , ... ] ) TO ALLOWED_NAMESPACES
@@ -102,6 +109,24 @@ ALTER DATABASE [ IF EXISTS ] <name> UNSET { BASE_LOCATION_PREFIX         |
 
     To confirm that automatic discovery is resumed, call the [SYSTEM$CATALOG\_LINK\_STATUS](/sql-reference/functions/system_catalog_link_status) function, and then
     verify that the `executionState` field is set to `RUNNING`.
+
+`ADD ( 'external_vol' [ , ... ] ) TO EXTERNAL_VOLUMES`
+:   Attaches one or more existing external volumes to the database. Account enablement is required.
+    The resulting set of volumes must meet the volume-count, storage-location, privilege, and
+    write-policy requirements. Existing table bindings don’t change.
+
+    A database created with `EXTERNAL_VOLUME` requires separate enablement before it can be extended
+    with this operation. Extending these databases is disabled by default. Contact your Snowflake
+    account team before adding another volume.
+
+    For setup instructions and limitations, see
+    [Use multiple external volumes with a catalog-linked database](/user-guide/tables-iceberg-catalog-linked-database-multiple-external-volumes).
+
+`REMOVE ( 'external_vol' [ , ... ] ) FROM EXTERNAL_VOLUMES`
+:   Detaches one or more external volumes from a database configured with `EXTERNAL_VOLUMES`.
+    Account enablement is required. Removal is rejected if a table still uses a volume or if the
+    operation would leave the database with no attached volumes. Removing a volume doesn’t drop
+    the external volume object.
 
 `UPDATE LINKED_CATALOG`
 :   Updates the properties that apply to catalog-linked databases. You can set the following properties:
@@ -280,18 +305,45 @@ A [role](/user-guide/security-access-control-overview#label-access-control-overv
 | Privilege | Object | Notes |
 | --- | --- | --- |
 | OWNERSHIP | The catalog-linked database being modified. | Required to suspend or resume automatic table discovery. |
-| OWNERSHIP or MODIFY | The catalog-linked database being modified. | Required for all other operations. |
+| OWNERSHIP or MODIFY | The catalog-linked database being modified. | Required for other operations except adding or removing external volumes. |
 
 Expand
 
 Show lessSee more
+
+Adding or removing external volumes requires `OWNERSHIP` on the database. Adding volumes also
+requires `USAGE` on every volume being attached.
 
 For instructions on creating a custom role with a specified set of privileges, see [Creating custom roles](/user-guide/security-access-control-configure#label-security-custom-role).
 
 For general information about roles and privilege grants for performing SQL actions on
 [securable objects](/user-guide/security-access-control-overview#label-access-control-securable-objects), see [Overview of Access Control](/user-guide/security-access-control-overview).
 
+## Usage notes
+
+- Use the explicit `ADD ... TO EXTERNAL_VOLUMES` and `REMOVE ... FROM EXTERNAL_VOLUMES` forms
+  to change the list of attached volumes. `CREATE OR ALTER DATABASE` with `EXTERNAL_VOLUMES`
+  isn’t supported.
+- For the storage layout requirements and other limitations, see
+  [Known limitations](/user-guide/tables-iceberg-catalog-linked-database-multiple-external-volumes#label-cld-multiple-external-volumes-limitations).
+
 ## Examples
+
+Attach another external volume to a catalog-linked database:
+
+Copy code
+
+```
+ALTER DATABASE lake_db ADD ('EV_C') TO EXTERNAL_VOLUMES;
+```
+
+Detach the volume after no table in the database uses it:
+
+Copy code
+
+```
+ALTER DATABASE lake_db REMOVE ('EV_C') FROM EXTERNAL_VOLUMES;
+```
 
 Reset the list of allowed namespaces for a catalog-linked database named `my_linked_db` to the default.
 

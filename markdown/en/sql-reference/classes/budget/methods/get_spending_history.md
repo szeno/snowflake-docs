@@ -28,7 +28,7 @@ The function returns the following columns:
 | Column Name | Data Type | Description |
 | --- | --- | --- |
 | MEASUREMENT\_DATE | DATE | Date when the usage occurred. |
-| SERVICE\_TYPE | VARCHAR | [Type of service](/user-guide/budgets#label-budgets-supported-serverless-features) that is consuming credits, which can be one of the following:   - `AUTO_CLUSTERING` - `DATA_QUALITY_MONITORING` - `HYBRID_TABLE_REQUESTS` - `MATERIALIZED_VIEW` - `PIPE` - `QUERY_ACCELERATION` - `SEARCH_OPTIMIZATION` - `SERVERLESS_ALERTS` - `SERVERLESS_TASK` - `SNOWPIPE_STREAMING` - `WAREHOUSE_METERING` - `WAREHOUSE_METERING_READER` |
+| SERVICE\_TYPE | VARCHAR | [Type of service](/user-guide/budgets#label-budgets-supported-serverless-features) that is consuming credits, which can be one of the following:   - `AUTO_CLUSTERING` - `CORTEX_SENSE` - `DATA_QUALITY_MONITORING` - `HYBRID_TABLE_REQUESTS` - `ICEBERG_DATA_REGISTRATION` - `MATERIALIZED_VIEW` - `PIPE` - `QUERY_ACCELERATION` - `SEARCH_OPTIMIZATION` - `SERVERLESS_ALERTS` - `SERVERLESS_TASK` - `SNOWPIPE_STREAMING` - `WAREHOUSE_METERING` - `WAREHOUSE_METERING_READER` |
 | CREDITS\_SPENT | FLOAT | Number of credits used. |
 
 Expand

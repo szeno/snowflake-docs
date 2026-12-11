@@ -167,6 +167,15 @@ For general information about roles and privilege grants for performing SQL acti
 - Executing the command for schema-level objects only returns an object if the current role also has at least one privilege on the
   parent database and schema.
 
+- If you specify the name of a semantic view that [imports other semantic views](/user-guide/views-semantic/composable-semantic-views)
+  in the IN clause, the output includes the dimensions that the semantic view imports, in addition to the ones that it defines.
+  If you specify a schema, database, or account in the IN clause, the output includes only the dimensions that each semantic view
+  defines, not the ones that it imports.
+- For a dimension that a semantic view imports from another semantic view, the `database_name`, `schema_name`, and
+  `semantic_view_name` columns identify the semantic view that defines the dimension, even if the semantic view that you specified
+  imports that semantic view only indirectly. For a dimension that the semantic view defines itself, including a dimension that it defines on
+  an imported logical table, the columns identify the semantic view that you specified.
+
 ## Examples
 
 The following example lists the dimensions for semantic views that you have any privilege on. The list includes dimensions in

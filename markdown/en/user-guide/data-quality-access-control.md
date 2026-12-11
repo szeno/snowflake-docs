@@ -13,8 +13,8 @@ Note
 
 | Task | Required privileges/roles | Notes |
 | --- | --- | --- |
-| Associate a DMF with a table or view | EXECUTE DATA METRIC FUNCTION on the account | You can’t grant global privileges to database roles because database roles are scoped to the database in which they exist. If you have an object that is owned by a database role and you want to set a DMF on that object, you must transfer the OWNERSHIP privilege of the object to a custom role or system role. |
-|  | USAGE privilege on the DMF | All users have USAGE on system DMFs [[1]](#footnote-1). For custom DMFs, see [Granting privileges on a custom DMF](#label-data-quality-access-control-custom-dmf). |
+| Associate a DMF with a table or view | EXECUTE DATA METRIC FUNCTION on the account | Account roles inherit `EXECUTE DATA METRIC FUNCTION` through `SNOWFLAKE.PUBLIC` when the [default grant](/release-notes/bcr-bundles/un-bundled/bcr-2471) is in effect.  You can’t grant global privileges to database roles because database roles are scoped to the database in which they exist. If you have an object that is owned by a database role and you want to set a DMF on that object, you must transfer the OWNERSHIP privilege of the object to a custom role or system role. |
+|  | USAGE privilege on the DMF | `PUBLIC` has `USAGE` on system DMFs through the `SNOWFLAKE.DATA_METRIC_USER` database role by default [[1]](#footnote-1). See [Default grant of DATA\_METRIC\_USER to PUBLIC](/release-notes/bcr-bundles/un-bundled/bcr-2155). For custom DMFs, see [Granting privileges on a custom DMF](#label-data-quality-access-control-custom-dmf). |
 |  | One of the following:   - Role with the OWNERSHIP privilege on the table - Role that has the SELECT privilege on the table *and* is specified by the EXECUTE AS ROLE property. | For information about the EXECUTE AS ROLE property, see [Required privilege on the table or view](#label-data-quality-access-control-object-privilege). |
 | View associations with [DATA\_METRIC\_FUNCTION\_REFERENCES](/sql-reference/functions/data_metric_function_references) | Any supported privilege on the DMF | All users have USAGE on system DMFs [[1]](#footnote-1). For custom DMFs, see [Granting privileges on a custom DMF](#label-data-quality-access-control-custom-dmf). |
 |  | Any supported privilege on the table or view associated with the DMF, such as `REFERENCES` |  |
@@ -31,6 +31,12 @@ Show lessSee more
 If you want to revoke the USAGE privilege on system DMFs, contact [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support).
 
 ## Viewing data quality results
+
+On the [Results tab](/user-guide/data-quality-centralized-dashboard#label-dq-dashboard-view-results) of the data quality
+monitoring dashboard, the `SNOWFLAKE.DATA_QUALITY_MONITORING_ADMIN` application role can view DMF results across the account. The
+`SNOWFLAKE.DATA_QUALITY_MONITORING_VIEWER` and `SNOWFLAKE.DATA_QUALITY_MONITORING_LOOKUP` application roles use the privileges of
+active roles to filter results by object and DMF. With these roles, if an association specifies `EXECUTE AS ROLE`, the specified
+role must also be active in your session to view the result.
 
 | Viewing option | Required privileges/roles | Notes |
 | --- | --- | --- |

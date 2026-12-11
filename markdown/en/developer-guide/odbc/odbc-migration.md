@@ -200,7 +200,7 @@ Expand
 
 Show lessSee more
 
-The macOS installer sets `UTF-32` in the bundled `sf.odbc.ini` to match macOS’s stock iODBC. If you use unixODBC on macOS, create a user-level `sf.odbc.ini` and set `DriverManagerEncoding=UTF-16`.
+The macOS installer sets `UTF-32` in the bundled `sf.odbc.ini` to match iODBC. macOS 27 and later doesn’t have a built-in driver manager, so you must install one (iODBC or unixODBC) before you use the driver. If you use unixODBC on macOS, create a user-level `sf.odbc.ini` and set `DriverManagerEncoding=UTF-16`.
 
 ### Certificate revocation checking
 

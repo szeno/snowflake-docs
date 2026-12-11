@@ -7,7 +7,10 @@ This feature requires Enterprise Edition (or higher). To inquire about upgrading
 When a data metric function (DMF) is associated with a table or view, the DMF runs at regular intervals and returns a value that provides
 insights into data quality.
 
-You can now use a single SQL statement to configure a schema so that supported objects in the schema are associated with the same DMF.
+To add freshness and volume anomaly detection to a schema you own in Snowsight, use
+[Quick setup](/user-guide/data-quality-centralized-dashboard#label-dq-dashboard-monitored-schemas).
+
+In SQL, you can use a single statement to associate the same DMF with supported objects in a schema.
 Session temporary tables are not associated after the behavior change described in
 [Schema-level data metric functions skip session temporary tables](/release-notes/bcr-bundles/un-bundled/bcr-snow-4184064). You can associate the following system DMFs at the schema level:
 
@@ -258,12 +261,14 @@ SELECT *
 
 To add a DMF to a schema, you must have the following access control privileges and roles:
 
-- OWNERSHIP on the schema.
-- MANAGE DATA QUALITY on the account.
-- EXECUTE DATA METRIC FUNCTION on the account.
-- SNOWFLAKE.DATA\_METRIC\_USER database role.
+- `OWNERSHIP` on the schema.
+- `MANAGE DATA QUALITY`. Once [scoped privileges](/release-notes/bcr-bundles/un-bundled/bcr-2472) are available in your account,
+  owning the schema satisfies this requirement. Until then, you need `MANAGE DATA QUALITY` on the account.
+- `EXECUTE DATA METRIC FUNCTION` on the account. Account roles inherit this privilege when the
+  [default grant to SNOWFLAKE.PUBLIC](/release-notes/bcr-bundles/un-bundled/bcr-2471) is in place.
+- `SNOWFLAKE.DATA_METRIC_USER` database role.
 
-Snowflake won’t run the DMF unless the schema owner continues to have the MANAGE DATA QUALITY privilege on the account.
+The schema owner must retain `MANAGE DATA QUALITY` and `EXECUTE DATA METRIC FUNCTION` for Snowflake to continue running the DMF.
 
 To successfully run the DMF on an object in the schema, the object owner must have the same privileges that are needed to associate the DMF
 with the object. For a list of these privileges, see [Access control requirements](/user-guide/data-quality-access-control#label-data-quality-access-control-common-tasks).

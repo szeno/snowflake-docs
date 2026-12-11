@@ -26,14 +26,13 @@ access to that object.
 
 ## Behavior in a Snowflake Native App
 
-Declarative roles in a `NATIVE` application package behave like declarative roles in a standalone
-declarative share, with the following differences:
+Declarative roles in a `NATIVE` application package have the following behavior:
 
 - Declared roles are created automatically if they don’t already exist, and they’re visible within
   the context of the setup script.
 - The setup script can manipulate declaratively defined roles.
-- Unlike a standalone declarative application, removing a declared role in a later version doesn’t
-  remove the application role from installed instances, because these roles might still be in use by
-  objects created in the setup script. The setup script must explicitly remove the role.
+- Removing a declared role from the manifest in a later version doesn’t remove the application role
+  from installed instances, because these roles might still be in use by objects created in the setup
+  script. To remove the role, drop it explicitly in the setup script.
 
 For the full syntax, see the [Manifest file reference](/developer-guide/native-apps/manifest-reference).

@@ -40,7 +40,7 @@ Snowflake provides the following account parameters:
 | [CORTEX\_MCP\_SERVER\_FORCE\_SQL\_EXEC\_READ\_ONLY](#label-cortex-mcp-server-force-sql-exec-read-only) | Used to make the SQL execution tool of all Snowflake-managed MCP servers in the account read-only. |
 | [DEFAULT\_DBT\_VERSION](#label-default-dbt-version) | Used to set the default version for all future dbt project objects created in an account. |
 | [DISABLE\_CREATE\_APPLICATION\_SERVICE\_ON\_COMPUTE\_POOL](#label-disable-create-application-service-on-compute-pool) | Used to block creation of Snowflake App Runtime Application Services on managed compute, so that new apps must use serverless compute. |
-| [DISABLE\_EXECUTE\_DATA\_METRIC\_FUNCTION\_GRANT\_TO\_PUBLIC](#label-disable-execute-data-metric-function-grant-to-public) | Used to opt out of the automatic EXECUTE DATA METRIC FUNCTION grant to the `SNOWFLAKE.PUBLIC` application role. For more information, see [Data quality: EXECUTE DATA METRIC FUNCTION granted to SNOWFLAKE.PUBLIC by default (Pending)](/release-notes/bcr-bundles/un-bundled/bcr-2471). |
+| [DISABLE\_EXECUTE\_DATA\_METRIC\_FUNCTION\_GRANT\_TO\_PUBLIC](#label-disable-execute-data-metric-function-grant-to-public) | Used to opt out of the automatic EXECUTE DATA METRIC FUNCTION grant to the `SNOWFLAKE.PUBLIC` application role. For more information, see [Data quality: EXECUTE DATA METRIC FUNCTION granted to SNOWFLAKE.PUBLIC by default](/release-notes/bcr-bundles/un-bundled/bcr-2471). |
 | [DISABLE\_USER\_PRIVILEGE\_GRANTS](#label-disable-user-privilege-grants) | Used to disable granting of privileges directly to users. For more information, see [GRANT privileges to USERS Usage notes](/sql-reference/sql/grant-privilege-user#label-grant-privilege-user-usage-notes). |
 | [DISALLOWED\_SPCS\_WORKLOAD\_TYPES](#label-disallowed-spcs-workload-types) | Used to specify the workload types that are disallowed in your account to deploy to Snowpark Container Services. |
 | [ENABLE\_AGENT\_MEMORY](#label-enable-agent-memory) | Used to turn off agent memory in CoCo and Snowflake CoWork for the account or for a user. |
@@ -1082,8 +1082,7 @@ Data Type:
 Description:
 :   Sets a daily estimated credit usage limit per user for Cortex Code CLI. Snowflake tracks the user’s estimated credit
     usage over a rolling 24-hour window and blocks access to the Cortex Code CLI when usage reaches the configured limit.
-    Only users with the `ACCOUNTADMIN` role, or a role with sufficient privileges to modify the account or user object, can
-    set this parameter. For more information, see [Daily credit usage limits for CoCo](/user-guide/cortex-code/credit-usage-limit).
+    Only users with the `ACCOUNTADMIN` role can set this parameter. For more information, see [Daily credit usage limits for CoCo](/user-guide/cortex-code/credit-usage-limit).
 
 Values:
 :   - `-1`: No limit. The user has unlimited access.
@@ -1104,8 +1103,7 @@ Data Type:
 Description:
 :   Sets a daily estimated credit usage limit per user for Cortex Code Desktop. Snowflake tracks the user’s estimated credit
     usage over a rolling 24-hour window and blocks access to Cortex Code Desktop when usage reaches the configured limit.
-    Only users with the `ACCOUNTADMIN` role, or a role with sufficient privileges to modify the account or user object, can
-    set this parameter. For more information, see [Daily credit usage limits for CoCo](/user-guide/cortex-code/credit-usage-limit).
+    Only users with the `ACCOUNTADMIN` role can set this parameter. For more information, see [Daily credit usage limits for CoCo](/user-guide/cortex-code/credit-usage-limit).
 
 Values:
 :   - `-1`: No limit. The user has unlimited access.
@@ -1182,8 +1180,7 @@ Data Type:
 Description:
 :   Sets a daily estimated credit usage limit per user for Cortex Code in the Snowsight web interface. Snowflake tracks the
     user’s estimated credit usage over a rolling 24-hour window and blocks access to Cortex Code in Snowsight when usage
-    reaches the configured limit. Only users with the `ACCOUNTADMIN` role, or a role with sufficient privileges to modify
-    the account or user object, can set this parameter. For more information, see
+    reaches the configured limit. Only users with the `ACCOUNTADMIN` role can set this parameter. For more information, see
     [Daily credit usage limits for CoCo](/user-guide/cortex-code/credit-usage-limit).
 
 Values:
@@ -1288,6 +1285,10 @@ Values:
       - `AWS_JP`
       - `AWS_APJ`
       - `AWS_AU`
+      - `AWS_IN`
+      - `AWS_KR`
+      - `AWS_UK`
+      - `AWS_CA`
       - `AWS_EU`
       - `AWS_US`
       - `AWS_GLOBAL`
@@ -1306,6 +1307,10 @@ Values:
     | `AWS_JP` | Inference requests will be handled in the region where the request is placed and in the following AWS regions   - AWS Asia Pacific (Tokyo) ap-northeast-1 - AWS Asia Pacific (Osaka) ap-northeast-3 |
     | `AWS_APJ` | Inference requests will be handled in the region where the request is placed and in the following AWS regions   - AWS Asia Pacific (Tokyo) ap-northeast-1 - AWS Asia Pacific (Seoul) ap-northeast-2 - AWS Asia Pacific (Osaka) ap-northeast-3 - AWS Asia Pacific (Mumbai) ap-south-1 - AWS Asia Pacific (Hyderabad) ap-south-2 - AWS Asia Pacific (Singapore) ap-southeast-1 - AWS Asia Pacific (Sydney) ap-southeast-2 - AWS Asia Pacific (Melbourne) ap-southeast-4 |
     | `AWS_AU` | Inference requests will be handled in the region where the request is placed and in the following AWS regions   - AWS Asia Pacific (Sydney) ap-southeast-2 - AWS Asia Pacific (Melbourne) ap-southeast-4 |
+    | `AWS_IN` | Inference requests will be handled in the region where the request is placed and in the following AWS region, which is located within India:   - AWS Asia Pacific (Mumbai) ap-south-1 |
+    | `AWS_KR` | Inference requests will be handled in the region where the request is placed and in the following AWS region, which is located within South Korea:   - AWS Asia Pacific (Seoul) ap-northeast-2 |
+    | `AWS_UK` | Inference requests will be handled in the region where the request is placed and in the following AWS region, which is located within the United Kingdom:   - AWS Europe (London) eu-west-2 |
+    | `AWS_CA` | Inference requests will be handled in the region where the request is placed and in AWS regions located within Canada. |
     | `AWS_EU` | Inference requests will be handled in the region where the request is placed and in the following AWS regions, which are (and will be) located within the European Union:   - AWS Europe (Frankfurt) eu-central-1 - AWS Europe (Stockholm) eu-north-1 - AWS Europe (Milan) eu-south-1 - AWS Europe (Spain) eu-south-2 - AWS Europe (Ireland) eu-west-1 - AWS Europe (Paris) eu-west-3 |
     | `AWS_US` | Inference requests will be handled in the region where the request is placed and in the following AWS regions, which are (and will be) located within the United States:   - AWS US East (N. Virginia) us-east-1 - AWS US East (Ohio) us-east-2 - AWS US West (Oregon) us-west-2 |
     | `AWS_GLOBAL` | Inference requests will be handled in the region where the request is placed and in any AWS commercial region. |

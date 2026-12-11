@@ -27,6 +27,13 @@ The Snowsight interface works on top of the Collaboration API, so any collaborat
 created through the API is visible in the UI, and any collaboration created through the UI
 is accessible through the API.
 
+[Preview Feature](/release-notes/preview-features) — Open
+
+The clean rooms UI also supports [native availability of Snowflake Data Clean Rooms](/user-guide/cleanrooms/native/overview)
+in preview. The UI works with either the Collaboration API or native availability, depending on whether your account has the
+Snowflake Data Clean Rooms app installed. If the app is installed, the UI works with the Collaboration API, and collaborations
+and offerings that you create with native SQL commands don’t appear in the UI.
+
 The Snowsight UI also integrates with [Cortex Code](/user-guide/cortex-code/cortex-code-snowsight),
 letting you use natural language to explain collaborations, get suggestions during creation,
 validate specs, and generate run analysis configurations. Cortex Code actions are available
@@ -44,6 +51,11 @@ Before you can use the Snowflake Data Clean Rooms UI, you must meet the followin
   granted to your role.
 - Your clean rooms environment must be version 14.6 or later. For more information, see
   [Managing clean room environment updates](/user-guide/cleanrooms/managing-updates).
+
+Note
+
+If you use [native availability of Snowflake Data Clean Rooms](/user-guide/cleanrooms/native/overview) (preview), you don’t
+need to install the clean rooms environment.
 
 ## Navigate to Snowflake Data Clean Rooms
 

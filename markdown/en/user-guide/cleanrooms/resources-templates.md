@@ -7,7 +7,8 @@ Currently available in [these regions](/user-guide/cleanrooms/installing-dcr#lab
 Not available in government and VPS deployments.
 
 Templates are JinjaSQL clean room templates that can be run by specified collaborators.
-Any collaborator can share a template with collaborators in a collaboration.
+Any collaborator can share a template with collaborators in a collaboration, unless the collaboration owner
+[allows only the owner to add templates](/user-guide/cleanrooms/spec-collaboration#label-dcr-collaboration-template-providers) (preview).
 You can request to add or remove only templates that your account has registered.
 
 Continue reading to see how to register and add a template to a collaboration:

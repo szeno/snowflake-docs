@@ -129,6 +129,7 @@ The [USAGE\_ADMIN](/sql-reference/snowflake-db-roles#label-snowflake-db-roles-us
 | [GRANTS\_TO\_USERS view](/sql-reference/account-usage/grants_to_users) | SECURITY\_VIEWER |
 | [HYBRID\_TABLE\_USAGE\_HISTORY view](/sql-reference/account-usage/hybrid_table_usage_history) | USAGE\_VIEWER |
 | [HYBRID\_TABLES view](/sql-reference/account-usage/hybrid_tables) | OBJECT\_VIEWER |
+| [ICEBERG\_DATA\_REGISTRATION\_HISTORY view](/sql-reference/account-usage/iceberg_data_registration_history) | USAGE\_VIEWER |
 | [ICEBERG\_STORAGE\_OPTIMIZATION\_HISTORY view](/sql-reference/account-usage/iceberg_storage_optimization_history) | USAGE\_VIEWER |
 | [INDEX\_COLUMNS view](/sql-reference/account-usage/index_columns) | OBJECT\_VIEWER |
 | [INDEXES view](/sql-reference/account-usage/indexes) | OBJECT\_VIEWER |
@@ -375,6 +376,15 @@ SNOWFLAKE.CORTEX\_AGENT\_USER database role.
 
 By default, the SNOWFLAKE.CORTEX\_USER database role is granted to the PUBLIC role. For fine-grained access control, revoke access from the PUBLIC role and grant access to the SNOWFLAKE.CORTEX\_AGENT\_USER database role.
 For more information, see [Limiting access to specific roles](/user-guide/snowflake-cortex/cortex-agents-setup#label-snowflake-agents-access).
+
+## SNOWFLAKE.CORTEX\_SENSE\_BUILDER database role
+
+The SNOWFLAKE.CORTEX\_SENSE\_BUILDER database role lets a role build [Cortex Sense](/user-guide/snowflake-cortex/cortex-sense)
+contexts. Only the ACCOUNTADMIN role can grant this database role. The role that builds a context becomes its owner.
+Querying a context requires the USAGE privilege on the context, not this database role.
+
+By default, this role is not granted to any roles. For details, see
+[Manage access and ownership](/user-guide/snowflake-cortex/cortex-sense/access-and-ownership).
 
 ## SNOWFLAKE.AI\_FUNCTIONS\_USER database role
 

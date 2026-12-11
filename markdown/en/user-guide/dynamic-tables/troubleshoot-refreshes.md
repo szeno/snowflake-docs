@@ -383,15 +383,18 @@ For more details, see [Use streams on dynamic tables](/user-guide/dynamic-tables
 For more information about streams on dynamic tables, see
 [Use streams on dynamic tables](/user-guide/dynamic-tables/streams-on-dts).
 
-## Dynamic table refreshes as FULL when you expected INCREMENTAL
+## Dynamic table refreshes as FULL when you expected INCREMENTAL refresh
 
-If a dynamic table was created with `REFRESH_MODE = AUTO`, the resolved mode is permanent and
-can’t be changed with ALTER. See [Dynamic table refresh modes](/user-guide/dynamic-tables/refresh-modes) for details on
-how AUTO resolves and how to verify the resolved mode.
+For a SELECT-based dynamic table, AUTO resolves to ADAPTIVE when you create the table only when the
+definition supports incremental refresh and Snowflake expects incremental refresh to be more cost- and time-effective than full refresh.
+Otherwise, AUTO resolves to FULL.
+The resolved mode is permanent and can’t be changed with ALTER. Dynamic tables created before
+November 20, 2026 whose AUTO mode resolved to INCREMENTAL keep INCREMENTAL. See
+[Dynamic table refresh modes](/user-guide/dynamic-tables/refresh-modes) for details on how AUTO resolves and how to verify the
+resolved mode.
 
 If you need incremental refresh, fix the definition and recreate the dynamic table with
-`CREATE OR REPLACE DYNAMIC TABLE ... REFRESH_MODE = INCREMENTAL` to force validation at
-creation time.
+`REFRESH_MODE = INCREMENTAL` or `REFRESH_MODE = ADAPTIVE` to force validation at creation time.
 
 ## Row access policies or masking policies can block incremental refresh
 
@@ -668,7 +671,7 @@ For more information, see [Understanding costs for dynamic tables](/user-guide/d
   [Optimize queries for incremental refresh](/user-guide/dynamic-tables/refresh-optimization).
 - To set up proactive monitoring and alerts for dynamic table refresh failures, see
   [Monitor dynamic tables](/user-guide/dynamic-tables/monitoring).
-- To understand the difference between INCREMENTAL, FULL, and AUTO refresh modes, see
+- To understand the difference between INCREMENTAL, FULL, AUTO, and ADAPTIVE refresh modes, see
   [Dynamic table refresh modes](/user-guide/dynamic-tables/refresh-modes).
 - To query an event table for dynamic table failures across a database:
 

@@ -102,10 +102,10 @@ For more information about the properties that can be specified for a warehouse,
   The double quotes ensure that the column names in the SELECT list or WHERE clause match the column names
   in the SHOW command output that was scanned.
 
-- The command returns a maximum of ten thousand records for the specified object type, as dictated by the access privileges for the role
-  used to execute the command. Any records above the ten thousand records limit aren’t returned, even with a filter applied.
-
-  To view results for which more than ten thousand records exist, query the corresponding view (if one exists) in the [Snowflake Information Schema](/sql-reference/info-schema).
+- The command doesn’t currently have a limit on the number of records it returns. It always returns all warehouses that the
+  role can see.
+- The command doesn’t support the `LIMIT` and `FROM` clauses. If either clause is specified, the command will succeed with the
+  clause ignored.
 
 ## Examples
 

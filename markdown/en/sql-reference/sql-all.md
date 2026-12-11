@@ -157,6 +157,7 @@ This topic provides a list of all DDL and DML commands, as well as the SELECT co
 | [ALTER TAG](/sql-reference/sql/alter-tag) | Modifies the properties for an existing tag, including renaming the tag and setting a masking policy on a tag. |
 | [ALTER TASK](/sql-reference/sql/alter-task) | Modifies the properties for an existing task. |
 | [ALTER TASK GRAPH](/sql-reference/sql/alter-task-graph) | Modifies the properties, member defaults, or lifecycle state of an existing task graph. |
+| [ALTER TOKENIZATION POLICY](/sql-reference/sql/alter-tokenization-policy) | Modifies the body or comment of an existing [tokenization policy](/user-guide/tokenization-policies). |
 | [ALTER TYPE](/sql-reference/sql/alter-type) | Modifies the properties for an existing [user-defined type](/sql-reference/data-types-user-defined). |
 | [ALTER USER](/sql-reference/sql/alter-user) | Modifies the properties and object/session parameters for an existing user in the system. |
 | [ALTER USER … ADD KEY PAIR](/sql-reference/sql/alter-user-add-key-pair) | Registers a named [key pair](/user-guide/key-pair-auth) for a user. |
@@ -332,6 +333,7 @@ This topic provides a list of all DDL and DML commands, as well as the SELECT co
 | [CREATE TAG](/sql-reference/sql/create-tag) | Creates a new tag or replaces an existing tag in the system. |
 | [CREATE TASK](/sql-reference/sql/create-task) | Creates a new [task](/user-guide/tasks-intro) in the current/specified schema or replaces an existing task. |
 | [CREATE TASK GRAPH](/sql-reference/sql/create-task-graph) | Creates a new [task graph](/user-guide/task-graph-object) in the current/specified schema or replaces an existing task graph. |
+| [CREATE TOKENIZATION POLICY](/sql-reference/sql/create-tokenization-policy) | Creates a new [tokenization policy](/user-guide/tokenization-policies) in the current/specified schema or replaces an existing tokenization policy. |
 | [CREATE TYPE](/sql-reference/sql/create-type) | Creates a [user-defined type](/sql-reference/data-types-user-defined). |
 | [CREATE USER](/sql-reference/sql/create-user) | Creates a new user or replaces an existing user in the system. |
 | [CREATE VARIABLE](/sql-reference/sql/create-variable) | Creates a new [schema variable](/sql-reference/schema-variables), a named, typed, persistent scalar value scoped to a schema. |
@@ -430,6 +432,7 @@ This topic provides a list of all DDL and DML commands, as well as the SELECT co
 | [DESCRIBE TABLE](/sql-reference/sql/desc-table) | Describes either the columns in a table or the set of stage properties for the table (current values and default values). |
 | [DESCRIBE TASK](/sql-reference/sql/desc-task) | Shows information about a task. |
 | [DESCRIBE TASK GRAPH](/sql-reference/sql/desc-task-graph) | Describes a task graph. |
+| [DESCRIBE TOKENIZATION POLICY](/sql-reference/sql/desc-tokenization-policy) | Describes the details about a [tokenization policy](/user-guide/tokenization-policies), including the creation date, name, data type, and body. |
 | [DESCRIBE TRANSACTION](/sql-reference/sql/desc-transaction) | Describes the [transaction](/sql-reference/transactions), including the start time and the state (running, committed, rolled back). |
 | [DESCRIBE TYPE](/sql-reference/sql/desc-type) | Describes a [user-defined type](/sql-reference/data-types-user-defined). |
 | [DESCRIBE USER](/sql-reference/sql/desc-user) | Describes a [user](/user-guide/admin-user-management), including the current and default values of the properties of the user. |
@@ -534,6 +537,7 @@ This topic provides a list of all DDL and DML commands, as well as the SELECT co
 | [DROP TAG](/sql-reference/sql/drop-tag) | Removes a tag from the system. |
 | [DROP TASK](/sql-reference/sql/drop-task) | Removes a task from the current/specified schema. |
 | [DROP TASK GRAPH](/sql-reference/sql/drop-task-graph) | Removes a task graph from the current/specified schema. |
+| [DROP TOKENIZATION POLICY](/sql-reference/sql/drop-tokenization-policy) | Removes a [tokenization policy](/user-guide/tokenization-policies) from the current/specified schema. |
 | [DROP TYPE](/sql-reference/sql/drop-type) | Removes a [user-defined type](/sql-reference/data-types-user-defined). |
 | [DROP USER](/sql-reference/sql/drop-user) | Removes the specified user from the system. |
 | [DROP VARIABLE](/sql-reference/sql/drop-variable) | Removes a [schema variable](/sql-reference/schema-variables) from the schema. |
@@ -770,6 +774,7 @@ This topic provides a list of all DDL and DML commands, as well as the SELECT co
 | [SHOW TASK GRAPHS](/sql-reference/sql/show-task-graphs) | Lists the task graphs for which you have access privileges. |
 | [SHOW TASKS](/sql-reference/sql/show-tasks) | Lists the tasks for which you have access privileges. |
 | [SHOW TELEMETRY EVENT DEFINITIONS](/sql-reference/sql/show-telemetry-event-definitions) | Lists the [event definitions](/developer-guide/native-apps/event-definition) for the specified app. |
+| [SHOW TOKENIZATION POLICIES](/sql-reference/sql/show-tokenization-policies) | Lists [tokenization policy](/user-guide/tokenization-policies) information, including the creation date, database and schema names, owner, and any available comments. |
 | [SHOW TRANSACTIONS](/sql-reference/sql/show-transactions) | List all running transactions. |
 | [SHOW TYPES](/sql-reference/sql/show-types) | Lists the [user-defined types](/sql-reference/data-types-user-defined) for which you have access privileges. |
 | [SHOW USER FUNCTIONS](/sql-reference/sql/show-user-functions) | Lists all user-defined functions (UDFs) for which you have access privileges. |

@@ -89,7 +89,7 @@ CREATE OR REPLACE EXTERNAL ACCESS INTEGRATION <source_type>_EAI
   ENABLED = TRUE;
 ```
 
-When you use SnowConvert AI CLI (`scai data worker setup`) with a SQL Server, Azure Synapse, Amazon Redshift, PostgreSQL, Oracle, or Teradata source connection, the CLI creates these objects for you, including the driver download hosts for that platform. Use this page when you need to create them yourself, for example when you use `--skip-egress`. `--dcp` and `--skip-egress` together fail before any object is created.
+When you use SnowConvert AI CLI (`scai data worker setup`) with a SQL Server, Azure Synapse, Amazon Redshift, PostgreSQL, Oracle, Teradata, or Google BigQuery source connection, the CLI creates these objects for you, including the driver download hosts for that platform. Use this page when you need to create them yourself, for example when you use `--skip-egress`. `--dcp` and `--skip-egress` together fail before any object is created.
 
 Note
 
@@ -348,7 +348,9 @@ Recommended allowlist:
 - `bigquery.googleapis.com:443` (BigQuery API: metadata, queries, and `EXPORT DATA` jobs)
 - `oauth2.googleapis.com:443` (service-account token exchange)
 
-No driver download hosts. The Worker uses the pre-installed `google-cloud-bigquery` client, with no ODBC driver. With `export_data`, BigQuery writes the Parquet files to GCS on its own side, and Snowflake reads them through the storage integration, so the Worker doesn’t need a GCS host.
+No driver download hosts. The Worker uses the pre-installed `google-cloud-bigquery` client, with no ODBC driver. With `export_data`, BigQuery writes the Parquet files to GCS on its own side, and Snowflake reads them through the storage integration, so a Worker you create by hand doesn’t need a GCS host. `scai data worker setup` also adds `storage.googleapis.com:443` to the network rule it creates.
+
+To skip the manual steps below, run `scai data worker setup` against a connection added with `scai connection add-bigquery --auth service-account`. It creates the secret, the network rule, and the service, and sets the environment variables listed under [Worker container: Google BigQuery](./data-migration-configuration-reference#worker-container-bigquery). It refuses Application Default Credentials, a key file that isn’t a `service_account` key, and a key file larger than 64 KiB.
 
 Pass the service-account key to the Worker as a Snowflake secret. Base64-encode the key file and store it in a generic string secret:
 

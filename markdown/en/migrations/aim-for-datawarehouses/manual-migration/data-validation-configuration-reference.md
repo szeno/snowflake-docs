@@ -789,6 +789,8 @@ When `columnNamesToPartitionBy` or `indexColumnList` is omitted for a table that
 - **Partition key**: clustered, sort, or distribution key columns when available, otherwise a unique index, otherwise the first non-boolean schema column as a last resort.
 - **Index key** (for L3 row alignment): the declared primary key, otherwise the first unique index as a fallback.
 
+On Google BigQuery, the partition key comes from the table’s clustering columns when it has any. BigQuery doesn’t enforce primary key or unique constraints, so a declared primary key that supplies the inferred index key isn’t verified to be unique. When L3 row alignment matters, set `indexColumnList` to columns that you know are unique.
+
 Inferred keys are cached per source table and reused by later workflows. A manually specified `columnNamesToPartitionBy` or `indexColumnList` always takes precedence. Views can’t be inferred; set these explicitly for every source object classified as a view, including materialized views (see [Keys for source views](#keys-for-source-views)). Prefer a partition key that matches the underlying tables plus a `sourceWhereClause` to limit the scan. See [Validating views](../data-migration-validation/data-validation-advanced-configuration#validating-views).
 
 Each partition key must be a **real, physical column name**. Persisted computed columns (SQL Server) and virtual columns (Oracle) qualify. Bare SQL expressions, pseudo-columns (for example Oracle `ROWID`, `ROWNUM`, or `ORA_ROWSCN`), and hidden system columns are **not** valid: AIM DMV quotes partition key names as identifiers, so those values won’t resolve. To partition on a derived value, add a persisted or virtual computed column on the source and reference that column name.
@@ -881,7 +883,7 @@ For BigQuery, modifiers apply to customer-table row, cell, column-metrics, and r
 
 ## INTERVAL data type handling
 
-`intervalHandling` controls how `INTERVAL` columns are compared, and should match the value used for the same table during migration. Neither setting is universally better: `"interval"` compares as a native Snowflake `INTERVAL` (on PostgreSQL, mixed year-month and day-time values were already folded into `INTERVAL DAY TO SECOND` during migration), and `"varchar"` compares as text when migration preserved the original interval text. See [INTERVAL columns and intervalHandling](../data-migration-validation/migrate-postgresql#interval-columns-and-intervalhandling) for the PostgreSQL tradeoff.
+`intervalHandling` controls how `INTERVAL` columns are compared, and should match the value used for the same table during migration. Neither setting is universally better: `"interval"` compares as a native Snowflake `INTERVAL` (on PostgreSQL and Google BigQuery, mixed year-month and day-time values were already folded into `INTERVAL DAY TO SECOND` during migration), and `"varchar"` compares as text when migration preserved the original interval text. See [INTERVAL columns and intervalHandling](../data-migration-validation/migrate-postgresql#interval-columns-and-intervalhandling) for the PostgreSQL tradeoff.
 
 | Value | Behavior |
 | --- | --- |

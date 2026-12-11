@@ -85,7 +85,7 @@ The `property` column can include the following properties of the user:
 | `CUSTOM_LANDING_PAGE_URL` | Reserved for future use. |
 | `CUSTOM_LANDING_PAGE_URL_FLUSH_NEXT_UI_LOAD` | Reserved for future use. |
 | `IS_FROM_ORGANIZATION_USER` | If TRUE, the user was imported from a global [organization user](/user-guide/organization-users). |
-| `ALLOWED_INTERFACES` | List of Snowflake interfaces that the user is allowed to access. The value is `('ALL')` or one or more of `'SNOWFLAKE_INTELLIGENCE'`, `'STREAMLIT'`. |
+| `ALLOWED_INTERFACES` | List of Snowflake interfaces that the user is allowed to access. The value is `('ALL')` or one or more of `'APPS'`, `'SNOWFLAKE_INTELLIGENCE'`, `'STREAMLIT'`. |
 
 Expand
 

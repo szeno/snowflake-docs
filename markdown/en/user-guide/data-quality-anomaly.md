@@ -54,7 +54,10 @@ being trained, the `anomaly_detection_status` column of the output contains the 
 
 ## Enable anomaly detection
 
-You can enable anomaly detection for a DMF association when you first associate the DMF with an object, or you can enable it later.
+To turn on freshness and volume anomaly detection for a schema you own in Snowsight, use
+[Quick setup](/user-guide/data-quality-centralized-dashboard#label-dq-dashboard-monitored-schemas).
+
+In SQL, you can enable anomaly detection when you create or modify a DMF association.
 
 Example: Enable anomaly detection when associating DMF
 :   To enable anomaly detection when associating the FRESHNESS DMF with view `v1`, run the following command:

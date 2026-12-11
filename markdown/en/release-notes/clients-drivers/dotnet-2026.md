@@ -10,6 +10,20 @@ Snowflake uses semantic versioning for .NET Driver updates.
 
 See [.NET Driver](/developer-guide/dotnet/dotnet-driver) for documentation.
 
+## Version 6.6.0 (December 9, 2026)
+
+### New features and improvements
+
+- Added the `SNOWFLAKE_ENABLE_LOCAL_FS_STAGE` environment variable for tests that use a `LOCAL_FS` stage. `PUT` and `GET` with a `LOCAL_FS` stage now require it to be set to `true`, including when credentials are renewed during a transfer. The `LOCAL_FS` location type is now matched case-insensitively, so a value such as `local_fs` is treated as a `LOCAL_FS` stage instead of a remote one. S3, Azure, and GCS stages are not affected.
+
+### Bug fixes
+
+- Connection pool waiters no longer time out while the pool has free capacity. A session discarded on return to the pool (expired, closed, invalidated or destroyed because its properties changed) now frees its slot for the next waiter, and a woken waiter that finds no idle session opens a new one when capacity allows.
+- Renewing an expired pooled session (`client_session_keep_alive=true`) no longer blocks other `Open`/`Close` calls on the same pool, and several expired sessions are now renewed in parallel instead of one at a time.
+- Pooled session renewed by an async query (`ExecuteReaderAsync`, `ExecuteScalarAsync`, etc.) is no longer treated as expired, so it goes back to the pool on close instead of being discarded.
+- Arrow record batches are now disposed when a result chunk is reset, retried or released, and when a data reader is closed, so their native memory is freed right away instead of waiting for finalizers. `ExecuteScalar` and `ExecuteNonQuery` now close their internal result sets.
+- OAuth flows no longer clear the cached refresh token when a token response does not include a new one. If it is no longer valid, the failed refresh attempt removes it as before.
+
 ## Version 6.5.0 (November 6, 2026)
 
 ### New features and improvements

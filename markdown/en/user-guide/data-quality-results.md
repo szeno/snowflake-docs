@@ -18,7 +18,9 @@ function might not let you query the event table. For a description of these acc
 
 Note
 
-This topic describes how you can use SQL to view the results of a DMF. To interact with a user interface to see the results of a data quality check, see [Monitoring data quality checks in Snowsight](/user-guide/data-quality-ui-monitor). A DMF is a building block of a data quality check.
+Use the dashboard’s [Results tab](/user-guide/data-quality-centralized-dashboard#label-dq-dashboard-incidents-page) to review the
+latest results across the objects your role can access. To explore the results for one table or view in Snowsight, see
+[Monitoring data quality checks in Snowsight](/user-guide/data-quality-ui-monitor).
 
 Note
 

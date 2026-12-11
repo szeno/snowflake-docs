@@ -46,7 +46,7 @@ Data migration copies tables only. A source view, including a materialized view,
 
 AIM DMV can migrate source `INTERVAL` columns either to a native Snowflake `INTERVAL` (`intervalHandling: "interval"`, the default) or to text (`intervalHandling: "varchar"`). Neither option is universally better.
 
-On platforms whose `interval` type can mix year-month and day-time fields in one value (for example PostgreSQL), `"interval"` maps the column to Snowflake `INTERVAL DAY TO SECOND` and folds the year-month part into day-time. That keeps a native interval column, but months and years are treated as fixed-length spans, so calendar-accurate year-month precision is lost. Choose `"varchar"` when you need to preserve the original interval text, including exact year-month fields.
+On platforms whose `interval` type can mix year-month and day-time fields in one value (for example PostgreSQL and Google BigQuery), `"interval"` maps the column to Snowflake `INTERVAL DAY TO SECOND` and folds the year-month part into day-time. That keeps a native interval column, but months and years are treated as fixed-length spans, so calendar-accurate year-month precision is lost. Choose `"varchar"` when you need to preserve the original interval text, including exact year-month fields.
 
 **Prompt:**
 

@@ -101,8 +101,16 @@ models:
 ```
 
 Setting `refresh_mode: FULL` makes this a safe drop-in replacement for CTAS because the processing behavior
-is identical. If you omit `refresh_mode`, it defaults to AUTO, and Snowflake chooses the optimal strategy
-at creation time.
+is identical. If you omit `refresh_mode`, it defaults to AUTO. When you create the table, AUTO resolves to
+ADAPTIVE only if the definition supports incremental refresh and Snowflake expects incremental refresh to be more cost- and time-effective than full refresh.
+Otherwise, AUTO resolves to FULL. For more information, see
+[AUTO refresh](/user-guide/dynamic-tables/refresh-modes#label-dynamic-tables-refresh-auto).
+
+The dbt-snowflake adapter accepts `INCREMENTAL`, `FULL`, and `AUTO` for `refresh_mode`, but not
+`ADAPTIVE`. To get ADAPTIVE refresh from dbt, set `refresh_mode: AUTO` or omit the property. Snowflake
+selects ADAPTIVE only when the conditions for AUTO are met. After the initial refresh, check the
+`refresh_mode` column in the output of SHOW DYNAMIC TABLES to confirm which mode Snowflake selected. If a
+model must always refresh incrementally, set `refresh_mode: INCREMENTAL`.
 
 ### Incremental processing (migration step two)
 
@@ -135,7 +143,7 @@ Set these properties in your model’s YAML config or in a `config()` block at t
 | --- | --- | --- | --- |
 | `target_lag` | [TARGET\_LAG](/user-guide/dynamic-tables/target-lag) | None (dbt-managed refresh) | Maximum acceptable data staleness (for example, `'10 minutes'`, `'1 hour'`, or `DOWNSTREAM`). Omit to use dbt-managed refresh. |
 | `snowflake_warehouse` | WAREHOUSE | Profile default | Warehouse used for refreshes. |
-| `refresh_mode` | REFRESH\_MODE | AUTO | How Snowflake refreshes data: `INCREMENTAL`, `FULL`, or `AUTO`. |
+| `refresh_mode` | REFRESH\_MODE | AUTO | How Snowflake refreshes data: `INCREMENTAL`, `FULL`, or `AUTO`. AUTO resolves at creation time. |
 | `initialize` | INITIALIZE | ON\_CREATE | When the initial refresh runs: `ON_CREATE` (immediately) or `ON_SCHEDULE` (deferred). |
 | `scheduler` | SCHEDULER | ENABLE | Whether Snowflake schedules refreshes autonomously: `ENABLE` or `DISABLE`. Set to `DISABLE` for dbt-managed refresh. |
 | `on_configuration_change` | N/A (dbt-only) | apply | What dbt does when config changes on an existing dynamic table: `apply` (issue ALTER), `continue` (skip with warning), or `fail` (fail the run). |

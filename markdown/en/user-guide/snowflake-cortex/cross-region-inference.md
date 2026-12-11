@@ -25,7 +25,7 @@ configuration—choose the one that matches your requirements.
 | --- | --- | --- | --- |
 | Global | `ANY_REGION` | Requests can be processed in any Snowflake-supported region, across any cloud provider. | Broadest model selection, highest throughput, maximum resilience, lowest cost. |
 | Cloud-specific | `AWS_GLOBAL`, `AZURE_GLOBAL`, `GCP_GLOBAL`, or comma-separated combinations | Requests stay within a designated cloud provider (for example, AWS or Azure). | Organizations that require data to remain within a specific cloud provider’s network while getting the lowest cost, higher throughput, and added resiliency. |
-| Regional | `AWS_US`, `AWS_EU`, `AWS_APJ`, `AWS_JP`, `AWS_AU`, `AZURE_US`, `AZURE_EU`, `GCP_US`, or comma-separated combinations | Requests stay within designated cloud provider regions (for example, AWS US or Azure EU). | Organizations that require data to remain within a specific cloud provider’s network and geography. |
+| Regional | `AWS_US`, `AWS_EU`, `AWS_APJ`, `AWS_JP`, `AWS_AU`, `AWS_IN`, `AWS_KR`, `AWS_UK`, `AWS_CA`, `AZURE_US`, `AZURE_EU`, `GCP_US`, or comma-separated combinations | Requests stay within designated cloud provider regions (for example, AWS US or Azure EU). | Organizations that require data to remain within a specific cloud provider’s network and geography. |
 | Disabled | `DISABLED` | Requests are processed only in your account’s home region. | Strict data residency or geographic sovereignty requirements. Use cases not needing frontier AI models. |
 
 Expand

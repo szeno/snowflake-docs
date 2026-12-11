@@ -736,7 +736,7 @@ storage.objects.delete       # Overwrite earlier export files under that prefix
 
 - BigQuery uses IAM rather than SQL `GRANT` statements.
 - `roles/bigquery.dataViewer` alone doesn’t let the service account run queries. Also grant `bigquery.jobs.create`, for example through `roles/bigquery.jobUser` on the project.
-- `export_data` needs `storage.objects.create` and `storage.objects.delete` on the GCS bucket and prefix that `EXPORT DATA` writes to. The Snowflake storage integration also needs read access to that prefix. See [Google Cloud Storage](#l3-extraction-gcs-iam).
+- `export_data` needs `storage.objects.create` and `storage.objects.delete` on the GCS bucket and prefix that `EXPORT DATA` writes to. The Snowflake GCS service account from `DESC STORAGE INTEGRATION` also needs access to that prefix, with the roles listed in [Google Cloud Storage](#l3-extraction-gcs-iam).
 - `regular` extraction needs no GCS access. The Worker reads rows through the BigQuery API and uploads them to the internal stage.
 - `INFORMATION_SCHEMA` is scoped to the dataset (`project.dataset.INFORMATION_SCHEMA.COLUMNS`).
 - BigQuery’s `INFORMATION_SCHEMA.COLUMNS` doesn’t expose `numeric_precision` or `numeric_scale` natively; AIM DMV derives them by parsing `data_type`.

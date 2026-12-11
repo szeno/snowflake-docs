@@ -27,7 +27,7 @@ Copy code
 CREATE OR REPLACE DYNAMIC TABLE dt_orders
     TARGET_LAG = DOWNSTREAM
     WAREHOUSE = transform_wh
-    REFRESH_MODE = INCREMENTAL
+    REFRESH_MODE = ADAPTIVE
 AS
     SELECT ... FROM raw_orders;
 
@@ -35,7 +35,7 @@ AS
 CREATE OR REPLACE DYNAMIC TABLE dt_orders_daily
     TARGET_LAG = '10 minutes'
     WAREHOUSE = transform_wh
-    REFRESH_MODE = INCREMENTAL
+    REFRESH_MODE = ADAPTIVE
 AS
     SELECT ... FROM dt_orders;
 ```
@@ -53,13 +53,16 @@ dashboards directly. For full details, see
 
 ## 2. Set REFRESH\_MODE explicitly
 
-AUTO uses a heuristic to choose between ADAPTIVE and FULL at creation time. For details, see
-[Dynamic table refresh modes](/user-guide/dynamic-tables/refresh-modes). Setting REFRESH\_MODE explicitly
-ensures the same refresh mode on every recreation and returns an error at creation time if the
-query does not support the specified mode.
+For a SELECT-based dynamic table, AUTO picks the refresh mode when you create the table: ADAPTIVE
+only if the definition supports incremental refresh and Snowflake expects incremental refresh to be more cost- and time-effective than full refresh;
+otherwise, FULL. Set REFRESH\_MODE to ADAPTIVE unless you need a specific mode; see
+[ADAPTIVE refresh](/user-guide/dynamic-tables/refresh-modes#label-dynamic-tables-refresh-adaptive). Setting
+REFRESH\_MODE explicitly ensures the same refresh mode on every recreation and returns an error at
+creation time if the definition does not support the specified mode. For how each mode behaves,
+see [Dynamic table refresh modes](/user-guide/dynamic-tables/refresh-modes).
 
-If you use AUTO, verify the resolved mode after creation with SHOW DYNAMIC TABLES. See
-[Dynamic table refresh modes](/user-guide/dynamic-tables/refresh-modes) for instructions.
+If you use AUTO, verify the resolved mode after creation with
+[SHOW DYNAMIC TABLES](/sql-reference/sql/show-dynamic-tables) (check the `refresh_mode` column).
 
 ## 3. Use a frozen region for historical data
 

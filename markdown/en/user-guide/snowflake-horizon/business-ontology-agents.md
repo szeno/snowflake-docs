@@ -14,10 +14,10 @@ about the definitions themselves, such as “How is Net Revenue defined?”
 
 ## Overview
 
-Snowflake recommends adding Business Ontology to agents through a [Cortex Sense](/LIMITEDACCESS/cortex-sense)
+Snowflake recommends adding Business Ontology to agents through a [Cortex Sense](/user-guide/snowflake-cortex/cortex-sense)
 context. A context that is linked to a domain includes the domain’s approved nodes, their relationships, and their
 representations, along with the other sources it reads; see
-[How Cortex Sense works](/LIMITEDACCESS/cortex-sense-reference#label-cortex-sense-how-it-works). The agent retrieves
+[How Cortex Sense works](/user-guide/snowflake-cortex/cortex-sense#label-cortex-sense-overview-how-it-works). The agent retrieves
 from the context with a `cortex_sense` tool and runs SQL to compute values.
 
 To set it up:
@@ -45,7 +45,7 @@ In CoCo, invoke the `context-builder` skill (`$context-builder` in the CLI, or t
 The first request creates a new agent. The second adds a context to an existing agent; see
 [Add an existing domain to an agent](#label-business-ontology-agents-retrofit). In the CoCo CLI, you can
 also start from the **Activate** tab of the `/sense` page; see
-[Check the build](/LIMITEDACCESS/cortex-sense#label-cortex-sense-step-sense).
+[Check the build](/user-guide/snowflake-cortex/cortex-sense/scope-and-build#label-cortex-sense-check-the-build).
 
 The agent is attached to a context, not to a domain. You don’t choose a domain when you create the agent: the domain
 that the context is bound to determines which governed definitions the agent uses. CoCo attaches one context per agent
@@ -172,7 +172,7 @@ answers after the context’s index picks it up.
 
 To create a context and link it in one step, ask CoCo to generate the ontology from your sources, for example “Create
 an ontology using the Semantic Views in DB1.SCH1 in the Sales domain.” This starts a generation run; see
-[Costs](/LIMITEDACCESS/cortex-sense-reference#label-cortex-sense-costs). To import a glossary or other file, see
+[Costs](/user-guide/snowflake-cortex/cortex-sense/costs-and-controls). To import a glossary or other file, see
 [Import existing definitions](/user-guide/snowflake-horizon/business-ontology#label-business-ontology-import).
 
 A context that isn’t linked to a domain still builds, answers questions, and attaches to agents. It just doesn’t serve
@@ -191,9 +191,9 @@ GRANT USAGE ON AGENT <database_name>.<schema_name>.<agent_name> TO ROLE <role_na
 The role also needs the database, schema, warehouse, and Cortex Agents privileges described in
 [Access control and authentication](/user-guide/snowflake-cortex/cortex-agents-setup), and `USAGE` on the context. Access to the agent doesn’t grant
 access to its context. For the context grant, see
-[Querying a context](/LIMITEDACCESS/cortex-sense-reference#label-cortex-sense-querying-a-context), and for access to
+[Querying a context](/user-guide/snowflake-cortex/cortex-sense/access-and-ownership#label-cortex-sense-grant-context-access), and for access to
 the data that the agent queries, see
-[Access to the data](/LIMITEDACCESS/cortex-sense-reference#label-cortex-sense-data-access).
+[Access to the data](/user-guide/snowflake-cortex/cortex-sense/access-and-ownership#label-cortex-sense-access-boundaries).
 
 Before you grant `USAGE` on the context, read [Context access](/user-guide/snowflake-horizon/business-ontology-agents#label-business-ontology-agents-context-access):
 `USAGE` lets a role see the domain’s governed definitions without `READ` on the domain, and also exposes the
@@ -212,9 +212,9 @@ Use the following checks to investigate missing or unexpected results:
 | The agent defines a metric but can’t compute it. | Bind the node to the data that implements it, preferably a metric of a [Semantic View](/user-guide/views-semantic/overview). See [Business Ontology](/user-guide/snowflake-horizon/business-ontology). |
 | The `cortex_sense` tool returns `CortexContext not found`. | The agent points to a context that doesn’t exist or that it names in the wrong case. Remove the Cortex Sense and Business Ontology tool, and add it again from Agent Studio or with CoCo. |
 | The agent warns that a tool of type `cortex_sense` is declared but not enabled for this account. | Cortex Sense isn’t enabled for the account. Contact your Snowflake account team. |
-| The agent works for you, but other users get an error that the context can’t be resolved. | Grant `USAGE` on the context to the role that those users’ agent requests use. See [Querying a context](/LIMITEDACCESS/cortex-sense-reference#label-cortex-sense-querying-a-context). |
+| The agent works for you, but other users get an error that the context can’t be resolved. | Grant `USAGE` on the context to the role that those users’ agent requests use. See [Querying a context](/user-guide/snowflake-cortex/cortex-sense/access-and-ownership#label-cortex-sense-grant-context-access). |
 | The agent’s SQL fails with a missing-warehouse error, or the agent tries several warehouse names. | The Cortex Sense tool has no warehouse. Ask CoCo to add the context to the agent again; CoCo sets the warehouse from the context. |
-| The `cortex_sense` tool runs but returns no documents. | The context might not have finished building. See [Check the build](/LIMITEDACCESS/cortex-sense#label-cortex-sense-step-sense). |
+| The `cortex_sense` tool runs but returns no documents. | The context might not have finished building. See [Check the build](/user-guide/snowflake-cortex/cortex-sense/scope-and-build#label-cortex-sense-check-the-build). |
 | The agent answers from general knowledge. | In Agent Studio, check that the agent has a Cortex Sense and Business Ontology tool for your context. Also check that the agent’s instructions require retrieving from the context before answering. |
 | A computed value doesn’t match the governed definition. | Compare the bound Semantic View metric with the node’s recorded formula. The formula is documentation: the agent computes values from the bound view, not from the ontology formula. |
 | The SQL tool returns `SQL_ARBITRARY_BLOCKED`. | The agent also has a Cortex Analyst tool. Set `experimental.AgenticAnalystAllowArbitrarySQL: true`, or remove the Cortex Analyst tool. |

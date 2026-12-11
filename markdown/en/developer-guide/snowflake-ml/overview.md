@@ -59,5 +59,6 @@ See the following resources to get started with Snowflake ML:
 
 - [Guided Solution: Build Your First Agentic ML Pipeline](https://www.snowflake.com/en/developers/guides/build-your-first-ml-model-in-snowflake-with-agentic-ml/)
 - [Getting Started: Quickstarts](quickstart)
+- [Snowflake ML Cookbook](/developer-guide/snowflake-ml-cookbook/overview): deployment patterns for training, tuning, orchestrating, and governing models, each with verified code to run in your account
 - [Agentic ML Best Practices](https://www.snowflake.com/en/developers/guides/agentic-machine-learning-best-practices-cortex-code/)
 - [Learn more about Snowflake ML](https://www.snowflake.com/en/product/features/snowflake-ml/)

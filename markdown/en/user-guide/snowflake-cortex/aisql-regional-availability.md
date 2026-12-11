@@ -26,14 +26,14 @@ against it.
 - **Anthropic Claude Opus** (`claude-opus-5-5`; `claude-opus-5`): Anthropic’s most capable models,
   suited for complex reasoning, coding, long-horizon agentic work, and analysis of large document collections. Both
   models have a 1,000,000-token context window and up to 128,000 output tokens.
-- **Google Gemini** (`gemini-4-carbon`, Public Preview; `gemini-4-argon`): Google’s most capable Gemini models in Snowflake Cortex,
+- **Google Gemini** (`gemini-4-carbon`, `gemini-4-argon`): Google’s most capable Gemini models in Snowflake Cortex,
   suited for advanced reasoning and multimodal tasks. `gemini-4-carbon` has a 1,048,576-token context window and up to
   32,768 output tokens. `gemini-4-argon` has a 1,048,576-token context window.
 - **Moonshot AI Kimi** (`kimi-k3.1-pro`, Public Preview): a multimodal model for reasoning, coding, and agentic tasks,
   with a 1,048,576-token context window and up to 65,536 output tokens.
-- **OpenAI GPT Astra** (`openai-gpt-6-astra`): OpenAI’s most capable model, suited for complex,
+- **OpenAI GPT Astra** (`openai-gpt-6.2-astra`, `openai-gpt-6-astra`): OpenAI’s most capable model, suited for complex,
   demanding reasoning work.
-- **OpenAI GPT Sol** (`openai-gpt-6-sol`, `openai-gpt-5.6-sol`): OpenAI’s frontier models for
+- **OpenAI GPT Sol** (`openai-gpt-6.2-sol`, `openai-gpt-6-sol`, `openai-gpt-5.6-sol`): OpenAI’s frontier models for
   agentic coding and long-horizon tasks.
 
 ### Medium models
@@ -43,9 +43,9 @@ Medium models balance quality with lower latency and cost, and suit most product
 - **Anthropic Claude Sonnet** (`claude-sonnet-5-5`; `claude-sonnet-5`): strong performance on coding,
   tool use, and agentic tasks at lower latency and cost than Claude Opus. `claude-sonnet-5` has a 1,000,000-token
   context window and up to 64,000 output tokens.
-- **xAI Grok** (`grok-4.7`, Public Preview): a general-purpose model for reasoning and agentic tasks, with a
+- **xAI Grok** (`grok-4.7`): a general-purpose model for reasoning and agentic tasks, with a
   500,000-token context window.
-- **OpenAI GPT Terra** (`openai-gpt-6.1-terra`, Public Preview; `openai-gpt-5.6-terra`): balanced models for
+- **OpenAI GPT Terra** (`openai-gpt-6.1-terra`, `openai-gpt-5.6-terra`): balanced models for
   everyday production work, including code generation, content workflows, and structured data extraction.
   `openai-gpt-5.6-terra` has a 1,050,000-token context window and up to 128,000 output tokens.
 
@@ -55,7 +55,7 @@ Small models are fast and cost-efficient, and suit high-volume tasks like classi
 
 - **Anthropic Claude Haiku** (`claude-haiku-4-5`): optimized for low-latency, high-throughput workloads, with a
   200,000-token context window and up to 64,000 output tokens.
-- **Google Gemini Hydrogen** (`gemini-4-hydrogen`, Public Preview): Google’s fast, low-cost Gemini 4 model for everyday
+- **Google Gemini Hydrogen** (`gemini-4-hydrogen`): Google’s fast, low-cost Gemini 4 model for everyday
   coding and agentic workflows, with a 1,048,576-token context window and up to 32,768 output tokens.
 - **Google Gemini Flash** (`gemini-3.8-flash`): a fast, low-cost Gemini model for high-volume tasks, with a
   1,000,000-token context window.
@@ -79,7 +79,7 @@ region before you choose.
 
 Note
 
-Availability of `openai-gpt-5.6-luna`, `openai-gpt-5.6-sol`, `openai-gpt-5.6-terra`, and later OpenAI models can vary by account because of model provider requirements. If a request fails with the error `Due to model provider requirements, this account is not eligible for this model at this time.`, contact [Snowflake Support](/user-guide/contacting-support).
+Availability of OpenAI models from GPT-5.6 onward can vary by account because of model provider requirements. If a request fails with the error `Due to model provider requirements, this account is not eligible for this model at this time.`, contact [Snowflake Support](/user-guide/contacting-support).
 
 ## Function availability by region
 

@@ -12,8 +12,10 @@ Horizon Catalog supports both dbt deployment types. Select your deployment type 
 The dbt connector enriches the data sources already in Horizon Catalog with metadata from your dbt
 project: model-to-model lineage for any connected warehouse, and model and column descriptions for
 non-Snowflake warehouses such as BigQuery or Amazon Redshift. For Snowflake, Horizon Catalog uses
-the native object descriptions instead. The connector doesn’t ingest data; it layers dbt
-documentation and lineage on top of an existing warehouse data source.
+the native object descriptions.
+
+When the build artifacts include dbt test results, the connector ingests them. Review their status and run history in
+[External quality checks in Snowsight](/user-guide/data-quality-dbt-test-ingestion#label-dbt-dq-view).
 
 Horizon Catalog reads the build artifacts that dbt produces rather than connecting to dbt itself. In
 the connector wizard, you select your **dbt type** (dbt Cloud or dbt Core) up front. Select the

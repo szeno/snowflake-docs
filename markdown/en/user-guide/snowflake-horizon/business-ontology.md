@@ -10,7 +10,7 @@ point each definition at the tables, views, columns, and Semantic Views that imp
 the same canonical meaning instead of inferring competing definitions from individual models.
 
 Business Ontology complements [Semantic Views](/user-guide/views-semantic/overview) and
-[Cortex Sense](/LIMITEDACCESS/cortex-sense). It doesn’t replace either of them. Semantic Views remain the executable
+[Cortex Sense](/user-guide/snowflake-cortex/cortex-sense). It doesn’t replace either of them. Semantic Views remain the executable
 metric layer for a domain. Cortex Sense remains the AI-derived context layer for data that isn’t fully modeled.
 Business Ontology is the steward-approved layer that spans domains and survives when an individual model changes.
 
@@ -118,7 +118,7 @@ Typical steward work in Snowsight includes the following:
 In this preview, CoCo is the complete authoring surface. Use the `context-builder` skill in
 [Snowflake CoCo](/user-guide/cortex-code/cortex-code) to create nodes, bind representations, approve or reject
 suggested relationships, and import existing definitions. The same skill builds the
-[Cortex Sense](/LIMITEDACCESS/cortex-sense) contexts that read your sources. The skill is bundled with CoCo for
+[Cortex Sense](/user-guide/snowflake-cortex/cortex-sense) contexts that read your sources. The skill is bundled with CoCo for
 accounts enabled for this preview:
 
 - **CoCo CLI:** invoke with `$context-builder`.
@@ -133,7 +133,7 @@ Semantic View metric as a representation so other models reuse the same governed
 
 If your definitions already live in files, such as a glossary, a metrics spec, or a data dictionary, you can load them
 into Business Ontology with CoCo instead of retyping every term. Importing requires
-[Cortex Sense](/LIMITEDACCESS/cortex-sense) in your account.
+[Cortex Sense](/user-guide/snowflake-cortex/cortex-sense) in your account.
 
 In CoCo, invoke the `context-builder` skill and name the file and the domain, for example:
 
@@ -147,7 +147,7 @@ for you. The import works as follows:
    permanently link it to the domain, upload a local file to a stage, and start a run that proposes candidate terms,
    relationships, and asset associations as drafts in the domain. Nothing happens until you confirm. To review or edit
    what’s included first, ask CoCo to show the scope. The run might not propose any drafts. For what a run costs, see
-   [Costs](/LIMITEDACCESS/cortex-sense-reference#label-cortex-sense-costs).
+   [Costs](/user-guide/snowflake-cortex/cortex-sense/costs-and-controls).
 2. When the run finishes, ask CoCo to review the domain’s drafts. CoCo lists them by type and offers to approve or
    reject all of them or decide one by one. Approving requires `MODIFY` or `OWNERSHIP` on the domain. Relationships
    can be approved after both of their nodes are approved. Approved nodes become searchable, and reach Cortex after the

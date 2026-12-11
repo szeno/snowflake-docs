@@ -192,6 +192,9 @@ login name.
 
     For `interface`, you can specify one or more of the following values in a comma-delimited list:
 
+    > `APPS`
+    > :   The user can access serverless [Snowflake App Runtime](/developer-guide/snowflake-app-runtime/serverless#label-snowflake-app-runtime-serverless-restrict-users-to-apps) apps and Streamlit apps through their endpoint URLs. `APPS` includes `STREAMLIT`, so you don’t need to specify both. This value is in [Preview](/release-notes/preview-features) and is available in commercial regions only.
+    >
     > `SNOWFLAKE_INTELLIGENCE`
     > :   The user can access [Snowflake CoWork](/user-guide/snowflake-cortex/snowflake-cowork).
     >

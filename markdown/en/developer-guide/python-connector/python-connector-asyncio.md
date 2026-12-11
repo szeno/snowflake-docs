@@ -88,7 +88,7 @@ To overlap work on one connection, give each task its own cursor.
 >     print(await cur.fetchall())
 > ```
 
-`is_still_running()` is an ordinary method. `get_query_status()` and `get_query_status_throw_if_error()` are coroutines.
+`is_still_running()` is an ordinary method. `get_query_status()`, `get_query_status_info()` (version 5.3.0 and later), and `get_query_status_throw_if_error()` are coroutines.
 
 ## Use pandas
 

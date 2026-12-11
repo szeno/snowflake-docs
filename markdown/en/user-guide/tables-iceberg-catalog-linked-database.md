@@ -85,6 +85,9 @@ Note
 To create a catalog-linked database that uses an external volume, see [CREATE DATABASE (catalog-linked)](/sql-reference/sql/create-database-catalog-linked), including
 the [example](/sql-reference/sql/create-database-catalog-linked#label-create-catalog-linked-database-examples).
 
+To access tables stored under multiple external volumes, see
+[Use multiple external volumes with a catalog-linked database](/user-guide/tables-iceberg-catalog-linked-database-multiple-external-volumes).
+
 Your catalog-linked database includes a link icon.
 
 ![A catalog-linked database with a link icon](/static/images/tables-iceberg-catalog-linked-database.png)

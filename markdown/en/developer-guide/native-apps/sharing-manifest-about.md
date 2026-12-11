@@ -12,8 +12,7 @@ advanced scenarios that must run code in the consumer account.
 
 ## Recommended: declare shared content in the manifest
 
-You share content by adding a `shared_content` section to the manifest file, using the same syntax
-as [Snowflake Declarative Sharing](/developer-guide/declarative-sharing/about). The framework
+You share content by adding a `shared_content` section to the manifest file. The framework
 handles privilege management, object resolution, and versioning, so you don’t need to write GRANT
 statements or create proxy views.
 
@@ -21,14 +20,6 @@ When a version or patch declares a `shared_content` section, authorization for t
 entirely through the declarative sharing engine. Grant-based authorization no longer applies to that
 patch. Code from earlier versions that uses grant-based sharing continues to work and sees only the
 content granted that way.
-
-Note
-
-This isn’t the same as a standalone declarative share. A Snowflake Native App is a `NATIVE` application
-package that can still run code in the consumer’s account. The standalone
-[Snowflake Declarative Sharing](/developer-guide/declarative-sharing/about) topic covers `DATA`
-application packages, which are stateless and read-only. Both use the same declarative manifest
-syntax to share content.
 
 ## How manifest sharing improves on proxy views
 

@@ -49,7 +49,7 @@ Before you submit a Spark job, make sure you have:
 
 - A warehouse to run the job on.
 - A stage containing your packaged application (a fat JAR, or a `.py` file uploaded to a stage directory that `FROM` points at) and any dependencies. To develop and package an
-  application, see [Run Spark workloads on Snowflake](/developer-guide/snowpark-connect/snowpark-connect-overview) and
+  application, see [Run Spark workloads on Snowflake](/developer-guide/snowpark-connect/snowpark-connect-apache-spark) and
   [Spark application examples](/developer-guide/snowpark-connect/snowpark-connect-samples).
 
 The role that submits the job (the session role for SQL, or the role in the `X-Snowflake-Role` header for REST) needs

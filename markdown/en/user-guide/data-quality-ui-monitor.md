@@ -10,8 +10,9 @@ interactive view of the data metric functions (DMFs) that are associated with an
 
 To gain a better understanding of data quality and DMFs, see [Introduction to data quality checks](/user-guide/data-quality-intro).
 
-To monitor data quality health across all schemas and tables in your account from a single page, see
-[Using the data quality monitoring dashboard](/user-guide/data-quality-centralized-dashboard).
+To triage failed checks across the objects your role can access, open the dashboard’s
+[Results tab](/user-guide/data-quality-centralized-dashboard#label-dq-dashboard-incidents-page). To open an object’s
+**Data Quality** tab from **Monitors**, select the link in the **Manage** column.
 
 ## Get started
 

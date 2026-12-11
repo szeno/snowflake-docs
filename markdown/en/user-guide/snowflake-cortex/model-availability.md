@@ -35,7 +35,7 @@ Show lessSee more
 | --- | --- | --- | --- | --- | --- |
 | `claude-opus-5-5` | ✔ | ✔ | ✔ |  | ✔ |
 | `claude-sonnet-5-5` | ✔ | ✔ | ✔ |  | ✔ |
-| `claude-haiku-5-5` | \* | \* | \* |  | \* |
+| `claude-haiku-5-5` | ✔ | ✔ | ✔ |  | ✔ |
 | `claude-fable-5-2` | \*\* | \*\* | \*\* |  | \*\* |
 | `claude-fable-5-1` | \*\* | \*\* | \*\* |  | \*\* |
 | `claude-fable-5` | \*\* | \*\* | \*\* |  | \*\* |
@@ -67,8 +67,9 @@ Show lessSee more
 
 | Model | AI Functions | Cortex Inference | Cortex Agents / CoWork | Agent Evaluations | CoCo |
 | --- | --- | --- | --- | --- | --- |
-| `gemini-4-hydrogen` | \* |  | \* |  | \* |
-| `gemini-4-carbon` | \* |  | \* |  | \* |
+| `gemini-4-neon` | ✔ |  | ✔ |  |  |
+| `gemini-4-hydrogen` | ✔ |  | ✔ |  | ✔ |
+| `gemini-4-carbon` | ✔ |  | ✔ |  | ✔ |
 | `gemini-4-argon` | ✔ |  | ✔ |  | ✔ |
 | `gemini-3.1-pro` | \* |  | \* |  |  |
 | `gemini-3.8-flash` | ✔ |  | ✔ |  | ✔ |
@@ -90,8 +91,6 @@ Show lessSee more
 | `llama3-8b` | Legacy |  |  |  |  |
 | `llama3.1-70b` | Legacy | Legacy |  |  |  |
 | `llama3.1-8b` | ✔ | ✔ |  |  |  |
-| `llama3-70b` | Legacy |  |  |  |  |
-| `llama3-8b` | Legacy |  |  |  |  |
 
 Expand
 
@@ -147,12 +146,14 @@ Show lessSee more
 
 Note
 
-Availability of `openai-gpt-5.6-luna`, `openai-gpt-5.6-sol`, `openai-gpt-5.6-terra`, and later OpenAI models can vary by account because of model provider requirements. If a request fails with the error `Due to model provider requirements, this account is not eligible for this model at this time.`, contact [Snowflake Support](/user-guide/contacting-support).
+Availability of OpenAI models from GPT-5.6 onward can vary by account because of model provider requirements. If a request fails with the error `Due to model provider requirements, this account is not eligible for this model at this time.`, contact [Snowflake Support](/user-guide/contacting-support).
 
 | Model | AI Functions | Cortex Inference | Cortex Agents / CoWork | Agent Evaluations | CoCo |
 | --- | --- | --- | --- | --- | --- |
-| `openai-gpt-6.1-sol` | \*\* | ✔ | ✔ |  | ✔ |
-| `openai-gpt-6.1-terra` | \* | \* |  |  |  |
+| `openai-gpt-6.2-sol` | ✔ | ✔ | ✔ |  |  |
+| `openai-gpt-6.2-astra` | ✔ | ✔ | ✔ |  |  |
+| `openai-gpt-6.1-sol` | ✔ | ✔ | ✔ |  | ✔ |
+| `openai-gpt-6.1-terra` | ✔ | ✔ |  |  |  |
 | `openai-gpt-6-astra` | ✔ | ✔ | ✔ |  | ✔ |
 | `openai-gpt-6-sol` | ✔ | ✔ | ✔ |  | ✔ |
 | `openai-gpt-6-luna` | ✔ | ✔ | ✔ |  | ✔ |
@@ -203,7 +204,7 @@ Show lessSee more
 
 | Model | AI Functions | Cortex Inference | Cortex Agents / CoWork | Agent Evaluations | CoCo |
 | --- | --- | --- | --- | --- | --- |
-| `grok-4.7` | \* | \* | \* |  | \* |
+| `grok-4.7` | ✔ | ✔ | ✔ |  | ✔ |
 | `grok-4.6` | \* | \* | \* |  | \* |
 
 Expand
@@ -229,11 +230,11 @@ Jump to a provider: [Alibaba](#label-cortex-model-availability-region-alibaba) |
 
 ### Alibaba
 
-| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `qwen3-next-80b-a3b` | ✔ | ✔ | ✔ |  |  |  |  | ✔ | ✔ |  |  |  |  |  |  |
-| `qwen3-vl-235b-a22b` | ✔ | ✔ | ✔ |  |  |  |  | ✔ | ✔ |  |  |  |  |  |  |
-| `qwen3-32b` | ✔ | ✔ | ✔ |  |  |  |  | ✔ | ✔ |  |  |  |  |  |  |
+| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | AWS IN (Cross-Region) | AWS KR (Cross-Region) | AWS UK (Cross-Region) | AWS CA (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `qwen3-next-80b-a3b` | ✔ | ✔ | ✔ |  |  |  |  | ✔ | ✔ |  |  |  |  |  |  |  |  |  |  |
+| `qwen3-vl-235b-a22b` | ✔ | ✔ | ✔ |  |  |  |  | ✔ | ✔ |  |  |  |  |  |  |  |  |  |  |
+| `qwen3-32b` | ✔ | ✔ | ✔ |  |  |  |  | ✔ | ✔ |  |  |  |  |  |  |  |  |  |  |
 
 Expand
 
@@ -241,25 +242,25 @@ Show lessSee more
 
 ### Anthropic
 
-Cross-regionEurope
+Cross-regionEuropeAsia-Pacific
 
-| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `claude-opus-5-5` | ✔ | ✔ | ✔ |  |  |  | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |
-| `claude-sonnet-5-5` | ✔ | ✔ | ✔ |  |  |  | ✔ | ✔ |  | ✔ |  |  |  |  |  |
-| `claude-haiku-5-5` | \* | \* | \* |  |  |  | \* | \* | \* | \* |  |  |  |  |  |
-| `claude-fable-5-2` | \*\* | \*\* | \*\* |  |  |  |  |  |  |  |  |  |  |  |  |
-| `claude-fable-5-1` | \*\* | \*\* | \*\* |  |  |  |  |  |  |  |  |  |  |  |  |
-| `claude-fable-5` | \*\* | \*\* | \*\* |  |  |  |  |  |  |  |  |  |  |  |  |
-| `claude-opus-5` | ✔ | ✔ | ✔ |  |  |  | ✔ |  |  | ✔ |  |  |  |  |  |
-| `claude-sonnet-5` | ✔ | ✔ | ✔ |  |  |  | ✔ | ✔ |  | ✔ |  |  |  |  |  |
-| `claude-opus-4-8` | ✔ | ✔ | ✔ |  |  |  | ✔ |  |  | ✔ |  |  |  |  |  |
-| `claude-opus-4-7` | ✔ | ✔ | ✔ |  |  |  | ✔ |  |  |  |  |  |  |  |  |
-| `claude-opus-4-6` | ✔ | ✔ | ✔ |  |  |  | ✔ | ✔ |  | ✔ |  |  |  |  |  |
-| `claude-sonnet-4-6` | ✔ | ✔ | ✔ |  |  |  | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |
-| `claude-opus-4-5` | ✔ | ✔ | ✔ |  |  |  | ✔ |  |  |  |  |  |  |  |  |
-| `claude-sonnet-4-5` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |  |  | ✔ |  |  |
-| `claude-haiku-4-5` | ✔ | ✔ | ✔ | ✔ |  |  | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |
+| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | AWS IN (Cross-Region) | AWS KR (Cross-Region) | AWS UK (Cross-Region) | AWS CA (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `claude-opus-5-5` | ✔ | ✔ | ✔ | ✔ |  |  | ✔ | ✔ | ✔ | ✔ |  |  | ✔ |  |  |  |  |  |  |
+| `claude-sonnet-5-5` | ✔ | ✔ | ✔ | ✔ |  |  | ✔ | ✔ |  | ✔ |  |  |  | ✔ |  |  |  |  |  |
+| `claude-haiku-5-5` | ✔ | ✔ | ✔ | ✔ |  |  | ✔ | ✔ | ✔ | ✔ |  |  |  | ✔ |  |  |  |  |  |
+| `claude-fable-5-2` | \*\* | \*\* | \*\* |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `claude-fable-5-1` | \*\* | \*\* | \*\* |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `claude-fable-5` | \*\* | \*\* | \*\* |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `claude-opus-5` | ✔ | ✔ | ✔ | ✔ |  |  | ✔ |  |  | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |
+| `claude-sonnet-5` | ✔ | ✔ | ✔ |  |  |  | ✔ | ✔ |  | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |  |
+| `claude-opus-4-8` | ✔ | ✔ | ✔ | ✔ |  |  | ✔ |  |  | ✔ |  |  |  |  |  |  |  |  |  |
+| `claude-opus-4-7` | ✔ | ✔ | ✔ | ✔ |  |  | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |
+| `claude-opus-4-6` | ✔ | ✔ | ✔ | ✔ |  |  | ✔ | ✔ |  | ✔ |  |  |  |  |  |  |  |  |  |
+| `claude-sonnet-4-6` | ✔ | ✔ | ✔ |  |  |  | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |  |
+| `claude-opus-4-5` | ✔ | ✔ | ✔ | ✔ |  |  | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |
+| `claude-sonnet-4-5` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |  | ✔ |  |  |
+| `claude-haiku-4-5` | ✔ | ✔ | ✔ |  |  |  | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |  |
 
 Expand
 
@@ -276,11 +277,22 @@ Expand
 
 Show lessSee more
 
+These models run natively in Asia-Pacific regions, without cross-region inference.
+
+| Model | AWS AP Northeast 2 (Seoul) |
+| --- | --- |
+| `claude-opus-5` | ✔ |
+| `claude-sonnet-5` | ✔ |
+
+Expand
+
+Show lessSee more
+
 ### DeepSeek
 
-| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `deepseek-v4-flash` | \*\* |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | AWS IN (Cross-Region) | AWS KR (Cross-Region) | AWS UK (Cross-Region) | AWS CA (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `deepseek-v4-flash` | \*\* |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
 Expand
 
@@ -288,16 +300,17 @@ Show lessSee more
 
 ### Google
 
-| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `gemini-4-hydrogen` | \* |  |  |  |  |  |  |  |  |  |  |  |  |  | \* |
-| `gemini-4-carbon` | \* |  |  |  |  |  |  |  |  |  |  |  |  |  | \* |
-| `gemini-4-argon` | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  | ✔ |
-| `gemini-3.1-pro` | \* |  |  |  |  |  |  |  |  |  |  |  |  |  | \* |
-| `gemini-3.8-flash` | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  | ✔ |
-| `gemini-3.7-flash` | \* |  |  |  |  |  |  |  |  |  |  |  |  |  | \* |
-| `gemini-3.5-flash` | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  | ✔ |
-| `gemini-3.1-flash-lite` | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  | ✔ |
+| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | AWS IN (Cross-Region) | AWS KR (Cross-Region) | AWS UK (Cross-Region) | AWS CA (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `gemini-4-neon` | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✔ |
+| `gemini-4-hydrogen` | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✔ |
+| `gemini-4-carbon` | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✔ |
+| `gemini-4-argon` | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✔ |
+| `gemini-3.1-pro` | \* |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | \* |
+| `gemini-3.8-flash` | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✔ |
+| `gemini-3.7-flash` | \* |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | \* |
+| `gemini-3.5-flash` | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✔ |
+| `gemini-3.1-flash-lite` | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✔ |
 
 Expand
 
@@ -307,12 +320,12 @@ Show lessSee more
 
 Cross-regionNorth AmericaEuropeAsia-Pacific
 
-| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `llama4-maverick` | Legacy | Legacy | Legacy |  |  |  |  |  |  |  |  |  |  |  |  |
-| `llama3.3-70b` | ✔ | ✔ | ✔ |  |  |  | ✔ | ✔ | ✔ | ✔ |  | ✔ |  | ✔ |  |
-| `llama3.1-70b` | Legacy | Legacy | Legacy | Legacy |  |  | Legacy | Legacy | Legacy | Legacy | Legacy | Legacy |  | Legacy |  |
-| `llama3.1-8b` | ✔ | ✔ | ✔ | ✔ |  |  | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |  | ✔ |  |
+| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | AWS IN (Cross-Region) | AWS KR (Cross-Region) | AWS UK (Cross-Region) | AWS CA (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `llama4-maverick` | Legacy | Legacy | Legacy |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `llama3.3-70b` | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `llama3.1-70b` | Legacy | Legacy | Legacy | Legacy |  |  | Legacy | Legacy | Legacy | Legacy |  |  |  |  | Legacy | Legacy |  | Legacy |  |
+| `llama3.1-8b` | ✔ | ✔ | ✔ | ✔ |  |  | ✔ | ✔ | ✔ | ✔ |  |  |  |  | ✔ | ✔ |  | ✔ |  |
 
 Expand
 
@@ -363,10 +376,10 @@ Show lessSee more
 
 Cross-regionNorth AmericaSouth AmericaEuropeAsia-Pacific
 
-| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `multilingual-e5-large` | ✔ | ✔ | ✔ | ✔ |  |  | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |  | ✔ | ✔ |
-| `e5-base-v2` | ✔ | ✔ | ✔ | ✔ |  |  | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |  | ✔ |  |
+| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | AWS IN (Cross-Region) | AWS KR (Cross-Region) | AWS UK (Cross-Region) | AWS CA (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `multilingual-e5-large` | ✔ | ✔ | ✔ | ✔ |  |  | ✔ | ✔ | ✔ | ✔ |  |  |  |  | ✔ | ✔ |  | ✔ | ✔ |
+| `e5-base-v2` | ✔ | ✔ | ✔ | ✔ |  |  | ✔ | ✔ | ✔ | ✔ |  |  |  |  | ✔ | ✔ |  | ✔ |  |
 
 Expand
 
@@ -406,10 +419,10 @@ Show lessSee more
 
 These models run natively in Asia-Pacific regions, without cross-region inference.
 
-| Model | AWS AP Southeast 2 (Sydney) | AWS AP Northeast 1 (Tokyo) | AWS AP South 1 (Mumbai) | AWS AP Southeast 3 (Jakarta) | Azure Central India (Pune) | Azure Japan East (Tokyo, Saitama) | Azure Southeast Asia (Singapore) | Azure Australia East (New South Wales) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `multilingual-e5-large` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
-| `e5-base-v2` | ✔ | ✔ |  |  |  |  |  |  |
+| Model | AWS AP Southeast 2 (Sydney) | AWS AP Northeast 1 (Tokyo) | AWS AP Northeast 2 (Seoul) | AWS AP South 1 (Mumbai) | AWS AP Southeast 3 (Jakarta) | Azure Central India (Pune) | Azure Japan East (Tokyo, Saitama) | Azure Southeast Asia (Singapore) | Azure Australia East (New South Wales) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `multilingual-e5-large` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| `e5-base-v2` | ✔ | ✔ |  |  |  |  |  |  |  |
 
 Expand
 
@@ -419,13 +432,13 @@ Show lessSee more
 
 Cross-regionNorth AmericaEuropeAsia-Pacific
 
-| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `mistral-large2` | Legacy | Legacy | Legacy | Legacy |  |  | Legacy | Legacy | Legacy | Legacy | Legacy | Legacy |  | Legacy |  |
-| `mistral-large3` | ✔ | ✔ | ✔ |  |  |  |  | ✔ | ✔ |  |  |  |  |  |  |
-| `ministral-3-8b` | ✔ | ✔ | ✔ |  |  |  | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |
-| `mixtral-8x7b` | Legacy | Legacy | Legacy | Legacy |  |  | Legacy | Legacy | Legacy | Legacy | Legacy | Legacy |  | Legacy |  |
-| `mistral-7b` | Legacy | Legacy |  | Legacy |  |  |  | Legacy | Legacy | Legacy |  |  |  |  |  |
+| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | AWS IN (Cross-Region) | AWS KR (Cross-Region) | AWS UK (Cross-Region) | AWS CA (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `mistral-large2` | Legacy | Legacy | Legacy | Legacy |  |  | Legacy | Legacy | Legacy | Legacy |  |  |  |  | Legacy | Legacy |  | Legacy |  |
+| `mistral-large3` | ✔ | ✔ | ✔ |  |  |  |  | ✔ | ✔ |  |  |  |  |  | ✔ | ✔ |  | ✔ |  |
+| `ministral-3-8b` | ✔ | ✔ | ✔ |  |  |  | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |  |
+| `mixtral-8x7b` | Legacy | Legacy | Legacy | Legacy |  |  | Legacy | Legacy | Legacy | Legacy |  |  |  |  | Legacy | Legacy |  | Legacy |  |
+| `mistral-7b` | Legacy | Legacy | Legacy | Legacy |  |  | Legacy | Legacy | Legacy | Legacy |  |  |  |  | Legacy | Legacy |  | Legacy |  |
 
 Expand
 
@@ -469,10 +482,10 @@ Show lessSee more
 
 ### Moonshot AI
 
-| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `kimi-k3` | \* | \* | \* |  |  |  |  |  |  |  |  |  |  |  |  |
-| `kimi-k3.1-pro` | \* |  |  |  |  |  |  |  |  |  | \* |  |  |  |  |
+| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | AWS IN (Cross-Region) | AWS KR (Cross-Region) | AWS UK (Cross-Region) | AWS CA (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `kimi-k3` | \* | \* | \* |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `kimi-k3.1-pro` | \* |  |  |  |  |  |  |  |  |  |  |  |  |  | \* |  |  |  |  |
 
 Expand
 
@@ -482,9 +495,9 @@ Show lessSee more
 
 Cross-regionNorth America
 
-| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `nv-embed-qa-4` | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |
+| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | AWS IN (Cross-Region) | AWS KR (Cross-Region) | AWS UK (Cross-Region) | AWS CA (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `nv-embed-qa-4` | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
 Expand
 
@@ -504,26 +517,28 @@ Show lessSee more
 
 Cross-regionNorth America
 
-| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `openai-gpt-6.1-sol` | \* | \* | \* |  |  |  |  |  |  |  |  |  |  |  |  |
-| `openai-gpt-6.1-terra` | \* | \* |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `openai-gpt-6-astra` | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |
-| `openai-gpt-6-sol` | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |
-| `openai-gpt-6-luna` | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |
-| `openai-gpt-5.6-sol` | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |
-| `openai-gpt-5.6-terra` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |  |
-| `openai-gpt-5.6-luna` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |  |
-| `openai-gpt-5.5` | \*\* |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `openai-gpt-5.4` | ✔ |  |  | ✔ | ✔ | ✔ |  |  |  |  | ✔ | ✔ | ✔ | ✔ |  |
-| `openai-gpt-5.4-mini` | ✔ |  |  |  |  |  |  |  |  |  | ✔ | ✔ |  | ✔ |  |
-| `openai-gpt-5.4-nano` | ✔ |  |  |  |  |  |  |  |  |  | ✔ | ✔ |  |  |  |
-| `openai-gpt-5.2` | ✔ |  |  |  |  |  |  |  |  |  | ✔ | ✔ |  |  |  |
-| `openai-gpt-5.1` | ✔ |  |  |  |  |  |  |  |  |  | ✔ | ✔ |  | ✔ |  |
-| `openai-gpt-5` | ✔ |  |  |  |  |  |  |  |  |  | ✔ | ✔ |  | ✔ |  |
-| `openai-gpt-5-mini` | ✔ |  |  |  |  |  |  |  |  |  | ✔ | ✔ |  |  |  |
-| `openai-gpt-5-nano` | ✔ |  |  |  |  |  |  |  |  |  | ✔ | ✔ |  |  |  |
-| `openai-gpt-4.1` | Legacy |  |  |  |  |  |  |  |  |  | Legacy | Legacy |  |  |  |
+| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | AWS IN (Cross-Region) | AWS KR (Cross-Region) | AWS UK (Cross-Region) | AWS CA (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `openai-gpt-6.2-sol` | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `openai-gpt-6.2-astra` | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `openai-gpt-6.1-sol` | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `openai-gpt-6.1-terra` | ✔ | ✔ |  | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `openai-gpt-6-astra` | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `openai-gpt-6-sol` | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `openai-gpt-6-luna` | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `openai-gpt-5.6-sol` | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `openai-gpt-5.6-terra` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |  |  | ✔ |  |  |
+| `openai-gpt-5.6-luna` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |  |  | ✔ |  |  |
+| `openai-gpt-5.5` | \*\* |  |  |  |  |  |  |  |  |  |  |  |  |  | \*\* | \*\* |  | \*\* |  |
+| `openai-gpt-5.4` | ✔ |  |  | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  | ✔ | ✔ | ✔ | ✔ |  |
+| `openai-gpt-5.4-mini` | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  | ✔ | ✔ |  | ✔ |  |
+| `openai-gpt-5.4-nano` | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  | ✔ | ✔ |  |  |  |
+| `openai-gpt-5.2` | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  | ✔ | ✔ |  |  |  |
+| `openai-gpt-5.1` | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  | ✔ | ✔ |  | ✔ |  |
+| `openai-gpt-5` | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  | ✔ | ✔ |  | ✔ |  |
+| `openai-gpt-5-mini` | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  | ✔ | ✔ |  |  |  |
+| `openai-gpt-5-nano` | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  | ✔ | ✔ |  |  |  |
+| `openai-gpt-4.1` | Legacy |  |  |  |  |  |  |  |  |  |  |  |  |  | Legacy | Legacy |  |  |  |
 
 Expand
 
@@ -543,14 +558,14 @@ Show lessSee more
 
 Cross-regionNorth AmericaSouth AmericaEuropeAsia-Pacific
 
-| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `snowflake-decision` | \* | \* | \* |  |  |  |  |  |  |  |  |  |  |  |  |
-| `snowflake-decision-fast` | \*\* | \*\* | \*\* |  |  |  |  |  |  |  |  |  |  |  |  |
-| `snowflake-arctic-embed-l-v2.0-8k` | ✔ | ✔ | ✔ | ✔ |  |  | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |  | ✔ | ✔ |
-| `snowflake-arctic-embed-l-v2.0` | ✔ | ✔ | ✔ | ✔ |  |  | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |  | ✔ | ✔ |
-| `snowflake-arctic-embed-m-v1.5` | ✔ | ✔ | ✔ | ✔ |  |  | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |  | ✔ | ✔ |
-| `snowflake-arctic-embed-m` | ✔ | ✔ | ✔ | ✔ |  |  | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |  | ✔ | ✔ |
+| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | AWS IN (Cross-Region) | AWS KR (Cross-Region) | AWS UK (Cross-Region) | AWS CA (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `snowflake-decision` | \* | \* | \* |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `snowflake-decision-fast` | \*\* | \*\* | \*\* |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `snowflake-arctic-embed-l-v2.0-8k` | ✔ | ✔ | ✔ | ✔ |  |  | ✔ | ✔ | ✔ | ✔ |  |  |  |  | ✔ | ✔ |  | ✔ | ✔ |
+| `snowflake-arctic-embed-l-v2.0` | ✔ | ✔ | ✔ | ✔ |  |  | ✔ | ✔ | ✔ | ✔ |  |  |  |  | ✔ | ✔ |  | ✔ | ✔ |
+| `snowflake-arctic-embed-m-v1.5` | ✔ | ✔ | ✔ | ✔ |  |  | ✔ | ✔ | ✔ | ✔ |  |  |  |  | ✔ | ✔ |  | ✔ | ✔ |
+| `snowflake-arctic-embed-m` | ✔ | ✔ | ✔ | ✔ |  |  | ✔ | ✔ | ✔ | ✔ |  |  |  |  | ✔ | ✔ |  | ✔ | ✔ |
 
 Expand
 
@@ -597,12 +612,12 @@ Show lessSee more
 
 These models run natively in Asia-Pacific regions, without cross-region inference.
 
-| Model | AWS AP Southeast 2 (Sydney) | AWS AP Northeast 1 (Tokyo) | AWS AP South 1 (Mumbai) | AWS AP Southeast 3 (Jakarta) | Azure Central India (Pune) | Azure Japan East (Tokyo, Saitama) | Azure Southeast Asia (Singapore) | Azure Australia East (New South Wales) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `snowflake-arctic-embed-l-v2.0-8k` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
-| `snowflake-arctic-embed-l-v2.0` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
-| `snowflake-arctic-embed-m-v1.5` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
-| `snowflake-arctic-embed-m` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| Model | AWS AP Southeast 2 (Sydney) | AWS AP Northeast 1 (Tokyo) | AWS AP Northeast 2 (Seoul) | AWS AP South 1 (Mumbai) | AWS AP Southeast 3 (Jakarta) | Azure Central India (Pune) | Azure Japan East (Tokyo, Saitama) | Azure Southeast Asia (Singapore) | Azure Australia East (New South Wales) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `snowflake-arctic-embed-l-v2.0-8k` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| `snowflake-arctic-embed-l-v2.0` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| `snowflake-arctic-embed-m-v1.5` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| `snowflake-arctic-embed-m` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 
 Expand
 
@@ -612,9 +627,9 @@ Show lessSee more
 
 Cross-regionNorth AmericaEuropeAsia-Pacific
 
-| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `voyage-multilingual-2` | ✔ | ✔ | ✔ | ✔ |  |  | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |  | ✔ |  |
+| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | AWS IN (Cross-Region) | AWS KR (Cross-Region) | AWS UK (Cross-Region) | AWS CA (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `voyage-multilingual-2` | ✔ | ✔ | ✔ | ✔ |  |  | ✔ | ✔ | ✔ | ✔ |  |  |  |  | ✔ | ✔ |  | ✔ |  |
 
 Expand
 
@@ -652,10 +667,10 @@ Show lessSee more
 
 ### xAI
 
-| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `grok-4.7` | \* | \* | \* |  |  |  |  |  |  |  |  |  |  |  |  |
-| `grok-4.6` | \* | \* | \* |  |  |  |  |  |  |  |  |  |  |  |  |
+| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | AWS IN (Cross-Region) | AWS KR (Cross-Region) | AWS UK (Cross-Region) | AWS CA (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `grok-4.7` | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `grok-4.6` | \* | \* | \* |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
 Expand
 
@@ -663,10 +678,10 @@ Show lessSee more
 
 ### Z.ai
 
-| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `glm-5.3` | \* | \* | \* |  |  |  |  |  |  |  |  |  |  |  |  |
-| `glm-5.4` | \* | \* | \* |  |  |  |  |  |  |  |  |  |  |  |  |
+| Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | AWS IN (Cross-Region) | AWS KR (Cross-Region) | AWS UK (Cross-Region) | AWS CA (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `glm-5.3` | \* | \* | \* |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `glm-5.4` | \* | \* | \* |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
 Expand
 

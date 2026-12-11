@@ -139,4 +139,4 @@ The path to a .json file that specifies rules of data type transformation consid
 
 When this argument is provided, SnowConvert AI CLI generates a [TypeMappings Report](/migrations/aim-for-datawarehouses/manual-migration/technical-documentation/type-mappings-report) that shows all data type transformations applied, making it easy to verify your customization rules were applied correctly.
 
-Navigate to the [Data Type Customization](/migrations/snowconvert-docs/translation-references/oracle/basic-elements-of-oracle-sql/data-types/README#data-type-customization) documentation to learn more about configuring data type transformation rules.
+Navigate to the [Data Type Customization](/migrations/aim-for-datawarehouses/code-conversion/translation-references/oracle/basic-elements-of-oracle-sql/data-types/README#data-type-customization) documentation to learn more about configuring data type transformation rules.

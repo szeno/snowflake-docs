@@ -179,6 +179,42 @@ spec:
 
 `DATA_SOURCE_HOST` can be an `aws-sm:///` reference to a `host` field, as shown, or a plain hostname. Set `DATA_SOURCE_TYPE` to your source database, for example `redshift`. `SNOWFLAKE_CONNECTION_NAME` must be `MY_SNOWFLAKE_CONNECTION`, which is the name the image writes into the Snowflake connections file. The default `@SPCS_CONNECTION` only works on SPCS. `AGENT_AFFINITY` routes workflows to this Worker. The Orchestrator uses the same value, set in the next step. See [Affinity](../manual-migration/data-migration-configuration-reference#affinity) and [Environment variables](../manual-migration/data-migration-configuration-reference#environment-variables).
 
+#### Google BigQuery source
+
+For a Google BigQuery source, an `aws-sm:///` reference can’t carry the service-account key. The image’s entrypoint reads the key from a file before the Worker starts, so give the pod a file. Create a Kubernetes `Secret` from the key file with `kubectl`, and don’t keep the Secret manifest in your repository:
+
+Copy code
+
+```
+kubectl create secret generic bigquery-key --namespace dmv --from-file=key.json=./key.json
+```
+
+In the Deployment, mount the Secret and replace the `DATA_SOURCE_HOST`, `DATA_SOURCE_PORT`, `DATA_SOURCE_USERNAME`, and `DATA_SOURCE_PASSWORD` entries with the BigQuery settings:
+
+Copy code
+
+```
+          env:
+            - name: DATA_SOURCE_TYPE
+              value: bigquery
+            - name: DATA_SOURCE_PROJECT_ID
+              value: "<gcp-project-id>"
+            - name: DATA_SOURCE_DATABASE
+              value: "<bigquery-dataset>"
+            - name: BIGQUERY_CREDENTIALS_FILE
+              value: /var/secrets/bigquery/key.json
+          volumeMounts:
+            - name: bigquery-key
+              mountPath: /var/secrets/bigquery
+              readOnly: true
+      volumes:
+        - name: bigquery-key
+          secret:
+            secretName: bigquery-key
+```
+
+`env` and `volumeMounts` go in the `worker` container, and `volumes` goes in the pod spec, next to `containers`. BigQuery doesn’t use `DATA_SOURCE_HOST`. See [Worker container: Google BigQuery](../manual-migration/data-migration-configuration-reference#worker-container-bigquery).
+
 ### Use key-pair authentication for Snowflake
 
 If the Snowflake user authenticates with a key pair, don’t set `SNOWFLAKE_PASSWORD`. Set `SNOWFLAKE_PRIVATE_KEY` to an `aws-sm:///` reference instead. The image resolves the key, writes it under `$HOME/.snowflake/` with mode `0600`, and writes a named connection that uses `authenticator = SNOWFLAKE_JWT`. Don’t put the key in the image or in a ConfigMap. Don’t set `SNOWFLAKE_PASSWORD` in the same pod.

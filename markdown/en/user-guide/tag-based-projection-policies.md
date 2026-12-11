@@ -1,10 +1,9 @@
 # Tag-based projection policies
 
-[Preview Feature](/release-notes/preview-features) — Open
+[Enterprise Edition Feature](/user-guide/intro-editions)
 
-Available to all accounts that are Enterprise Edition (or higher).
-
-To inquire about upgrading, please contact [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support).
+This feature requires Enterprise Edition. To inquire about upgrading, please contact
+[Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support).
 
 A [projection policy](/user-guide/projection-policies) is a schema-level object that defines whether a column can be projected in the
 output of a SQL query result. A [tag](/user-guide/object-tagging/introduction) is a schema-level object that can be assigned to

@@ -39,6 +39,7 @@ to which it is applied, and not all objects support all privileges:
 | APPLY SNAPSHOT RETENTION LOCK — *Deprecated* | Global | Grants the ability to create and apply [snapshot](/user-guide/backups) policies with retention lock. This privilege is granted to the ACCOUNTADMIN role and can be delegated. Deprecated: use APPLY BACKUP RETENTION LOCK instead. |
 | APPLY STORAGE LIFECYCLE POLICY | Global | Grants the ability to add or drop a [storage lifecycle policy](/user-guide/storage-management/storage-lifecycle-policies) on a table. This global privilege also allows executing the DESCRIBE operation on all storage lifecycle policies. |
 | APPLY TAG | Global | Grants the ability to add or drop a tag on a Snowflake object. |
+| APPLY TOKENIZATION POLICY | Global | Grants the ability to apply and detach a [tokenization policy](/user-guide/tokenization-policies) on a table column. This global privilege also allows executing the SHOW and DESCRIBE operations on tokenization policies. |
 | ATTACH POLICY | Global | Grants the ability to activate a network policy by associating it with your account. |
 | AUDIT | Global | Grants the ability to set the [ENABLE\_UNREDACTED\_QUERY\_SYNTAX\_ERROR](/sql-reference/parameters#label-enable-unredacted-query-syntax-error) and [ENABLE\_UNREDACTED\_SECURE\_OBJECT\_ERROR](/sql-reference/parameters#label-enable-unredacted-secure-object-error) user parameters. |
 | BIND SERVICE ENDPOINT | Global | Enables the ability to create a service that supports public endpoints. For more information about public endpoints, see [Ingress: Using a service from outside Snowflake](/developer-guide/snowpark-container-services/working-with-services#label-snowpark-containers-service-communicating-ingress). |
@@ -151,6 +152,7 @@ The remaining sections in this topic describe the specific privileges available 
 | APPLY SNAPSHOT RETENTION LOCK — *Deprecated* | Grants the ability to create and apply snapshot policies with retention lock. This privilege is granted to the ACCOUNTADMIN role and can be delegated.     Deprecated: use APPLY BACKUP RETENTION LOCK instead. |  |
 | APPLY STORAGE LIFECYCLE POLICY | Grants the ability to add or drop a [storage lifecycle policy](/user-guide/storage-management/storage-lifecycle-policies) on a table. This privilege also allows executing the DESCRIBE operation on all storage lifecycle policies.     Global privileges aren’t required to use storage lifecycle policies. |  |
 | APPLY TAG | Grants the ability to add or drop a tag on a Snowflake object. |  |
+| APPLY TOKENIZATION POLICY | Grants the ability to apply and detach a [tokenization policy](/user-guide/tokenization-policies) on a table column. | This global privilege also allows executing the SHOW and DESCRIBE operations on tokenization policies. |
 | ATTACH POLICY | Grants the ability to activate a network policy by associating it with your account. |  |
 | AUDIT | Grants the ability to set the [ENABLE\_UNREDACTED\_QUERY\_SYNTAX\_ERROR](/sql-reference/parameters#label-enable-unredacted-query-syntax-error) and [ENABLE\_UNREDACTED\_SECURE\_OBJECT\_ERROR](/sql-reference/parameters#label-enable-unredacted-secure-object-error) user parameters. |  |
 | BIND SERVICE ENDPOINT | Enables the ability to create a service that supports public endpoints. For more information about public endpoints, see [Ingress: Using a service from outside Snowflake](/developer-guide/snowpark-container-services/working-with-services#label-snowpark-containers-service-communicating-ingress) | Must be granted by the ACCOUNTADMIN role. |
@@ -631,6 +633,7 @@ Note
 | CREATE STREAM | Enables creating a new stream in a schema, including cloning a stream. |
 | CREATE TAG | Enables creating a new [tag key](/user-guide/object-tagging/introduction) in a schema. |
 | CREATE TASK | Enables creating a new task in a schema, including cloning a task. |
+| CREATE TOKENIZATION POLICY | Enables creating a new [tokenization policy](/user-guide/tokenization-policies) in a schema. |
 | CREATE PROCEDURE | Enables creating a new stored procedure in a schema. |
 | CREATE ALERT | Enables creating a new alert in a schema. |
 | CREATE CORTEX SEARCH SERVICE | Enables creating new [Cortex search services](/user-guide/snowflake-cortex/cortex-search/cortex-search-overview) on a schema. |
@@ -867,7 +870,7 @@ Note
 | Privilege | Usage |
 | --- | --- |
 | SELECT | Enables executing a [SELECT](/sql-reference/sql/select) statement on a semantic view.     This privilege is sufficient to query a semantic view; the SELECT privilege is not required on the objects from which the semantic view is created.     Also enables executing [DESCRIBE SEMANTIC VIEW](/sql-reference/sql/desc-semantic-view) for the semantic view. |
-| REFERENCES | Enables viewing the structure of a semantic view (but not the data) by querying the Information Schema views that provide information about the semantic view or by executing a DESCRIBE or SHOW command. This includes the DESCRIBE and SHOW commands for the underlying entities, calculations and relationships. Also enables calling the [GET\_DDL](/sql-reference/functions/get_ddl) function for the semantic view. |
+| REFERENCES | Enables viewing the structure of a semantic view (but not the data) by querying the Information Schema views that provide information about the semantic view or by executing a DESCRIBE or SHOW command. This includes the DESCRIBE and SHOW commands for the underlying entities, calculations and relationships. Also enables calling the [GET\_DDL](/sql-reference/functions/get_ddl) function for the semantic view.     Also required to import the semantic view into another semantic view by using the `IMPORTS` clause of [CREATE SEMANTIC VIEW](/sql-reference/sql/create-semantic-view). |
 | MONITOR | Grants the ability to view details about the semantic view (using SHOW commands, DESC commands, and INFORMATION\_SCHEMA views) and Cortex Analyst [monitoring and observability data](/user-guide/snowflake-cortex/cortex-analyst/admin-observability). |
 | OWNERSHIP | Grants full control over the semantic view. Only a single role can hold this privilege on a specific object at a time. Note that in a [managed access schema](/user-guide/security-access-control-configure#label-managed-access-schemas), only the schema owner (i.e. the role with the OWNERSHIP privilege on the schema) or a role with the MANAGE GRANTS privilege can grant or revoke privileges on objects in the schema, including future grants.     Required to replace a view. Your role must also be granted the CREATE SEMANTIC VIEW privilege on the schema containing the view. |
 | ALL [ PRIVILEGES ] | Grants all privileges, except OWNERSHIP, on a semantic view. |
@@ -1192,6 +1195,21 @@ Operating on an object in a schema requires at least one privilege on the parent
 | --- | --- |
 | APPLY | Enables executing the add and drop operations for the [row access policy](/user-guide/security-row-intro) on a table or view.  Note that granting the global APPLY ROW ACCESS POLICY privilege (i.e. APPLY ROW ACCESS POLICY on ACCOUNT) enables executing the DESCRIBE operation on tables and views.  For syntax examples, see [Summary of DDL commands, operations, and privileges](/user-guide/security-row-intro#label-security-row-privilege-command-summary). |
 | OWNERSHIP | Grants full control over the row access policy. Required to alter most properties of a row access policy. Only a single role can hold this privilege on a specific object at a time. Note that in a [managed access schema](/user-guide/security-access-control-configure#label-managed-access-schemas), only the schema owner (i.e. the role with the OWNERSHIP privilege on the schema) or a role with the MANAGE GRANTS privilege can grant or revoke privileges on objects in the schema, including future grants. |
+
+Expand
+
+Show lessSee more
+
+Note
+
+Operating on an object in a schema requires at least one privilege on the parent database and at least one privilege on the parent schema.
+
+## Tokenization policy privileges
+
+| Privilege | Usage |
+| --- | --- |
+| APPLY | Enables executing the apply and detach operations for a [tokenization policy](/user-guide/tokenization-policies) on a table column.  Note that granting the global APPLY TOKENIZATION POLICY privilege (that is, APPLY TOKENIZATION POLICY on ACCOUNT) enables executing the SHOW and DESCRIBE operations on tokenization policies. |
+| OWNERSHIP | Grants full control over the tokenization policy. Required to alter most properties of a tokenization policy. Only a single role can hold this privilege on a specific object at a time. Note that in a [managed access schema](/user-guide/security-access-control-configure#label-managed-access-schemas), only the schema owner (i.e. the role with the OWNERSHIP privilege on the schema) or a role with the MANAGE GRANTS privilege can grant or revoke privileges on objects in the schema, including future grants. |
 
 Expand
 

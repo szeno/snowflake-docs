@@ -11,12 +11,12 @@ Data Sharing and listings are part of the Snowflake Service, subject to your
 Service terms with Snowflake, including the [Snowflake Customer-Controlled Data Sharing Functionality Terms](https://www.snowflake.com/legal/data-sharing-terms/)
 and [Snowflake Acceptable Use Policy](https://www.snowflake.com/legal/acceptable-use-policy/).
 Snowflake Marketplace, including our on-platform monetization offering,
-is not part of the Service, and is subject to the [Snowflake Provider and Consumer Terms](https://other-docs.snowflake.com/en/collaboration/consumer-becoming#label-collaboration-consumer-terms).
+is not part of the Service, and is subject to the [Snowflake Provider and Consumer Terms](/collaboration/consumer-becoming#label-collaboration-consumer-terms).
 
 ## Legal requirements for consumers
 
 To access listings as a consumer, the organization administrator (the user with the ORGADMIN role),
-or another individual authorized to get listings for your Snowflake account, must agree to the [Snowflake Provider and Consumer Terms](https://other-docs.snowflake.com/en/collaboration/consumer-becoming#label-collaboration-consumer-terms).
+or another individual authorized to get listings for your Snowflake account, must agree to the [Snowflake Provider and Consumer Terms](/collaboration/consumer-becoming#label-collaboration-consumer-terms).
 
 These Provider and Consumer Terms govern our customers’ use of Snowflake Marketplace, and address the relationship, rights,
 and obligations of Snowflake and our customers in connection with this optional offering.
@@ -29,7 +29,7 @@ For more information about becoming a listing consumer, see [Use listings as a c
 ## Legal requirements for providers
 
 To provide publicly available and paid listings as a provider, the organization
-administrator (user with the ORGADMIN role) must agree to the [Snowflake Provider and Consumer Terms](https://other-docs.snowflake.com/en/collaboration/consumer-becoming#label-collaboration-consumer-terms).
+administrator (user with the ORGADMIN role) must agree to the [Snowflake Provider and Consumer Terms](/collaboration/consumer-becoming#label-collaboration-consumer-terms).
 
 These Provider and Consumer Terms govern our customers’ use of the Snowflake Marketplace,
 and address the relationship, rights, and obligations of Snowflake and our customers

@@ -11,203 +11,212 @@ To inquire about upgrading, please contact [Snowflake Support](https://docs.snow
 Data Quality Monitoring requires Enterprise Edition. To inquire about upgrading, please contact
 [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support).
 
-The data quality monitoring dashboard in Snowsight provides an account-wide view of data
-quality health across all schemas and tables in your Snowflake account. Instead of reviewing results
-one object at a time, you can use the dashboard to assess overall health, triage open incidents, and
-understand which schemas are under active monitoring — all from a single page.
+Use the data quality monitoring dashboard in Snowsight to spot unusual update gaps and row counts in the tables that feed
+your reports and pipelines. Review passing and failing checks and investigate issues from the same page. A *monitor* is a data metric
+function (DMF) associated with a data object. Your
+[active roles](/user-guide/security-access-control-overview#label-access-control-overview-active-roles) determine which monitors
+and results you can see.
 
-Use this dashboard when you need a broad view of data quality across your account — for example, during
-a morning triage or when identifying which schemas have the most open issues. For investigating data
-quality results on a specific table or view, see
-[Monitoring data quality checks in Snowsight](/user-guide/data-quality-ui-monitor).
+## Get started
 
-## Prerequisites
+Before you begin
 
-### Access control requirements
+- Use an Enterprise Edition or higher account.
+- Select a warehouse on which your role has [USAGE](/user-guide/security-access-control-privileges#label-warehouse-privileges).
+- With the default grants, any account role can add system DMFs to supported objects it owns.
 
-To view data quality results in the dashboard, your active role must have one of the following
-[application roles](/user-guide/data-quality-access-control) granted on the `SNOWFLAKE` database:
-
-- `SNOWFLAKE.DATA_QUALITY_MONITORING_VIEWER`
-- `SNOWFLAKE.DATA_QUALITY_MONITORING_ADMIN`
-
-## Navigate to the dashboard
+### Open the dashboard
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
 2. In the navigation menu, select **Governance & security** » **Data quality**.
+3. Select a warehouse at the top of the page.
 
-## Dashboard overview
+### Set up your first monitors
 
-The dashboard displays an account-wide summary of data quality health. It includes the following sections.
+- If the **Bootstrap data monitoring** card appears at the top of **Overview**, select it to get recommendations from CoCo for
+  freshness and volume checks. See [Bootstrap data monitoring](#label-dq-dashboard-bootstrap).
+- To choose the scope yourself, turn on **Freshness** and **Volume** for a schema you own in
+  [Quick setup](#label-dq-dashboard-monitored-schemas). For example, start with the schema that feeds a report you rely on.
 
-### Summary cards
+For hourly monitors, Snowflake needs at least two weeks of measurements to
+[train anomaly detection](/user-guide/data-quality-anomaly#label-data-quality-anomaly-training-period). While training runs, use
+**Monitors** to confirm your checks are active. After training, select **Freshness anomalies** or **Volume anomalies** in **Results**
+to see unusual update patterns or row counts. Select **Investigate** to open CoCo with the result details.
 
-Two cards at the top of the page provide at-a-glance metrics:
+## Access control requirements
 
-Healthy tables
-:   The percentage of monitored tables that currently have no open incidents. The bar shows the count
-    of healthy versus unhealthy tables.
+### View monitors
 
-Monitoring coverage
-:   The percentage of tables in the account that have at least one active data metric function (DMF)
-    association. For example, if your account has 1,000 tables and 100 have at least one DMF associated,
-    monitoring coverage is 10%. The bar shows the count of monitored versus unmonitored tables.
+To see a monitor, use a role with `USAGE` on its database and schema, `SELECT` on the monitored table or view, and access to
+the DMF. See [Access control for data quality](/user-guide/data-quality-access-control).
 
-### Data quality incidents
+### View DMF results
 
-This section shows a summary count of open incidents grouped by type, followed by a preview of the
-most recent incidents. Incidents are grouped into three types:
+Users inherit the `SNOWFLAKE.DATA_QUALITY_MONITORING_LOOKUP` application role through `PUBLIC` by default. To view DMF results,
+your active roles also need `USAGE` on the database and schema, `SELECT` on the objects the check uses, and access to the DMF.
+For more about the roles and privileges that control result visibility, see
+[Viewing data quality results](/user-guide/data-quality-access-control#label-data-quality-access-control-view).
 
-Volume anomaly
-:   Tables where the row count has deviated significantly from historical baselines, as detected by the
-    automatic monitoring engine. For more information, see
-    [AUTOMATIC\_DATA\_QUALITY\_MONITORING\_RESULTS](/sql-reference/local/automatic_data_quality_monitoring_results).
+### Associate a DMF
 
-Freshness anomaly
-:   Tables that have not been updated within the expected window, as detected by the automatic
-    monitoring engine. For more information, see
-    [AUTOMATIC\_DATA\_QUALITY\_MONITORING\_RESULTS](/sql-reference/local/automatic_data_quality_monitoring_results).
+To add a system DMF, switch to the role that owns the object before you [configure monitoring](#label-dq-dashboard-manage).
 
-Failed expectations
-:   DMF associations where the returned value violated a defined
-    [expectation](/user-guide/data-quality-expectations).
+To associate a DMF with a table or view, the role that runs the DMF needs `EXECUTE DATA METRIC FUNCTION` on the account and `USAGE`
+on the DMF. Account roles inherit the execution privilege through `SNOWFLAKE.PUBLIC` when the default grant is in effect.
+`PUBLIC` also receives the `SNOWFLAKE.DATA_METRIC_USER` database role, which provides `USAGE` on system DMFs. See
+[Default execution privilege](/release-notes/bcr-bundles/un-bundled/bcr-2471) and
+[Default access to system DMFs](/release-notes/bcr-bundles/un-bundled/bcr-2155).
 
-Select **Investigate** on a specific incident row to open Cortex Code with that incident’s context
-pre-loaded for root-cause analysis. Select **View all**, or select any row in the table, to open the
-full [Data quality incidents](#label-dq-dashboard-incidents-page) page.
+For other setups, see [custom DMF privileges](/user-guide/data-quality-access-control#label-data-quality-access-control-custom-dmf),
+[running a DMF with another role](/user-guide/data-quality-access-control#label-data-quality-access-control-object-privilege), and
+[schema-level access control](/user-guide/data-quality-schema-level#label-data-quality-schema-level-access).
 
-### Monitored schemas
+### View external checks
 
-This section lists all schemas in the account that contain at least one table with an active DMF
-association, along with a health summary for each schema. Select **View all** to see the full
-[Monitored schemas](#label-dq-dashboard-monitored-schemas) list, or select a row for schema-level
-details.
+To view external checks, use a role granted the `SNOWFLAKE.DATA_QUALITY_MONITORING_VIEWER` or
+`SNOWFLAKE.DATA_QUALITY_MONITORING_ADMIN` application role. See
+[DATA\_QUALITY\_MONITORING\_EXPECTATION\_STATUS](/sql-reference/local/data_quality_monitoring_expectation_status).
 
-## Filtering by time range
+## Overview
 
-Use the **Time range** filter in the top-right corner to scope incident counts and summary
-metrics to a specific time window. The default is the last 7 days.
+The **Overview** tab summarizes the monitors and results you can see.
 
-The active compute warehouse is displayed alongside the time range filter. Snowflake uses this
-warehouse to run the queries that power the dashboard. You can change the warehouse by selecting the
-warehouse name.
+### Summary tiles
 
-## Data quality incidents page
+Three summary tiles show counts and percentages:
 
-The **Data quality incidents** page provides a complete, filterable list of all open incidents in
-your account. Navigate to it by selecting **View all** from the incidents section on the dashboard,
-or by selecting any incident row. Selecting **Investigate** on a row from the dashboard opens Cortex
-Code directly for that incident — it does not navigate to this page.
+- **Healthy tables** shows the share of tables with results in the selected time range that met every configured expectation and
+  had no detected anomalies.
+- **Monitor status** shows the share of monitors that are active, along with counts of active and suspended monitors.
+- **Results** shows the share of results without an unmet expectation or a detected anomaly in the selected time range.
 
-### Incident table
+Select a status or outcome tile in the **Monitors** or **Results** section to open the corresponding tab with that filter applied.
+For example, select **Suspended** to see suspended monitors and their suspension reasons. Select **View all** to open the
+corresponding tab without selecting a status or outcome.
 
-Each row in the incidents table shows the following:
+### Bootstrap data monitoring
 
-- **Metric name** — The name of the data metric function that generated the incident.
-- **Database** — The database containing the affected object.
-- **Schema** — The schema containing the affected object.
-- **Object** — The table or view with the quality issue.
-- **Column** — The column argument passed to the DMF, if applicable. Shown as `—` for table-level metrics.
+When the **Bootstrap data monitoring** card is available at the top of **Overview**, select it to open CoCo. CoCo suggests
+freshness and volume monitoring for certified and frequently used schemas and tables. Review its proposed settings and the SQL
+before approving any changes. The card requires access to [CoCo in Snowsight](/user-guide/cortex-code/cortex-code-snowsight).
 
-Use the row checkboxes to select multiple incidents for bulk investigation. See
-[Investigate multiple incidents with Cortex Code](#label-dq-dashboard-cortex) for details.
+## Monitors
 
-### Investigate multiple incidents with Cortex Code
+Select **Monitors** to see what is being checked, where the DMF was associated, and when it runs. Use search or filter by database,
+schema, or association level. Select **Suspended** to narrow the list and check the **Suspension reason** column. To open the object’s
+**Data Quality** tab, use the link in the **Manage** column. For object-level details, see [Monitoring data quality checks in Snowsight](/user-guide/data-quality-ui-monitor).
 
-To investigate several related incidents at once, select two or more rows using the row checkboxes
-and then select **Investigate**. Cortex Code opens a single thread with context from all selected
-incidents, enabling correlated root-cause analysis across multiple objects or schemas.
+## Results
 
-You can also select **Investigate** on any single row to open Cortex Code with that incident’s
-context pre-loaded.
+Select **Results** to review the latest evaluation for each monitor you can see. The tab includes both passing results and incidents.
+Use search, the database and schema filters, or the metric filter to narrow the list.
 
-## Monitored schemas
+### Filter by time range
 
-The **Monitored schemas** section lists every schema in your account that contains at least one
-table with an active DMF association. Each row shows the following columns:
+Use **Time range** at the top of the dashboard to choose which results to include. The default is **Last 7 days**. You can also select
+**Last 24 hours**, **Last 2 weeks**, **Last 1 month**, or **Last 3 months**. The selected range also applies to the result summaries on
+**Overview** and the recent violations shown under **External quality checks**.
 
-- **Database** — The database containing the schema.
-- **Schema** — The schema name.
-- **Volume anomaly** — The number of open volume anomaly incidents in the schema.
-- **Freshness anomaly** — The number of open freshness anomaly incidents in the schema.
-- **Failing expectations** — The number of open DMF expectation violations in the schema.
-- **Monitoring coverage** — A bar showing the percentage of tables in the schema that have at least
-  one DMF association.
-- **% unhealthy tables** — A bar showing the percentage of monitored tables in the schema that have
-  at least one open incident.
+### Filter by outcome
 
-Note
+Select an outcome tile to view only matching results:
 
-The monitored schemas list reflects schemas where DMF associations exist at either the table level
-or the schema level. For information about schema-level associations, see
-[Monitor the data quality of a schema](/user-guide/data-quality-schema-level).
+- **Expectation met** or **Expectation not met** shows results that passed or failed a configured
+  [expectation](/user-guide/data-quality-expectations).
+- **No anomaly detected** shows results without a freshness or volume anomaly.
+- **Volume anomalies** shows results where anomaly detection flagged the row count as outside the expected range.
+- **Freshness anomalies** shows results where a freshness measurement fell outside the expected range. For more information,
+  see [Detecting anomalies in data quality](/user-guide/data-quality-anomaly).
 
-## Manage your monitoring scope
+You can combine an expectation filter and an anomaly filter. For example, select **Expectation met** and **No anomaly detected** to
+find results that passed the expectation and had no anomaly. Select the **Results** tile to clear the outcome filters.
 
-Select **Manage Monitors** to view and edit which schemas are included in automatic monitoring.
-The dialog shows schemas that contain high-popularity tables — Snowflake identifies these tables
-based on activity signals such as query frequency and data update patterns. Snowflake runs its own
-row count and freshness anomaly detection on these popular tables daily. This is a separate engine
-from the [user-configured DMF anomaly detection](/user-guide/data-quality-anomaly) you set up on
-your own tables. The underlying results are available in the
-[AUTOMATIC\_DATA\_QUALITY\_MONITORING\_RESULTS](/sql-reference/local/automatic_data_quality_monitoring_results)
-view.
+### Investigate an incident
 
-Note
+Select a result to review its details, such as the measured value, expectation, and measurement time. Select **Investigate** on a
+failed expectation or anomaly to open CoCo with context for that result. For evaluation history for a specific object, see
+[DATA\_QUALITY\_MONITORING\_RESULTS](/sql-reference/functions/data_quality_monitoring_results).
 
-During this preview, automatic monitoring is computed by Snowflake and does not incur compute
-charges to your account. Billing applies only when a DMF you configure explicitly runs on a
-scheduled object. For more information, see
-[Cost considerations](/user-guide/data-quality-intro#label-data-quality-cost).
+For example, if the table behind your daily orders report has a freshness anomaly, select **Investigate**. Ask CoCo to look for
+failed or late upstream loads and identify downstream tables or reports that depend on the orders table.
 
-Because Snowflake determines which tables to monitor based on popularity, the set of monitored
-tables can change over time. Automatic monitoring is a discovery tool — it helps you find where
-quality issues exist across your data estate. It does not apply to views, materialized views, or
-external tables. To ensure continuous, reliable monitoring of the specific objects that matter to
-you, set up [data quality checks](/user-guide/data-quality-ui-setup) or
-[schema-level DMF associations](/user-guide/data-quality-schema-level) with
-[anomaly detection](/user-guide/data-quality-anomaly) on those objects.
+To notify your team when a check fails, see
+[Send notifications for failed quality checks](/user-guide/data-quality-notifications).
 
-### Edit monitored schemas
+## Metric library
 
-In the **Manage Monitors** dialog you can:
+Use **Metric library** to find a data metric function before you add a monitor.
 
-- **Uncheck a schema row** to remove it from monitoring entirely, dropping both Freshness and Volume
-  anomaly detection for that schema.
-- **Toggle Freshness or Volume** on a schema row to enable or disable that specific check while keeping
-  the other active.
-- Select **+ Add another schema** to add a new schema to your monitoring scope.
+1. Select **System** to browse [Snowflake-provided metrics](/user-guide/data-quality-system-dmfs) or **Custom** to browse
+   [custom metrics](/user-guide/data-quality-custom-dmfs) visible to your role.
+2. Search by metric name or description. For system metrics, use **Level** and **Supported types** to see which metrics work on a
+   table or on columns of a particular data type.
+3. Select a metric to open **Metric details** and review its arguments and full description. For a system metric, select
+   **View metric detail** next to an argument list to open that version of the function in the catalog.
 
-After making changes, select **Preview changes** to review your edits before saving.
+## External quality checks
 
-### Extend monitoring with recommendations
+Use **External quality checks** to review [dbt test results](/user-guide/data-quality-dbt-test-ingestion#label-dbt-dq-view)
+and checks from other external tools. The tab shows the latest status and violation counts for the selected time range.
 
-When Snowflake finds schemas that contain popular tables but do not yet have automatic monitoring
-enabled, a notification banner appears at the top of the dashboard:
+For the required role, see [View external checks](#label-dq-dashboard-view-external-checks).
 
-> **New schemas recommended for monitoring** — We found *N* new schemas with popular tables that
-> are not tracked yet. Review and add them to your monitoring scope.
+1. Search by check or dataset, or filter by **Metric producer**.
+2. Select **Failed** or **Passing** to narrow the list. Select **All** to see both outcomes.
+3. Select a check to open its definition and **Run history**. When available, use **View dataset** or **View lineage** to investigate the
+   affected data.
 
-Select **Review** to open the **Extend monitoring** dialog. The dialog lists schemas that Snowflake
-recommends adding to your monitoring scope, with suggested checks (Freshness and/or Volume).
-Schemas are recommended based on the popularity of their tables; a recommendation does not require
-that an anomaly has already been detected. Each schema shows one of the following statuses:
+To send metrics and checks from an external tool, see
+[External data quality ingestion](/user-guide/data-quality-external-ingestion).
 
-- **Recommended** — The schema can be added to your monitoring scope with your current role.
-- **No access** — The schema is owned by another role that your current role can’t modify.
+## Configure monitoring
 
-Select the schemas you want to add and then select **Enable monitoring**. Changes take effect immediately.
+Use Quick setup to add freshness and volume checks to schemas you own. Use Advanced setup to choose which objects and columns to
+check and customize the monitoring.
 
-The recommendations are based on popularity signals that Snowflake tracks in the
-[AUTOMATIC\_DATA\_QUALITY\_MONITORING\_RESULTS](/sql-reference/local/automatic_data_quality_monitoring_results)
-view.
+### Quick setup for schema anomaly detection
+
+On the initial setup page, select **Start monitoring** under **Schema anomaly detection**. To manage the same checks later, select
+**Configure monitoring** » **Freshness and volume anomalies**. The **Manage anomaly detection** dialog lists the schemas you’re
+monitoring.
+
+Select **Freshness**, **Volume**, or both for the schemas you want to monitor. To start monitoring another schema, select
+**Add schema**. To stop these checks for a schema, clear its selection. Review your changes before saving.
+
+Snowflake can recommend schemas based on usage. The checks apply to eligible tables in the schemas you choose and use the schema’s
+schedule, which defaults to every hour. Adjust the [schema schedule](/user-guide/data-quality-schema-level#label-data-quality-schema-schedule)
+or [table schedule](/user-guide/data-quality-ui-setup#label-data-quality-ui-setup-schedule) to control
+[serverless credit usage](/user-guide/data-quality-intro#label-data-quality-cost).
+
+### Advanced setup for table and column quality
+
+On the initial setup page, select **Choose table** under **Set up monitors**. From the dashboard, select
+**Configure monitoring** » **Table and column quality**.
+
+Choose a starting table and select the scope for your checks:
+
+- **This table** adds checks to the starting table you own. Choose a table-level metric such as
+  [row count](/sql-reference/functions/dmf_row_count) or a column-level metric such as
+  [null count](/sql-reference/functions/dmf_null_count).
+- **All tables in this schema** adds freshness and volume anomaly detection to eligible tables in a schema you own. See
+  [Monitor the data quality of a schema](/user-guide/data-quality-schema-level).
+- **Upstream and downstream** lets you select tables connected to the starting table. Configure table-level or column-level checks
+  on the tables you own. See [Data Lineage](/user-guide/ui-snowsight-lineage).
+
+Review your metrics and any [expectations](/user-guide/data-quality-expectations) before applying the changes. Monitors run on the
+schedule that applies to each table. To change that schedule, see
+[Adjust how often quality checks run](/user-guide/data-quality-ui-setup#label-data-quality-ui-setup-schedule).
 
 ## Limitations and considerations
 
-- The dashboard reflects results within a single account. Cross-account or cross-organization views
-  are not supported.
-- KPI cards and incident counts reflect results stored in the data quality event table. Newly created
-  tables and schemas may take a short time to appear.
-- Automatic monitoring (freshness and volume anomaly detection) runs daily. The dashboard reflects
-  the most recent run for each monitored schema.
-- Schemas owned by `SNOWFLAKE` can’t be added to your monitoring scope.
+- The dashboard shows data from one account at a time.
+- By default, the **Results** tab loads up to 5,000 result rows for the selected time range. A **Truncated** badge indicates that
+  only part of the results loaded and the displayed counts can be lower than the totals.
+- A new monitor can appear before it has a result.
+- Schema anomaly detection configured through Quick setup or **Manage anomaly detection** skips views, materialized views, and
+  external tables. To monitor a view, set up checks on its
+  [Data Quality tab](/user-guide/data-quality-ui-setup#label-data-quality-ui-setup-manual) or
+  [associate a DMF in SQL](/user-guide/data-quality-working#label-dmf-associate). For a materialized view, use
+  [ALTER VIEW](/sql-reference/sql/alter-view) to add a DMF to a column. You can’t add schemas owned by `SNOWFLAKE`.
+
+For limits that apply to data metric functions, see [DMF limitations](/user-guide/data-quality-intro#label-data-quality-limitations).

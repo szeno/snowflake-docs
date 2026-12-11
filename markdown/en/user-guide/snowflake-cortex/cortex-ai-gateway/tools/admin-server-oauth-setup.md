@@ -18,10 +18,15 @@ Server setup can include instance-specific configuration values, provider-side p
 | Bigdata.com | [Create an OAuth client](#label-gateway-tools-oauth-bigdata) |
 | BigQuery | [Enable APIs and configure OAuth](#label-gateway-tools-oauth-bigquery) |
 | Collibra | [Register a user application](#label-gateway-tools-oauth-collibra) |
+| Dun & Bradstreet (D&B) | [Request OAuth client credentials](#label-gateway-tools-oauth-dnb) |
 | GitHub | [Configure an application](#label-gateway-tools-oauth-github) |
 | Google Workspace | [Enable APIs and configure OAuth](#label-gateway-tools-oauth-google) |
+| Informatica Catalog Discovery | [Create an OAuth client](#label-gateway-tools-oauth-informatica) |
+| Microsoft Power BI | [Enable the tenant setting and register an Entra app](#label-gateway-tools-oauth-power-bi) |
 | Microsoft Work IQ | [Register an Entra app and grant consent](#label-gateway-tools-oauth-work-iq) |
 | Okta (Cortex) | [Configure an app integration and API scopes](#label-gateway-tools-oauth-okta) |
+| Qlik | [Create an OAuth client](#label-gateway-tools-oauth-qlik) |
+| Qualtrics | [Create an OAuth client](#label-gateway-tools-oauth-qualtrics) |
 | S&P Global Energy: AI Ready Data | [Request OAuth client credentials](#label-gateway-tools-oauth-sp-global-energy) |
 | ServiceNow | [Register an inbound OAuth integration](#label-gateway-tools-oauth-servicenow) |
 | Smartsheet | [Register a Developer Tools app](#label-gateway-tools-oauth-smartsheet) |
@@ -46,21 +51,24 @@ The following servers require the values shown before you can enable them. This 
 
 | Server | Value | What to enter |
 | --- | --- | --- |
+| [Ataccama](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers#label-gateway-tools-server-ataccama) | `ataccamaEnvironment` | Ataccama ONE environment name, the part before `.ataccama.one` (for example, `mycompany` for `mycompany.ataccama.one`) |
 | [Azure DevOps](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers#label-gateway-tools-server-azure-devops) | `adoOrg` | Azure DevOps organization name (for example, `contoso` for `dev.azure.com/contoso`) |
+| [Checkmarx](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers#label-gateway-tools-server-checkmarx) | `checkmarxBaseUrl` | Checkmarx One base URL host (for example, `ast.checkmarx.net` or `eu.ast.checkmarx.net`) |
 | [Collibra](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers#label-gateway-tools-server-collibra) | `collibraHost` | Collibra tenant host (for example, `mycompany.collibra.com`), without `https://` or a path |
 | [Datadog](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers#label-gateway-tools-server-datadog) | `host` | Datadog MCP host, which must start with `mcp.` (for example, `mcp.us3.datadoghq.com` if you sign in at `us3.datadoghq.com`) |
 | [dbt Labs](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers#label-gateway-tools-server-dbt-labs) | `dbtHostUrl` | dbt Cloud host (for example, `cloud.getdbt.com`, or `ACCOUNT_PREFIX.us1.dbt.com` for multi-cell accounts). Find it in **Account settings** > **Access URLs** > **MCP Endpoint URL**. |
 | [Glean](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers#label-gateway-tools-server-glean) | `gleanInstanceName` | Glean instance name, the part before `-be.glean.com` (for example, `snowflake` for `snowflake-be.glean.com`) |
-| [Microsoft OneDrive](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers#label-gateway-tools-server-microsoft-onedrive) | `tenantId` | Microsoft Entra tenant ID (Directory ID) for your organization |
-| [Microsoft Outlook](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers#label-gateway-tools-server-microsoft-outlook) | `tenantId` | Microsoft Entra tenant ID (Directory ID) for your organization |
-| [Microsoft SharePoint](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers#label-gateway-tools-server-microsoft-sharepoint) | `tenantId` | Microsoft Entra tenant ID (Directory ID) for your organization |
-| [Microsoft Teams](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers#label-gateway-tools-server-microsoft-teams) | `tenantId` | Microsoft Entra tenant ID (Directory ID) for your organization |
+| [NetSuite](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers#label-gateway-tools-server-netsuite) | `netsuiteAccountId` | NetSuite account ID (for example, `1234567`, or `1234567-sb1` for a sandbox), found in **Setup** > **Company** > **Company Information**. Optionally, also set `netsuiteSuiteAppId` to scope tools to one SuiteApp. |
 | [Observe](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers#label-gateway-tools-server-observe) | `host` | Observe tenant host that you sign in at (for example, `123456789.observeinc.com`) |
 | [Okta (Cortex)](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers#label-gateway-tools-server-n-okta) | `oktaDomain` | Okta organization domain (for example, `your-org.okta.com`, `your-org.okta-emea.com`, or `your-org.oktapreview.com`) |
 | [Pantomath](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers#label-gateway-tools-server-pantomath) | `pantomathHost` | Pantomath workspace host (for example, `mycompany.pantomath.app`), without `https://` or a path |
+| [Qlik](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers#label-gateway-tools-server-qlik) | `qlikTenantHost` | Qlik Cloud tenant hostname (for example, `mytenant.us.qlikcloud.com`), without `https://` or a path |
+| [Qualtrics](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers#label-gateway-tools-server-qualtrics) | `host` | Qualtrics brand host, `<brand ID>.<datacenter ID>.qualtrics.com`, using the IDs in **Account Settings** > **User** (for example, `acme.yul1.qualtrics.com`) |
 | [ServiceNow](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers#label-gateway-tools-server-servicenow) | `serviceNowInstanceUrl` | ServiceNow instance hostname (for example, `your-company.service-now.com`). Optionally, also set `mcpServerName` if you don’t use `sn_mcp_server_default`. |
 | [Sigma](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers#label-gateway-tools-server-sigma) | `sigmaMcpUrl` | Your Sigma MCP URL, found in Sigma under **Profile** > **MCP** > **Sigma MCP** |
 | [Snowflake](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers#label-gateway-tools-server-snowflake) | `host`, `database`, `schema`, `name` | Your Snowflake account URL, plus the database, schema, and name of the MCP server object |
+| [Sourcebot](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers#label-gateway-tools-server-sourcebot) | `sourcebotBaseUrl` | Sourcebot instance host (for example, `sourcebot.example.com`), without a protocol or path |
+| [Splunk](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers#label-gateway-tools-server-splunk) | `splunkDeployment` | Splunk Cloud deployment prefix (for example, `my-deployment` for `my-deployment.splunkcloud.com`) |
 | [Supernova.io](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers#label-gateway-tools-server-supernova) | `designSystemId` | Supernova design system ID, from your `app.supernova.io` URL (for example, `60216`) |
 | [Workday](/user-guide/snowflake-cortex/cortex-ai-gateway/tools/available-servers#label-gateway-tools-server-workday) | `region`, `tenantAlias` | Workday Agent Gateway region (`us`, `eu`, `uk`, `ca`, `au`, `sg`, `in`, `jp`, or `sales`) and tenant alias (for example, `acme_prod1`) |
 
@@ -138,6 +146,16 @@ Collibra doesn’t support dynamic client registration. You need Collibra admini
 
 Collibra assigns all scopes to the application, so you don’t select scopes. For more information, see Collibra’s [OAuth applications](https://productresources.collibra.com/docs/collibra/latest/Content/Settings/OAuth/co_oauth-settings.htm) and [Collibra MCP](https://productresources.collibra.com/docs/collibra/latest/Content/ModelContextProtocol/co_integrating-with-collibra-mcp.htm) documentation.
 
+### Dun & Bradstreet (D&B)
+
+The D&B Bulk Match, D&B Commercial Graph, D&B Digital Audiences, D&B Finance Analytics, and D&B Hoovers servers don’t support dynamic client registration or a self-service client registration flow. Dun & Bradstreet issues the OAuth client for each server. D&B Risk Analytics uses a preconfigured client and doesn’t need these steps.
+
+1. Request OAuth client credentials for the server from your Dun & Bradstreet account team.
+2. Ask for an authorization code client with `https://identity.snowflake.com/oauth2/callback` registered as the redirect URL.
+3. In Snowsight, select **AI Gateway** > **MCP & Tools**. In the new tab, open the server’s configuration, enter the client ID and client secret, and save.
+
+Users sign in with their own D&B accounts, and their D&B subscriptions and entitlements determine the data they can access.
+
 ### Okta (Cortex)
 
 An Okta administrator must configure the app integration; granting Okta API scopes to the app requires the **Super Admin** role. Supply your Okta organization domain as `oktaDomain`.
@@ -149,6 +167,8 @@ For read-only operations, grant the relevant read scopes, such as `okta.users.re
 ### Google Workspace servers
 
 You can configure the Google Workspace servers listed below using a single Google Cloud OAuth 2.0 app, which is simpler to manage, or a separate OAuth app for each server, which allows narrower permission scoping. These steps apply to both approaches.
+
+Gmail, Google Calendar, Google Drive, Google Chat, and Google People connect to Google-hosted MCP endpoints. For these servers, you also enable the matching MCP service and mark the OAuth client for use by an AI-powered agent. For Google’s requirements, see [Configure the Google Workspace MCP servers](https://developers.google.com/workspace/guides/configure-mcp-servers).
 
 #### Step 1: Enable the required Google APIs
 
@@ -166,7 +186,10 @@ You can configure the Google Workspace servers listed below using a single Googl
 | Google Sheets (Cortex) | Google Sheets API |
 | Google Slides (Cortex) | Google Slides API |
 | Google Tasks (Cortex) | Tasks API |
-| Google Chat | Google Chat API |
+| Gmail | Gmail API and Gmail MCP API |
+| Google Calendar | Google Calendar API and Calendar MCP API |
+| Google Drive | Google Drive API and Drive MCP API |
+| Google Chat | Google Chat API and Chat MCP API |
 | Google People | People API |
 
 Expand
@@ -190,6 +213,9 @@ Show lessSee more
 | Google Sheets (Cortex) | `https://www.googleapis.com/auth/spreadsheets` |
 | Google Slides (Cortex) | `https://www.googleapis.com/auth/presentations` |
 | Google Tasks (Cortex) | `https://www.googleapis.com/auth/tasks` |
+| Gmail | `https://www.googleapis.com/auth/gmail.readonly`, `https://www.googleapis.com/auth/gmail.compose`, `https://www.googleapis.com/auth/gmail.modify` |
+| Google Calendar | `https://www.googleapis.com/auth/calendar.calendarlist.readonly`, `https://www.googleapis.com/auth/calendar.events.freebusy`, `https://www.googleapis.com/auth/calendar.events.readonly`, `https://www.googleapis.com/auth/calendar.events` |
+| Google Drive | `https://www.googleapis.com/auth/drive.readonly`, `https://www.googleapis.com/auth/drive.file` |
 | Google Chat | `https://www.googleapis.com/auth/chat.spaces.readonly`, `https://www.googleapis.com/auth/chat.memberships.readonly`, `https://www.googleapis.com/auth/chat.messages.readonly`, `https://www.googleapis.com/auth/chat.users.readstate.readonly` |
 | Google People | `https://www.googleapis.com/auth/directory.readonly`, `https://www.googleapis.com/auth/userinfo.profile`, `https://www.googleapis.com/auth/contacts.readonly` |
 
@@ -204,7 +230,8 @@ For current OAuth client registration and consent requirements, see Google’s [
 1. Go to **Google Auth Platform** > **Clients**, or **APIs & Services** > **Credentials**.
 2. Select **Create client** > **Web application**.
 3. Under **Authorized redirect URIs**, add `https://identity.snowflake.com/oauth2/callback`.
-4. Select **Create**, then copy the **Client ID** and **Client Secret**.
+4. For Gmail, Google Calendar, Google Drive, Google Chat, or Google People, select **Use this client for an AI-powered agent**. Without this setting, Google rejects requests to its hosted MCP servers with an `invalid token` error.
+5. Select **Create**, then copy the **Client ID** and **Client Secret**.
 
 #### Step 4: Configure each server
 
@@ -259,6 +286,17 @@ For a custom client, follow GitHub’s [Creating a GitHub App](https://docs.gith
 3. For **Authorization Callback URL**, enter `https://identity.snowflake.com/oauth2/callback`.
 4. Select **Create GitHub App**.
 5. Copy the **Client ID**, generate a **Client Secret**, then enter both for the GitHub server in Cortex AI Gateway.
+
+### Informatica Catalog Discovery
+
+Informatica Catalog Discovery connects to the Catalog Discovery MCP server in Informatica Intelligent Data Management Cloud (IDMC). Users need access to Cloud Data Governance and Catalog (CDGC), and an IDMC administrator must create the OAuth client.
+
+1. In IDMC, create an OAuth 2.1 client that uses the authorization code flow, and allow it to use the Catalog Discovery MCP server.
+2. Register `https://identity.snowflake.com/oauth2/callback` as the redirect URL.
+3. Copy the client ID and client secret.
+4. In Snowsight, select **AI Gateway** > **MCP & Tools**. In the new tab, open the Informatica Catalog Discovery server’s configuration, enter the client ID and client secret, and save.
+
+For more information, see Informatica’s [Catalog Discovery server](https://docs.informatica.com/informatica-headless/getting-started-with-informatica-mcp-servers/current-version/getting-started-with-informatica-mcp-servers/shared-mcp-servers/catalog-discovery-server.html) documentation.
 
 ### Microsoft Work IQ
 
@@ -348,6 +386,44 @@ If you add Graph permissions later, grant admin consent again, then have users d
 3. Write operations (create, update, delete, and send) are off by default. To allow them, enable **Allow write actions** and **Allow create** under **Policy**. Write tools stay blocked by this policy even when they’re enabled in Cortex AI Gateway.
 
 For more information, see Microsoft’s [Work IQ MCP overview](https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/mcp/overview) and [Work IQ API permissions](https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/permissions).
+
+### Microsoft Power BI
+
+Microsoft Power BI connects to Microsoft’s hosted Power BI MCP server and requires your own Microsoft Entra app registration, because Microsoft Entra ID doesn’t support dynamic client registration. Requests run as the signed-in user, and Power BI permissions, row-level security, and object-level security still apply.
+
+1. Have a Power BI administrator enable the tenant setting **Users can use the Power BI Model Context Protocol server endpoint (preview)**.
+2. In the Microsoft Entra admin center, go to **App registrations** > **New registration**. Enter a name, and set **Supported account types** to **Accounts in this organizational directory only (Single tenant)**. Register the app in the tenant that hosts your Power BI environment.
+3. Under **Authentication**, add `https://identity.snowflake.com/oauth2/callback` as a redirect URI.
+4. Under **Certificates & secrets**, create a client secret and copy its **Value**.
+5. Under **API permissions** > **Add a permission** > **Power BI Service** > **Delegated permissions**, add `Dataset.Read.All`, `MLModel.Execute.All`, and `Workspace.Read.All`. If your tenant requires admin consent, select **Grant admin consent**.
+6. In Snowsight, select **AI Gateway** > **MCP & Tools**. In the new tab, open the Microsoft Power BI server’s configuration, enter the application (client) ID and client secret, and save.
+
+For more information, see Microsoft’s [Register the hosted Power BI MCP servers with external MCP clients](https://learn.microsoft.com/en-us/power-bi/developer/mcp/remote-mcp-server-external-clients).
+
+### Qlik
+
+A Qlik Cloud tenant administrator creates the OAuth client and allows users to access Qlik MCP, either for all users in the tenant or through a custom role. You also enter your tenant hostname as a [configuration value](#label-gateway-tools-setup-values).
+
+1. In the Qlik Cloud **Administration** activity center, go to **OAuth** and select **Create new**.
+2. For **Client type**, select **Web**, and enter a name for the client.
+3. Under **Scopes**, select `user_default` and `mcp:execute`. Optionally, select `offline_access` so that users reauthorize less often.
+4. Under **Add redirect URLs**, add `https://identity.snowflake.com/oauth2/callback`.
+5. Select **Create**, then copy the client ID and client secret.
+6. In Snowsight, select **AI Gateway** > **MCP & Tools**. In the new tab, open the Qlik server’s configuration, enter the client ID and client secret, and save.
+
+A tenant administrator must connect to the Qlik MCP server before other users can connect. For more information, see Qlik’s [Deploying and administering Qlik MCP server](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/QlikMCP/Administering-Qlik-MCP.htm).
+
+### Qualtrics
+
+Qualtrics doesn’t support dynamic client registration. A Qualtrics Brand Administrator creates the OAuth client. You also enter your brand host as a [configuration value](#label-gateway-tools-setup-values).
+
+1. In Qualtrics, go to **Account Settings** > **Qualtrics IDs** > **OAuth Client Manager**, and create a client.
+2. Set the grant type to **Authorization Code**, and add `https://identity.snowflake.com/oauth2/callback` as the redirect URL.
+3. Include the `openid` scope and the scopes for the APIs that the tools you plan to enable use. Each user authorizes these scopes for their own account when they connect.
+4. Copy the client ID and client secret. If you lose the client secret, create a new client.
+5. In Snowsight, select **AI Gateway** > **MCP & Tools**. In the new tab, open the Qualtrics server’s configuration, enter the client ID and client secret, and save.
+
+For more information, see Qualtrics’s [MCP overview](https://developer-docs.qualtrics.com/docs/public-api/mcp/mcp-overview/).
 
 ### S&P Global Energy: AI Ready Data
 

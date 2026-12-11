@@ -515,7 +515,7 @@ When working with converted CONTINUE HANDLER code:
 
 - [IBM DB2 DECLARE HANDLER](https://www.ibm.com/docs/en/db2/11.5?topic=statements-declare-handler)
 - [Snowflake Exception Handling](https://docs.snowflake.com/en/developer-guide/snowflake-scripting/exceptions)
-- [Snowflake Stored Procedures](https://docs.snowflake.com/en/sql-reference/stored-procedures-overview)
+- [Snowflake Stored Procedures](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-overview)
 
 ## See Also
 

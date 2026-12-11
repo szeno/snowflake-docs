@@ -142,6 +142,7 @@ The command output provides semantic view properties and metadata in the followi
 | `comment` | Comment about the semantic view. |
 | `owner` | Role that owns the semantic view. |
 | `owner_role_type` | The type of role that owns the object, for example `ROLE`.   If a Snowflake Native App owns the object, the value is `APPLICATION`.   Snowflake returns NULL if you delete the object because a deleted object does not have an owner role. |
+| `imports` | [Snowflake logo in black (no text)](/static/images/logo-snowflake-black.png) [Preview Feature](/release-notes/preview-features) — Open  Available to all accounts.  [Array](/sql-reference/data-types-semistructured#label-data-type-array) of the fully qualified names of the semantic views that this semantic view imports directly by using the [IMPORTS clause](/sql-reference/sql/create-semantic-view). The names are sorted alphabetically. The array doesn’t include the semantic views that are imported transitively. For a semantic view that doesn’t import other semantic views, the array is empty (`[]`).  For more information, see [Composable semantic views](/user-guide/views-semantic/composable-semantic-views). |
 
 Expand
 

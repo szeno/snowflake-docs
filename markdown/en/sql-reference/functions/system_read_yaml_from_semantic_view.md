@@ -66,6 +66,10 @@ SELECT SYSTEM$READ_YAML_FROM_SEMANTIC_VIEW(
 );
 ```
 
+If the semantic view [imports other semantic views](/user-guide/views-semantic/composable-semantic-views), the output
+includes an `imports` block that lists the directly imported semantic views, and an `imported_semantic_models` block that
+contains the YAML specification of every semantic view in the transitive import closure.
+
 ## Examples
 
 The following example returns the YAML specification for the semantic view named `tpch_analysis` in the database `my_db` and

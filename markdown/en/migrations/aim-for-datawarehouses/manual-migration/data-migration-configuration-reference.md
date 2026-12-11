@@ -847,7 +847,7 @@ Expand
 
 Show lessSee more
 
-Neither option is universally better. On source platforms whose `interval` type can mix year-month and day-time fields in one value (for example PostgreSQL), `"interval"` maps the column to Snowflake `INTERVAL DAY TO SECOND` and folds the year-month part into day-time (via total seconds on PostgreSQL). That keeps a native interval column but loses calendar-accurate year-month precision. Choose `"varchar"` to preserve the original interval text instead. See [INTERVAL columns and intervalHandling](../data-migration-validation/migrate-postgresql#interval-columns-and-intervalhandling) on the PostgreSQL migration page for the tradeoff.
+Neither option is universally better. On source platforms whose `interval` type can mix year-month and day-time fields in one value (for example PostgreSQL and Google BigQuery), `"interval"` maps the column to Snowflake `INTERVAL DAY TO SECOND` and folds the year-month part into day-time (via total seconds on PostgreSQL, and as 30-day months on BigQuery). That keeps a native interval column but loses calendar-accurate year-month precision. Choose `"varchar"` to preserve the original interval text instead. See [INTERVAL columns and intervalHandling](../data-migration-validation/migrate-postgresql#interval-columns-and-intervalhandling) on the PostgreSQL migration page for the tradeoff.
 
 Copy code
 
@@ -1104,6 +1104,7 @@ The Worker configuration file uses [TOML](https://toml.io/) format. For cloud da
 | `[connections.source.*]` | `plugin_class` | `String` | Optional. Fully qualified class name of a custom extraction plugin that replaces the built-in extractor for this source connection. See [Preparing a custom extraction plugin](../data-migration-validation/data-migration-advanced-configuration#preparing-a-custom-extraction-plugin). |
 | `[connections.source.sqlserver]` | `prefer_native_driver` | `Boolean` | Optional. Defaults to `true`. Set to `false` to force the ODBC fallback. |
 | `[connections.source.sqlserver]` | `set_context_info` | `Boolean` | Optional. Defaults to `true`. Set to `false` to prevent the native driver from tagging the SQL Server session with `SET CONTEXT_INFO`. |
+| `[connections.source.bigquery]` | `maximum_bytes_billed` | `Integer` | Optional. Positive number of bytes. BigQuery fails a query job that would read more than this, instead of running it. Unset by default. The Worker container has no environment variable for it. See [Migrating Data from Google BigQuery](../data-migration-validation/migrate-bigquery#connectivity-and-extraction). |
 | `[connections.target.s3]` | (S3 storage settings) | `Object` | S3 target for `cloud_direct`. Requires `bucket_name`; optional fields include `profile_name`, `region_name`, and `prefix`. |
 | `[connections.target.gcs]` | (GCS storage settings) | `Object` | GCS target for `cloud_direct`. Requires `bucket_name`; optional fields include `project_id`, `credential_file_path`, and `prefix`. |
 | `[connections.target.blob]` | (Azure storage credentials) | `Object` | Azure Blob target for `cloud_direct`. Requires `container_name` and either `connection_string`, or `account_name` with `account_key`, `sas_token`, or `use_default_credential = true`. |
@@ -1550,17 +1551,17 @@ These variables apply to every Worker container, whatever the source platform:
 
 | Variable | Required | Default | Description | TOML key | Set by `scai` |
 | --- | --- | --- | --- | --- | --- |
-| `DATA_SOURCE_TYPE` | For every source except SQL Server | `sqlserver` | Selects the driver the container installs at startup and the source section it writes. For the platforms in this documentation, use `sqlserver`, `azure_synapse`, `redshift`, `oracle`, `postgresql`, or `teradata`. An unrecognized value stops the container. Leaving it unset for another platform installs the SQL Server driver and writes a SQL Server connection. | Section name, for example `[connections.source.redshift]` | Yes |
-| `DATA_SOURCE_HOST` | Yes | None | Source host. For Azure Synapse, the workspace SQL endpoint. | `host` | Yes |
+| `DATA_SOURCE_TYPE` | For every source except SQL Server | `sqlserver` | Selects the driver the container installs at startup and the source section it writes. For the platforms in this documentation, use `sqlserver`, `azure_synapse`, `redshift`, `oracle`, `postgresql`, `teradata`, `bigquery`, or `db2`. An unrecognized value stops the container. Leaving it unset for another platform installs the SQL Server driver and writes a SQL Server connection. | Section name, for example `[connections.source.redshift]` | Yes |
+| `DATA_SOURCE_HOST` | Yes, except for `bigquery` | None | Source host. For Azure Synapse, the workspace SQL endpoint. Google BigQuery has no host: it reads the project from `DATA_SOURCE_PROJECT_ID`. | `host` | Yes |
 | `DATA_SOURCE_PORT` | For `redshift`, `oracle`, and `postgresql` | `teradata`: `1025`. `azure_synapse`: `1433`. `sqlserver`: `443`. Others: none. | Source port. Without a value for Redshift, Oracle, or PostgreSQL, the Worker can’t parse its configuration and exits. For SQL Server, set it explicitly: the fallback is `443`, not the SQL Server default `1433`. | `port` | Yes |
-| `DATA_SOURCE_DATABASE` | Yes | None | Source database. For Oracle, the service name. For Azure Synapse, the dedicated pool name, or `master` for a serverless pool. | `database` | Yes |
+| `DATA_SOURCE_DATABASE` | Yes | None | Source database. For Oracle, the service name. For Azure Synapse, the dedicated pool name, or `master` for a serverless pool. For Google BigQuery, the default dataset. | `database` | Yes |
 | `DATA_SOURCE_USERNAME` | For password authentication | None | Source user. Not used with Azure Synapse `azure_ad` mode. | `username` | Yes, from the `username` key of the source `PASSWORD` secret |
 | `DATA_SOURCE_PASSWORD` | For password authentication | None | **Secret.** Source password. Not used with Azure Synapse `azure_ad` mode. | `password` | Yes, from the `password` key of the source `PASSWORD` secret |
 | `MAX_PARALLEL_TASKS` | No | `WORKER_COUNT`, which the image sets to `2` | Tasks each Worker instance runs at once. The Worker TOML default is `4`, so a container Worker runs half as many tasks as a TOML Worker unless you set this variable. Size instance resources to match. See [Instance count and resource sizing](./manual-spcs-worker-setup#instance-count-and-resource-sizing). | `[application]` `max_parallel_tasks` | No |
 | `WORKER_COUNT` | No | `2` | Older name for `MAX_PARALLEL_TASKS`. Used only when `MAX_PARALLEL_TASKS` is unset. | `[application]` `max_parallel_tasks` | No |
 | `AGENT_AFFINITY` | No | None, so the Worker picks up any task. `scai data worker setup` always sets it. | Worker affinity. Can include `*` wildcards. See [Affinity](#affinity). | `[application]` `affinity` | Yes, from `--affinity`, or the [project default affinity](#project-default-affinity) when you omit it |
 | `PREFER_NATIVE_DRIVER` | No | None, so the native driver is used | `true` or `false`, case-insensitive. Any other value stops the container. `false` forces the ODBC fallback. | `prefer_native_driver` | No |
-| `DATA_SOURCE_SESSION_LABEL` | No | None | Label appended to the reserved `SNOWFLAKE-AIM-DMV/<version>` session identifier: `program_name` on SQL Server and Azure Synapse, `application_name` on Redshift and PostgreSQL. Oracle and Teradata ignore it; use `ORACLE_CLIENT_INFO` or `TERADATA_QUERY_BAND` instead. | `session_label` | No |
+| `DATA_SOURCE_SESSION_LABEL` | No | None | Label appended to the reserved `SNOWFLAKE-AIM-DMV/<version>` session identifier: `program_name` on SQL Server and Azure Synapse, `application_name` on Redshift and PostgreSQL. Oracle, Teradata, and Google BigQuery ignore it; use `ORACLE_CLIENT_INFO`, `TERADATA_QUERY_BAND`, or `BIGQUERY_QUERY_LABELS` instead. | `session_label` | No |
 
 Expand
 
@@ -1617,6 +1618,29 @@ These variables apply when `DATA_SOURCE_TYPE` is `redshift` and a table uses the
 | `UNLOAD_S3_PREFIX` | No | None | Path inside the bucket. Must match the external stage URL. | `unload_s3_prefix` | Yes, from the Worker configuration |
 | `UNLOAD_FILE_FORMAT` | No | `parquet` | The Worker also accepts `csv`, but the Redshift migration queries are built for Parquet output, so keep the default. | `unload_file_format` | No |
 | `UNLOAD_MAX_FILE_SIZE_MB` | No | `256` | Integer maximum size, in MB, of each unloaded file. | `unload_max_file_size_mb` | No |
+
+Expand
+
+Show lessSee more
+
+### Worker container: Google BigQuery
+
+These variables apply when `DATA_SOURCE_TYPE` is `bigquery`. The container uses the pre-installed `google-cloud-bigquery` client and installs no driver. The container doesn’t use `DATA_SOURCE_HOST` or `DATA_SOURCE_PORT`: `scai data worker setup` sets them to `bigquery.googleapis.com` and `443`, and the BigQuery template ignores them. The `EXPORT_DATA_*` variables apply to the `export_data` strategy, and `regular` extraction ignores them. See [Migrating Data from Google BigQuery](../data-migration-validation/migrate-bigquery). The following table lists each variable:
+
+| Variable | Required | Default | Description | TOML key | Set by `scai` |
+| --- | --- | --- | --- | --- | --- |
+| `DATA_SOURCE_PROJECT_ID` | Yes | None | Google Cloud project that runs the query jobs and is billed for them. | `project_id` | Yes, from the project of the source connection |
+| `DATA_SOURCE_DATABASE` | Yes | None | Default dataset. The workflow’s `schemaName` (or `datasetName`) can name other datasets in the project. | `dataset` | Yes, from the dataset of the source connection |
+| `DATA_SOURCE_LOCATION` | No | `US` | BigQuery job location. Set it to the location of the dataset you read. | `location` | Yes, when the source connection sets a location |
+| `BIGQUERY_CREDENTIALS_JSON_BASE64` | For service-account authentication | None | **Secret.** Base64-encoded service-account key. The entrypoint decodes it to `/tmp/bigquery-credentials.json` with mode `600` and sets `credentials_file` to that path. Prefer it over `BIGQUERY_CREDENTIALS_JSON`. | `credentials_file` | Yes, from the `PASSWORD` field of the source secret |
+| `BIGQUERY_CREDENTIALS_JSON` | No | None | **Secret.** The service-account key as raw JSON, written to `/tmp/bigquery-credentials.json`. A single-quoted `SECRET_STRING` turns the `\n` escapes in the key’s `private_key` into real newlines and breaks the JSON, so use the base64 variable. Used only when `BIGQUERY_CREDENTIALS_FILE` and `BIGQUERY_CREDENTIALS_JSON_BASE64` are unset. | `credentials_file` | No |
+| `BIGQUERY_CREDENTIALS_FILE` | No | None | Path to a service-account key file that you mount into the container. It takes precedence over the two secret variables. | `credentials_file` | No |
+| `GOOGLE_APPLICATION_CREDENTIALS` | No | None | Standard Google variable. Used as `credentials_file` when none of the three variables above is set. When no credentials are set at all, the client uses Application Default Credentials, which a Snowpark Container Services container doesn’t have. | `credentials_file` | No |
+| `BIGQUERY_QUERY_LABELS` | No | None | Job labels in the form `name=value;name2=value2`. They tag the Worker’s query jobs in `INFORMATION_SCHEMA.JOBS`. The reserved `application_name` and version labels can’t be overridden. | `query_labels` | No |
+| `EXPORT_DATA_GCS_BUCKET` | For `export_data` | None | GCS bucket that `EXPORT DATA` writes to, without `gs://`. | `export_data_gcs_bucket` | Yes, from the Worker configuration |
+| `EXPORT_DATA_GCS_PREFIX` | No | None | Path inside the bucket. Must match the external stage URL. | `export_data_gcs_prefix` | Yes, from the Worker configuration |
+| `EXPORT_DATA_FILE_FORMAT` | No | `parquet` | `parquet` or `csv`. An Iceberg target requires `parquet`. | `export_data_file_format` | No |
+| `EXPORT_DATA_OVERWRITE` | No | `true` | `true` or `false`, case-insensitive. Any other value stops the container. With `true`, a rerun replaces earlier files under the same path. | `export_data_overwrite` | No |
 
 Expand
 
@@ -1799,7 +1823,7 @@ User-configured anti-locking hints are **off by default**. Unless you set `query
 
 Source platforms fall into two groups:
 
-- **MVCC / snapshot engines** (Oracle, PostgreSQL, Amazon Redshift, and Snowflake itself): readers don’t block writers, so anti-locking hints aren’t needed.
+- **MVCC / snapshot engines** (Oracle, PostgreSQL, Amazon Redshift, Google BigQuery, and Snowflake itself): readers don’t block writers, so anti-locking hints aren’t needed.
 - **Lock-based engines** (SQL Server and Azure Synapse): shared locks on reads can block or be blocked by production writers. Opt-in hints such as `WITH (NOLOCK)` avoid blocking but use read-uncommitted semantics (**dirty reads**). AIM DMV never auto-applies these hints.
 
 **Teradata** is a special case: AIM DMV prepends `LOCKING ROW FOR ACCESS` on every Teradata source scan automatically. This is Teradata’s native, safe row-access pattern (not a dirty read) and cannot be disabled.
@@ -1814,7 +1838,7 @@ Source platforms fall into two groups:
 | **Amazon Redshift** | No automatic hint | Opt-in pass-through via `queryModifiers` |
 | **PostgreSQL** | No automatic hint | Opt-in pass-through via `queryModifiers` |
 | **IBM DB2** | No automatic hint | Opt-in pass-through via `queryModifiers` |
-| **BigQuery** | No automatic hint | Configure `queryModifiers` for customer-table scans |
+| **Google BigQuery** | No automatic hint | Configure `queryModifiers` for customer-table scans |
 
 Expand
 

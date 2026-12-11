@@ -29,6 +29,7 @@ To create or replace a semantic view, you must use a role with the following pri
 - CREATE SEMANTIC VIEW on the schema where you are creating the semantic view.
 - USAGE on the database and schema where you are creating the semantic view.
 - SELECT on the tables and views used in the semantic view.
+- REFERENCES on each semantic view that the semantic view imports by using the `IMPORTS` clause.
 
 For information about the privileges required to query a semantic view, see [Privileges required to query a semantic view](/user-guide/views-semantic/querying#label-semantic-views-privileges-select).
 
@@ -125,6 +126,7 @@ The next sections explain this example in more detail:
 - [Identifying the dimensions that should be non-additive for a metric](#identifying-the-dimensions-that-should-be-non-additive-for-a-metric)
 - [Marking a fact or metric as private](#marking-a-fact-or-metric-as-private)
 - [Providing custom instructions for Cortex Analyst](#providing-custom-instructions-for-cortex-analyst)
+- [Building a semantic view from other semantic views](#building-a-semantic-view-from-other-semantic-views)
 
 Note
 
@@ -2774,6 +2776,28 @@ For more information about the AI\_VERIFIED\_QUERIES clause, see the following s
 - The [syntax](/sql-reference/sql/create-semantic-view#label-create-semantic-view-verified-queries-syntax) for a verified query
 - The [description of the parameters for verified queries](/sql-reference/sql/create-semantic-view#label-create-semantic-view-verified-queries)
 
+### Building a semantic view from other semantic views
+
+[Preview Feature](/release-notes/preview-features) — Open
+
+Available to all accounts.
+
+You can use the `IMPORTS` clause to build a semantic view from the logical tables, relationships, facts, dimensions, and metrics of
+other semantic views, instead of (or in addition to) defining your own logical tables:
+
+Copy code
+
+```
+CREATE SEMANTIC VIEW sales_overview
+  IMPORTS (
+    sv_customers,
+    sv_orders METRICS (orders.total_revenue)
+  );
+```
+
+For more information, see [Composable semantic views](/user-guide/views-semantic/composable-semantic-views) and the
+[syntax for imports](/sql-reference/sql/create-semantic-view#label-create-semantic-view-syntax-imports).
+
 ## Creating a semantic view from a YAML specification
 
 To create a semantic view from a [YAML specification](/user-guide/views-semantic/semantic-view-yaml-spec), you can call the
@@ -3730,6 +3754,10 @@ The next sections provide more detail and the limitations of the conversion proc
 
 ### About the conversion
 
+If the semantic view [imports other semantic views](/user-guide/views-semantic/composable-semantic-views), the TDS file
+doesn’t include the imported logical tables, relationships, or calculations. The file contains only the objects that the
+semantic view defines.
+
 The function converts dimensions, facts, and metrics in the semantic view to the following equivalents in the Tableau TDS file:
 
 | Element in the semantic view | Tableau equivalent (dimension or measure) | How the data is aggregated |
@@ -3899,6 +3927,9 @@ To query a semantic view, you don’t need the SELECT privilege on the tables us
 SELECT privilege on the semantic view itself.
 
 This behavior is consistent with [the privileges required to query standard views](/user-guide/views-introduction#label-views-privileges).
+
+This exemption doesn’t apply to [caller’s-rights semantic views](/user-guide/views-semantic/callers-rights) (`EXECUTE AS CALLER`),
+which require the querying role to also have the SELECT privilege on the tables that the query uses.
 
 To use a semantic view that you do not own in [Cortex Agents](/user-guide/snowflake-cortex/cortex-agents), you must use a
 role that has the SELECT privilege on that view.

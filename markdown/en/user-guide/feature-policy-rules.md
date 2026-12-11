@@ -178,7 +178,7 @@ or plural form (for example, both `TABLE` and `TABLES` are accepted):
 | --- | --- |
 | Account-level | `COMPUTE_POOL`, `DATABASE`, `WAREHOUSE` |
 | Database-level | `SCHEMA` |
-| Schema-level | `APPLICATION_SERVICE`, `ARTIFACT_REPOSITORY`, `AGENT`, `CORTEX_SEARCH_SERVICE`, `DYNAMIC_TABLE`, `FILE_FORMAT`, `FUNCTION`, `GIT_REPOSITORY`, `ICEBERG_TABLE`, `MATERIALIZED_VIEW`, `MCP_SERVER`, `PROCEDURE`, `RESTRICTED_SESSION_SCOPE`, `SECRET`, `STAGE`, `TABLE`, `TASK`, `VIEW`, `WORKSPACE` |
+| Schema-level | `APPLICATION_SERVICE`, `ARTIFACT_REPOSITORY`, `AGENT`, `CORTEX_SEARCH_SERVICE`, `DYNAMIC_TABLE`, `FILE_FORMAT`, `FUNCTION`, `GIT_REPOSITORY`, `ICEBERG_TABLE`, `MATERIALIZED_VIEW`, `MCP_SERVER`, `PROCEDURE`, `RESTRICTED_SESSION_SCOPE`, `SECRET`, `STAGE`, `STREAMLIT`, `TABLE`, `TASK`, `VIEW`, `WORKSPACE` |
 
 Expand
 
@@ -787,6 +787,33 @@ CREATE FEATURE POLICY tables_only_in_staging
 The `$SCHEMA` variable returns the schema name as stored in the catalog (uppercase
 unless the schema was created with a quoted, case-sensitive identifier). The
 companion `$DATABASE` variable restricts by containing database in the same way.
+
+### Restrict Streamlit apps to an approved database
+
+Use the `$DATABASE` variable to block Streamlit app creation outside an approved
+database:
+
+Copy code
+
+```
+CREATE FEATURE POLICY streamlit_only_in_approved_db
+  AS $$
+    blocked_creation_rules:
+      - object_type: STREAMLIT
+        block_when: "$DATABASE <> 'APPROVED_APPS_DB'"
+        error_message: "Streamlit apps can be created only in the APPROVED_APPS_DB database."
+  $$;
+```
+
+As with `$SCHEMA`, `$DATABASE` returns the name as stored in the catalog, so compare
+it to the uppercase name unless the database was created with a quoted identifier.
+
+To apply the restriction broadly, attach the policy to all databases. A policy
+attached directly to a database, or a policy attached to all personal databases,
+takes precedence over the all-databases policy, so make sure those policies
+include the same rule. For details, see
+[Apply a feature policy](/user-guide/feature-policies#label-feature-policy-apply) and
+[Feature policy precedence](/user-guide/feature-policies#label-feature-policy-precedence).
 
 ### Block creation based on user or session properties
 

@@ -2,7 +2,7 @@
 
 Feature — Generally Available
 
-Generally available to accounts in AWS, Microsoft Azure, and Google Cloud commercial regions. For more information, see [Clouds and regions](/user-guide/tables-hybrid-limitations#label-hybrid-tables-limitations-regions).
+Generally available to accounts in AWS, Microsoft Azure, and Google Cloud commercial regions, and in the China region. For more information, see [Clouds and regions](/user-guide/tables-hybrid-limitations#label-hybrid-tables-limitations-regions).
 
 This Account Usage schema view displays a row for each column in the indexes defined in the specified (or current) database.
 

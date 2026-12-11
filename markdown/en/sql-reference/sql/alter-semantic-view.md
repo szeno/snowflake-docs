@@ -21,7 +21,7 @@ Copy code
 ALTER SEMANTIC VIEW [ IF EXISTS ] <name> RENAME TO <new_name>
 
 ALTER SEMANTIC VIEW [ IF EXISTS ] <name> SET
-  { COMMENT = '<string_literal>' | MAX_STALENESS = <integer> }
+  { COMMENT = '<string_literal>' | MAX_STALENESS = '<num> { seconds | minutes | hours | days }' }
 
 ALTER SEMANTIC VIEW [ IF EXISTS ] <name> UNSET
   { COMMENT | MAX_STALENESS }
@@ -87,11 +87,12 @@ dimensions, facts, or metrics within a semantic view, use the [CREATE SEMANTIC V
     `COMMENT = 'string_literal'`
     :   Adds a comment or overwrites an existing comment for the semantic view.
 
-    `MAX_STALENESS = integer`
-    :   Sets the maximum number of seconds that a [materialization](/user-guide/views-semantic/materializations) can be stale before
-        Snowflake automatically suspends it. Must be set before you can add a materialization.
+    `MAX_STALENESS = 'num { seconds | minutes | hours | days }'`
+    :   Sets the maximum amount of time that a [materialization](/user-guide/views-semantic/materializations) can be stale before
+        Snowflake automatically suspends it. Specify the value as a string (for example, `'2 hours'`). Must be set before you can
+        add a materialization.
 
-        Minimum value: `120` (2 minutes). You can’t unset `MAX_STALENESS` while materializations exist on the semantic view.
+        Minimum value: 120 seconds (`'2 minutes'`). You can’t unset `MAX_STALENESS` while materializations exist on the semantic view.
 
     `TAG tag_name = 'tag_value' [ , tag_name = 'tag_value' , ... ]`
     :   Specifies the [tag](/user-guide/object-tagging/introduction) name and the tag string value.
@@ -210,12 +211,12 @@ Copy code
 ALTER SEMANTIC VIEW my_semantic_view UNSET COMMENT;
 ```
 
-The following example sets the maximum staleness for materializations to 2 hours (7200 seconds):
+The following example sets the maximum staleness for materializations to 2 hours:
 
 Copy code
 
 ```
-ALTER SEMANTIC VIEW revenue_analysis SET MAX_STALENESS = 7200;
+ALTER SEMANTIC VIEW revenue_analysis SET MAX_STALENESS = '2 hours';
 ```
 
 The following example adds a materialization:

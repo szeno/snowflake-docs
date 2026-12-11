@@ -20,6 +20,8 @@ Copy code
 
  ALTER TABLE [ IF EXISTS ] <name> dataGovnPolicyTagAction
 
+ ALTER TABLE [ IF EXISTS ] <name> tokenizationPolicyAction
+
  ALTER TABLE [ IF EXISTS ] <name> extTableColumnAction
 
  ALTER TABLE [ IF EXISTS ] <name> searchOptimizationAction
@@ -253,6 +255,18 @@ Where:
 >   |
 >   { ALTER | MODIFY } [ COLUMN ] <col1_name> UNSET TAG <tag_name> [ , <tag_name> ... ]
 >                    , [ COLUMN ] <col2_name> UNSET TAG <tag_name> [ , <tag_name> ... ]
+> ```
+>
+> Copy code
+>
+> ```
+> tokenizationPolicyAction ::=
+>   MODIFY COLUMN <col1_name>
+>     {
+>         SET TOKENIZATION POLICY <policy_name>
+>           [ USING ( <cond_col_1> [ , ... ] ) ] [ FORCE ]
+>       | UNSET TOKENIZATION POLICY
+>     }
 > ```
 >
 > Copy code
@@ -1090,6 +1104,27 @@ To simplify, the clauses just refer to “table.”
 
 For [multi-value tags](/user-guide/object-tagging/multi-value-tags), use `ADD VALUE` and `DROP VALUE` to add or remove individual
 string values on a table or column. `SET TAG` replaces the entire value set with a single string.
+
+## Tokenization policy actions (`tokenizationPolicyAction`)
+
+`MODIFY COLUMN col_name SET TOKENIZATION POLICY policy_name`
+:   Applies a [tokenization policy](/user-guide/tokenization-policies) to a column. After you apply the policy, Snowflake tokenizes the data
+    that is written to the column.
+
+`USING ( cond_col_1 [ , ... ] )`
+:   Specifies the additional columns to pass into a conditional tokenization policy. Snowflake passes the value that is written to the column
+    as the first argument of the policy, and then passes the listed columns, in order, as the second and later arguments.
+
+    Don’t include the column that you’re applying the policy to in the list.
+
+`FORCE`
+:   Replaces a tokenization policy that is currently set on a column with a different policy in a single statement.
+
+`MODIFY COLUMN col_name UNSET TOKENIZATION POLICY`
+:   Detaches the tokenization policy from the column. Snowflake doesn’t tokenize data that is written to the column after you detach the
+    policy.
+
+For more information, see [Tokenization policies](/user-guide/tokenization-policies).
 
 ## Search optimization actions (`searchOptimizationAction`)
 

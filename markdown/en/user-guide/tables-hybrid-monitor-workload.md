@@ -2,7 +2,7 @@
 
 Feature — Generally Available
 
-Generally available to accounts in AWS, Microsoft Azure, and Google Cloud commercial regions. For more information, see [Clouds and regions](/user-guide/tables-hybrid-limitations#label-hybrid-tables-limitations-regions).
+Generally available to accounts in AWS, Microsoft Azure, and Google Cloud commercial regions, and in the China region. For more information, see [Clouds and regions](/user-guide/tables-hybrid-limitations#label-hybrid-tables-limitations-regions).
 
 Unistore workloads that leverage hybrid tables will be different from many
 analytical workloads that you are running in Snowflake. For example, your

@@ -308,7 +308,7 @@ whose values may be used in JOIN operations.
 Tip
 
 If the masking policy use case prioritizes collision avoidance for enhanced security, implement
-[External Tokenization](/user-guide/security-column-ext-token-intro). Tokenization does not result in collisions because there is
+[External Tokenization](/user-guide/tokenization#label-tokenization-detokenize). Tokenization does not result in collisions because there is
 always a 1:1 representation of the input and output values.
 
 If tokenization is not possible, one possible workaround is to implement a masking policy to differentiate between the session role

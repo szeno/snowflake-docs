@@ -18,22 +18,41 @@ Copy code
 
 ```
 CREATE [ OR REPLACE ] SEMANTIC VIEW [ IF NOT EXISTS ] <name>
-  TABLES ( logicalTable [ , ... ] )
+  [ IMPORTS ( importDef [ , ... ] ) ]
+  [ TABLES ( logicalTable [ , ... ] ) ]
   [ RELATIONSHIPS ( relationshipDef [ , ... ] ) ]
   [ FACTS ( factExpression [ , ... ] ) ]
   [ DIMENSIONS ( dimensionExpression [ , ... ] ) ]
   [ METRICS ( { metricExpression | windowFunctionMetricExpression } [ , ... ] ) ]
   [ COMMENT = '<comment_about_semantic_view>' ]
-  [ MAX_STALENESS = <integer> ]
+  [ EXECUTE AS { CALLER | OWNER } ]
   [ AI_SQL_GENERATION '<instructions_for_sql_generation>' ]
   [ AI_QUESTION_CATEGORIZATION '<instructions_for_question_categorization>' ]
   [ AI_VERIFIED_QUERIES ( verifiedQuery [ , ... ] ) ]
+  [ MAX_STALENESS = '<num> { seconds | minutes | hours | days }' ]
   [ [ WITH ] TAG ( <tag_name> = '<tag_value>' [ , <tag_name> = '<tag_value>' , ... ] ) ]
   [ COPY GRANTS ]
 ```
 
 where:
 
+- The [parameters for imports](#label-create-semantic-view-imports) are:
+
+  Copy code
+
+  ```
+  importDef ::=
+    [ <database_name>.<schema_name>. ]<semantic_view_name>
+    [ FACTS ( <calculation_selector> [ , ... ] ) ]
+    [ DIMENSIONS ( <calculation_selector> [ , ... ] ) ]
+    [ METRICS ( <calculation_selector> [ , ... ] ) ]
+    [ AI_SQL_GENERATION { INCLUDE | IGNORE } ]
+    [ AI_QUESTION_CATEGORIZATION { INCLUDE | IGNORE } ]
+    [ AI_VERIFIED_QUERIES { INCLUDE | IGNORE } ]
+
+  calculation_selector ::=
+    [ <table_alias>. ]{ <calculation_name> | * }
+  ```
 - The [parameters for logical tables](#label-create-semantic-view-tables) are:
 
   Copy code
@@ -152,6 +171,8 @@ Note
 
 The order of the clauses is important. For example, you must specify the FACTS clause before the DIMENSIONS clause.
 
+You must specify at least one of the IMPORTS clause or the TABLES clause.
+
 You can refer to semantic expressions that are defined in later clauses. For example, even if `fact_2` is defined after
 `fact_1`, you can still use `fact_2` in the definition of `fact_1`.
 
@@ -171,10 +192,31 @@ You can refer to semantic expressions that are defined in later clauses. For exa
 `COMMENT = 'comment_about_semantic_view'`
 :   Specifies a comment about the semantic view.
 
-`MAX_STALENESS = integer`
-:   Sets the maximum number of seconds that a [materialization](/user-guide/views-semantic/materializations) can be stale
-    before Snowflake automatically suspends it. Required before you can add materializations to the semantic view.
-    Minimum value: `120` (2 minutes). Can’t be unset while materializations exist on the semantic view.
+`EXECUTE AS { CALLER | OWNER }`
+:   > [![Snowflake logo in black (no text)](/static/images/logo-snowflake-black.png)](/static/images/logo-snowflake-black.png) [Preview Feature](/release-notes/preview-features) — Open
+    >
+    > Available to all accounts.
+
+    Specifies whether Snowflake authorizes access to the underlying tables and functions as the owner of the semantic view
+    or as the role that queries the semantic view:
+
+    - `CALLER`: The semantic view runs with caller’s rights. The querying role must have the privileges on the tables and
+      functions that the query uses, in addition to the SELECT privilege on the semantic view.
+    - `OWNER`: The semantic view runs with owner’s rights. The querying role only needs the SELECT privilege on the
+      semantic view.
+
+    You can’t change this property for an existing semantic view. To change it, use CREATE OR REPLACE SEMANTIC VIEW. Specify
+    COPY GRANTS to keep existing grants on the semantic view.
+
+    For more information, see [Caller’s-rights semantic views](/user-guide/views-semantic/callers-rights).
+
+    Default: `OWNER`
+
+`MAX_STALENESS = 'num { seconds | minutes | hours | days }'`
+:   Sets the maximum amount of time that a [materialization](/user-guide/views-semantic/materializations) can be stale
+    before Snowflake automatically suspends it. Specify the value as a string (for example, `'1 hour'`). Required before you
+    can add materializations to the semantic view. Minimum value: 120 seconds (`'2 minutes'`). Can’t be unset while
+    materializations exist on the semantic view.
 
 `AI_SQL_GENERATION 'instructions_for_sql_generation'`
 :   Specifies [instructions for Cortex Analyst](/user-guide/views-semantic/custom-instructions) that explain
@@ -209,6 +251,59 @@ You can refer to semantic expressions that are defined in later clauses. For exa
 
     If you omit COPY GRANTS, the new semantic view does not inherit any explicit access privileges granted on the existing
     semantic view but does inherit any future grants defined for the object type in the schema.
+
+## Parameters for imports
+
+[![Snowflake logo in black (no text)](/static/images/logo-snowflake-black.png)](/static/images/logo-snowflake-black.png) [Preview Feature](/release-notes/preview-features) — Open
+
+Available to all accounts.
+
+These parameters are part of the [syntax for imports](/sql-reference/sql/create-semantic-view#label-create-semantic-view-syntax-imports). For a conceptual overview
+and more examples, see [Composable semantic views](/user-guide/views-semantic/composable-semantic-views).
+
+`[ database_name.schema_name. ]semantic_view_name`
+:   Specifies the semantic view to import. If you omit the database and schema, Snowflake uses the current database and schema.
+
+    By default, Snowflake imports all of the public calculations (facts, dimensions, and metrics) of the semantic view, along with the
+    logical tables, relationships, and constraints that those calculations depend on. The imported semantic view can itself import
+    other semantic views. The import graph must not contain a cycle.
+
+`FACTS ( calculation_selector [ , ... ] )`
+
+`DIMENSIONS ( calculation_selector [ , ... ] )`
+
+`METRICS ( calculation_selector [ , ... ] )`
+:   Imports only the specified calculations. Each `calculation_selector` is one of the following:
+
+    - `[ table_alias. ]calculation_name`: A specific calculation. Qualify the name with the
+      logical table name (for example, `orders.total_revenue`). The only exception is a metric that doesn’t belong to a logical
+      table, such as a [derived metric](/user-guide/views-semantic/sql#label-semantic-views-create-derived-metrics) or a level of
+      detail (LOD) metric defined without a table alias. Omit the qualifier for these metrics, exactly as you do when you define them.
+    - `*`: All of the public calculations of that type in the imported semantic view. For `METRICS`, this
+      includes derived metrics.
+    - `table_alias.*`: All of the public calculations of that type that belong to the specified logical table.
+      This doesn’t include derived metrics.
+
+    A selector with `*` doesn’t import private calculations, and it doesn’t cause an error if the imported semantic view has no
+    calculations of that type. Snowflake evaluates `*` each time that you query the semantic view, so a calculation that you
+    add later to the imported semantic view is included.
+
+    If you specify any of these clauses, Snowflake imports only the calculations that you list. For a clause that you omit, Snowflake
+    doesn’t import any calculation of that type. If you specify none of these clauses, Snowflake imports all of the calculations.
+    The `AI_*` clauses don’t affect which calculations Snowflake imports. You can specify each of these clauses and each `AI_*` clause at most once for each imported semantic view.
+
+    Snowflake also imports the logical tables and relationships that the listed calculations need.
+
+`AI_SQL_GENERATION { INCLUDE | IGNORE }`
+
+`AI_QUESTION_CATEGORIZATION { INCLUDE | IGNORE }`
+
+`AI_VERIFIED_QUERIES { INCLUDE | IGNORE }`
+:   Specifies whether the semantic view inherits the corresponding AI metadata of the imported semantic view.
+
+    Default: `INCLUDE` for `AI_SQL_GENERATION` and `AI_QUESTION_CATEGORIZATION`; `IGNORE` for `AI_VERIFIED_QUERIES`.
+
+    If you omit one of these clauses, Snowflake uses the default.
 
 ## Parameters for logical tables
 
@@ -611,6 +706,7 @@ A [role](/user-guide/security-access-control-overview#label-access-control-overv
 | CREATE SEMANTIC VIEW | Schema | Required to create a new semantic view. |
 | OWNERSHIP | Semantic view | Required to execute a CREATE OR ALTER statement for an existing semantic view. |
 | SELECT | Table, view | Required on any tables and/or views used in the semantic view definition. |
+| REFERENCES | Semantic view | Required on each semantic view that you import by using the IMPORTS clause. |
 
 Expand
 
@@ -633,6 +729,16 @@ For general information about roles and privilege grants for performing SQL acti
 
   Customers should ensure that no personal data (other than for a User object), sensitive data, export-controlled data, or other regulated data is entered as metadata when using the Snowflake service. For more information, see [Metadata fields in Snowflake](/sql-reference/metadata).
 - CREATE OR REPLACE *<object>* statements are atomic. That is, when an object is replaced, the old object is deleted and the new object is created in a single transaction.
+- Regarding the IMPORTS clause:
+
+  - Snowflake resolves imported objects when you query the semantic view. If you drop or change an object in an imported
+    semantic view, queries on the semantic view that imports it can fail.
+  - An owner’s-rights semantic view can’t import a
+    [caller’s-rights semantic view](/user-guide/views-semantic/callers-rights).
+  - The limit on the number of logical tables in a semantic view includes the logical tables that the semantic view imports.
+  - To add a calculation to an imported logical table, qualify the name of the calculation with the name of the imported logical
+    table, such as `orders.order_average_value_doubled` in the example below.
+  - For more information, see [Composable semantic views](/user-guide/views-semantic/composable-semantic-views).
 
 ## Variant syntax
 
@@ -642,7 +748,7 @@ Creates a semantic view if it doesn’t already exist, or alters an existing sem
 
 The following modifications are supported:
 
-- Adding, removing, or modifying tables, relationships, facts, dimensions, and metrics.
+- Adding, removing, or modifying imports, tables, relationships, facts, dimensions, and metrics.
 - Adding, overwriting, or removing the comment for the semantic view.
 - Modifying the AI\_SQL\_GENERATION and AI\_QUESTION\_CATEGORIZATION instructions.
 - Adding, removing, or modifying verified queries.
@@ -653,19 +759,21 @@ Copy code
 
 ```
 CREATE OR ALTER SEMANTIC VIEW <name>
-  TABLES ( logicalTable [ , ... ] )
+  [ IMPORTS ( importDef [ , ... ] ) ]
+  [ TABLES ( logicalTable [ , ... ] ) ]
   [ RELATIONSHIPS ( relationshipDef [ , ... ] ) ]
   [ FACTS ( factExpression [ , ... ] ) ]
   [ DIMENSIONS ( dimensionExpression [ , ... ] ) ]
   [ METRICS ( { metricExpression | windowFunctionMetricExpression } [ , ... ] ) ]
   [ COMMENT = '<comment_about_semantic_view>' ]
-  [ MAX_STALENESS = <integer> ]
+  [ EXECUTE AS { CALLER | OWNER } ]
   [ AI_SQL_GENERATION '<instructions_for_sql_generation>' ]
   [ AI_QUESTION_CATEGORIZATION '<instructions_for_question_categorization>' ]
   [ AI_VERIFIED_QUERIES ( verifiedQuery [ , ... ] ) ]
+  [ MAX_STALENESS = '<num> { seconds | minutes | hours | days }' ]
 ```
 
-For the definitions of `logicalTable`, `relationshipDef`, `factExpression`, `dimensionExpression`,
+For the definitions of `importDef`, `logicalTable`, `relationshipDef`, `factExpression`, `dimensionExpression`,
 `metricExpression`, `windowFunctionMetricExpression`, and `verifiedQuery`, see the
 [syntax](#label-create-semantic-view-syntax) for the CREATE SEMANTIC VIEW command.
 
@@ -687,6 +795,9 @@ To learn more about DCM Projects, see [Snowflake DCM Projects](/user-guide/dcm-p
   is unset.
 - To execute a CREATE OR ALTER SEMANTIC VIEW statement for an existing semantic view, a role must have the OWNERSHIP privilege
   on the semantic view.
+- CREATE OR ALTER SEMANTIC VIEW can’t change the `EXECUTE AS` property of an existing semantic view. If the statement
+  specifies a different value, the statement fails. If you omit `EXECUTE AS`, the semantic view keeps its current value.
+  To change the value, use CREATE OR REPLACE SEMANTIC VIEW.
 
 ## Examples
 
@@ -748,3 +859,37 @@ CREATE SEMANTIC VIEW tpch_rev_analysis
 ```
 
 For an explanation of each clause in this example, and for more examples, see [Creating a semantic view by using the CREATE SEMANTIC VIEW command](/user-guide/views-semantic/sql#label-semantic-views-create).
+
+The following example creates a semantic view that imports two of the calculations from the `tpch_rev_analysis` semantic view,
+and defines a metric on one of the imported logical tables:
+
+Copy code
+
+```
+CREATE SEMANTIC VIEW tpch_orders_by_customer
+  IMPORTS (
+    tpch_rev_analysis
+      DIMENSIONS (customers.customer_name)
+      METRICS (orders.order_average_value)
+  )
+  METRICS (
+    orders.order_average_value_doubled AS orders.order_average_value * 2
+  );
+```
+
+The following example uses different kinds of selective imports. It imports all of the dimensions of the `customers`
+logical table, one named dimension of the `orders` logical table, and all of the public metrics. It selects no facts,
+because the `FACTS` clause is omitted, but Snowflake still imports the facts that the imported metrics depend on. It also includes
+the verified queries of the imported semantic view:
+
+Copy code
+
+```
+CREATE SEMANTIC VIEW tpch_orders_overview
+  IMPORTS (
+    tpch_rev_analysis
+      DIMENSIONS (customers.*, orders.order_year)
+      METRICS (*)
+      AI_VERIFIED_QUERIES INCLUDE
+  );
+```

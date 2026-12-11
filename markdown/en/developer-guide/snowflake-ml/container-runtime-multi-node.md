@@ -161,7 +161,7 @@ The output of the example code is as follows:
 
 The Container Runtime supports distributed training of LightGBM, XGBoost, and PyTorch models.
 The distributed training APIs for LightGBMEstimator, XGBEstimator, and PyTorch are documented in detail in the
-[API Reference](https://docs.snowflake.com/en/developer-guide/snowpark-ml/reference/latest/distributors).
+[API Reference](https://docs.snowflake.com/en/developer-guide/snowpark-ml/reference/latest/container-runtime/index).
 
 ### Scaling configuration
 

@@ -11,3 +11,6 @@ view and the rules that keep it valid.
 - Define reusable named filters. See [Defining filters for logical tables in a semantic view](/user-guide/views-semantic/filters).
 - Parameterize logic with variables. See [Using variables in a semantic view](/user-guide/views-semantic/variables).
 - Materialize dimensions and metrics to improve performance. See [Materializing dimensions and metrics in semantic views](/user-guide/views-semantic/materializations).
+- Authorize access to base tables as the querying role instead of the view owner. See
+  [Caller’s-rights semantic views](/user-guide/views-semantic/callers-rights).
+- Reuse the definitions from other semantic views by importing them. See [Composable semantic views](/user-guide/views-semantic/composable-semantic-views).

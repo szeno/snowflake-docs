@@ -4,6 +4,10 @@ The Cortex REST API gives you access to leading frontier models from Anthropic, 
 through your preferred endpoint or SDK. All inference runs within the Snowflake perimeter, so your data remains
 secure and within your governance boundary. See below on how to get started.
 
+Use Cortex AI Gateway for new workloads
+
+For new applications, coding agents, and third-party clients, send requests through [Cortex AI Gateway](/user-guide/snowflake-cortex/cortex-ai-gateway) instead of calling the Cortex REST API directly. The gateway gives your organization one inference endpoint, along with traces and cost attribution for the traffic that goes through it. To send inference requests through the gateway, see [Inference with Cortex AI Gateway](/user-guide/snowflake-cortex/cortex-ai-gateway/inference).
+
 ## Monitor usage
 
 Cortex REST API calls do not write to `AI_OBSERVABILITY_EVENTS`. To monitor token consumption and credits, query [CORTEX\_REST\_API\_USAGE\_HISTORY](/sql-reference/account-usage/cortex_rest_api_usage_history) in the Account Usage schema. The view includes request IDs, model names, user IDs, token counts, and credits per request.

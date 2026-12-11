@@ -54,6 +54,7 @@ the “Snowflake-specific” column in the following table.
 | [EXTERNAL\_TABLES](/sql-reference/info-schema/external_tables) | Database | ✔ |  |
 | [FIELDS](/sql-reference/info-schema/fields) | Database |  |  |
 | [FILE FORMATS](/sql-reference/info-schema/file_formats) | Database | ✔ |  |
+| [FUNCTION\_INVERSES](/sql-reference/info-schema/function_inverses) | Database |  |  |
 | [FUNCTIONS](/sql-reference/info-schema/functions) | Database |  |  |
 | [HYBRID\_TABLES](/sql-reference/info-schema/hybrid_tables) | Database | ✔ |  |
 | [INDEXES](/sql-reference/info-schema/indexes) | Database | ✔ |  |
@@ -76,6 +77,7 @@ the “Snowflake-specific” column in the following table.
 | [SEMANTIC\_RELATIONSHIPS](/sql-reference/info-schema/semantic_relationships) | Database | ✔ |  |
 | [SEMANTIC\_TABLES](/sql-reference/info-schema/semantic_tables) | Database | ✔ |  |
 | [SEMANTIC\_VIEW](/sql-reference/info-schema/semantic_views) | Database | ✔ |  |
+| [SEMANTIC\_VIEW\_IMPORTS](/sql-reference/info-schema/semantic_view_imports) | Database | ✔ |  |
 | [SEQUENCES](/sql-reference/info-schema/sequences) | Database |  |  |
 | [SERVICES](/sql-reference/info-schema/services) | Database | ✔ |  |
 | [SHARES](/sql-reference/info-schema/shares) | Account | ✔ |  |

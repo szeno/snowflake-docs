@@ -1,10 +1,9 @@
 # Tag-based aggregation policies
 
-[Preview Feature](/release-notes/preview-features) — Open
+[Enterprise Edition Feature](/user-guide/intro-editions)
 
-Available to all accounts that are Enterprise Edition (or higher).
-
-To inquire about upgrading, please contact [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support).
+This feature requires Enterprise Edition. To inquire about upgrading, please contact
+[Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support).
 
 An [aggregation policy](/user-guide/aggregation-policies) is a schema-level object that controls what type of query can access data from
 a table or view. When an aggregation policy is applied to a table, queries against that table must aggregate data into groups of a minimum

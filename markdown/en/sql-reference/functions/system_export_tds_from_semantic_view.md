@@ -51,7 +51,9 @@ For general information about roles and privilege grants for performing SQL acti
 
 ## Usage notes
 
-For details about the conversion process and limitations with the conversion, see [Exporting a semantic view to a Tableau Data Source (TDS) file](/user-guide/views-semantic/sql#label-semantic-views-export-tableau).
+- If the semantic view [imports other semantic views](/user-guide/views-semantic/composable-semantic-views), the TDS
+  file doesn’t include the imported logical tables, relationships, or calculations.
+- For details about the conversion process and limitations with the conversion, see [Exporting a semantic view to a Tableau Data Source (TDS) file](/user-guide/views-semantic/sql#label-semantic-views-export-tableau).
 
 ## Examples
 

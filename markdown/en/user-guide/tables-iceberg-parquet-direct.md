@@ -351,6 +351,7 @@ Snowflake provides the following tools to monitor Parquet Direct tables:
 | [SYSTEM$PARQUET\_DIRECT\_AUTO\_REFRESH\_STATUS](#label-tables-iceberg-parquet-direct-monitoring-status) | A current snapshot of auto-refresh health for a table. |
 | [ICEBERG\_TABLE\_FILE\_REGISTRATION\_HISTORY](#label-tables-iceberg-parquet-direct-monitoring-files) and [ICEBERG\_TABLE\_FILES](#label-tables-iceberg-parquet-direct-monitoring-files) | Which files were registered, when, and which files the table currently contains. |
 | [PIPE\_USAGE\_HISTORY view](#label-tables-iceberg-parquet-direct-monitoring-pipe-usage) | Auto-refresh history and compute costs over time. |
+| [ICEBERG\_DATA\_REGISTRATION\_HISTORY view](#label-tables-iceberg-parquet-direct-monitoring-data-registration) | Data registration credits, bytes, and rows for each table creation, manual refresh, and auto-refresh. |
 
 Expand
 
@@ -566,6 +567,29 @@ SELECT pipe_name AS table_name,
 
 For Parquet Direct tables, the `PIPE_NAME` column contains the table name, without the database or schema name.
 
+### Track data registration costs
+
+Data registration credits appear in the [ICEBERG\_DATA\_REGISTRATION\_HISTORY view](/sql-reference/account-usage/iceberg_data_registration_history) view. The view
+has one row for each table creation, manual refresh, and auto-refresh that commits, with the bytes and rows that the
+operation added or removed.
+
+The following example shows daily data registration credits and bytes added for a Parquet Direct table over the last 30
+days:
+
+Copy code
+
+```
+SELECT table_name,
+       DATE_TRUNC('day', start_time) AS usage_date,
+       SUM(bytes_added) AS bytes_added,
+       SUM(credits) AS credits
+  FROM SNOWFLAKE.ACCOUNT_USAGE.ICEBERG_DATA_REGISTRATION_HISTORY
+  WHERE table_name = 'MY_PARQUET_TABLE'
+    AND start_time > DATEADD(day, -30, CURRENT_TIMESTAMP())
+  GROUP BY ALL
+  ORDER BY usage_date DESC;
+```
+
 ## Troubleshooting
 
 ### Refresh succeeds but data is missing
@@ -697,7 +721,7 @@ Parquet Direct costs have the following components:
 | Component | What you pay for |
 | --- | --- |
 | Table creation and manual refresh | Compute used for registering Parquet files during table creation and refresh. |
-| Auto-refresh | Serverless compute to process event notifications and register files, plus data registration for the bytes added. Auto-refresh compute appears in the [PIPE\_USAGE\_HISTORY](/sql-reference/account-usage/pipe_usage_history) view. |
+| Auto-refresh | Serverless compute to process event notifications and register files, plus data registration for the bytes added. Auto-refresh compute appears in the [PIPE\_USAGE\_HISTORY](/sql-reference/account-usage/pipe_usage_history) view. Data registration appears in the [ICEBERG\_DATA\_REGISTRATION\_HISTORY](/sql-reference/account-usage/iceberg_data_registration_history) view. |
 | Data registration | 0.35 credits per terabyte of Parquet data added to a table, for every creation, manual refresh, and auto-refresh. Files that are deleted or unchanged aren’t charged. |
 
 Expand
@@ -706,7 +730,7 @@ Show lessSee more
 
 Important
 
-Billing for data registration takes effect on December 2, 2026. Data registration
+Billing for data registration began on December 2, 2026. Data registration
 before that date isn’t billed.
 
 For more information about the credits charged for each service, see the
@@ -726,6 +750,36 @@ SELECT pipe_name AS table_name,
   WHERE start_time > DATEADD(day, -30, CURRENT_TIMESTAMP())
   GROUP BY ALL
   ORDER BY credits DESC;
+```
+
+The following example returns data registration credits for each table over the last 30 days:
+
+Copy code
+
+```
+SELECT database_name,
+       schema_name,
+       table_name,
+       SUM(credits) AS credits
+  FROM SNOWFLAKE.ACCOUNT_USAGE.ICEBERG_DATA_REGISTRATION_HISTORY
+  WHERE start_time > DATEADD(day, -30, CURRENT_TIMESTAMP())
+  GROUP BY ALL
+  ORDER BY credits DESC;
+```
+
+Data registration credits are also included in the [METERING\_HISTORY view](/sql-reference/account-usage/metering_history) view, where the
+`SERVICE_TYPE` column is `ICEBERG_DATA_REGISTRATION`:
+
+Copy code
+
+```
+SELECT DATE_TRUNC('day', start_time) AS usage_date,
+       SUM(credits_used) AS credits
+  FROM SNOWFLAKE.ACCOUNT_USAGE.METERING_HISTORY
+  WHERE service_type = 'ICEBERG_DATA_REGISTRATION'
+    AND start_time > DATEADD(day, -30, CURRENT_TIMESTAMP())
+  GROUP BY ALL
+  ORDER BY usage_date DESC;
 ```
 
 ## Data types
