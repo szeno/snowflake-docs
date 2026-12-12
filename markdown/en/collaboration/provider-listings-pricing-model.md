@@ -124,7 +124,6 @@ After you [create a listing](/collaboration/provider-listings-creating-publishin
     charging consumers when they run the 202nd query against the application database, because the first query is always charged.
 14. For **Charging Limit**, specify a **Maximum Monthly Charge** in US dollars.
 15. Select whether to offer a free trial, and if so, select the length of the trial.
-    Trials are required for listings offered publicly on the Snowflake Marketplace.
 16. Select **Save**.
 
 Before you publish your application to specific consumers or publicly on the Snowflake Marketplace, test your application to make sure the
@@ -160,7 +159,6 @@ To add a per-query usage-based plan to your listing, do the following:
    charging consumers when they run the 202nd query against the application database, because the first query is always charged.
 10. For **Charging Limit**, specify a **Maximum Monthly Charge** in US dollars.
 11. Select whether to offer a free trial, and if so, select the length and type of the trial.
-    Trials are required for listings offered publicly on the Snowflake Marketplace.
 12. Select **Save**.
 
 ### Configure your listing for a monthly fee usage plan
@@ -186,7 +184,6 @@ To add a monthly fee usage-based plan to your listing, do the following:
 6. For **Monthly Fee**, select **+ Monthly Fee**.
 7. Enter a **Monthly fee** in US dollars.
 8. Select whether to offer a free trial, and if so, select the length and type of the trial.
-   Trials are required for listings offered publicly on the Snowflake Marketplace.
 9. Select **Save**.
 
 ### Usage-based pricing plan examples
@@ -261,7 +258,6 @@ To add a recurring flat-fee plan to your listing, do the following:
 7. Specify a term from 1–36 months for the **Billing period** for the listing.
 8. Specify the total price to be paid upfront, in US dollars.
 9. Select whether to offer a free trial, and if so, select the type and length of the trial.
-   Trials are required for listings offered publicly on the Snowflake Marketplace.
 10. Select **Save**.
 
 ### Add a non-recurring flat-fee plan
@@ -282,7 +278,6 @@ To add a non-recurring flat-fee plan to your listing, do the following:
 7. Specify an **Access period** from 1–36 months for the listing.
 8. Specify the total price to be paid upfront, in US dollars.
 9. Select whether to offer a free trial, and if so, select the type and length of the trial.
-   Trials are required for listings offered publicly on the Snowflake Marketplace.
 10. Select **Save**.
 
 ## Installment plan pricing models
