@@ -153,12 +153,5 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 - [Snowflake ML Python (v2.10.0)](/release-notes/clients-drivers/snowpark-ml-2026)
 - [Nov 13, 2026: AI\_TRANSCRIBE delivers improved transcription accuracy](/release-notes/2026/other/2026-11-13-ai-transcribe-accuracy-improvements)
 - [Nov 13, 2026: Many-to-many relationships in semantic views (Preview)](/release-notes/2026/other/2026-11-13-semantic-views-many-to-many-preview)
-- [Nov 12, 2026: DCM Projects PLAN privilege (Preview)](/release-notes/2026/other/2026-11-12-dcm-plan-privilege-preview)
-- [Nov 12, 2026: Snowflake Data Clean Rooms updates](/release-notes/2026/other/2026-11-12-dcr)
-- [Nov 12, 2026: Google Gemini 4 Carbon and Hydrogen models (Preview)](/release-notes/2026/other/2026-11-12-gemini-4-carbon-hydrogen-preview)
-- [Nov 12, 2026: Convert Tableau workbooks to Streamlit in Snowflake apps with CoCo (Preview)](/release-notes/2026/other/2026-11-12-tableau-to-streamlit-preview)
-- [Node.js Driver (v4.0.0-beta.0)](/release-notes/clients-drivers/nodejs-2026)
-- [Snowpark Python (v1.57.0)](/release-notes/clients-drivers/snowpark-python-2026)
-- [Snowpipe Streaming SDK (v1.9.3)](/release-notes/clients-drivers/snowpipe-streaming-sdk-2026)
 
 For earlier feature updates, see [Feature updates earlier in 2026](/release-notes/feature-releases-2026).
