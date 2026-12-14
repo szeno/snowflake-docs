@@ -151,7 +151,5 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 - [Nov 16, 2026: SHOW GRANTS TO … INCLUDE HIERARCHY (General availability)](/release-notes/2026/other/2026-11-16-show-grants-include-hierarchy)
 - [Snowflake CLI (v3.34.0)](/release-notes/clients-drivers/snowflake-cli-2026)
 - [Snowflake ML Python (v2.10.0)](/release-notes/clients-drivers/snowpark-ml-2026)
-- [Nov 13, 2026: AI\_TRANSCRIBE delivers improved transcription accuracy](/release-notes/2026/other/2026-11-13-ai-transcribe-accuracy-improvements)
-- [Nov 13, 2026: Many-to-many relationships in semantic views (Preview)](/release-notes/2026/other/2026-11-13-semantic-views-many-to-many-preview)
 
 For earlier feature updates, see [Feature updates earlier in 2026](/release-notes/feature-releases-2026).
