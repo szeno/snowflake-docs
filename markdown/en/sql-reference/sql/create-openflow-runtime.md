@@ -48,23 +48,26 @@ CREATE OPENFLOW RUNTIME [ IF NOT EXISTS ] [ <database>.<schema>. ]<name>
 ## Optional parameters
 
 `NODE_TYPE_TIER = { S1 | S2 | S3 | M4 | M6 | L8 }`
-:   Instance tier within the node type. The tier determines the CPU and heap memory
+:   Instance tier within the node type. The tier determines the CPU and memory
     available to each node. The tier must match the `NODE_TYPE` value:
     `S1`, `S2`, and `S3` require `NODE_TYPE = SMALL`; `M4` and `M6` require
     `NODE_TYPE = MEDIUM`; `L8` requires `NODE_TYPE = LARGE`.
 
-    | Tier | Node type | CPUs per node | Heap per node |
-    | --- | --- | --- | --- |
-    | `S1` | SMALL | 1 | 4 GB |
-    | `S2` | SMALL | 2 | 8 GB |
-    | `S3` | SMALL | 3 | 12 GB |
-    | `M4` | MEDIUM | 4 | 16 GB |
-    | `M6` | MEDIUM | 6 | 24 GB |
-    | `L8` | LARGE | 8 | 33 GB |
+    | Tier | Node type | CPUs per node | Memory per node | JVM heap per node |
+    | --- | --- | --- | --- | --- |
+    | `S1` | SMALL | 1 | 4 GB | 2.4 GB |
+    | `S2` | SMALL | 2 | 8 GB | 4.8 GB |
+    | `S3` | SMALL | 3 | 12 GB | 7.2 GB |
+    | `M4` | MEDIUM | 4 | 16 GB | 9.6 GB |
+    | `M6` | MEDIUM | 6 | 24 GB | 14.4 GB |
+    | `L8` | LARGE | 8 | 33 GB | 19.8 GB |
 
     Expand
 
     Show lessSee more
+
+    The JVM heap available to each node is approximately 60% of the memory per node. The remaining
+    memory is available for direct memory, thread stacks, metaspace, and other non-heap use.
 
     You can change the tier within the same node type after creation using
     [ALTER OPENFLOW RUNTIME … SET NODE\_TYPE\_TIER](/sql-reference/sql/alter-openflow-runtime).

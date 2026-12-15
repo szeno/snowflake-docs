@@ -106,6 +106,11 @@ The following libraries are available:
 
 Because reports run under a strict content security policy, requests to load external resources within a report are blocked. This does not prevent a reader from opening an external link. Inline event-handler attributes such as `onclick` and `onload` are also blocked. Use `addEventListener` in inline JavaScript when an event handler is required.
 
+## View reports over private connectivity
+
+To view reports when you sign in to Snowsight with private connectivity, configure your DNS for the per-account app service hostname.
+See [Configuring private connectivity for HTML rendering](/user-guide/ui-snowsight-gs#label-ui-snowsight-config-private-connectivity-html).
+
 ## Limitations
 
 The following limitations apply during preview:

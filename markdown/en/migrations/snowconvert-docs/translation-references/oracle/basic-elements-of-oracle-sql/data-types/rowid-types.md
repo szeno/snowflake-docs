@@ -221,7 +221,7 @@ Expand
 
 Show lessSee more
 
-##### Snowflake\*\* SSC-FDM-0007 - MISSING DEPENDENT OBJECT “urowid\_table” \*\*
+##### Snowflake
 
 Copy code
 

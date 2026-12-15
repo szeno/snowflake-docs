@@ -46,7 +46,8 @@ content, such as the row’s data, at the end. Any change to the leading content
 ### Supported models
 
 Prompt caching is not available for every AI\_COMPLETE model. Snowflake adds support for eligible models as more of
-them launch. For the models that AI\_COMPLETE supports, see [Model availability](/user-guide/snowflake-cortex/model-availability).
+them launch. OpenAI GPT-5.6 and later models do not yet support prefix caching; see [Considerations](#considerations).
+For the models that AI\_COMPLETE supports, see [Model availability](/user-guide/snowflake-cortex/model-availability).
 
 ### Pricing
 
@@ -98,6 +99,10 @@ is absent when there is no cache hit. `usage.prompt_tokens` includes cached toke
 - For Anthropic models, warehouse size can affect the cache hit rate. Larger warehouses split a query’s rows
   into more, smaller batches, so fewer rows share a prefix in each batch. If you see fewer cached tokens than
   expected, try a smaller warehouse, weighing the caching savings against query run time.
+- OpenAI GPT-5.6 and later models, such as `openai-gpt-5.6-sol` and `openai-gpt-6-sol`, do not yet support
+  prefix caching. These models return cached tokens only when the entire prompt matches an earlier request, so
+  rows that share a prefix but differ in their variable content are billed at the standard input rate. OpenAI
+  GPT-5.5 and earlier models are not affected.
 - Caching is automatic and cannot be turned off.
 
 ### Minimum cacheable prompt length

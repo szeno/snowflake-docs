@@ -29,9 +29,60 @@ The `/feedback` command also doesn’t write to the event table. On Desktop it o
 
 For Cortex Agents, External Agents, and Cortex Search services, use [GET\_AI\_OBSERVABILITY\_EVENTS](/sql-reference/functions/get_ai_observability_events-snowflake-local) with the matching `agent_type`. That is the recommended path: results are scoped to the object and enforce privileges on it. See [AI\_OBSERVABILITY\_EVENTS table](/sql-reference/local/ai_observability_events).
 
-CoCo doesn’t use a separate object type in that function. To query CoCo spans, filter `SNOWFLAKE.LOCAL.AI_OBSERVABILITY_EVENTS` by `RECORD:name` (for example `CodingAgent.Step-0`). That direct-table path is typical for CoCo and usually requires `AI_OBSERVABILITY_READER` or another admin role, as described in the LOCAL schema reference.
+For CoCo, you have two options:
 
-### Example: List recent prompts
+- Call GET\_AI\_OBSERVABILITY\_EVENTS with the `SNOWFLAKE COCO` type to read CoCo events from all users in your account without access to the event table. This path uses the `AI_OBSERVABILITY_COCO_READER` application role. See [Query CoCo events across your account](#label-coco-observability-reader).
+- Filter `SNOWFLAKE.LOCAL.AI_OBSERVABILITY_EVENTS` by `RECORD:name` (for example `CodingAgent.Step-0`). This direct-table path usually requires `AI_OBSERVABILITY_READER` or another admin role, as described in the LOCAL schema reference.
+
+### Query CoCo events across your account
+
+[Preview Feature](/release-notes/preview-features) — Open
+
+Available to all accounts.
+
+The `AI_OBSERVABILITY_COCO_READER` application role gives a role read-only access to CoCo events from all users in your account, through [GET\_AI\_OBSERVABILITY\_EVENTS](/sql-reference/functions/get_ai_observability_events-snowflake-local). The role can’t read the event table directly, can’t modify or delete rows, and can’t see events for Cortex Agents, External Agents, or Cortex Search services.
+
+To grant access, an administrator runs the following statements. The role also needs the `SNOWFLAKE.CORTEX_USER` database role.
+
+Copy code
+
+```
+GRANT APPLICATION ROLE SNOWFLAKE.AI_OBSERVABILITY_COCO_READER
+  TO ROLE <role_name>;
+
+GRANT DATABASE ROLE SNOWFLAKE.CORTEX_USER
+  TO ROLE <role_name>;
+```
+
+Roles with the `AI_OBSERVABILITY_ADMIN` application role can also call the function with the `SNOWFLAKE COCO` type.
+
+Then call the function with empty strings for the database, schema, and name arguments:
+
+Copy code
+
+```
+SELECT
+    TIMESTAMP,
+    RESOURCE_ATTRIBUTES['snow.user.name']::STRING AS user_name,
+    RESOURCE_ATTRIBUTES['snow.session.role.primary.name']::STRING AS role_name,
+    RECORD_ATTRIBUTES['snow.ai.observability.agent.planning.model']::STRING AS model,
+    RECORD_ATTRIBUTES['snow.ai.observability.agent.planning.duration']::INT AS latency_ms,
+    RECORD_ATTRIBUTES['snow.ai.observability.agent.planning.status']::STRING AS status
+  FROM TABLE(SNOWFLAKE.LOCAL.GET_AI_OBSERVABILITY_EVENTS('', '', '', 'SNOWFLAKE COCO'))
+  WHERE RECORD_TYPE = 'SPAN'
+    AND RECORD:name::STRING = 'CodingAgent.Step-0'
+  ORDER BY TIMESTAMP DESC;
+```
+
+This query returns the same columns as the direct-table query in [Example: List recent prompts from the event table](#label-coco-observability-direct-example).
+
+Keep the following in mind:
+
+- By default, the function returns redacted results. `RECORD_ATTRIBUTES` contains only metadata, such as the model, token counts, status codes, request ID, session ID, and client type, and `VALUE` is NULL. Prompts, responses, file contents, and tool inputs and outputs aren’t returned, and `latency_ms` and `status` in the preceding query are NULL. To see unredacted content, grant the READ UNREDACTED AI OBSERVABILITY EVENTS TABLE privilege to the role. For more information, see [Account Privilege READ UNREDACTED AI OBSERVABILITY EVENTS TABLE](/release-notes/bcr-bundles/un-bundled/bcr-read-unredacted-ai-observability-events).
+- The function returns events from all three CoCo surfaces: CoCo in Snowsight, CoCo Desktop, and the CoCo CLI.
+- [GET\_AI\_RECORD\_TRACE](/sql-reference/functions/get_ai_record_trace-snowflake-local) doesn’t support CoCo events.
+
+### Example: List recent prompts from the event table
 
 Copy code
 
@@ -99,7 +150,9 @@ Use the usage views, not the event table, as the source of truth for credits and
 
 ## Access control
 
-CoCo span queries use direct `SELECT` on `AI_OBSERVABILITY_EVENTS` because there is no CoCo-specific `agent_type` for the observability table functions. Grant `SNOWFLAKE.AI_OBSERVABILITY_READER` only when this role needs that direct-table access (for example operators running the examples above). For retention deletes, grant `SNOWFLAKE.AI_OBSERVABILITY_ADMIN`. For the recommended access model for agents, search services, and External Agents, see [AI\_OBSERVABILITY\_EVENTS table](/sql-reference/local/ai_observability_events).
+To query CoCo events across your account through GET\_AI\_OBSERVABILITY\_EVENTS, grant `SNOWFLAKE.AI_OBSERVABILITY_COCO_READER` (see [Query CoCo events across your account](#label-coco-observability-reader)).
+
+The examples on this page that query `AI_OBSERVABILITY_EVENTS` directly require `SNOWFLAKE.AI_OBSERVABILITY_READER`. Grant it only when a role needs that direct-table access (for example operators running those examples). For retention deletes, grant `SNOWFLAKE.AI_OBSERVABILITY_ADMIN`. For the recommended access model for agents, search services, and External Agents, see [AI\_OBSERVABILITY\_EVENTS table](/sql-reference/local/ai_observability_events).
 
 Copy code
 

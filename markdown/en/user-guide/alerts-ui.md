@@ -320,14 +320,14 @@ the following steps:
    ```
    GRANT APPLICATION ROLE SNOWFLAKE.EVENTS_VIEWER TO ROLE my_alert_center_role;
    ```
-8. If you plan to set up alerts for data quality monitoring, grant the application role and privileges required to monitor data
-   quality and execute data metric functions:
+8. If you plan to set up alerts for data quality monitoring, grant the application role required to view data quality results.
+   `EXECUTE DATA METRIC FUNCTION` is granted to `SNOWFLAKE.PUBLIC`, so grant it to this role if an administrator opted out of or revoked that grant.
+   See [Data quality: EXECUTE DATA METRIC FUNCTION granted to SNOWFLAKE.PUBLIC by default](/release-notes/bcr-bundles/un-bundled/bcr-2471).
 
    Copy code
 
    ```
    GRANT APPLICATION ROLE SNOWFLAKE.DATA_QUALITY_MONITORING_VIEWER TO ROLE my_alert_center_role;
-   GRANT EXECUTE DATA METRIC FUNCTION ON ACCOUNT TO ROLE my_alert_center_role;
    ```
 9. Grant the custom role to users or other roles:
 

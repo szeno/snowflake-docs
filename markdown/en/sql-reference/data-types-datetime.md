@@ -504,7 +504,7 @@ INSERT INTO candidates VALUES ('Robert', 'Adams', '0-3');
 INSERT INTO candidates VALUES ('Mary', 'Jones', '5-11');
 ```
 
-When you query the table without casting the *duration\_of\_experience`* column to a data type, the output shows the
+When you query the table without casting the *`duration_of_experience`* column to a data type, the output shows the
 column values as the total number of months in each row:
 
 Copy code

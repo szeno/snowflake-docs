@@ -98,7 +98,7 @@ the OAUTH\_ENABLE\_ROLE\_SELECTION parameter to TRUE when you create the integra
 When OAUTH\_ENABLE\_ROLE\_SELECTION is TRUE, Snowflake presents a role-selection step during authorization. The user can select and consent to one or
 more roles — or to all of their roles — and the session is bound to the consented set: the session can use only those roles, and role
 switching with [USE ROLE](/sql-reference/sql/use-role) is limited to the roles the user consented to. If the user consents to all
-roles, the session can use any role granted to the user.
+roles, the session can use any role granted to the user that the integration’s ALLOWED\_ROLES\_LIST and BLOCKED\_ROLES\_LIST don’t exclude.
 
 The roles offered for selection are bounded by the roles granted to the user and by the integration’s ALLOWED\_ROLES\_LIST and
 BLOCKED\_ROLES\_LIST. When a user consents to more than one role, the consented roles form the session’s role universe: they are available both as

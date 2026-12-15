@@ -4,6 +4,15 @@ This topic lists the release notes for server releases that occurred earlier in 
 
 For more recent releases, see [Snowflake server release notes and feature updates](/release-notes/new-features).
 
+- [10.44 Release Notes: Dec 04, 2026 - Dec 09, 2026](/release-notes/2026/10_44)
+
+  - [Snowflake Cortex updates](/release-notes/2026/10_44#snowflake-cortex-updates)
+
+    - [CoCo observability reader role (Preview)](/release-notes/2026/10_44#coco-observability-reader-role-preview)
+  - [SQL updates](/release-notes/2026/10_44#sql-updates)
+
+    - [UUIDv7 support (General availability)](/release-notes/2026/10_44#uuidv7-support-general-availability)
+  - [Release notes change log](/release-notes/2026/10_44#release-notes-change-log)
 - [10.43 Release Notes: Dec 01, 2026 - Dec 04, 2026](/release-notes/2026/10_43)
 
   - [Security updates](/release-notes/2026/10_43#security-updates)

@@ -114,8 +114,12 @@ recover automatically:
 ## Delete a deployment
 
 Deleting a deployment removes its deployment-level configuration. For Snowflake deployments,
-deletion also removes the management compute pool. You must delete all runtimes
-first. Any data or objects already integrated into Snowflake aren’t affected.
+deletion also removes the management compute pool. You must delete all runtimes first for a gen 1
+deployment. For a gen 2 deployment, **Delete** in the UI terminates the deployment together with its
+runtimes and connectors, as `TERMINATE CASCADE` does in
+[SQL](/sql-reference/sql/alter-openflow-deployment). If the deployment, or any of its runtimes or
+connectors, is in a status that doesn’t allow termination, **Delete** fails. Any data or objects
+already integrated into Snowflake aren’t affected.
 
 For BYOC deployments, first complete
 [Remove BYOC infrastructure in AWS](/user-guide/data-integration/openflow/manage-byoc#label-openflow-byoc-remove-infrastructure),
@@ -123,10 +127,12 @@ then return here to remove the deployment from Openflow.
 
 Warning
 
-Deleting a deployment can’t be undone. Before deleting runtimes, follow the guidance in
+Deleting a deployment can’t be undone. Before deleting runtimes, or before deleting a gen 2
+deployment that cascades to its runtimes, follow the guidance in
 [Back up flow definitions and protect runtime state](#back-up-flow-definitions-and-protect-runtime-state).
-Before deleting the deployment, make sure all runtimes have been removed and you no longer
-need the deployment configuration.
+Before deleting the deployment, make sure you no longer need the deployment configuration, and that
+all runtimes have been deleted and dropped or, for a gen 2 deployment, that you’re ready to
+terminate them with a cascade.
 
 ### Remove the deployment from Openflow
 
@@ -140,9 +146,13 @@ For either generation, start from Snowsight:
 2. Select **Launch Openflow**.
 3. Select the **Deployments** tab.
 4. In the row of the deployment you want to delete, select the More options icon.
-5. Select **Delete**.
+5. Select **Delete**. For a gen 2 deployment, this terminates the deployment together with its
+   runtimes and connectors.
 6. In the confirmation dialog, type `delete` to confirm deletion.
 7. Click **Delete deployment**.
+8. For a gen 2 deployment, **Delete** only terminates the deployment. When its status is
+   `TERMINATED`, select the More options icon in its row again, and then select **Drop**. This removes
+   the deployment record, together with the records for its runtimes and connectors if they remain.
 
 #### Using SQL (gen 2 only)
 
@@ -155,14 +165,35 @@ For a gen 2 deployment, you can use SQL instead of the UI steps above.
    ```
    ALTER OPENFLOW DEPLOYMENT my_deployment TERMINATE;
    ```
+
+   If the deployment still contains runtimes, `TERMINATE` fails. To terminate the deployment
+   together with all of its runtimes and connectors in one statement, use `TERMINATE CASCADE`
+   instead. This works for both Snowflake and BYOC deployments:
+
+   Copy code
+
+   ```
+   ALTER OPENFLOW DEPLOYMENT my_deployment TERMINATE CASCADE;
+   ```
 2. Use [DESCRIBE OPENFLOW DEPLOYMENT](/sql-reference/sql/desc-openflow-deployment) to check the
    deployment’s status. Wait until the status is `TERMINATED` before continuing.
-3. Remove the terminated deployment record:
+3. Remove the terminated deployment record. If you used `TERMINATE CASCADE`, run `DROP ... CASCADE`.
+   Otherwise, run `DROP`.
 
    Copy code
 
    ```
    DROP OPENFLOW DEPLOYMENT my_deployment;
+   ```
+
+   `DROP` without `CASCADE` removes only the deployment record. `DROP ... CASCADE` also removes the
+   records for the deployment’s runtimes and connectors. It works whenever every runtime and
+   connector is already `TERMINATED`, however they were terminated:
+
+   Copy code
+
+   ```
+   DROP OPENFLOW DEPLOYMENT my_deployment CASCADE;
    ```
 
 ## Upgrade a deployment

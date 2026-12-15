@@ -109,6 +109,13 @@ by Snowflake.
   - [PHP PDO driver](/developer-guide/php-pdo/php-pdo-driver)
 - [Snowpark Container Services](/developer-guide/snowpark-container-services/overview) is a fully managed container offering that helps you easily deploy, manage, and scale containerized applications.
 
+## AI and ML
+
+- [Snowflake Cortex](/guides-overview-ai-features), a suite of AI features that use large language models (LLMs) to understand
+  unstructured data, answer freeform questions, and provide intelligent assistance.
+- [Snowflake ML](/developer-guide/snowflake-ml/overview), an integrated set of capabilities for end-to-end machine learning in a
+  single platform on top of your governed data.
+
 ## Connectivity
 
 - Broad [ecosystem](/user-guide/ecosystem) of supported 3rd-party partners and technologies.

@@ -249,6 +249,7 @@ For more recent releases, see [Snowflake server release notes and feature update
 
     - [Tasks: New EXECUTE AS USER option and IMPERSONATE privilege for user objects](/release-notes/2025/9_20#tasks-new-execute-as-user-option-and-impersonate-privilege-for-user-objects)
     - [Dynamic tables: Disallowed use of the COPY\_SESSION attribute while manually refreshing dynamic tables on a serverless warehouse](/release-notes/2025/9_20#dynamic-tables-disallowed-use-of-the-copysession-attribute-while-manually-refreshing-dynamic-tables-on-a-serverless-warehouse)
+  - [Login history: More specific reported client types](/release-notes/2025/9_20#login-history-more-specific-reported-client-types)
   - [Release notes change log](/release-notes/2025/9_20#release-notes-change-log)
 - [9.19 Release notes: Jul 14, 2025-Jul 17, 2025](/release-notes/2025/9_19)
 

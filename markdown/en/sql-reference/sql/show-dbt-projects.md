@@ -31,7 +31,6 @@ SHOW DBT PROJECTS [ LIKE '<pattern>' ]
                 }
            ]
            [ STARTS WITH '<name_string>' ]
-           [ LIMIT <rows> ]
            [ LIMIT <rows> [ FROM '<name_string>' ] ]
 ```
 
@@ -91,12 +90,6 @@ SHOW DBT PROJECTS [ LIKE '<pattern>' ]
     `... STARTS WITH 'b' ...`
 
     Default: No value (no filtering is applied to the output)
-
-`LIMIT rows`
-:   Optionally limits the maximum number of rows returned. The actual number of rows returned might be less than the specified limit. For
-    example, the number of existing objects is less than the specified limit.
-
-    Default: No value (no limit is applied to the output).
 
 `LIMIT rows [ FROM 'name_string' ]`
 :   Optionally limits the maximum number of rows returned, while also enabling “pagination” of the results. The actual number of rows

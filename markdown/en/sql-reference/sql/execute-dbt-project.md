@@ -7,44 +7,32 @@ See also:
 
 ## Syntax
 
-Executes the dbt project object with the specified name.
-
 Copy code
 
 ```
-EXECUTE DBT PROJECT [ IF EXISTS ] <name>
+EXECUTE DBT PROJECT
+  { <project_name> | FROM WORKSPACE <workspace_name> }
   [ ARGS = '[ <dbt_command> ] [ --<dbt_cli_option> <option_value_1> [ ... ] ] [ ... ]' ]
   [ DBT_VERSION = '<version_number>' ]
   [ EXTERNAL_ACCESS_INTEGRATIONS = ( <integration_name> [ , ... ] ) ]
   [ ENVIRONMENT = '<environment_name>' ]
   [ ENV_VARS = ( '<key>' = '<value>' [ , ... ] ) ]
   [ IMPORTS = ( { '<source_location>' | <system_function> } [ AS '<alias>' ] [ , ... ] ) ]
+  [ PROJECT_ROOT = '<workspace_subdirectory_path>' ]
   [ WRITEBACK = { TRUE | FALSE } ]
-```
-
-## Variant syntax
-
-Executes the dbt project that is saved in a workspace with the specified workspace name. The user who owns the workspace must be the user who runs this command variant.
-
-Copy code
-
-```
-EXECUTE DBT PROJECT [ IF EXISTS ] [ FROM WORKSPACE <name> ]
-  [ ARGS = '[ <dbt_command> ] [ --<dbt_cli_option> <option_value_1> [ ... ] [ ... ] ]' ]
-  [ DBT_VERSION = '<version_number>' ]
-  [ EXTERNAL_ACCESS_INTEGRATIONS = ( <integration_name> [ , ... ] ) ]
-  [ ENVIRONMENT = '<environment_name>' ]
-  [ ENV_VARS = ( '<key>' = '<value>' [ , ... ] ) ]
-  [ IMPORTS = ( { '<source_location>' | <system_function> } [ AS '<alias>' ] [ , ... ] ) ]
-  [ PROJECT_ROOT = '<subdirectory_path>' ]
 ```
 
 ## Required parameters
 
-`name`
-:   When executing a dbt project object, specifies the name of the dbt project object to execute.
+Specify either `project_name` or `FROM WORKSPACE workspace_name`.
 
-    When executing a dbt project by using the FROM WORKSPACE option, specifies the name of the workspace for dbt Projects on Snowflake. The workspace name is always specified in reference to the `public` schema in the user’s personal database, which is indicated by `user$`.
+`project_name`
+:   Specifies the name of the dbt project object to execute.
+
+`FROM WORKSPACE workspace_name`
+:   Executes the dbt project that is saved in a workspace for dbt Projects on Snowflake. The user who owns the workspace must be the user who runs this command.
+
+    The workspace name is always specified in reference to the `public` schema in the user’s personal database, which is indicated by `user$`.
 
     We recommend enclosing the workspace name in double quotes because workspace names are case-sensitive and can contain special characters.
 
@@ -54,7 +42,7 @@ EXECUTE DBT PROJECT [ IF EXISTS ] [ FROM WORKSPACE <name> ]
 
 ## Optional parameters
 
-`ARGS = '[ dbt_command ] [ --dbt_cli_option option_value_1 [ ... ] [ ... ] ]'`
+`ARGS = '[ dbt_command ] [ --dbt_cli_option option_value_1 [ ... ] ] [ ... ]'`
 :   Specifies the [dbt command](https://docs.getdbt.com/reference/dbt-commands) and supported [command-line options](https://docs.getdbt.com/reference/global-configs/about-global-configs#available-flags) to use when the dbt project object executes. This is a literal string that must conform to the syntax and requirements of dbt CLI commands.
 
     If no value is specified, the dbt project object executes with the [dbt command](https://docs.getdbt.com/reference/dbt-commands) and [command-line options](https://docs.getdbt.com/reference/global-configs/about-global-configs#available-flags) specified in the [dbt project object definition](/sql-reference/sql/create-dbt-project). If you specify dbt CLI options without specifying a dbt command, the dbt `run` command executes by default.
@@ -68,10 +56,10 @@ EXECUTE DBT PROJECT [ IF EXISTS ] [ FROM WORKSPACE <name> ]
 
     For more information, see [Supported dbt versions for dbt Projects on Snowflake](/user-guide/data-engineering/dbt-projects-on-snowflake-dbt-core-versions).
 
-`PROJECT_ROOT = 'subdirectory_path'`
-:   Specifies the subdirectory path to the `dbt_project.yml` file within the dbt project object or workspace. This parameter is only supported when executing a dbt project by using the FROM WORKSPACE option.
+`PROJECT_ROOT = 'workspace_subdirectory_path'`
+:   Specifies the subdirectory path to the `dbt_project.yml` file within the workspace. This parameter is only supported when executing a dbt project by using the FROM WORKSPACE option.
 
-    If no value is specified, the dbt project object executes with the `dbt_project.yml` file in the root directory of the dbt project object.
+    If no value is specified, the dbt project executes with the `dbt_project.yml` file in the root directory of the workspace.
 
     If no `dbt_project.yml` file exists in the root directory or in the PROJECT\_ROOT subdirectory, an error occurs.
 

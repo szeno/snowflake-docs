@@ -105,20 +105,20 @@ CREATE OR REPLACE NOTIFICATION INTEGRATION my_slack_webhook_int
 
 ## Grant privileges
 
-To set up notifications for objects within a database, the database owner must have the following privileges:
+To set up notifications for objects within an existing database, the role must own the database or have both of the following privileges:
 
-- MANAGE DATA QUALITY on the account
-- USAGE on any notification integration that is used to send notifications. This is required only if a notification integration is used.
+- `MODIFY` on the database
+- `MANAGE DATA QUALITY` on the database or the account
 
-For example, suppose a user with the `data_steward` role is the owner of database `my_db`. To use the notification integration
-`my_email_int` to send notifications for quality issues uncovered by DMFs associated with tables and views in `my_db`, run the
-following commands:
+The database owner satisfies `MANAGE DATA QUALITY` for the database without a separate grant. If a notification integration is configured, the database owner role must have `USAGE` on that integration. Snowflake checks integration access as the database owner when validating the settings and sending notifications.
+
+For example, `data_steward` configures notifications for `my_db`, which is owned by `my_db_owner`. Grant the setting privileges to `data_steward` and integration access to the database owner:
 
 Copy code
 
 ```
-GRANT MANAGE DATA QUALITY ON ACCOUNT TO ROLE data_steward;
-GRANT USAGE ON INTEGRATION my_email_int TO ROLE data_steward;
+GRANT MODIFY, MANAGE DATA QUALITY ON DATABASE my_db TO ROLE data_steward;
+GRANT USAGE ON INTEGRATION my_email_int TO ROLE my_db_owner;
 ```
 
 ## Configure database settings for data quality notifications
@@ -214,12 +214,11 @@ when running the ALTER DATABASE command.
      ALLOWED_RECIPIENTS=('joe.smith@example.com');
    ```
 2. [Grant privileges](#label-data-quality-notifications-grant) to the role `analyst`,
-   which is the owner of `my_db`:
+   which is the owner of `my_db`. Ownership satisfies `MANAGE DATA QUALITY` for `my_db`, so grant only the integration privilege:
 
    Copy code
 
    ```
-   GRANT MANAGE DATA QUALITY ON ACCOUNT TO ROLE analyst;
    GRANT USAGE ON INTEGRATION notify_int TO ROLE analyst;
    ```
 3. [Configure the database settings](#label-data-quality-notifications-database) to turn on notifications. These notifications

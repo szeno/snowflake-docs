@@ -6,6 +6,11 @@ Categories:
 Generates either a version 4 (random) or version 5 (named) RFC 4122-compliant universally unique identifier (UUID)
 as a formatted string.
 
+Tip
+
+To generate a time-ordered version 7 UUID as a [UUID](/sql-reference/data-types-uuid) value, use
+[UUIDV7](/sql-reference/functions/uuidv7).
+
 ## Syntax
 
 Copy code

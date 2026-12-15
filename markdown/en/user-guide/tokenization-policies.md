@@ -37,11 +37,10 @@ After a tokenization policy is applied to a column, the tokenization function co
 DML commands is executed on the column:
 
 - [INSERT](/sql-reference/sql/insert)
-- [COPY INTO](/sql-reference/sql/copy-into-table)
 - [UPDATE](/sql-reference/sql/update)
 - [MERGE](/sql-reference/sql/merge)
-
-The function is also called when [Snowpipe](/user-guide/data-load-snowpipe-intro) loads data into the column.
+- [COPY INTO](/sql-reference/sql/copy-into-table) (not supported yet, coming soon)
+- [Snowpipe](/user-guide/data-load-snowpipe-intro) (not supported yet, coming soon)
 
 If the tokenization function called from a tokenization policy has a corresponding detokenization function, tokenized values that are
 stored in Snowflake can be detokenized at query run time. For more information, see [Detokenize data](#label-tokenization-policy-detokenize).

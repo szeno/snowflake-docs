@@ -287,15 +287,15 @@ Start with one profile for everyone, with the semantic views, search services, a
 
 | Add | When |
 | --- | --- |
-| A linked agent | Another team must own its data, definitions, or instructions; its data must be kept separate; or several profiles share it |
+| A linked agent | Another team must own its data, definitions, or instructions; its data must be kept separate; several profiles share it; or the profile has grown past a few dozen semantic views |
 | Another profile | A group of users needs different instructions, skills, or agents, which can’t vary by role; map each user to one profile |
-| Neither | Users differ only in data access; use RBAC |
+| Neither | Users differ only in data access; use grants on agents and data, not another profile |
 
 Expand
 
 Show lessSee more
 
-With linked agents, keep their scopes from overlapping, keep views that are joined together in one agent, put generic tools (charting, web search, connectors) on the profile and never the same skill or connector on both layers, and test routing with real questions for each agent before rollout.
+With linked agents, keep their scopes from overlapping, keep views that are joined together in one agent, put generic tools (charting, web search, connectors) on the profile and never the same skill or connector on both layers, and test routing with real questions for each agent before rollout. For when to split and how cost grows with scale, see [Design guidance](/developer-guide/cortex-ai-cookbook/multi-agent-orchestration/design-guidance).
 
 ### The agent spec
 

@@ -23,7 +23,8 @@ To use the Openflow Connectors Dashboard, the following prerequisites must be me
   - Snowflake deployment: 1.26.0
   - Runtime: 2026.3.17.13
 - You must have the following minimum connector versions. These versions apply to Database connectors only.
-  Other connector types don’t have a minimum version requirement for dashboard support.
+  Other connector types don’t have a minimum version requirement for dashboard support. For the versions that streaming connectors
+  require to report end-to-end latency, see [End-to-end latency prerequisites](#label-openflow-dashboard-streaming-e2e-prerequisites).
 
   | Connector | Minimum version |
   | --- | --- |
@@ -207,6 +208,100 @@ the following connector-level metrics:
 :   Shows the time for the connector to process an event. The time is measured from when the connector reads the event from the
     source until the connector sends the event to Snowflake.
 
+### Streaming connectors
+
+The details page for a Kafka or Kinesis connector shows replication metrics on the **Topic replication metrics**
+tab (Kafka) or the **Stream replication metrics** tab (Kinesis). The tab shows summary cards followed by the **Destination tables** list.
+You can use the **Schema** filter to narrow down the table list.
+
+#### Summary cards
+
+**Volume**
+:   Shows the number of records and the amount of data sent to Snowpipe Streaming during the selected time frame.
+
+**Throughput**
+:   Shows the average number of records and the average amount of data per second sent to Snowpipe Streaming during the selected
+    time frame.
+
+**Latency / flow processing time**
+:   Shows the end-to-end latency and the flow processing time during the selected time frame.
+    For end-to-end latency prerequisites, see [End-to-end latency prerequisites](#label-openflow-dashboard-streaming-e2e-prerequisites).
+
+#### Destination tables
+
+The **Destination tables** list shows the following information for each destination table:
+
+**Destination table**
+:   Shows the Snowflake destination table.
+
+**Source topics** (Kafka) or **Source streams** (Kinesis)
+:   Shows the number of topics or streams that feed the table. Hover over the value to see their names.
+
+**Ingested**
+:   Shows the records and bytes sent to the table during the selected time frame.
+
+**Consumed**
+:   Shows the records and bytes read from the source topics or streams during the selected time frame. Includes records that
+    couldn’t be parsed.
+
+**Throughput**
+:   Shows the average records per second and bytes per second sent to the table, calculated as **Ingested** divided by the length
+    of the selected time frame.
+
+**Parse errors**
+:   Shows the number of records that couldn’t be parsed during the selected time frame. These records are counted in **Consumed**
+    but aren’t sent to Snowpipe Streaming, so they aren’t counted in **Ingested** or **Throughput**.
+
+**Processing time**
+:   Shows the time from when a record enters the flow until it is handed off to Snowpipe Streaming during the selected time
+    frame.
+
+**E2E latency**
+:   Shows the end-to-end (E2E) latency during the selected time frame, with a sparkline. This is the time from the record’s source timestamp until it is committed to the destination table. See [End-to-end latency prerequisites](#label-openflow-dashboard-streaming-e2e-prerequisites).
+
+**Consumer lag** (Kafka) or **Iterator age** (Kinesis)
+:   Shows the consumer lag in records (Kafka) or the iterator age as a time value (Kinesis) during the selected time frame.
+
+**Last push**
+:   Shows the most recent time a record for this table was pushed to Snowpipe Streaming during the selected time frame.
+
+#### End-to-end latency prerequisites
+
+End-to-end latency is measured from the source timestamp until Snowpipe Streaming commits the data to the destination table.
+For Kafka, the source timestamp is the record’s Kafka timestamp. For Kinesis, it is the time Kinesis received the record.
+
+The source timestamp is set by the following versions and later:
+
+- Openflow runtime: 2026.11.19.8
+- Kafka connector (high-performance): 0.7.0
+- Kinesis connector (high-performance): 0.6.0
+
+End-to-end latency is shown only when all of the following are true:
+
+- The event table that receives Openflow metrics is the event table set for the account or database that contains the destination
+  pipe. If the connector uses the table’s default pipe, this is the account or database that contains the table. A database-level
+  setting takes precedence over the account-level setting. To check the event table, run the following commands. For more information, see
+  [Find the event-table destination](/user-guide/snowpipe-streaming/snowpipe-streaming-event-table-telemetry#find-the-event-table-destination).
+
+  Copy code
+
+  ```
+  SHOW PARAMETERS LIKE 'EVENT_TABLE' IN ACCOUNT;
+  SHOW PARAMETERS LIKE 'EVENT_TABLE' IN DATABASE <database_name>;
+  ```
+- The `LOG_EVENT_LEVEL` parameter is set to `INFO` for the schema that contains the destination pipe or table. The schema inherits the setting
+  from its database or account. To check and set the parameter, run the following commands. For more information, see
+  [Enable event collection](/user-guide/snowpipe-streaming/snowpipe-streaming-event-table-telemetry#enable-event-collection).
+
+  Copy code
+
+  ```
+  SHOW PARAMETERS LIKE 'LOG_EVENT_LEVEL' IN SCHEMA <database_name>.<schema_name>;
+  ALTER SCHEMA <database_name>.<schema_name> SET LOG_EVENT_LEVEL = INFO;
+  ```
+
+If these prerequisites aren’t met, no end-to-end latency values are shown.
+
 ### All connectors
 
 **Connector status**
@@ -337,7 +432,7 @@ Use the **Last Hour** filter for the best performance and the most up-to-date vi
 
 - The Openflow Connectors Dashboard uses data stored in event tables to provide insight into Openflow connectors. Depending on the selected time period and event table,
   information provided on the dashboard might not reflect the current status of a connector.
-- Detailed health monitoring is currently only available for Database connectors.
+- Detailed health monitoring is currently only available for Database connectors and Streaming connectors.
 - The connector details page for Database connectors displays up to 75,000 tables.
 - The **Deployment** and **Runtime** filters use internal names that differ from the display names in the Openflow UI.
   For details on matching these names, see [Filtering connectors](#label-openflow-dashboard-filtering).
@@ -347,6 +442,8 @@ Use the **Last Hour** filter for the best performance and the most up-to-date vi
   or **Last 7 days** to retrieve it.
 - End-to-end latency is calculated from the timestamps of completed merge queries. If no records were merged into the
   destination table during the selected time frame, end-to-end latency shows 0.
+- For streaming connectors, end-to-end latency appears only when the
+  [end-to-end latency prerequisites](#label-openflow-dashboard-streaming-e2e-prerequisites) are met.
 
 ## Known issues
 

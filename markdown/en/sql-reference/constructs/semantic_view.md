@@ -13,6 +13,15 @@ You can’t query [private facts or metrics](/user-guide/views-semantic/sql#labe
 See also:
 :   [FROM](/sql-reference/constructs/from), [Querying semantic views](/user-guide/views-semantic/querying)
 
+Tip
+
+Snowflake recommends that you query semantic views by
+[specifying the name of the semantic view in the FROM clause](/user-guide/views-semantic/querying#label-semantic-views-querying-standard-sql)
+and using standard SQL clauses, rather than by using the SEMANTIC\_VIEW clause. Use the SEMANTIC\_VIEW clause only if you need
+something that standard SQL
+[doesn’t support](/user-guide/views-semantic/querying#label-semantic-views-query-standard-limitations), such as referring to a
+variable directly in the WHERE clause.
+
 ## Syntax
 
 Copy code
@@ -28,6 +37,7 @@ SEMANTIC_VIEW(
   ]
   [ DIMENSIONS <dimension_expr>  [ [ AS ] <alias> ] [ , ... ] ]
   [ WHERE <predicate> ]
+  [ VARIABLES <variable> { = | => } <value> [ , ... ] ]
 )
 ```
 
@@ -118,12 +128,20 @@ SEMANTIC_VIEW(
     [built-in functions](/sql-reference-functions), and
     [user-defined functions (UDFs)](/developer-guide/udf/udf-overview).
 
-    In the condition, you can only refer to dimensions, facts, and expressions that use dimensions and facts.
+    In the condition, you can only refer to dimensions, facts, expressions that use dimensions and facts, and
+    [variables](/user-guide/views-semantic/variables) defined in the semantic view.
 
     If you specify facts from different entities, the RELATIONSHIPS clause in the semantic view definition must define a
     relationship between these entities.
 
     This filter condition is applied before the metrics are computed.
+
+`VARIABLES variable { = | => } value [ , ... ]`
+:   Sets the values of [variables](/user-guide/views-semantic/variables) defined in the semantic view. You can use either `=`
+    or `=>` between the variable name and the value.
+
+    You must set any variable that doesn’t have a default value if the query uses that variable. For more information, see
+    [Setting variables in the SEMANTIC\_VIEW clause](/user-guide/views-semantic/variables#label-semantic-view-variable-query-semantic-view-clause).
 
 ## Usage notes
 

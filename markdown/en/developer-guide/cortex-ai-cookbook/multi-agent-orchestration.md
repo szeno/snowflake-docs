@@ -30,7 +30,7 @@ Build one Snowflake CoWork profile that routes each question to a specialist age
 
 ## When to use this
 
-Start with one agent and split only for ownership. Accuracy is roughly the same with one agent or several, and each routed question adds latency and cost. Before adding an agent for a team, give it its own semantic view, search service, or skill on the existing agent.
+Start with one agent that has its tools attached directly; accuracy is about the same either way. Split into specialist agents for access boundaries, ownership, or scale, and keep tools that are used together in the same agent. At small scale each routed question adds latency and cost; past a few dozen semantic views, a profile with specialists is cheaper. To choose a setup, see [Design guidance](/developer-guide/cortex-ai-cookbook/multi-agent-orchestration/design-guidance). Before adding an agent for a team, give it its own semantic view, search service, or skill on the existing agent.
 
 Use a profile with specialist agents when you need one entry point and at least one of these:
 
@@ -41,16 +41,14 @@ Use a profile with specialist agents when you need one entry point and at least 
 When not to use it:
 
 - One agent with several tools covers the use case. That is simpler, cheaper, and keeps native chart and table output. Start there, with the semantic views and tools its users need attached to that one agent. The same applies to [Snowflake CoWork profiles](/developer-guide/cortex-ai-cookbook/scoping-agentic-implementations#snowflake-cowork-profiles).
-- You only want to reuse another agent’s tool definitions. Use `agent_toolset`, which copies the tools into one agent at run time.
+- You only want to reuse another agent’s tool definitions. Use `agent_toolset`, which copies the tools into one agent at run time. To reuse a whole agent, with its instructions and budget, across profiles, link it as a specialist (see  in Design guidance).
 - Separate agents per role, with no single entry point, are acceptable. Grants alone then give you the boundary with no profile.
-
-If you split, keep tools that are used together in the same agent. For evaluation-based guidance on when to split, how to write instructions, and how cost grows with scale, see [Design guidance](/developer-guide/cortex-ai-cookbook/multi-agent-orchestration/design-guidance).
 
 ## How it works
 
 [![Diagram: How it works](/static/images/cortex-ai-cookbook/multi-agent-orchestration/diagram-a9f5b99f.svg)](/static/images/cortex-ai-cookbook/multi-agent-orchestration/diagram-a9f5b99f.svg)
 
-- **Routing is a built-in tool.** The profile is an agent with one `agent_router` tool, created in the recipe’s own schema next to the specialists; a profile can live in any schema. Its `tool_resources` list the specialist agents in a `subagents` field. Each specialist runs as a real agent with its own instructions, model, tools, and budget. `agent_router` and profiles are in preview and not yet generally available.
+- **Routing is a built-in tool.** The profile is an agent with one `agent_router` tool, created in the recipe’s own schema next to the specialists; a profile can live in any schema. Its `tool_resources` list the specialist agents, called subagents, in a `subagents` field. Each specialist runs as a real agent with its own instructions, model, tools, and budget. `agent_router` and profiles are in preview and not yet generally available.
 - **The caller’s role carries through.** With `orchestration.tool_not_accessible: accept`, the profile skips any specialist the caller lacks USAGE on, with warning `399569`, and its instructions turn that into a refusal.
 - **Four layers of grants.** USAGE on the profile (anyone may ask), USAGE on each specialist (the boundary), SELECT on the specialist’s semantic view and base table (the specialist’s tools also run as the caller), and a row access policy inside the sales domain.
 - **One fail-closed row access policy.** `SALES_THEATER_POLICY` looks `CURRENT_ROLE()` up in an entitlements table. A role with no row sees no rows.
@@ -271,7 +269,7 @@ Expect one row per metric with `n = 5`. Look at low-scoring inputs with `METRIC_
 | A user with several roles sees an unexpected slice | The policy keys on `CURRENT_ROLE()` only; role hierarchy is not followed | Add an entitlement row per role that should see data, or switch to `IS_ROLE_IN_SESSION` if you want hierarchy and secondary roles to count |
 | Follow-up questions lose context | Specialists receive only the router’s `query`, not the conversation | The profile’s instructions rewrite follow-ups as self-contained questions; check `query` in the `agent_router` tool input |
 | A refusal names the specialist the user can’t use | The `399569` warning reaches the profile with the specialist’s name and description, and the model repeats them; an instruction not to did not stop it in testing | Write each specialist’s `display_name` and `description` as if every user can read them |
-| Slow or costly answers | Each routed question runs the profile and at least one specialist | Budget each agent separately; token budgets cover orchestration only, not tool tokens. For usage and cost by agent, see [AI usage and cost attribution](/developer-guide/cortex-ai-cookbook/ai-usage-cost-attribution) |
+| Slow or costly answers | Each routed question runs the profile and at least one specialist | Budget each agent separately; token budgets cover orchestration only, not tool tokens. For usage and cost by agent, see [AI usage and cost attribution](/developer-guide/cortex-ai-cookbook/ai-usage-cost-attribution). For how cost grows with the number of tools and agents, see [Design guidance](/developer-guide/cortex-ai-cookbook/multi-agent-orchestration/design-guidance#scale-and-cost) |
 | Edited questions in `ROUTING_EVAL_INPUT` are not evaluated | The dataset is a snapshot taken when it was created; 07 creates it once | Use a new dataset name in 07 (and in the YAML `source_metadata`) after changing the input table |
 | Evaluation scores do not reflect persona behavior | Evaluations run as the role that starts them and cannot pass session attributes | Evaluate routing and answer quality as the admin; test the boundary with persona users |
 

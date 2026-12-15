@@ -97,6 +97,9 @@ conversations. For example, you can ask, “Remember that I prefer concise answe
 applies only to interactions in Snowflake CoWork, not to direct calls to agents through the
 [Cortex Agent API](/user-guide/snowflake-cortex/cortex-agents-rest-api).
 
+In preview, agents can also learn preferences implicitly, without you asking them to remember. See
+[Implicit user memory in Snowflake CoWork](/user-guide/snowflake-cortex/snowflake-cowork/user-memory).
+
 To turn off user memory for yourself, open **Settings** > **Memories** in Snowflake CoWork and
 turn off **Reference saved memories**. This setting applies only to your user and doesn’t delete
 existing saved memories.

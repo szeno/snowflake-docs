@@ -134,7 +134,7 @@ When the DMF association is suspended, the status can be one of the following:
     - The schema or database that contains the column cannot be resolved by the table owner role.
 
 `SUSPENDED_INSUFFICIENT_PRIVILEGE_TO_EXECUTE_DATA_METRIC_FUNCTION`
-:   The table owner role does not have the EXECUTE DATA METRIC FUNCTION privilege.
+:   The table owner role does not have the `EXECUTE DATA METRIC FUNCTION` privilege. Account roles inherit this privilege from `SNOWFLAKE.PUBLIC` unless an administrator opts out or revokes the grant. See [Data quality: EXECUTE DATA METRIC FUNCTION granted to SNOWFLAKE.PUBLIC by default](/release-notes/bcr-bundles/un-bundled/bcr-2471).
 
 `SUSPENDED_ACTIVE_EVENT_TABLE_DOES_NOT_EXIST_OR_NOT_AUTHORIZED`
 :   The event table is not set at the account level.

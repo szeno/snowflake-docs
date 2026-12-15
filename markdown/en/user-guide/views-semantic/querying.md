@@ -1,8 +1,21 @@
 # Querying semantic views
 
-To query a semantic view, you can use a standard [SELECT statement](/sql-reference/constructs). Within this statement, you
-can use one of the following approaches:
+To query a semantic view, you use a [SELECT statement](/sql-reference/constructs). Within this statement, you can use one of
+the following approaches:
 
+- Specify the name of the semantic view in the FROM clause, and use standard SQL clauses such as GROUP BY, WHERE, and HAVING.
+  For example:
+
+  Copy code
+
+  ```
+  SELECT customer_market_segment, AGG(order_average_value)
+    FROM tpch_analysis
+    GROUP BY customer_market_segment
+    ORDER BY customer_market_segment;
+  ```
+
+  For information, see [Specifying the name of the semantic view in the FROM clause](#label-semantic-views-querying-standard-sql).
 - Specify the SEMANTIC\_VIEW clause in the FROM clause. For example:
 
   Copy code
@@ -17,18 +30,15 @@ can use one of the following approaches:
   ```
 
   For information, see [Specifying the SEMANTIC\_VIEW clause in the FROM clause](#label-semantic-views-querying-semantic-view-clause).
-- Specify the name of the semantic view in the FROM clause. For example:
 
-  Copy code
+Tip
 
-  ```
-  SELECT customer_market_segment, AGG(order_average_value)
-    FROM tpch_analysis
-    GROUP BY customer_market_segment
-    ORDER BY customer_market_segment;
-  ```
-
-  For information, see [Specifying the name of the semantic view in the FROM clause](#label-semantic-views-querying-standard-sql).
+Snowflake recommends that you use standard SQL (specifying the name of the semantic view in the FROM clause) when you write
+queries against semantic views or build clients and tools that generate those queries. Standard SQL uses familiar SELECT,
+WHERE, GROUP BY, and HAVING syntax, and it supports [variables](#label-semantic-views-query-standard-variables). Use the
+SEMANTIC\_VIEW clause only if you need something that standard SQL
+[doesn’t support](#label-semantic-views-query-standard-limitations), such as referring to a variable directly in
+the WHERE clause.
 
 ## Privileges required to query a semantic view
 
@@ -47,10 +57,232 @@ which require the querying role to also have the SELECT privilege on the tables 
 
 For information about granting privileges on semantic views, see [Granting privileges on semantic views](/user-guide/views-semantic/sql#label-semantic-views-privileges).
 
+## Specifying the name of the semantic view in the FROM clause
+
+You can specify the name of the semantic view in the FROM clause of a SELECT statement, as you would when querying a standard SQL
+view. This is the recommended way to query a semantic view:
+
+Copy code
+
+```
+SELECT [ DISTINCT ]
+    {
+      [<qualifiers>.]<dimension_or_fact>                          |
+      <scalar_expression_over_dimension_or_fact>                  |
+      AGG( [<qualifiers>.]<metric> )                              |
+      <aggregate_function>( [<qualifiers>.]<dimension_for_fact> )
+    }
+    [ , ... ]
+  FROM <semantic_view> [ ( <variable> => <value> [ , ... ] ) ] [ AS <alias> ]
+  [ WHERE <expr_using_dimensions_or_facts> ]
+  [ GROUP BY <expr_using_dimensions_or_facts> [ , ... ] ]
+  [ HAVING <expr_using_metrics> ]
+  [ ORDER BY ... ]
+  [ LIMIT ... ]
+```
+
+Internally, this statement is rewritten as a SELECT statement that uses the
+[SEMANTIC\_VIEW clause](#label-semantic-views-querying-semantic-view-clause):
+
+- The expressions that you specify in the GROUP BY clause are rewritten into the DIMENSIONS clause in the SEMANTIC\_VIEW clause.
+
+  In the SELECT statement, if you use an expression that is not in the GROUP BY clause (for example, a dimension
+  expression in the SELECT list), the rewrite uses that expression in the FACTS clause in the SEMANTIC\_VIEW clause.
+- When you refer to a metric that is defined in a semantic view, you must pass the metric to the AGG function.
+- You can select ad-hoc metrics by passing a dimension or fact to any
+  [aggregate function](/sql-reference/functions-aggregation).
+- Any other calculated values that don’t fall into the first two categories are considered to be fact references.
+
+The next sections explain these requirements in more detail:
+
+- [Requirements for dimensions and metrics in a SELECT statement](#label-semantic-views-query-standard-reqs)
+- [Selecting metrics](#label-semantic-views-query-standard-metrics)
+- [Selecting dimensions](#label-semantic-views-query-standard-dimensions)
+- [Specifying the WHERE clause](#label-semantic-views-query-standard-where)
+- [Specifying the HAVING clause](#label-semantic-views-query-standard-having)
+- [Setting variables](#label-semantic-views-query-standard-variables)
+- [Limitations with specifying the semantic view name in the FROM clause](#label-semantic-views-query-standard-limitations)
+
+### Requirements for dimensions and metrics in a SELECT statement
+
+When you specify the name of a semantic view in the `FROM` clause, you can reference dimensions, facts, and metrics
+using their bare (unqualified) names or using dot-notation to qualify them with the entity (logical table) name.
+
+**Bare names** work when a calculation name is unique across all entities in the semantic view, or when you reference
+derived metrics and [LOD metrics](/user-guide/views-semantic/querying#label-semantic-views-querying-lod) that are not bound to a specific entity:
+
+Copy code
+
+```
+SELECT customer_market_segment, AGG(order_average_value)
+  FROM tpch_analysis
+  GROUP BY customer_market_segment;
+```
+
+**Dot-notation** (`entity.calculation`) is required when two or more entities define a calculation with the same
+name. For example, suppose that a semantic view has two dimensions that share the unqualified name `name`:
+
+Copy code
+
+```
+DIMENSIONS (
+  nation.name AS nation.n_name,
+  region.name AS region.r_name
+);
+```
+
+Use dot-notation to specify which entity’s calculation you want:
+
+Copy code
+
+```
+SELECT nation.name, region.name
+  FROM duplicate_names
+  GROUP BY nation.name, region.name;
+```
+
+If you use a bare name that is ambiguous, the query fails with an error:
+
+Copy code
+
+```
+-- Fails: 'name' exists in both the nation and region entities
+SELECT name FROM duplicate_names GROUP BY name;
+```
+
+```
+SQL compilation error: Ambiguous column name 'NAME'.
+```
+
+You can also use dot-notation for unambiguous calculations. In that case, the entity qualifier is optional but
+can improve readability.
+
+### Selecting metrics
+
+If you want to select a metric that is defined in a semantic view, you must pass the metric to the
+[AGG](/sql-reference/functions/agg) function, which is a special aggregate function for metrics in semantic views.
+
+For example:
+
+Copy code
+
+```
+SELECT AGG(order_average_value) FROM tpch_analysis;
+```
+
+Note
+
+The AGG function has no effect on the metric because the function evaluates one value of the metric.
+
+In the SELECT list, you can specify an expression that uses a metric. For example:
+
+Copy code
+
+```
+SELECT AGG(order_average_value) * 10 FROM tpch_analysis;
+```
+
+You can also define and select ad-hoc metrics by passing a dimension or fact to any
+[aggregate function](/sql-reference/functions-aggregation). For example:
+
+Copy code
+
+```
+SELECT COUNT(customer_market_segment) FROM tpch_analysis;
+```
+
+### Selecting dimensions
+
+If the SELECT list includes dimensions, you must specify those dimensions in the GROUP BY clause. For example:
+
+Copy code
+
+```
+SELECT customer_market_segment, customer_nation_name, AGG(order_average_value)
+  FROM tpch_analysis
+  GROUP BY customer_market_segment, customer_nation_name;
+```
+
+In the SELECT list and in the GROUP BY clause, you can specify a dimension or a scalar expression that uses a dimension or a fact.
+For example:
+
+Copy code
+
+```
+SELECT LOWER(customer_nation_name), AGG(order_average_value)
+  FROM tpch_analysis
+  GROUP BY customer_nation_name;
+```
+
+### Specifying the WHERE clause
+
+In the WHERE clause, you can only use conditional expressions that refer to dimensions or facts. For example:
+
+Copy code
+
+```
+SELECT customer_market_segment, AGG(order_average_value)
+  FROM tpch_analysis
+  WHERE customer_market_segment = 'BUILDING'
+  GROUP BY customer_market_segment;
+```
+
+The dimensions must be reachable by every metric used in the query. A dimension is reachable by a metric if you can return
+that dimension with that metric, as explained in [Choosing the dimensions that you can return for a given metric](#label-semantic-views-query-dimensions-metrics).
+
+### Specifying the HAVING clause
+
+In the HAVING clause, you can only specify metrics, and you must pass them to one of the aggregate functions listed in
+[Selecting metrics](#label-semantic-views-query-standard-metrics). For example:
+
+Copy code
+
+```
+SELECT customer_market_segment, AGG(order_average_value)
+  FROM tpch_analysis
+  GROUP BY customer_market_segment
+  HAVING AGG(order_average_value) > 142500;
+```
+
+### Setting variables
+
+If the semantic view defines [variables](/user-guide/views-semantic/variables), you can set their values in parentheses after
+the name of the semantic view. Use the `=>` operator between each variable name and its value. The following example queries
+the `sales_analysis` semantic view from [Example: semantic view with variables](/user-guide/views-semantic/variables#label-semantic-view-variable-example):
+
+Copy code
+
+```
+SELECT region, sale_category, AGG(weighted_sales)
+  FROM sales_analysis(min_amount => 2000, multiplier => 1.5)
+  GROUP BY region, sale_category;
+```
+
+You must specify the name of each variable that you set, and you can’t refer to a variable directly elsewhere in the query.
+For more information, see [Setting variables when querying with standard SQL](/user-guide/views-semantic/variables#label-semantic-view-variable-query-standard-sql).
+
+### Limitations with specifying the semantic view name in the FROM clause
+
+You cannot specify the following in the SELECT statement:
+
+- Extensions of the FROM clause, including:
+
+  - PIVOT
+  - UNPIVOT
+  - MATCH\_RECOGNIZE
+  - LATERAL
+- Joins
+- Window function calls
+- QUALIFY
+- Correlated subqueries (uncorrelated subqueries in WHERE and DIMENSIONS ad-hoc expressions are supported; see [Using subqueries in semantic view queries](#label-semantic-views-querying-subqueries))
+- Direct references to variables, for example in the WHERE clause or the SELECT list (see
+  [Setting variables](#label-semantic-views-query-standard-variables))
+
 ## Specifying the SEMANTIC\_VIEW clause in the FROM clause
 
 To query a semantic view, you can specify the [SEMANTIC\_VIEW clause](/sql-reference/constructs/semantic_view) in the FROM
-clause.
+clause. Snowflake recommends that you [specify the name of the semantic view in the FROM clause](#label-semantic-views-querying-standard-sql)
+instead, unless you need a capability that only the SEMANTIC\_VIEW clause supports.
 
 The following example selects the `customer_market_segment` dimension and the `order_average_value` metric from the
 `tpch_analysis` semantic view, [which you defined earlier](/user-guide/views-semantic/example):
@@ -277,12 +509,12 @@ SELECT * FROM SEMANTIC_VIEW(
 
 The following examples use the `tpch_analysis` view defined in [Example of using SQL to create a semantic view](/user-guide/views-semantic/example):
 
-- [Retrieving a metric](#retrieving-a-metric)
-- [Grouping metric data by a dimension](#grouping-metric-data-by-a-dimension)
-- [Using the SEMANTIC\_VIEW subclause with other constructs](#using-the-semantic-view-subclause-with-other-constructs)
-- [Specifying scalar expressions that use dimensions](#specifying-scalar-expressions-that-use-dimensions)
-- [Specifying the WHERE clause](#specifying-the-where-clause)
-- [Specifying facts in the WHERE clause](#specifying-facts-in-the-where-clause)
+- [Retrieving a metric](#label-semantic-views-query-examples-basic)
+- [Grouping metric data by a dimension](#label-semantic-views-query-examples-group)
+- [Using the SEMANTIC\_VIEW subclause with other constructs](#label-semantic-views-query-examples-constructs)
+- [Specifying scalar expressions that use dimensions](#label-semantic-views-query-examples-dimension-expr)
+- [Specifying dimensions in the WHERE clause](#label-semantic-views-query-examples-where)
+- [Specifying facts in the WHERE clause](#label-semantic-views-query-examples-where-facts)
 
 #### Retrieving a metric
 
@@ -390,7 +622,7 @@ SELECT * FROM SEMANTIC_VIEW(
 +------+
 ```
 
-#### Specifying the WHERE clause
+#### Specifying dimensions in the WHERE clause
 
 The following example specifies a WHERE clause that refers to a dimension in the DIMENSIONS clause:
 
@@ -434,206 +666,27 @@ SELECT * FROM SEMANTIC_VIEW(
   );
 ```
 
-## Specifying the name of the semantic view in the FROM clause
+### Setting variables in the SEMANTIC\_VIEW clause
 
-You can specify the name of the semantic view in the FROM clause of a SELECT statement, as you would when querying a standard SQL
-view:
-
-Copy code
-
-```
-SELECT [ DISTINCT ]
-    {
-      [<qualifiers>.]<dimension_or_fact>                          |
-      <scalar_expression_over_dimension_or_fact>                  |
-      AGG( [<qualifiers>.]<metric> )                              |
-      <aggregate_function>( [<qualifiers>.]<dimension_for_fact> )
-    }
-    [ , ... ]
-  FROM <semantic_view> [ AS <alias> ]
-  [ WHERE <expr_using_dimensions_or_facts> ]
-  [ GROUP BY <expr_using_dimensions_or_facts> [ , ... ] ]
-  [ HAVING <expr_using_metrics> ]
-  [ ORDER BY ... ]
-  [ LIMIT ... ]
-```
-
-Internally, this statement is rewritten as a SELECT statement that uses the
-[SEMANTIC\_VIEW clause](#label-semantic-views-querying-semantic-view-clause):
-
-- The expressions that you specify in the GROUP BY clause are rewritten into the DIMENSIONS clause in the SEMANTIC\_VIEW clause.
-
-  In the SELECT statement, if you use an expression that is not in the GROUP BY clause (for example, a dimension
-  expression in the SELECT list), the rewrite uses that expression in the FACTS clause in the SEMANTIC\_VIEW clause.
-- When you refer to a metric that is defined in a semantic view, you must pass the metric to the AGG function.
-- You can select ad-hoc metrics by passing a dimension or fact to any
-  [aggregate function](/sql-reference/functions-aggregation).
-- Any other calculated values that don’t fall into the first two categories are considered to be fact references.
-
-The next sections explain these requirements in more detail:
-
-- [Requirements for dimensions and metrics in a SELECT statement](#requirements-for-dimensions-and-metrics-in-a-select-statement)
-- [Selecting metrics](#selecting-metrics)
-- [Selecting dimensions](#selecting-dimensions)
-- [Specifying the WHERE clause](#specifying-the-where-clause-1)
-- [Specifying the HAVING clause](#specifying-the-having-clause)
-- [Limitations with specifying the semantic view name in the FROM clause](#limitations-with-specifying-the-semantic-view-name-in-the-from-clause)
-
-### Requirements for dimensions and metrics in a SELECT statement
-
-When you specify the name of a semantic view in the `FROM` clause, you can reference dimensions, facts, and metrics
-using their bare (unqualified) names or using dot-notation to qualify them with the entity (logical table) name.
-
-**Bare names** work when a calculation name is unique across all entities in the semantic view, or when you reference
-derived metrics and [LOD metrics](/user-guide/views-semantic/querying#label-semantic-views-querying-lod) that are not bound to a specific entity:
+If the semantic view defines [variables](/user-guide/views-semantic/variables), you can set their values in the VARIABLES
+clause. You can use either `=` or `=>` between each variable name and its value, and you can refer to variables in the WHERE
+clause. The following example queries the `sales_analysis` semantic view from [Example: semantic view with variables](/user-guide/views-semantic/variables#label-semantic-view-variable-example):
 
 Copy code
 
 ```
-SELECT customer_market_segment, AGG(order_average_value)
-  FROM tpch_analysis
-  GROUP BY customer_market_segment;
-```
-
-**Dot-notation** (`entity.calculation`) is required when two or more entities define a calculation with the same
-name. For example, suppose that a semantic view has two dimensions that share the unqualified name `name`:
-
-Copy code
-
-```
-DIMENSIONS (
-  nation.name AS nation.n_name,
-  region.name AS region.r_name
+SELECT * FROM SEMANTIC_VIEW(
+  sales_analysis
+  DIMENSIONS region, sale_category
+  METRICS weighted_sales
+  WHERE region = target_region
+  VARIABLES min_amount = 2000,
+            target_region => 'West',
+            multiplier = 1.5
 );
 ```
 
-Use dot-notation to specify which entity’s calculation you want:
-
-Copy code
-
-```
-SELECT nation.name, region.name
-  FROM duplicate_names
-  GROUP BY nation.name, region.name;
-```
-
-If you use a bare name that is ambiguous, the query fails with an error:
-
-Copy code
-
-```
--- Fails: 'name' exists in both the nation and region entities
-SELECT name FROM duplicate_names GROUP BY name;
-```
-
-```
-SQL compilation error: Ambiguous column name 'NAME'.
-```
-
-You can also use dot-notation for unambiguous calculations. In that case, the entity qualifier is optional but
-can improve readability.
-
-### Selecting metrics
-
-If you want to select a metric that is defined in a semantic view, you must pass the metric to the
-[AGG](/sql-reference/functions/agg) function, which is a special aggregate function for metrics in semantic views.
-
-For example:
-
-Copy code
-
-```
-SELECT AGG(order_average_value) FROM tpch_analysis;
-```
-
-Note
-
-The AGG function has no effect on the metric because the function evaluates one value of the metric.
-
-In the SELECT list, you can specify an expression that uses a metric. For example:
-
-Copy code
-
-```
-SELECT AGG(order_average_value) * 10 FROM tpch_analysis;
-```
-
-You can also define and select ad-hoc metrics by passing a dimension or fact to any
-[aggregate function](/sql-reference/functions-aggregation). For example:
-
-Copy code
-
-```
-SELECT COUNT(customer_market_segment) FROM tpch_analysis;
-```
-
-### Selecting dimensions
-
-If the SELECT list includes dimensions, you must specify those dimensions in the GROUP BY clause. For example:
-
-Copy code
-
-```
-SELECT customer_market_segment, customer_nation_name, AGG(order_average_value)
-  FROM tpch_analysis
-  GROUP BY customer_market_segment, customer_nation_name;
-```
-
-In the SELECT list and in the GROUP BY clause, you can specify a dimension or a scalar expression that uses a dimension or a fact.
-For example:
-
-Copy code
-
-```
-SELECT LOWER(customer_nation_name), AGG(order_average_value)
-  FROM tpch_analysis
-  GROUP BY customer_nation_name;
-```
-
-### Specifying the WHERE clause
-
-In the WHERE clause, you can only use conditional expressions that refer to dimensions or facts. For example:
-
-Copy code
-
-```
-SELECT customer_market_segment, AGG(order_average_value)
-  FROM tpch_analysis
-  WHERE customer_market_segment = 'BUILDING'
-  GROUP BY customer_market_segment;
-```
-
-The dimensions must be reachable by every metric used in the query. A dimension is reachable by a metric if you can return
-that dimension with that metric, as explained in [Choosing the dimensions that you can return for a given metric](#label-semantic-views-query-dimensions-metrics).
-
-### Specifying the HAVING clause
-
-In the HAVING clause, you can only specify metrics, and you must pass them to one of the aggregate functions listed in
-[Selecting metrics](#label-semantic-views-query-standard-metrics). For example:
-
-Copy code
-
-```
-SELECT customer_market_segment, AGG(order_average_value)
-  FROM tpch_analysis
-  GROUP BY customer_market_segment
-  HAVING AGG(order_average_value) > 142500;
-```
-
-### Limitations with specifying the semantic view name in the FROM clause
-
-You cannot specify the following in the SELECT statement:
-
-- Extensions of the FROM clause, including:
-
-  - PIVOT
-  - UNPIVOT
-  - MATCH\_RECOGNIZE
-  - LATERAL
-- Joins
-- Window function calls
-- QUALIFY
-- Correlated subqueries (uncorrelated subqueries in WHERE and DIMENSIONS ad-hoc expressions are supported; see [Using subqueries in semantic view queries](#label-semantic-views-querying-subqueries))
+For more information, see [Setting variables in the SEMANTIC\_VIEW clause](/user-guide/views-semantic/variables#label-semantic-view-variable-query-semantic-view-clause).
 
 ## Choosing the dimensions that you can return for a given metric
 

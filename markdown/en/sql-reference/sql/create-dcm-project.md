@@ -11,7 +11,7 @@ Copy code
 
 ```
 CREATE [ OR REPLACE ] DCM PROJECT [ IF NOT EXISTS ] <name>
-  [LOG_LEVEL = { DEBUG | INFO | WARN | ERROR }]
+  [ LOG_LEVEL = { TRACE | DEBUG | INFO | WARN | ERROR | FATAL | OFF } ]
   [ COMMENT = '<string_literal>' ]
 ```
 
@@ -28,7 +28,7 @@ CREATE [ OR REPLACE ] DCM PROJECT [ IF NOT EXISTS ] <name>
 
 ## Optional parameters
 
-`LOG_LEVEL = { DEBUG | INFO | WARN | ERROR }`
+`LOG_LEVEL = { TRACE | DEBUG | INFO | WARN | ERROR | FATAL | OFF }`
 :   Specifies the severity level of messages that should be ingested and made available in the active event table. Messages at the specified
     level (and at more severe levels) are ingested.
 

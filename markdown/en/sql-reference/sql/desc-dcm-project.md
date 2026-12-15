@@ -37,10 +37,11 @@ The output of the command includes the following columns, which describe the pro
 | `created_on` | Timestamp when the DCM project was created.  Example: `2022-01-01 00:00:00` |
 | `owner` | User who owns the DCM project. |
 | `comment` | User-defined comment associated with the DCM project. |
-| `last_executed_version_name` | Name of the last executed DCM project version.  Example: `VERSION$2` |
-| `last_executed_version_alias` | Version alias of the last executed DCM project version. |
-| `last_executed_version_path` | URI of the last executed version.  Example: `snow://project/MY_DB.PUBLIC.P/versions/version$2/` |
-| `last_executed_source_path` | Path to the last executed version sources.  Example: `@project_stg/v1/` |
+| `last_executed_deployment_name` | Name of the last executed DCM project deployment.  Example: `DEPLOYMENT$2` |
+| `last_executed_deployment_alias` | Alias of the last executed DCM project deployment. |
+| `last_executed_deployment_path` | URI of the last executed deployment. |
+| `last_executed_source_path` | Path to the last executed deployment sources.  Example: `@project_stg/v1/` |
+| `last_executed_deployment_time` | Timestamp when the last deployment was executed. |
 
 Expand
 

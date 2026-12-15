@@ -153,3 +153,35 @@ To use private connectivity with Snowsight, configure your DNS and ensure firewa
 
    - The exact URL you want to use as your primary Snowsight access URL.
    - A reference to [Private connectivity URLs](/user-guide/organizations-connect#label-snowsight-private-connectivity-urls).
+
+### Configuring private connectivity for HTML rendering
+
+[Preview Feature](/release-notes/preview-features) — Open
+
+Available to all accounts.
+
+To view HTML content, such as HTML files in [Workspaces](/user-guide/ui-snowsight/workspaces) and [HTML reports](/user-guide/ui-snowsight/reports),
+over private connectivity, configure your DNS for the per-account app service hostname:
+
+1. As a user with the ACCOUNTADMIN role, call [SYSTEM$GET\_PRIVATELINK\_CONFIG](/sql-reference/functions/system_get_privatelink_config) and find the per-account
+   *app service hostname*, `*.orgname-account_name.region.cloud.privatelink.snowflake.app`.
+   It’s returned under `app-service-privatelink-url-next` if this field exists; otherwise, under `app-service-privatelink-url`.
+   Check that the value includes your organization and account name, as shown above. The older format of `app-service-privatelink-url`,
+   without them, isn’t used for HTML rendering.
+
+   Copy code
+
+   ```
+   SELECT SYSTEM$GET_PRIVATELINK_CONFIG();
+   ```
+2. In your private DNS, create a record for the *app service hostname* obtained above:
+
+   - Record name: `*.orgname-account_name.region.cloud.privatelink.snowflake.app`
+   - Type: CNAME
+   - Route traffic to: same VPC as your Snowflake traffic.
+
+   If you already created this record for [per-account Streamlit private connectivity](/developer-guide/streamlit/object-management/privatelink),
+   no change is needed.
+3. If your network restricts outbound traffic (for example, with a firewall) or uses a proxy, allow HTTPS (port 443) to the
+   *app service hostname*.
+4. Sign in to Snowsight with your private connectivity URL and open an HTML report in Workspaces or on its artifact page to confirm that it renders.

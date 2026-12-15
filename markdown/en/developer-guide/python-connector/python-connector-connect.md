@@ -735,22 +735,38 @@ conn = snowflake.connector.connect(
 
 ## Managing connection timeouts
 
-Calling `snowflake.connector.connect` submits a login request. If a login request fails, the connector can resend the connection request. The following parameters set the time limits:
+Calling `snowflake.connector.connect` submits a login request. If a login request fails, the connector can resend the connection request. The following parameters set the time limits. The defaults and behavior that this section describes apply to version 5.4.0 and later, and the notes describe earlier versions.
 
-- `login_timeout`: How long, in seconds, to keep retrying the login. The default is 120. When the budget is exhausted, the connector fails after the current attempt finishes. The property returns `120` when unset.
+- `login_timeout`: How long, in seconds, the login can take, including all retries. The default is 120. When the time runs out, the login fails, even during an attempt. Login retries have no attempt limit unless you set `retry_max_attempts`. The property returns `120` when unset.
 
   Note
 
-  Before version 5.0, the connector also used a 120-second budget, but `conn.login_timeout` returned `None` when you did not set the parameter.
-- `query_timeout`: Wall-clock timeout, in seconds, for query execution including retries. The default is `0`, which means no timeout.
-- `request_timeout`: Wall-clock timeout, in seconds, for other operations, such as closing the session and heartbeats, including retries. The default is 120. `0` means no timeout.
-- `connect_timeout`: Timeout, in seconds, for establishing a single HTTP connection. There is no default cap.
-- `retry_timeout`: Hard wall-clock cap, in seconds, on one HTTP attempt, including the response body. There is no default cap. A slow but active download counts against this cap.
-- `chunk_download_read_timeout`: Seconds a result chunk download can receive no data, while waiting for the response or between body reads, before the connector retries the download. The default is 30. `0` or a negative value disables the timer. When you leave it unset and set `retry_timeout`, the `retry_timeout` value is used. Before version 5.3.0, a stalled chunk download could hang a fetch indefinitely.
+  Before version 5.4.0, the login also stopped after six attempts by default. Before version 5.0, the connector also used a 120-second budget, but `conn.login_timeout` returned `None` when you did not set the parameter.
+- `query_timeout`: Client-side wall-clock timeout, in seconds, for running a query, including its submission, the retries, and the status checks while it runs. When the time runs out, the connector cancels the query and raises an error. The default is `0`, which means no timeout. When you pass `timeout` to `execute()`, the connector stops waiting 60 seconds after that timeout, or at `query_timeout` if that comes first. `query_timeout` doesn’t apply to a result that you fetch by query ID.
+
+  Note
+
+  Before version 5.4.0, the `timeout` argument of `execute()` didn’t set a client-side timeout.
+- `request_timeout`: Wall-clock timeout, in seconds, for other requests to Snowflake, such as heartbeats, including retries. The default is 120. `0` means no timeout. For a result that you fetch by query ID, retries can start only within this time, and an attempt that has started isn’t cut off when this time runs out.
+- `connect_timeout`: Timeout, in seconds, for establishing a single HTTP connection, including name resolution, the TCP connection, and the TLS handshake. The default is 60. `0` means no timeout. To make each attempt fail sooner when Snowflake can’t be reached, lower `connect_timeout`, not `retry_timeout`.
+
+  Note
+
+  Before version 5.2.0, there was no default timeout.
+- `retry_timeout`: Timeout, in seconds, for one HTTP attempt to Snowflake, including the response body. `0` removes the limit. When you leave it unset, requests to Snowflake are limited to 300 seconds per attempt, except an attempt to submit a query, check its status, or fetch its result by query ID, which has no total time limit while response data keeps arriving. A value that you set applies to all of them. Whether or not you set it, those query attempts end, and are retried, when no response headers or body data arrive for 60 seconds or when the response is cut off. Snowflake can hold a query or status request for about 45 seconds before it responds, so a value below about 45 can end an attempt before the response arrives. Leave `retry_timeout` unset or set it to 60 or more. PUT and GET file transfers and result chunk downloads don’t use this limit.
+
+  Note
+
+  Before version 5.4.0, the 300-second default applied to all requests to Snowflake, including query and status requests, there was no limit for gaps in the response, and a query or status response that was cut off wasn’t retried. Before version 5.2.0, there was no default limit.
+- `chunk_download_read_timeout`: Seconds a result chunk download can receive no data, while waiting for the response or between body reads, before the connector retries the download. The default is 30. `0` or a negative value disables the timer. When you leave it unset and set `retry_timeout`, the `retry_timeout` value is used.
+
+  Note
+
+  Before version 5.3.0, a stalled chunk download could hang a fetch indefinitely.
 
 `network_timeout` and `socket_timeout` are deprecated names. Passing either one emits a `DeprecationWarning`.
 
-The `network_timeout` value is copied to both `query_timeout` and `request_timeout` unless you set one of those yourself. `conn.network_timeout` returns `request_timeout`. The `socket_timeout` value is copied to both `connect_timeout` and `retry_timeout`. Because `retry_timeout` caps the whole attempt, a value you previously used to detect a stalled socket can now abort an active chunk download.
+The `network_timeout` value is copied to `query_timeout` and `request_timeout`, except to a parameter that you set yourself. `conn.network_timeout` returns `request_timeout`. The `socket_timeout` value is copied to `connect_timeout` in the same way. `conn.socket_timeout` returns the `connect_timeout` value that was set. When neither parameter is set, it returns `None`, not the 60-second default.
 
 Note
 
@@ -758,45 +774,59 @@ Before version 5.0, `network_timeout` was a single wall-clock budget for non-log
 
 Note
 
-Before version 5.0, `socket_timeout` was a per-attempt read-inactivity timeout that reset whenever bytes arrived, so an active download did not trip it.
+In versions 5.0 to 5.3.0, the `socket_timeout` value was also copied to `retry_timeout`, and `conn.socket_timeout` returned `retry_timeout`. A `socket_timeout` value below about 45 could end query and status requests before Snowflake responded. In version 5.3.0, result chunk downloads also used the value as an inactivity timeout unless you set `chunk_download_read_timeout`. Before version 5.0, `socket_timeout` was a per-attempt timeout for connecting and for read inactivity, and it defaulted to 60 seconds. The read timeout reset whenever bytes arrived, so an active download did not trip it.
 
 Copy code
 
 ```
 conn = snowflake.connector.connect(
     login_timeout=60,
-    query_timeout=30,
-    request_timeout=30,
-    retry_timeout=10,
+    query_timeout=600,
+    request_timeout=60,
+    connect_timeout=10,
 )
 ```
 
 ## Managing retry backoff
 
-`retry_max_attempts` sets the maximum total attempts for general HTTP calls (login, query, and logout) and for result chunk downloads. The default is 6. `1` means no retry. Before version 5.3.0, chunk download retries ignored `retry_max_attempts` and the `retry_backoff_*` parameters.
+The defaults and behavior that this section describes apply to version 5.4.0 and later, and the notes describe earlier versions.
 
-The connector waits between retries using four connection parameters:
+`retry_max_attempts` sets the maximum total attempts, including the first one, for a request to Snowflake or a result chunk download. `1` means no retry, and a value less than 1 uses the default. When you leave it unset, query submission, including `execute_async()`, login, and the status checks of a query that Snowflake has accepted have no attempt limit. They retry until they succeed, or until `query_timeout`, the `timeout` of `execute()`, `login_timeout`, or cancellation stops them. Other requests to Snowflake are limited to 16 attempts, and result chunk downloads to 6. PUT and GET file transfers use `put_get_max_attempts`, which defaults to 6.
 
-- `retry_backoff_base_ms`: Initial delay in milliseconds. The default is 250.
+Note
+
+Before version 5.4.0, `retry_max_attempts` defaulted to 6 for requests to Snowflake, including query submission and login. With the default backoff settings, a query request that Snowflake kept rejecting, for example with HTTP 503 responses during throttling, failed after at most about 42 seconds of waits. To retry for longer in those versions, raise `retry_max_attempts`. In version 5.4.0 and later, a value that you set also limits query submission and login, so remove it to use the default. Before version 5.3.0, result chunk download retries ignored `retry_max_attempts` and the `retry_backoff_*` parameters.
+
+The connector retries responses with HTTP status 307, 308, 408, 429, and 5xx, and the codes that you list in `retry_extra_status_codes`. It waits between attempts according to four connection parameters:
+
+- `retry_backoff_base_ms`: Initial wait in milliseconds. The default is 1000 for requests to Snowflake, and 250 for result chunk downloads and PUT and GET file transfers.
 
   Note
 
-  Before version 5.0, the default initial delay was 1 second.
-- `retry_backoff_factor`: Multiplier applied after each retry. The default is 2.
+  Before version 5.4.0, the default was 250 for all requests. Before version 5.0, the default initial delay was 1 second.
+- `retry_backoff_factor`: Multiplier applied to the wait after each attempt. The default is 2. The `decorrelated` jitter strategy doesn’t use it.
 
   Note
 
   Before version 5.0, the default multiplier was also 2.
-- `retry_backoff_cap_ms`: Maximum delay in milliseconds. The default is 16000.
+- `retry_backoff_cap_ms`: Maximum computed wait in milliseconds. The default is 60000 for requests to Snowflake, and 16000 for result chunk downloads and PUT and GET file transfers.
 
   Note
 
-  Before version 5.0, the default maximum delay was also 16000 milliseconds.
-- `retry_backoff_jitter`: `none`, `full`, or `decorrelated`. The default is `decorrelated`.
+  Before version 5.4.0, the default was 16000 for all requests. Before version 5.0, the default maximum delay was also 16000 milliseconds.
+- `retry_backoff_jitter`: `symmetric`, `none`, `full`, or `decorrelated`. The default is `symmetric` for requests to Snowflake, which varies each wait by up to 50% in either direction, and `decorrelated` for result chunk downloads.
 
   Note
 
-  Before version 5.0, the default jitter was full jitter.
+  Before version 5.4.0, the default was `decorrelated` for all requests, and `symmetric` wasn’t available. Before version 5.0, the default jitter was full jitter.
+
+With the defaults, the waits between attempts of a request to Snowflake start at about 1 second and double after each attempt, up to 60 seconds. Values that you set replace the defaults for requests to Snowflake and for result chunk downloads. PUT and GET file transfers use the base and the cap that you set. When a response includes a `Retry-After` header, the connector waits at least the number of seconds in that header.
+
+Note
+
+Before version 5.4.0, a `Retry-After` header replaced the computed wait.
+
+The `retry_backoff_base_ms`, `retry_backoff_factor`, and `retry_backoff_cap_ms` values that you set also pace the status checks of a running query. When you leave them unset, the wait between those checks grows, after a few quick checks, from 250 milliseconds to at most 16 seconds.
 
 `backoff_policy` is not used. Passing it emits a `DeprecationWarning` and has no effect. The typed parameters cannot express an arbitrary generator.
 
@@ -804,14 +834,17 @@ Note
 
 Before version 5.0, you passed a generator such as `exponential_backoff()` or your own generator, and that function computed the delay for every retry loop.
 
+The following example also sets `retry_max_attempts`, so query submission and login stop after 20 attempts instead of retrying without an attempt limit:
+
 Copy code
 
 ```
 conn = snowflake.connector.connect(
-    retry_backoff_base_ms=250,
+    retry_max_attempts=20,
+    retry_backoff_base_ms=1000,
     retry_backoff_factor=2,
-    retry_backoff_cap_ms=16000,
-    retry_backoff_jitter="decorrelated",
+    retry_backoff_cap_ms=30000,
+    retry_backoff_jitter="symmetric",
 )
 ```
 

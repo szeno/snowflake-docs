@@ -50,7 +50,7 @@ Database roles:
 Copy code
 
 ```
-GRANT {  { CREATE SCHEMA | MODIFY | MONITOR | USAGE } [ , ... ] } ON DATABASE <object_name>
+GRANT {  { CREATE SCHEMA | MANAGE DATA QUALITY | MODIFY | MONITOR | USAGE } [ , ... ] } ON DATABASE <object_name>
        | { schemaPrivileges         | ALL [ PRIVILEGES ] } ON { SCHEMA <schema_name> | ALL SCHEMAS IN DATABASE <db_name> }
        | { schemaPrivileges         | ALL [ PRIVILEGES ] } ON { FUTURE SCHEMAS IN DATABASE <db_name> }
        | { schemaObjectPrivileges   | ALL [ PRIVILEGES ] } ON { <object_type> <object_name> | ALL <object_type_plural> IN { DATABASE <db_name> | SCHEMA <schema_name> } }
@@ -81,7 +81,10 @@ globalPrivileges ::=
          | TAG }
       | EXECUTE { ALERT | DATA METRIC FUNCTION | MANAGED ALERT | MANAGED TASK | TASK }
       | IMPORT { SHARE | ORGANIZATION LISTING }
- | MANAGE { ACCOUNT SUPPORT CASES | APPLICATION SPECIFICATIONS | CORTEX EXTENSION SECURITY SCAN | EVENT SHARING | GRANTS | LISTING AUTO FULFILLMENT | ORGANIZATION SUPPORT CASES | SHARE TARGET | USER SUPPORT CASES | VISIBILITY | WAREHOUSES }
+      | MANAGE { ACCOUNT SUPPORT CASES | APPLICATION SPECIFICATIONS
+          | CORTEX EXTENSION SECURITY SCAN | DATA QUALITY | EVENT SHARING | GRANTS
+          | LISTING AUTO FULFILLMENT | ORGANIZATION SUPPORT CASES | SHARE TARGET
+          | USER SUPPORT CASES | VISIBILITY | WAREHOUSES }
       | MODIFY { LOG LEVEL | TRACE LEVEL | SESSION LOG LEVEL | SESSION TRACE LEVEL }
       | MONITOR { CORTEX EXTENSIONS | EXECUTION | SECURITY | USAGE }
       | OVERRIDE SHARE RESTRICTIONS | PURCHASE DATA EXCHANGE LISTING | RESOLVE ALL
@@ -108,7 +111,7 @@ accountObjectPrivileges ::=
    { MODIFY | USAGE } [ , ... ]
 -- For DATABASE
    { APPLYBUDGET | CREATE { DATABASE ROLE | SCHEMA }
-   | IMPORTED PRIVILEGES | MODIFY | MONITOR | USAGE } [ , ... ]
+   | IMPORTED PRIVILEGES | MANAGE DATA QUALITY | MODIFY | MONITOR | USAGE } [ , ... ]
 -- For EXTERNAL VOLUME
    { USAGE } [ , ... ]
 -- For FAILOVER GROUP
@@ -155,7 +158,7 @@ schemaPrivileges ::=
       | [ { DYNAMIC | EXTERNAL | HYBRID | ICEBERG | INTERACTIVE | ONLINE FEATURE } ] TABLE
       | TAG | TASK | TYPE | WORKSPACE | [ { MATERIALIZED | SEMANTIC } ] VIEW | ZEROCOPY CONNECTOR
       }
-   | MODIFY | MONITOR | USAGE
+   | MANAGE DATA QUALITY | MODIFY | MONITOR | USAGE
    [ , ... ]
 ```
 
@@ -387,6 +390,7 @@ For more details about the privileges supported for each object type, see [Acces
   - You cannot specify this keyword for tags.
   - This keyword does not grant privileges on a class if you try to grant `ALL` privileges on a schema. To allow a role to create
     instances of a particular class, grant the CREATE privilege directly as shown in the [Classes](#label-grant-privilege-create-class) example.
+  - `GRANT ALL` and `GRANT ALL PRIVILEGES` on a database or schema don’t include `MANAGE DATA QUALITY`. Grant that privilege explicitly. `GRANT ALL` on the account includes it.
 - Privileges granted to a particular role are automatically inherited by any other roles to which the role is granted, as well as any other
   higher-level roles within the role hierarchy. For more details, see [Overview of Access Control](/user-guide/security-access-control-overview).
 - For databases, the IMPORTED PRIVILEGES privilege only applies to shared databases (that is, databases created from a share). For more details,

@@ -300,84 +300,75 @@ Important considerations for replication scope:
 
 - If a table isn’t included in the XStream Outbound server filtering rules, it won’t be replicated.
 - A table or schema included here must also be defined in the connector parameters for it to be replicated.
-  You can include an entire schema in the server filtering rules and later, in the connector parameters,
-  specify only certain tables within that schema for replication.
+  If you capture a whole schema, you can still limit which tables replicate in the connector
+  parameters.
 
 Note
 
 The XStream Outbound Server can only be created from the root container. However,
 starting with Oracle Database version 23ai, it can also be created on the PDB level.
 
-To avoid a significant hit to your CPU and network, and to prevent your queues from being filled with irrelevant data, it’s essential to use a granular approach. The best way to do this is with the DBMS\_XSTREAM\_ADM.ADD\_TABLE\_RULES procedure, which lets you choose only the specific tables
-you need.
+Capturing a whole database or schema can be slow, especially on busy databases, and can
+fill your queues with irrelevant data. To limit the load on your CPU and network, prefer
+narrow capture rules, such as a short list of tables. Define these rules with
+`DBMS_XSTREAM_ADM.CREATE_OUTBOUND` and, to change them later, `DBMS_XSTREAM_ADM.ALTER_OUTBOUND`.
 
-The following examples show how to set up the XStream Outbound Server based on different replication needs. In practice, when setting up your XStream Outbound Server on your production environment, you should be selective about what changes you capture. Capturing everything can have serious consequences for your database’s performance and resource usage.
+Use either `table_names` or `schema_names`, as in the following examples.
 
-For information on how to configure XStream Outbound Server, see
+The following examples show two alternative ways to create the outbound server in a single
+Pluggable Database (PDB). Run only the one that fits your needs, not both. You connect to
+the root container, and the `source_container_name` parameter limits capture to the specified
+PDB. To capture from several PDBs, omit `source_container_name` and use schema-qualified
+table names in `table_names` (or schema names in `schema_names`). For more information, see
 [Configuring XStream Out](https://docs.oracle.com/en/database/oracle/oracle-database/19/xstrm/configuring-xstream-out.html#GUID-A1C8430E-565B-4F66-8E00-495F283AAAFB).
 
-**Example 1:** Capture all tables from all schemas in the root container and all PDBs
+**Example 1:** Capture specific tables
 
 Copy code
 
 ```
--- Connect as a user with XStream admin privileges to the root container.
--- Ensure serveroutput is enabled to see messages from the PL/SQL block.
-SET SERVEROUTPUT ON;
-
-DECLARE
-    tables  DBMS_UTILITY.UNCL_ARRAY;
-    schemas DBMS_UTILITY.UNCL_ARRAY;
+-- Connect as a user with XStream admin privileges to the root container
+-- (or the PDB, on Oracle 23ai and later).
 BEGIN
-   -- To replicate all tables in all schemas across all containers, set both to NULL.
-   tables(1) := NULL;
-   schemas(1) := NULL;
-   DBMS_XSTREAM_ADM.CREATE_OUTBOUND(
-       server_name => 'XOUT1',
-       table_names => tables,
-       schema_names => schemas,
-       include_ddl => TRUE
-   );
-   DBMS_OUTPUT.PUT_LINE('XStream Outbound Server created.');
-   EXCEPTION
-   WHEN OTHERS THEN
-       DBMS_OUTPUT.PUT_LINE('Error creating XStream Outbound Server: ' || SQLERRM);
-       RAISE;
-END;
-/
-```
-
-**Example 2:** Capture all tables from a single schema in a Pluggable Database (PDB)
-
-Copy code
-
-```
--- Connect as a user with XStream admin privileges to the root container.
--- Ensure serveroutput is enabled to see messages from the PL/SQL block.
-SET SERVEROUTPUT ON;
-
-DECLARE
-    tables  DBMS_UTILITY.UNCL_ARRAY;
-    schemas DBMS_UTILITY.UNCL_ARRAY;
-BEGIN
-    -- To replicate all tables in a schema in the single PDB, set source_container_name.
-    tables(1) := NULL;
-    schemas(1) := 'schema_name';
     DBMS_XSTREAM_ADM.CREATE_OUTBOUND(
         server_name => 'XOUT1',
-        table_names => tables,
-        schema_names => schemas,
+        table_names => 'MY_SCHEMA.TAB_A, MY_SCHEMA.TAB_B',
         include_ddl => TRUE,
         source_container_name => 'YOUR_PDB_NAME'
     );
-    DBMS_OUTPUT.PUT_LINE('XStream Outbound Server created.');
-EXCEPTION
-    WHEN OTHERS THEN
-        DBMS_OUTPUT.PUT_LINE('Error creating XStream Outbound Server: ' || SQLERRM);
-      RAISE;
 END;
 /
 ```
+
+Warning
+
+Always qualify table names with a schema name. If you omit it (`table_names => 'TAB_A'`),
+Oracle creates a rule for `TAB_A` in the schema of the user running the procedure.
+Don’t combine `table_names => 'TAB_A'` with `schema_names => 'MY_SCHEMA'` to mean
+`MY_SCHEMA.TAB_A`: that creates both rules instead, one for `TAB_A` in the current user’s
+schema and one for the entire `MY_SCHEMA` schema.
+
+**Example 2:** Capture all tables in specific schemas
+
+Copy code
+
+```
+-- Connect as a user with XStream admin privileges to the root container
+-- (or the PDB, on Oracle 23ai and later).
+BEGIN
+    DBMS_XSTREAM_ADM.CREATE_OUTBOUND(
+        server_name => 'XOUT1',
+        schema_names => 'MY_SCHEMA_A, MY_SCHEMA_B',
+        include_ddl => TRUE,
+        source_container_name => 'YOUR_PDB_NAME'
+    );
+END;
+/
+```
+
+You can add more capture rules later to an existing XStream Outbound Server. For more
+information, see
+[DBMS\_XSTREAM\_ADM.ALTER\_OUTBOUND Documentation](https://docs.oracle.com/en/database/oracle/oracle-database/19/arpls/DBMS_XSTREAM_ADM.html#GUID-DBD1382B-52F9-4213-B3ED-1CF7B22CF322).
 
 Warning
 

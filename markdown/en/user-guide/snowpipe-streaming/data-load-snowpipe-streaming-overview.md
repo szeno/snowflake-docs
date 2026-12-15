@@ -40,6 +40,7 @@ Snowpipe Streaming supports multiple ingestion paths to fit different workloads:
 | [Java SDK](https://central.sonatype.com/artifact/com.snowflake/snowpipe-streaming) ([Java API reference](https://docs.snowflake.com/user-guide/snowpipe-streaming-sdk/reference/java/com/snowflake/ingest/streaming/package-summary.html)) | High-throughput custom applications. Requires Java 11 or later. |
 | [Python SDK](https://pypi.org/project/snowpipe-streaming/) ([Python API reference](https://docs.snowflake.com/en/user-guide/snowpipe-streaming-sdk-python/reference/latest/index)) | Data engineering and Python-native workflows. Requires Python 3.9 or later. |
 | [Node.js SDK](https://www.npmjs.com/package/snowpipe-streaming) ([Node.js API reference](https://docs.snowflake.com/user-guide/snowpipe-streaming-sdk/reference/nodejs/index.html)) | JavaScript and TypeScript applications. Requires Node.js 20 or later. |
+| [C++ SDK](https://sfc-repo.snowflakecomputing.com/snowpipe-streaming-cpp/index.html) ([C++ API reference](https://docs.snowflake.com/en/user-guide/snowpipe-streaming-sdk-cpp/reference/latest/index)) | Native C++ applications and systems programming. Requires C++17 or later. |
 | [REST API](/user-guide/snowpipe-streaming/snowpipe-streaming-high-performance-rest-api) | Lightweight workloads, IoT devices, and edge deployments. |
 | [Snowflake Connector for Kafka](/user-guide/kafka-connector/index) | Apache Kafka topic ingestion. |
 
@@ -47,7 +48,7 @@ Expand
 
 Show lessSee more
 
-The Java, Python, and Node.js SDKs use a shared Rust-based client core. Append rows as they arrive: the SDK automatically buffers and batches appends using time and size thresholds, and handles compression and sending data to Snowflake. Direct REST clients instead group rows into newline-delimited JSON (NDJSON), with one JSON object per line, and handle compression themselves.
+The Java, Python, Node.js, and C++ SDKs use a shared Rust-based client core. Append rows as they arrive: the SDK automatically buffers and batches appends using time and size thresholds, and handles compression and sending data to Snowflake. Direct REST clients instead group rows into newline-delimited JSON (NDJSON), with one JSON object per line, and handle compression themselves.
 
 Note
 

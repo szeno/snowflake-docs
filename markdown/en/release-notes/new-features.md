@@ -13,15 +13,17 @@ If you have questions about any of these features, contact
 
 ## Upcoming (or in progress) server releases
 
-- [10.44 Release Notes (Preview)](/release-notes/2026/10_44)
+## Recent server releases
+
+- [10.44 Release Notes: Dec 04, 2026 - Dec 09, 2026](/release-notes/2026/10_44)
 
   - [Snowflake Cortex updates](/release-notes/2026/10_44#snowflake-cortex-updates)
 
     - [CoCo observability reader role (Preview)](/release-notes/2026/10_44#coco-observability-reader-role-preview)
+  - [SQL updates](/release-notes/2026/10_44#sql-updates)
+
+    - [UUIDv7 support (General availability)](/release-notes/2026/10_44#uuidv7-support-general-availability)
   - [Release notes change log](/release-notes/2026/10_44#release-notes-change-log)
-
-## Recent server releases
-
 - [10.43 Release Notes: Dec 01, 2026 - Dec 04, 2026](/release-notes/2026/10_43)
 
   - [Security updates](/release-notes/2026/10_43#security-updates)
@@ -37,16 +39,6 @@ If you have questions about any of these features, contact
 
     - [Openflow BYOC: entity IDs in Account Usage views](/release-notes/2026/10_41#openflow-byoc-entity-ids-in-account-usage-views)
   - [Release notes change log](/release-notes/2026/10_41#release-notes-change-log)
-- [10.40 Release Notes: Oct 31, 2026 - Nov 08, 2026](/release-notes/2026/10_40)
-
-  - [SQL updates](/release-notes/2026/10_40#sql-updates)
-
-    - [IPADDRESS data type (General availability)](/release-notes/2026/10_40#ipaddress-data-type-general-availability)
-  - [Improved behavior when dropping application package versions in Native Apps](/release-notes/2026/10_40#improved-behavior-when-dropping-application-package-versions-in-native-apps)
-  - [Snowflake Cortex updates](/release-notes/2026/10_40#snowflake-cortex-updates)
-
-    - [CoCo Admin in Snowsight (Preview)](/release-notes/2026/10_40#coco-admin-in-snowsight-preview)
-  - [Release notes change log](/release-notes/2026/10_40#release-notes-change-log)
 
 For earlier server releases, see [Server releases earlier in 2026](/release-notes/weekly-releases-2026).
 
@@ -54,9 +46,12 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 
 - [Dec 14, 2026: Significant improvements to the data quality dashboard public preview](/release-notes/2026/other/2026-12-14-data-quality-dashboard-rbac)
 - [Dec 14, 2026: Embedding Streamlit in Snowflake apps over private connectivity (General availability)](/release-notes/2026/other/2026-12-14-sis-embedding-private-connectivity-ga)
+- [JDBC Driver (v5.0.1)](/release-notes/clients-drivers/jdbc-2026)
 - [Dec 11, 2026: Hybrid tables in China (General availability)](/release-notes/2026/other/2026-12-11-hybrid-tables-china-ga)
 - [Dec 11, 2026: Caller’s-rights semantic views (Preview)](/release-notes/2026/other/2026-12-11-semantic-views-callers-rights-preview)
 - [Dec 11, 2026: Composable semantic views (Preview)](/release-notes/2026/other/2026-12-11-semantic-views-composability-preview)
+- [Dec 11, 2026: Implicit user memory in Snowflake CoWork (Preview)](/release-notes/2026/other/2026-12-11-si-implicit-user-memory-preview)
+- [Python Connector (v5.4.0)](/release-notes/clients-drivers/python-connector-2026)
 - [Dec 10, 2026: AI\_EXTRACT updates (General availability)](/release-notes/2026/other/2026-12-10-ai-extract-accuracy-ga)
 - [Dec 10, 2026: Inverse functions for UDFs and external functions (General availability)](/release-notes/2026/other/2026-12-10-alter-function-inverse-function-ga)
 - [Dec 10, 2026: Claude Haiku 5.5, Grok 4.7, Gemini 4 Carbon and Hydrogen, and GPT-6.1 models (General availability)](/release-notes/2026/other/2026-12-10-cortex-models-ga)
@@ -75,6 +70,8 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 - [Dec 9, 2026: Snowflake App Runtime restrict users to apps only (Preview)](/release-notes/2026/other/2026-12-09-snowflake-app-runtime-restrict-users-to-apps-preview)
 - [Dec 9, 2026: Horizontal scaling for Snowflake App Runtime serverless apps (Preview)](/release-notes/2026/other/2026-12-09-snowflake-app-runtime-serverless-horizontal-scaling-preview)
 - [.NET Driver (v6.6.0)](/release-notes/clients-drivers/dotnet-2026)
+- [JDBC Driver (v4.4.2)](/release-notes/clients-drivers/jdbc-2026)
+- [Snowpark Python (v1.60.0)](/release-notes/clients-drivers/snowpark-python-2026)
 - [Dec 8, 2026: Cortex Agents for Slack (Preview)](/release-notes/2026/other/2026-12-08-cortex-agents-slack-preview)
 - [Dec 8, 2026: Tools for Cortex AI Gateway (General availability)](/release-notes/2026/other/2026-12-08-cortex-ai-gateway-tools-ga)
 - [Dec 8, 2026: HTTP rules for external access integrations (Preview)](/release-notes/2026/other/2026-12-08-http-rules-preview)

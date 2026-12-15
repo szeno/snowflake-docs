@@ -441,8 +441,6 @@ SELECT SYSTEM$READ_YAML_FROM_SEMANTIC_VIEW('sv_composed');
 
 ## Limitations
 
-- **Snowsight**: Snowsight doesn’t support semantic views with imports. Attempting to view or manage a
-  composed semantic view in Snowsight generates an error.
 - **Tableau and OSI exports**: [SYSTEM$EXPORT\_TDS\_FROM\_SEMANTIC\_VIEW](/sql-reference/functions/system_export_tds_from_semantic_view) and
   [SYSTEM$READ\_OSI\_YAML\_FROM\_SEMANTIC\_VIEW](/sql-reference/functions/system_read_osi_yaml_from_semantic_view) don’t include the logical tables, relationships,
   or calculations that a semantic view imports. The output contains only the objects that the semantic view defines.

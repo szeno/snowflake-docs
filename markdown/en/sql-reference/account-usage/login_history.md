@@ -21,7 +21,7 @@ Details about the error codes/messages for login attempts that were unsuccessful
 | EVENT\_TYPE | VARCHAR | Event type, such as LOGIN for authentication events. |
 | USER\_NAME | VARCHAR | User associated with this event. If the user could not be identified during a failed authentication attempt, this value is NULL. |
 | CLIENT\_IP | VARCHAR | IP address where the request originated. This value can be an IPv4 or IPv6 address. |
-| REPORTED\_CLIENT\_TYPE | VARCHAR | Reported type of the client software, such as JDBC\_DRIVER, ODBC\_DRIVER, and so on. This information is not authenticated. |
+| REPORTED\_CLIENT\_TYPE | VARCHAR | Reported type of the client software, such as JDBC\_DRIVER, ODBC\_DRIVER, and so on. For the list of values, see [Reported client type](#label-login-history-reported-client-type). This information is not authenticated. |
 | REPORTED\_CLIENT\_VERSION | VARCHAR | Reported version of the client software. This information is not authenticated. |
 | FIRST\_AUTHENTICATION\_FACTOR | VARCHAR | Method used to authenticate the user (the first factor in multi-factor authentication, if used). |
 | SECOND\_AUTHENTICATION\_FACTOR | VARCHAR | The second factor in multi-factor authentication. If the user did not use multi-factor authentication, this value is NULL. |
@@ -39,6 +39,45 @@ Details about the error codes/messages for login attempts that were unsuccessful
 Expand
 
 Show lessSee more
+
+## Reported client type
+
+The `REPORTED_CLIENT_TYPE` column contains the client type that Snowflake determines from the application identifier that the client sends when it connects. Snowflake compares the identifier to the known client types without regard to case. If the client doesn’t send an identifier, or the identifier doesn’t match a known client type, the column contains `OTHER`. Because the client sends the identifier, this information is not authenticated.
+
+The column can contain the following values:
+
+| Value | Client |
+| --- | --- |
+| `OTHER` | Unknown client, or a client that is not in this list |
+| `SNOWFLAKE_UI` | Snowsight |
+| `SNOWSQL_CLI` | SnowSQL |
+| `JDBC_DRIVER` | Snowflake JDBC driver |
+| `ODBC_DRIVER` | Snowflake ODBC driver |
+| `PYTHON_DRIVER` | Snowflake Connector for Python |
+| `JAVASCRIPT_DRIVER` | Snowflake Node.js driver |
+| `SQL_API` | Snowflake SQL API |
+| `SNOWPIPE_STREAMING_CLIENT_SDK` | Snowpipe Streaming client SDK |
+| `SNOWFLAKE_CLI` | Snowflake CLI |
+| `C_DRIVER` | Libsnowflakeclient C driver |
+| `DOTNET_DRIVER` | Snowflake .NET driver |
+| `GO_DRIVER` | Snowflake Go driver |
+| `PHP_DRIVER` | Snowflake PHP PDO driver |
+| `PY_CORE` | Snowflake Python API (`snowflake.core`) |
+| `PYTHON_SNOWPARK` | Snowpark Python |
+| `SQL_ALCHEMY` | Snowflake SQLAlchemy |
+| `SNOWPARK` | Snowpark Java and Scala |
+| `UNIVERSAL_DRIVER` | Snowflake Universal Driver |
+| `SNOWFLAKE_OPENFLOW` | Snowflake Openflow |
+
+Expand
+
+Show lessSee more
+
+`SNOWFLAKE_CLI` is reported only if the Snowflake CLI identifies itself as such. Otherwise, the column contains the type of the connector that the CLI uses, for example `PYTHON_DRIVER`.
+
+The `UNIVERSAL_DRIVER` and `SNOWFLAKE_OPENFLOW` values were added in 2026.
+
+Starting in version 9.20, the following values are reported for clients that were previously reported as `OTHER`: `C_DRIVER`, `DOTNET_DRIVER`, `GO_DRIVER`, `PHP_DRIVER`, `PY_CORE`, `PYTHON_SNOWPARK`, `SQL_ALCHEMY`, and `SNOWPARK`. For more information, see [Login history: More specific reported client types](/release-notes/2025/9_20#label-9-20-release-notes-login-history-reported-client-type).
 
 ## Usage notes
 

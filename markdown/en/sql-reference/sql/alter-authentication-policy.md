@@ -293,13 +293,38 @@ ALTER AUTHENTICATION POLICY [ IF EXISTS ] <name> UNSET
 
             Default value: TRUE
 
+        `REQUIRE_ROLE_RESTRICTION_FOR_PERSON_USERS = { TRUE | FALSE }`
+        :   If TRUE, when you generate a programmatic access token for a person user (a user with TYPE=PERSON or TYPE=NULL), you must
+            restrict the use of that token to a specific role.
+
+            If you set this parameter to FALSE, you can generate a programmatic access token for a person user without restricting that
+            token to a specific role.
+
+            Changing REQUIRE\_ROLE\_RESTRICTION\_FOR\_PERSON\_USERS from FALSE back to TRUE invalidates any programmatic access tokens for
+            person users that were generated without the role restriction.
+
+            Default value: FALSE
+
+            For more information, see [Requiring a role restriction for person users](/user-guide/programmatic-access-tokens#label-pat-configure-person-role-restriction).
+
+        `BLOCKED_ROLES_LIST = ( 'role_name' [ , ... ] )`
+        :   Specifies the roles that can’t be used as the role restriction for a programmatic access token.
+
+            Blocking a role invalidates any existing programmatic access tokens that are restricted to that role.
+
+            Default value: Empty list (no roles are blocked)
+
+            For more information, see [Blocking specific roles](/user-guide/programmatic-access-tokens#label-pat-configure-blocked-roles).
+
         The following example of the PAT\_POLICY clause specifies the following policy:
 
         - By default, programmatic access tokens expire in 30 days.
         - Programmatic access tokens have a maximum expiration time of 365 days.
         - You can generate a programmatic access token for a user if the user is not subject to a network policy requirement. Any
           network policy that the user is subject to is still enforced.
-        - When you generate a programmatic access token for a service user, you do not need to restrict to token to use a specific role.
+        - When you generate a programmatic access token for a service user, you do not need to restrict the token to use a specific role.
+        - When you generate a programmatic access token for a person user, you must restrict the token to use a specific role.
+        - The ACCOUNTADMIN and SECURITYADMIN roles can’t be used as the role restriction for a programmatic access token.
 
         Copy code
 
@@ -309,6 +334,8 @@ ALTER AUTHENTICATION POLICY [ IF EXISTS ] <name> UNSET
           MAX_EXPIRY_IN_DAYS=365
           NETWORK_POLICY_EVALUATION = ENFORCED_NOT_REQUIRED
           REQUIRE_ROLE_RESTRICTION_FOR_SERVICE_USERS = FALSE
+          REQUIRE_ROLE_RESTRICTION_FOR_PERSON_USERS = TRUE
+          BLOCKED_ROLES_LIST = ('ACCOUNTADMIN', 'SECURITYADMIN')
         );
         ```
 

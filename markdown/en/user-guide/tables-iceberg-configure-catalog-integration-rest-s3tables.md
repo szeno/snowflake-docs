@@ -5,12 +5,6 @@ Follow the steps in this topic to create a catalog integration that connects dir
 with [Signature Version 4 (SigV4)](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_aws-signing.html) authentication
 and catalog-vended credentials.
 
-Tip
-
-You can also access Amazon S3 Tables through the AWS Glue Iceberg REST endpoint, which provides unified table management,
-centralized governance, and fine-grained access control through AWS Lake Formation. To use that approach, see
-[Configure a catalog integration for AWS Glue Iceberg REST](/user-guide/tables-iceberg-configure-catalog-integration-rest-glue).
-
 ## Limitations
 
 Be aware of the following limitations when you use Amazon S3 Tables with Snowflake:
@@ -31,7 +25,7 @@ Attach the policy to an IAM role, which you specify when you create a catalog in
 in the AWS Identity and Access Management User Guide.
 
 The following example policy (in JSON format) provides the required permissions
-to access tables in a specified S3 Tables bucket.
+to access tables that use S3-managed encryption keys in a specified S3 Tables bucket.
 
 Copy code
 
@@ -66,6 +60,28 @@ Copy code
    ]
 }
 ```
+
+If your S3 Tables use server-side encryption with AWS Key Management Service (SSE-KMS), add the
+following statement to the IAM policy to allow Snowflake to use the AWS KMS key. If your tables use
+different keys, include each key ARN in `Resource`.
+
+Copy code
+
+```
+{
+   "Sid": "AllowS3TablesKmsAccess",
+   "Effect": "Allow",
+   "Action": ["kms:Decrypt", "kms:GenerateDataKey"],
+   "Resource": [
+      "arn:aws:kms:<region>:<kms_key_account_id>:key/<kms_key_id>"
+   ]
+}
+```
+
+Configure the KMS key policy to allow the IAM role to use the key and grant access to the S3 Tables
+maintenance service. For more information, see
+[Permission requirements for S3 Tables SSE-KMS encryption](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-kms-permissions.html)
+in the Amazon S3 documentation.
 
 Note
 

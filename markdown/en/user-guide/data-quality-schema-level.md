@@ -261,17 +261,17 @@ SELECT *
 
 To add a DMF to a schema, you must have the following access control privileges and roles:
 
-- `OWNERSHIP` on the schema.
-- `MANAGE DATA QUALITY`. Once [scoped privileges](/release-notes/bcr-bundles/un-bundled/bcr-2472) are available in your account,
-  owning the schema satisfies this requirement. Until then, you need `MANAGE DATA QUALITY` on the account.
-- `EXECUTE DATA METRIC FUNCTION` on the account. Account roles inherit this privilege when the
-  [default grant to SNOWFLAKE.PUBLIC](/release-notes/bcr-bundles/un-bundled/bcr-2471) is in place.
-- `SNOWFLAKE.DATA_METRIC_USER` database role.
-
-The schema owner must retain `MANAGE DATA QUALITY` and `EXECUTE DATA METRIC FUNCTION` for Snowflake to continue running the DMF.
+- OWNERSHIP on the schema.
+- `MANAGE DATA QUALITY` on the schema, its database, or the account. The schema owner satisfies this privilege for the schema. Snowflake doesn’t record a separate grant for the owner. See [Data quality: MANAGE DATA QUALITY implied by database and schema ownership](/release-notes/bcr-bundles/un-bundled/bcr-2472).
+- `EXECUTE DATA METRIC FUNCTION` on the account. Snowflake grants this privilege to `SNOWFLAKE.PUBLIC`, so account roles inherit it unless an administrator opts out of or revokes the grant. See [Data quality: EXECUTE DATA METRIC FUNCTION granted to SNOWFLAKE.PUBLIC by default](/release-notes/bcr-bundles/un-bundled/bcr-2471).
+- SNOWFLAKE.DATA\_METRIC\_USER database role.
 
 To successfully run the DMF on an object in the schema, the object owner must have the same privileges that are needed to associate the DMF
 with the object. For a list of these privileges, see [Access control requirements](/user-guide/data-quality-access-control#label-data-quality-access-control-common-tasks).
+
+When you add or resume a schema-level DMF association, both the current role and the schema owner role must have `EXECUTE DATA METRIC FUNCTION` on the account. The schema owner must retain this privilege for background evaluation, in addition to satisfying `MANAGE DATA QUALITY`. Schema ownership doesn’t replace the `EXECUTE DATA METRIC FUNCTION` requirement.
+
+If an administrator opted out of or revoked the default grant, ensure that both roles have an effective `EXECUTE DATA METRIC FUNCTION` grant. Snowflake skips new tables when materializing schema-level associations if the schema owner lacks the required privileges.
 
 ## Considerations and limitations
 

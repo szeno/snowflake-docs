@@ -18,22 +18,25 @@ in replication throughput rather than in terms of any particular source database
 ## Size a runtime
 
 Each runtime has a **node type** (Small, Medium, or Large) and a **node type tier** that
-determines the CPU and heap memory available to each node. Choose both when you create the
+determines the CPU and memory available to each node. Choose both when you create the
 runtime. You can change the tier within the same node type after creation using the UI or
 [ALTER OPENFLOW RUNTIME](/sql-reference/sql/alter-openflow-runtime); you can’t change the node type itself.
 
-| Tier | Node type | CPUs per node | Heap per node |
-| --- | --- | --- | --- |
-| S1 | Small | 1 | 4 GB |
-| S2 | Small | 2 | 8 GB |
-| S3 | Small | 3 | 12 GB |
-| M4 | Medium | 4 | 16 GB |
-| M6 | Medium | 6 | 24 GB |
-| L8 | Large | 8 | 33 GB |
+| Tier | Node type | CPUs per node | Memory per node | JVM heap per node |
+| --- | --- | --- | --- | --- |
+| S1 | Small | 1 | 4 GB | 2.4 GB |
+| S2 | Small | 2 | 8 GB | 4.8 GB |
+| S3 | Small | 3 | 12 GB | 7.2 GB |
+| M4 | Medium | 4 | 16 GB | 9.6 GB |
+| M6 | Medium | 6 | 24 GB | 14.4 GB |
+| L8 | Large | 8 | 33 GB | 19.8 GB |
 
 Expand
 
 Show lessSee more
+
+The JVM heap available to each node is approximately 60% of the memory per node. The remaining
+memory is available for direct memory, thread stacks, metaspace, and other non-heap use.
 
 Size the runtime based on the sustained workload it needs to handle across all connectors running
 on it. Sustained means typical steady-state throughput, not peak. Peak load can temporarily
@@ -163,8 +166,13 @@ Openflow supports two types of resize depending on what you need to change.
 To change the tier within the same node type (for example, S1 to S2, or M4 to M6), use
 the Openflow UI or SQL. No connector migration is needed.
 
+Changing the tier restarts every node in the runtime. Nodes restart one at a time, and each restarted
+node is ready before the next one restarts, so a multi-node runtime continues to process data during
+the resize. A single-node runtime is unavailable while its node restarts, typically for a few
+minutes. Plan the resize for a maintenance window.
+
 The most common reason to resize within a node type is that connectors are failing or running
-slowly due to insufficient CPU or heap memory at the current tier. To measure CPU usage on
+slowly due to insufficient CPU or JVM heap at the current tier. To measure CPU usage on
 your runtime, use the high CPU query in the
 [monitoring guide](/user-guide/data-integration/openflow/monitor).
 

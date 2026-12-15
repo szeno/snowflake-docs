@@ -18,6 +18,9 @@ of the Openflow Connector for Jira Cloud. The agile flow is documented separatel
 3. If using Openflow - Snowflake Deployments, ensure that you’ve reviewed [configuring required domains](/user-guide/data-integration/openflow/setup-openflow-spcs-sf-allow-list)
    and have granted access to the required domains for the [Jira Cloud](/user-guide/data-integration/openflow/setup-openflow-spcs-sf-allow-list#label-openflow-domains-used-by-openflow-connectors-jira-cloud) connector.
 
+Before installing or upgrading the core flow, upgrade the runtime to the latest version. For more
+information, see [Upgrade a runtime](/user-guide/data-integration/openflow/manage#label-openflow-upgrading-a-runtime).
+
 ## Get the credentials
 
 As a Jira Cloud administrator, perform the following tasks in your Atlassian account:
@@ -229,7 +232,7 @@ Show lessSee more
 
 | Parameter | Description |
 | --- | --- |
-| Enabled Tables | Comma-separated list of optional tables to populate. See [Enabled tables configuration](#label-jira-core-enabled-tables) for the full list of values and guidance on which tables to enable. Default value: `CHANGELOG, COMMENT, ISSUE_TYPE, PRIORITY, RESOLUTION, STATUS, WORKLOG`. |
+| Enabled Tables | Comma-separated list of optional tables to populate. See [Enabled tables configuration](#label-jira-core-enabled-tables) for the full list of values and guidance on which tables to enable. Default value: `CHANGELOG, COMMENT, FIELD_OPTION, ISSUE_TYPE, PRIORITY, RESOLUTION, STATUS, WORKLOG`. |
 | Issue Fields | A list of fields to return for each issue, used to retrieve a subset of fields. See [Issue fields configuration](#label-jira-core-issue-fields) for available values and custom field handling. Default value: `*standard`. |
 | Project Keys Filter | Optional comma-separated Jira project keys. Leave it empty to ingest every project the API token owner can access, including projects created later. List keys to ingest only those projects, for example `PROJ1, PROJ2`. Prefix a key with `-` to exclude it, for example `-HR, -LEGAL`. For more information, see [project filtering behavior](#label-jira-core-filter-behavior). |
 | Created After | Optional inclusive date in `yyyy-MM-dd` format, interpreted in the time zone of the Jira account that owns the API token. Only issues created on or after this date are ingested, along with their changelogs, comments, votes, watchers, and remote links. Leave it empty to ingest issues regardless of creation date. For information about changing the date, see [Resetting the connector state](#label-jira-core-reset-state). |
@@ -374,13 +377,16 @@ metadata columns.
 The `Enabled Tables` parameter controls which optional tables are populated. Ingestion of the
 `ISSUE`, `PROJECT`, `USER`, and `FIELD` tables is always enabled and can’t be disabled.
 `ISSUE_TYPE`, `PRIORITY`, `RESOLUTION`, and `STATUS` are lookup tables that resolve the Jira
-IDs stored on `ISSUE` to their descriptive names. Enabling all tables may cause performance issues
+IDs stored on `ISSUE` to their descriptive names. `FIELD_OPTION` resolves option names for
+the custom fields included in `Issue Fields`. Enabling all tables may cause performance issues
 and require a larger runtime.
 
 Available values for `Enabled Tables`:
 
 - `CHANGELOG` (field change history for issues)
 - `COMMENT` (comments on issues)
+- `FIELD_OPTION` (custom field select option names referenced by issues; empty unless `Issue Fields`
+  includes the custom fields, for example `*standard,customfield_10001`)
 - `ISSUE_REMOTE_LINK` (remote links attached to issues)
 - `ISSUE_SECURITY_SCHEME` (issue-level security configurations)
 - `ISSUE_TYPE` (issue type names referenced by issues)

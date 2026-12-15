@@ -19,7 +19,7 @@ It consists of two separate flows:
 - **Core flow** — uses the [Jira Cloud REST API](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro/#about)
   to retrieve issues, projects, comments, changelogs, worklogs, users, deleted issues,
   votes, watchers, remote links, issue security schemes, and lookup tables for
-  issue type, priority, resolution, and status.
+  issue type, priority, resolution, status, and custom field options.
 - **Agile flow** — uses the [Jira Agile REST API](https://developer.atlassian.com/cloud/jira/software/rest/intro/#about)
   to retrieve boards, sprints, board-sprint mappings, board-project mappings, and board-issue mappings.
 
@@ -63,6 +63,7 @@ parameter (or, for `DELETED_ISSUE`, when delete tracking is enabled). See
 | FIELD | Always | Metadata for Jira issue fields used to drive the dynamic `ISSUE` schema. |
 | CHANGELOG | `CHANGELOG` | Issue field change history, one row per changelog entry. |
 | COMMENT | `COMMENT` | Comments attached to issues, one row per comment. |
+| FIELD\_OPTION | `FIELD_OPTION` | Names for single-select, multi-select, cascading-select, radio, and checkbox custom field options referenced by ingested issues. Stays empty unless `Issue Fields` includes the custom fields. |
 | ISSUE\_REMOTE\_LINK | `ISSUE_REMOTE_LINK` | Remote links attached to issues. |
 | ISSUE\_SECURITY\_SCHEME | `ISSUE_SECURITY_SCHEME` | Issue-level security schemes and levels defined in the Jira instance. |
 | ISSUE\_TYPE | `ISSUE_TYPE` | Issue type names and hierarchy. Join to `ISSUE` on `ISSUE.ISSUE_TYPE = ISSUE_TYPE.ID`. |

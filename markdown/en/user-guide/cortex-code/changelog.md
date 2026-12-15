@@ -2,6 +2,47 @@
 
 This page documents notable changes to Cortex Code.
 
+## 1.2.70 (Dec 11, 2026)
+
+### Added
+
+- Publish dashboards: `cortex artifact publish` now publishes `.dash` dashboards. A plain publish updates the dashboard the file is already bound to, or creates one. `--update` picks an existing dashboard to replace, and `--fork` creates a new one. After a publish, CoCo CLI writes the dashboard’s identity into the `.dash` file, so the file no longer looks unpublished in Workspaces and a later publish updates the same dashboard instead of creating a second one.
+- Read artifact links: `cortex artifact read` now accepts a Snowsight artifact link, such as a `#/artifacts/<id>` or `#/coco/shared/<id>` URL on a `snowflake.com` host, as well as an artifact ID.
+
+### Changed
+
+- Faster startup with several MCP servers: CoCo CLI now connects MCP servers in parallel at startup, so startup waits only as long as the slowest server instead of the sum of all of them.
+- MCP tools in headless runs: Headless runs, such as `--print` and stream-json, now wait up to 10 seconds for MCP servers to connect before sending the first prompt, so the first request includes their tools. `--mcp-wait` still waits up to 5 minutes, and that limit now also covers managed MCP server discovery. Set `COCO_MCP_WAIT_TIMEOUT_MS` to change either limit. Interactive sessions are unchanged.
+- Narrower `find`, `awk`, and `tar` grants: An “Allow all `find` commands” approval, or the same for `awk` or `tar`, no longer approves forms that run code, write files, or delete files, such as `find -exec`, `find -delete`, `awk` with `system()` or a script file, and `tar --to-command`. CoCo CLI now asks about these and doesn’t offer a broad grant for them.
+- Sensitive reads in auto mode: In auto mode, reading Snowflake credentials and connection files, conversation history, or common credential stores now goes through the auto mode classifier. If the classifier doesn’t allow the read, CoCo CLI asks you.
+- `cortex dashboard render` requires the datasources format: `cortex dashboard render` no longer renders v1 `.dash` files, which put SQL inline in each tile. It exits with an error that tells you to convert the file to the datasources format. `cortex dashboard validate` still accepts v1 files.
+- `--cloud` sessions describe the sandbox: In a `--cloud` session, the agent is now told about the cloud sandbox it works in, not your machine. Instruction files on your machine, such as `AGENTS.md` and `CLAUDE.md`, are no longer sent, and CoCo CLI says so at startup when it finds any.
+- Local-only commands hidden in `--cloud` sessions: In a `--cloud` session, slash commands that act only on your machine, such as `/diff`, `/secrets`, `/sql-readonly`, and `/import-claude-config`, are now hidden, as `/mcp` and `/plugin` already were.
+- Conversation search scope: Without `--origin`, `cortex conversations search` and `cortex conversations list` now return Cortex Code conversations only. Pass `--origin all` to include every origin.
+- `python_repl` environment: The `python_repl` tool’s local kernel now gets the same environment variables as `bash` commands, so programs started from Python, such as `dbt`, see the same connection settings. Previously it got only a short list of variables.
+- ACP agent profile per session: Setting the agent `profile` over ACP now changes only that session and is saved with it, so it’s restored when the session loads again. It no longer changes other sessions or `settings.json`. Subagents and `web_search` in the session now use the session’s profile.
+- dbt verification: The agent no longer runs the dbt-verify subagent after every dbt task. It runs it after non-trivial dbt changes that it hasn’t already checked.
+- Object discovery: When you ask CoCo CLI to find Snowflake objects, it now uses its bundled object discovery workflow by default.
+- Faster startup with auto-apply profiles: Agent profile discovery now starts as soon as auto-apply profiles have signed in, instead of after they finish. Profiles that load skills from stages also check their stages in parallel.
+
+### Fixed
+
+- Managed MCP servers that refuse the session credential: When the gateway refuses the Snowflake session credential for one of your account’s managed MCP servers, CoCo CLI now signs in with the gateway’s OAuth on the same URL. Previously, the server failed with `Authentication required` (401) and stayed off.
+- Secret references later in a command: A stored secret reference such as `VAR="<key>"` works only at the start of a bash command. When one appears later in the command, the bash tool now refuses to run it and tells you to move the reference to the front. Previously, the command ran with the placeholder text as the value. A leading reference with spaces before it or single quotes around the key is now also injected.
+- `sql_execute` on another connection: `sql_execute` on a connection other than the active one no longer fails with `Cannot recover child session for unknown connection`.
+- Hooks for subagent tool calls: `PreToolUse` hooks now run for tool calls that a subagent makes inside `direct_tool_calling` or `python_repl`. Previously these calls skipped hooks. A hook that stops one of these calls now ends the subagent’s turn.
+- Images from MCP tools: Images returned by MCP tools now reach the model as images. Previously, images from a local MCP server were sent as base64 text, and images from SDK-hosted MCP servers were dropped.
+- Images in queued messages: Images attached to a message you send while a turn is running, including `@path` image mentions, are no longer dropped.
+- Long sessions with many images: Images and PDFs in tool results now count toward history pruning, and the total size of media in a request is capped, so long sessions with many images no longer fail at the model provider’s request size limit.
+- Images and PDFs through `coco.tool()`: In `python_repl`, reading an image or PDF through `coco.tool()` now returns the image or document to the model instead of only its file name.
+- `--session-id` in interactive sessions: An interactive session now uses the ID you pass with `--session-id`, so `--resume <id>` finds it later. Hooks in a file you pass with `--config` now load as user hooks.
+- ACP turns that end in an error: When a model error ends a turn after some text has streamed, ACP clients now receive the error instead of a normal end of turn.
+- Pasted text lost: Pasted text that’s collapsed to `[Pasted text ...]` is no longer lost when you cut its marker and paste it back, for example with `Ctrl+K` and `Ctrl+Y`, or undo after deleting it.
+- Wrong command from the slash menu: Typing a command quickly and pressing Enter, for example over SSH, no longer runs a different command from the slash menu.
+- Tab in session search: Pressing Tab while searching in the `/resume` picker now switches tabs. Previously it added a tab character to the search, which hid every session.
+- Partly downloaded profile skills: When a skill download from a stage fails partway, auto-apply profiles no longer keep the incomplete copy. CoCo CLI downloads it again on the next launch.
+- Antivirus false positive on Windows: The Windows x64 CoCo CLI was changed to avoid a ClamAV false positive (`Win.Ransomware.Solaso`).
+
 ## 1.2.58 (Nov 30, 2026)
 
 ### Added

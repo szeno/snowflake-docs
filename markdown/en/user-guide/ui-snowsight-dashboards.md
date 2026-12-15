@@ -20,7 +20,7 @@ You can create an empty dashboard or create a dashboard directly from a workshee
 To create an empty dashboard, complete the following steps:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Projects** » **Dashboards**.
+2. In the navigation menu, select **Projects** » **Legacy Dashboards**.
 3. Select **+ Dashboard**.
 4. Enter a name for the dashboard, and then select **Create Dashboard**.
 
@@ -58,7 +58,7 @@ Tiles visualize data on your dashboards as charts and tables. Hover over charts 
 To open a dashboard, complete the following steps:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Projects** » **Dashboards**.
+2. In the navigation menu, select **Projects** » **Legacy Dashboards**.
 3. Locate the dashboard that you want to open:
    - The **Recent** tab displays the dashboards you opened most recently.
    - The **Shared With Me** tab displays dashboards that your colleagues shared with you.

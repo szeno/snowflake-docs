@@ -10,6 +10,33 @@ Snowflake uses semantic versioning for Snowflake Connector for Python updates.
 
 See [Snowflake Connector for Python](/developer-guide/python-connector/python-connector) for documentation.
 
+## Version 5.4.0 (Dec 11, 2026)
+
+### New features and updates
+
+- Added `serialize` and `serialized_types` to `ArrowConverterContext` so a `converter_class` can convert bind parameters before they are sent.
+
+### Bug fixes
+
+- Fixed empty results so `fetch_pandas_all()`, `fetch_arrow_all()` and `ResultBatch.to_pandas()`/`to_arrow()` return the column types of the previous major version (naive `datetime64[ns]` timestamps, `date64`, `time64[ns]`, `int64` intervals), `get_result_batches()` returns one batch, and `create_iter()` yields no table for an empty batch.
+- Fixed the background refresh of cached certificate revocation lists (CRLs) stopping after its first scheduled refresh with an “invalid key” panic, which left cached CRLs to expire; background refresh now restarts when the driver next sets up a new HTTPS client with CRL checking enabled.
+- Fixed legacy connection options overriding explicit settings supplied with uppercase or mixed-case names. Legacy option names are also matched case-insensitively, including when one legacy option sets two newer options.
+- Fixed a master-token error (390113, 390114, or 390115) returned while renewing the session raising `DatabaseError` instead of `ReauthenticationRequest`.
+- Fixed the Snowflake Python API (`snowflake-core`) failing every request on a connection after its session token expired. Requests that hit the expiry at the same time now share one session renewal.
+- Fixed `get_results_from_sfqid()` and `query_result()` failing when Snowflake held a result request after about two minutes of retries.
+- Fixed `socket_timeout` to set and report only the connection timeout.
+
+### Changes
+
+- Changed a login that runs past its browser-flow budget to report `authentication_timeout` as the parameter its error names, instead of no parameter.
+- Changed the legacy `network_timeout` to map to `query_timeout` and `request_timeout` for integers and numeric strings. Set `query_timeout` for a hard limit on query execution.
+- Changed the `ConnectionConfig` backoff fields and `retry_max_attempts` to default to `None`, so the core chooses defaults for each operation.
+- Changed `execute(timeout=...)` to enforce a client deadline with 60 seconds of grace, bounded by `query_timeout`. Polls of an accepted query keep retrying through outages until `query_timeout`, a statement timeout, or cancellation.
+- Changed statement submission, including `execute_async()`, and login to retry without a 300-second window by default, as the legacy connector does: unless `retry_max_attempts` is set, retries continue until they succeed or `query_timeout`, the `execute()` timeout, `login_timeout`, or cancellation stops them.
+- Changed query submission and result polling to retry interrupted response bodies and retry after 60 seconds without headers or body data.
+- Changed query submission and result polling to allow active responses to continue past 300 seconds when no per-attempt timeout is set.
+- Improved retry recovery when an HTTP/2 connection silently stops responding.
+
 ## Version 5.3.0 (Dec 7, 2026)
 
 ### New features and updates

@@ -25,7 +25,10 @@ storing the metadata, lineage, and popularity data that connectors collect.
 
 ### Refresh schedule
 
-Horizon Catalog refreshes the metadata from each connected source every 24 hours.
+Horizon Catalog refreshes the metadata from each connected source every 24 hours. To sync a connector sooner, open
+**Catalog > Connections**, go to **Metadata connections**, and select **Sync metadata** for the connector. Syncing
+requires `OWNERSHIP` on the connector; see
+[Configure, sync, or delete a connector](/user-guide/snowflake-horizon/connectors/access-control#manage-a-connector).
 
 ### Costs that still apply
 

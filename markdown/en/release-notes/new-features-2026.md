@@ -9,6 +9,15 @@ For more recent releases and feature updates, see [Snowflake server release note
 
 ## Server releases earlier in 2026
 
+- [10.44 Release Notes: Dec 04, 2026 - Dec 09, 2026](/release-notes/2026/10_44)
+
+  - [Snowflake Cortex updates](/release-notes/2026/10_44#snowflake-cortex-updates)
+
+    - [CoCo observability reader role (Preview)](/release-notes/2026/10_44#coco-observability-reader-role-preview)
+  - [SQL updates](/release-notes/2026/10_44#sql-updates)
+
+    - [UUIDv7 support (General availability)](/release-notes/2026/10_44#uuidv7-support-general-availability)
+  - [Release notes change log](/release-notes/2026/10_44#release-notes-change-log)
 - [10.43 Release Notes: Dec 01, 2026 - Dec 04, 2026](/release-notes/2026/10_43)
 
   - [Security updates](/release-notes/2026/10_43#security-updates)
@@ -299,6 +308,7 @@ For more recent releases and feature updates, see [Snowflake server release note
 - [Dec 11, 2026: Hybrid tables in China (General availability)](/release-notes/2026/other/2026-12-11-hybrid-tables-china-ga)
 - [Dec 11, 2026: Caller’s-rights semantic views (Preview)](/release-notes/2026/other/2026-12-11-semantic-views-callers-rights-preview)
 - [Dec 11, 2026: Composable semantic views (Preview)](/release-notes/2026/other/2026-12-11-semantic-views-composability-preview)
+- [Dec 11, 2026: Implicit user memory in Snowflake CoWork (Preview)](/release-notes/2026/other/2026-12-11-si-implicit-user-memory-preview)
 - [Dec 10, 2026: AI\_EXTRACT updates (General availability)](/release-notes/2026/other/2026-12-10-ai-extract-accuracy-ga)
 - [Dec 10, 2026: Inverse functions for UDFs and external functions (General availability)](/release-notes/2026/other/2026-12-10-alter-function-inverse-function-ga)
 - [Dec 10, 2026: Claude Haiku 5.5, Grok 4.7, Gemini 4 Carbon and Hydrogen, and GPT-6.1 models (General availability)](/release-notes/2026/other/2026-12-10-cortex-models-ga)

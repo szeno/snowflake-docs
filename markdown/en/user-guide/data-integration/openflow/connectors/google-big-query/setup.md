@@ -58,6 +58,7 @@ Important
 
 - Grant BigQuery Data Viewer on every dataset that the connector replicates from. The connector doesn’t discover tables in datasets where the service account lacks this role.
 - To replicate a view, the service account must also be able to read the view’s underlying tables, or the view must be an [authorized view](https://docs.cloud.google.com/bigquery/docs/authorized-views).
+- If a source table has, or has had, row-level access policies, BigQuery restricts access to historical data to table administrators. The service account then needs the `bigquery.rowAccessPolicies.overrideTimeTravelRestrictions` permission on that table. Create a custom role that includes this permission rather than granting `roles/bigquery.admin`, which includes it but is much broader. Without the permission, incremental sync can’t read the table’s change history.
 
 ## Set up your Snowflake account
 

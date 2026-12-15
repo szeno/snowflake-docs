@@ -50,7 +50,7 @@ to which it is applied, and not all objects support all privileges:
 | EVOLVE SCHEMA | Table | Grants the ability for [schema evolution](/user-guide/data-load-schema-evolution) to occur on a table when loading data. |
 | EXECUTE ALERT | Global | Grants the ability to execute alerts owned by the role. For serverless alerts to run, the role that has the OWNERSHIP privilege on the alert must also have the global EXECUTE MANAGED ALERT privilege. |
 | EXECUTE AUTO CLASSIFICATION | Global, Database, Schema | Grants the ability to set a classification profile on a database or schema to implement [sensitive data classification](/user-guide/classify-intro). |
-| EXECUTE DATA METRIC FUNCTION | Global | Enables using serverless compute resources when calling a data metric function. |
+| EXECUTE DATA METRIC FUNCTION | Global | Enables using serverless compute resources to run a data metric function. Snowflake grants this privilege to the `SNOWFLAKE.PUBLIC` application role by default, and account roles inherit the grant. See [Data quality: EXECUTE DATA METRIC FUNCTION granted to SNOWFLAKE.PUBLIC by default](/release-notes/bcr-bundles/un-bundled/bcr-2471). |
 | EXECUTE MANAGED ALERT | Global | Grants the ability to create alerts that rely on serverless compute resources. Only required to create serverless alerts. The role that has the OWNERSHIP privilege on a serverless alert must have both the EXECUTE MANAGED ALERT and the EXECUTE ALERT privilege for the alert to run. |
 | EXECUTE MANAGED TASK | Global | Grants the ability to create tasks that rely on serverless compute resources. Only required to create serverless tasks. For serverless tasks to run, the role that has the OWNERSHIP privilege on the task must have both the EXECUTE MANAGED TASK and the EXECUTE TASK privileges. |
 | EXECUTE TASK | Global | Grants the ability to run tasks owned by the role. For serverless tasks to run, the role that has the OWNERSHIP privilege on the task must also have the global EXECUTE MANAGED TASK privilege. |
@@ -68,6 +68,7 @@ to which it is applied, and not all objects support all privileges:
 | MANAGE APPLICATION SPECIFICATIONS | Global | Grants the ability to approve app specifications. |
 | MANAGE CALLER GRANTS | Global | Grants the ability to manage [caller grants](/developer-guide/restricted-callers-rights) in the account. |
 | MANAGE CORTEX EXTENSION SECURITY SCAN | Global | Grants the ability to override a Cortex Extension security scan and read its findings. |
+| `MANAGE DATA QUALITY` | Global, Database, Schema | Grants the ability to manage data quality for the account, a database, or a schema. The database or schema owner satisfies this privilege for that object. Snowflake doesn’t record a separate grant for the owner. See [Data quality: MANAGE DATA QUALITY implied by database and schema ownership](/release-notes/bcr-bundles/un-bundled/bcr-2472). |
 | MANAGE GRANTS | Global, Database, Schema | Grants the ability to grant or revoke privileges on any object as if the invoking role were the owner of the object. When granted on a database or schema, the ability is limited to that container and the objects in it. For details, see [Delegating grant management with container-level MANAGE GRANTS](/user-guide/container-manage-grants-intro). |
 | MANAGE LISTING AUTO FULFILLMENT | Global | Grants the ability to publish listings to remote regions using [Cross-Cloud Auto-Fulfillment](/collaboration/provider-listings-auto-fulfillment) and manage auto-fulfillment settings for listings. |
 | MANAGE METADATA CONNECTORS | Global | Grants the ability to set up [Horizon Catalog connectors](/user-guide/snowflake-horizon/connectors) that collect metadata from external systems. Previously named MANAGE METADATA INGESTION. |
@@ -188,7 +189,7 @@ The remaining sections in this topic describe the specific privileges available 
 | CREATE WAREHOUSE | Enables creating a new virtual warehouse. | Must be granted by the ACCOUNTADMIN role. |
 | EXECUTE ALERT | Grants the ability to execute alerts owned by the role. For serverless alerts to run, the role that has the OWNERSHIP privilege on the alert must also have the global EXECUTE MANAGED ALERT privilege. | Must be granted by the ACCOUNTADMIN role. |
 | EXECUTE AUTO CLASSIFICATION | Grants the ability to set a classification profile on a schema to implement [sensitive data classification](/user-guide/classify-intro). | Must be granted by the ACCOUNTADMIN role. |
-| EXECUTE DATA METRIC FUNCTION | Enables using serverless compute resources when calling a data metric function. |  |
+| EXECUTE DATA METRIC FUNCTION | Enables using serverless compute resources to run a data metric function. | Granted to the `SNOWFLAKE.PUBLIC` application role by default. Account roles inherit the grant. See [Data quality: EXECUTE DATA METRIC FUNCTION granted to SNOWFLAKE.PUBLIC by default](/release-notes/bcr-bundles/un-bundled/bcr-2471). |
 | EXECUTE MANAGED ALERT | Grants the ability to create alerts that rely on serverless compute resources. Only required to create serverless alerts. The role that has the OWNERSHIP privilege on a serverless alert must have both the EXECUTE MANAGED ALERT and the EXECUTE ALERT privilege for the alert to run. |  |
 | EXECUTE MANAGED TASK | Grants the ability to create tasks that rely on serverless compute resources. Only required for serverless tasks. For serverless tasks to run, the role that has the OWNERSHIP privilege on the task must have both the EXECUTE MANAGED TASK and the EXECUTE TASK privileges. | Must be granted by the ACCOUNTADMIN role. |
 | EXECUTE TASK | Grants the ability to run tasks owned by the role. For serverless tasks to run, the role that has the OWNERSHIP privilege on the task must also have the global EXECUTE MANAGED TASK privilege. | Must be granted by the ACCOUNTADMIN role. |
@@ -200,6 +201,7 @@ The remaining sections in this topic describe the specific privileges available 
 | MANAGE APPLICATION SPECIFICATIONS | Grants the ability to approve app specifications. |  |
 | MANAGE CALLER GRANTS | Grants the ability to manage [caller grants](/developer-guide/restricted-callers-rights) in the account. |  |
 | MANAGE CORTEX EXTENSION SECURITY SCAN | Grants the ability to override the security scan status of a Cortex Extension and to read its scan findings. | Also requires MONITOR CORTEX EXTENSIONS. Granted to ACCOUNTADMIN by default. |
+| `MANAGE DATA QUALITY` | Grants the ability to manage data quality for the account. On a database or schema, the owner satisfies this privilege for that object without a separate grant. | `GRANT ALL` on a database or schema doesn’t include this privilege. `REVOKE ALL` removes an explicit grant. See [Data quality: MANAGE DATA QUALITY implied by database and schema ownership](/release-notes/bcr-bundles/un-bundled/bcr-2472). |
 | MANAGE GRANTS | Enables granting or revoking privileges on objects for which the role is not the owner. MANAGE GRANTS can also be granted on a database or schema to limit the ability to that container; see [Delegating grant management with container-level MANAGE GRANTS](/user-guide/container-manage-grants-intro). | Must be granted by a role that holds MANAGE GRANTS WITH GRANT OPTION on the account or, for a database or schema, on that container or a higher container. The SECURITYADMIN role holds account-level MANAGE GRANTS by default. For details, see [How to obtain MANAGE GRANTS on a container](/user-guide/container-manage-grants-using#label-container-manage-grants-using-obtain). |
 | MANAGE LISTING AUTO FULFILLMENT | Grants the ability to publish listings to remote regions using [Cross-Cloud Auto-Fulfillment](/collaboration/provider-listings-auto-fulfillment) and manage auto-fulfillment settings for listings. | In the [organization account](/user-guide/organization-accounts), must be granted by the GLOBALORGADMIN role. In all other accounts, must be granted by the ACCOUNTADMIN role after that role has been [delegated privileges by the ORGADMIN role](/collaboration/provider-listings-auto-fulfillment-manage-privileges#label-delegate-laf-privileges). |
 | MANAGE METADATA CONNECTORS | Grants the ability to set up [Horizon Catalog connectors](/user-guide/snowflake-horizon/connectors) that collect metadata from external systems. Previously named MANAGE METADATA INGESTION. | To create a connector, the role also needs USAGE on the database and CREATE METADATA CONNECTOR on the schema that contain it. For details, see [Metadata access control](/user-guide/snowflake-horizon/connectors/access-control). |
@@ -544,9 +546,10 @@ Show lessSee more
 | CREATE DATABASE ROLE | Enables creating a new database role in a database. |
 | CREATE SCHEMA | Enables creating a new schema in a database, including cloning a schema. |
 | EXECUTE AUTO CLASSIFICATION | Grants the ability to set a classification profile on a database in order to implement [sensitive data classification](/user-guide/classify-intro). |
+| `MANAGE DATA QUALITY` | Lets the role manage data quality for the database, including notification settings. The database owner satisfies this privilege. Snowflake doesn’t record a separate grant for the owner. |
 | IMPORTED PRIVILEGES | Enables roles other than the owning role to access a shared database; applies only to shared databases. |
 | OWNERSHIP | Grants full control over the database. Only a single role can hold this privilege on a specific object at a time. |
-| ALL [ PRIVILEGES ] | Grants all privileges, except OWNERSHIP, on a database. |
+| ALL [ PRIVILEGES ] | Grants all privileges, except `OWNERSHIP` and `MANAGE DATA QUALITY`, on a database. |
 
 Expand
 
@@ -653,9 +656,10 @@ Note
 | CREATE WORKSPACE | Enables creating a new [Snowflake Workspace](/user-guide/ui-snowsight/workspaces) in a schema. |
 | CREATE ZEROCOPY CONNECTOR | Enables creating a new Zero-Copy connector in a schema. For more information, see [CREATE ZEROCOPY CONNECTOR](/sql-reference/sql/create-zerocopy-connector). |
 | EXECUTE AUTO CLASSIFICATION | Grants the ability to set a classification profile on a schema in order to implement [sensitive data classification](/user-guide/classify-intro). Schema owner has this privilege by default. |
+| `MANAGE DATA QUALITY` | Lets the role manage data quality for the schema. The schema owner satisfies this privilege. Snowflake doesn’t record a separate grant for the owner. |
 | ADD SEARCH OPTIMIZATION | Enables [adding search optimization](/user-guide/search-optimization-service) to a table in a schema. |
 | OWNERSHIP | Grants full control over the schema. Only a single role can hold this privilege on a specific object at a time. |
-| ALL [ PRIVILEGES ] | Grants all privileges, except OWNERSHIP, on a schema. |
+| ALL [ PRIVILEGES ] | Grants all privileges, except `OWNERSHIP` and `MANAGE DATA QUALITY`, on a schema. |
 
 Expand
 

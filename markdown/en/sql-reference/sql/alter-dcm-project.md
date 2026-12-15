@@ -12,6 +12,8 @@ See also:
 Copy code
 
 ```
+ALTER DCM PROJECT <name> RENAME TO <new_name>
+
 ALTER DCM PROJECT [ IF EXISTS ] <name> SET
   [ LOG_LEVEL = <log_level> ]
   [ COMMENT = '<string_literal>' ]
@@ -33,6 +35,9 @@ ALTER DCM PROJECT <name>
     Identifiers enclosed in double quotes are also case-sensitive.
 
     For more information, see [Identifier requirements](/sql-reference/identifiers-syntax).
+
+`new_name`
+:   Specifies the new identifier for the DCM project.
 
 `SET ...`
 :   Sets one or more specified properties or parameters for the DCM project:
@@ -103,7 +108,13 @@ For general information about roles and privilege grants for performing SQL acti
 
 ## Examples
 
-The following example sets the logging level for the DCM project named `my_project` to `DEBUG`:
+The following example renames the DCM project named `my_project` to `renamed_project`:
+
+Copy code
+
+```
+ALTER DCM PROJECT my_project RENAME TO renamed_project;
+```
 
 Copy code
 

@@ -89,8 +89,9 @@ cover these stages as follows:
 - Push latency (`snowpipe.streaming.consume.to.push.latency`) covers the time from when the connector reads the
   data until the rows are pushed to Snowpipe Streaming.
 
-The time until pushed rows become queryable doesn’t have its own metric, and there’s no end-to-end latency metric.
 A reported push doesn’t mean that the rows are queryable yet.
+End-to-end latency, from the source timestamp until Snowpipe Streaming commits the rows, is shown in the
+[Openflow Connectors Dashboard](/user-guide/data-integration/openflow/connectors-dashboard#label-openflow-dashboard-streaming-connectors).
 
 Each metric reports the highest value in each 1-minute reporting interval. Because these are maximums, and the
 consumer lag is reported per topic and partition while the push latency is

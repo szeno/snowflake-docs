@@ -41,11 +41,20 @@ Grant privileges, and grant the application role and database roles to the `dq_t
 >
 > ```
 > GRANT CREATE DATABASE ON ACCOUNT TO ROLE dq_tutorial_role;
-> GRANT EXECUTE DATA METRIC FUNCTION ON ACCOUNT TO ROLE dq_tutorial_role;
 > GRANT APPLICATION ROLE SNOWFLAKE.DATA_QUALITY_MONITORING_VIEWER TO ROLE dq_tutorial_role;
 > GRANT DATABASE ROLE SNOWFLAKE.USAGE_VIEWER TO ROLE dq_tutorial_role;
 > GRANT DATABASE ROLE SNOWFLAKE.DATA_METRIC_USER TO ROLE dq_tutorial_role;
 > ```
+
+`dq_tutorial_role` inherits `EXECUTE DATA METRIC FUNCTION` from `SNOWFLAKE.PUBLIC`. If an administrator opted out of or revoked that grant, grant the privilege to `dq_tutorial_role` before you continue. See [Data quality: EXECUTE DATA METRIC FUNCTION granted to SNOWFLAKE.PUBLIC by default](/release-notes/bcr-bundles/un-bundled/bcr-2471).
+
+In an opted-out or revoked account, run the following as ACCOUNTADMIN:
+
+Copy code
+
+```
+GRANT EXECUTE DATA METRIC FUNCTION ON ACCOUNT TO ROLE dq_tutorial_role;
+```
 
 Create a warehouse to query the table that contains the data and grant the USAGE privilege on the role to the `dq_tutorial_role` role:
 

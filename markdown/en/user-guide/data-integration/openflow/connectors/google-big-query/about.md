@@ -67,6 +67,7 @@ are replicating large data volumes.
 - The connector inherits all other limitations of the BigQuery CHANGES
   function. For more information, see the
   [BigQuery CHANGES function documentation](https://cloud.google.com/bigquery/docs/reference/standard-sql/time-series-functions#changes).
+- If a source table has, or has had, row-level access policies, only table administrators can access its historical data. Incremental sync for that table requires the `bigquery.rowAccessPolicies.overrideTimeTravelRestrictions` permission. For more information, see [IAM roles](/user-guide/data-integration/openflow/connectors/google-big-query/setup#label-bq-iam-roles).
 
 ## View replication
 

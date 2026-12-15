@@ -350,9 +350,13 @@ For more information about exploring data transfer cost, see
 
 The following limitations apply to centralized event sharing:
 
-Special regions
-:   Special regions such as FedRAMP regions and sovereign regions such as
-    AWS China regions are not supported.
+Unsupported regions and deployments
+:   Centralized event sharing isn’t supported in the following regions and deployments:
+
+    - Virtual Private Snowflake (VPS) deployments.
+    - Government and FedRAMP regions.
+    - China regions.
+    - Google Cloud Middle East Central 2 (Dammam, Saudi Arabia) region (`me-central2`).
 
 Private Links
 :   Sharing events over Private Links is not supported.

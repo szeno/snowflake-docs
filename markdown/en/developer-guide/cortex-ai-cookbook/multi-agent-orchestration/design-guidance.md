@@ -11,7 +11,7 @@ How to set up Snowflake CoWork profiles and their agents so they stay accurate, 
 ## Summary
 
 - Start with one profile and attach tools to it directly. It is the cheapest and fastest setup while the tool list is small.
-- Add subagents for ownership, reuse, or scale, not for accuracy. Routing does not make answers better or worse; it adds one extra agent run.
+- Add subagents for access boundaries enforced by grants, ownership, reuse of a whole agent across profiles, or scale, not for accuracy. Routing does not make answers better or worse; it adds one extra agent run.
 - Keep data that is used together in the same agent. Answers that need two agents’ data are noticeably less reliable.
 - Instructions matter more than structure. Good instructions improved accuracy in every setup, most on ambiguous questions.
 - Size is not a quality problem. Accuracy held up to 1,000 subagents; cost grows with how many tools a single agent carries.
@@ -21,6 +21,8 @@ How to set up Snowflake CoWork profiles and their agents so they stay accurate, 
 - A profile is an agent. It can answer with its own tools or hand the question to subagents through the `agent_router` tool.
 - When routing, the profile sees only each subagent’s name, display name, and description. It does not see the subagent’s instructions or tools.
 - A subagent sees only its own tools and instructions, not the rest of the profile.
+- Subagents don’t see the conversation. The profile passes each subagent only a rewritten query, so the profile’s instructions must turn follow-ups into self-contained questions. See the recipe’s [walkthrough](/developer-guide/cortex-ai-cookbook/multi-agent-orchestration#the-profile).
+- Descriptions can reach every user. When a caller lacks access to a subagent, the profile still receives that subagent’s name and description, and might repeat them in its refusal. Write display names and descriptions as if every user can read them. See the recipe’s [gotchas](/developer-guide/cortex-ai-cookbook/multi-agent-orchestration#gotchas).
 - This visibility model drives cost. An agent re-reads all of its tool definitions on every step, while a profile reads only one short entry per subagent.
 
 ## Choosing a setup
@@ -29,19 +31,20 @@ How to set up Snowflake CoWork profiles and their agents so they stay accurate, 
 
 - **Fits:** one team with a small set of data, or a team just starting.
 - **Why:** no routing step, so no routing mistakes, and the lowest latency and cost while the tool list is small.
-- **Watch:** cost rises with every tool you add, because each step re-reads all of them. Past a few dozen semantic views, a profile with subagents becomes cheaper, and a flat profile stops working entirely once its tools no longer fit in the model’s context (around a thousand semantic views).
+- **Watch:** cost rises with every tool you add, because each step re-reads all of them. Past a few dozen semantic views (about 30 in Snowflake’s evaluations), a profile with subagents becomes cheaper, and a flat profile stops working entirely once its tools no longer fit in the model’s context (about 1,100 semantic views).
 - **Move to pattern B when:** the profile grows past a few dozen semantic views, or a domain needs its own owner.
 
 ### Pattern B: One profile with domain subagents
 
 - **Fits:** several teams own their own data (for example, sales, finance, and operations), and all users get the same experience.
-- **Setup:** the profile keeps shared tools (connectors, charting, web search); each domain team owns a subagent with its data and tools. One subagent can be linked into several profiles.
+- **Setup:** the profile keeps shared tools (connectors, charting, web search); each domain team owns a subagent with its data and tools. One subagent can be linked into several profiles, with its instructions and budget. To reuse only another agent’s tool definitions, use `agent_toolset` instead.
+- **Access:** grant USAGE on each subagent only to the roles that may reach it. One profile serves every role; users without access to a subagent get a refusal. The [recipe](/developer-guide/cortex-ai-cookbook/multi-agent-orchestration) builds this.
 - **Cost:** routing adds an extra agent run per question, a few seconds and some credits. With hundreds of tools, a profile with subagents is two to three times cheaper than a flat profile.
 
 ### Pattern C: Several profiles by persona
 
 - **Fits:** groups of users who need different agents, instructions, or governance, for example a sales profile owned by sales operations.
-- **Setup:** one profile per persona, with each user mapped to exactly one profile. Subagents can be shared across profiles.
+- **Setup:** one profile per persona. Map each user to one profile; users with access to more than one get a profile picker (see [About CoWork profiles](/user-guide/snowflake-cortex/snowflake-cowork/about-cowork-profiles)). Subagents can be shared across profiles.
 - **Not for data access alone.** Use grants on agents and data instead of creating a profile per access level. The [recipe](/developer-guide/cortex-ai-cookbook/multi-agent-orchestration) shows how one profile serves several personas.
 
 ### Principles for splitting into agents
@@ -66,6 +69,7 @@ How to set up Snowflake CoWork profiles and their agents so they stay accurate, 
 - **Quality does not drop with more subagents.** Accuracy and routing held from 8 up to 1,000 subagents, and agents were not distracted by irrelevant ones.
 - **Adding subagents is cheap; piling tools on one agent is not.** Going from 8 to 100 subagents added little cost, while one agent with hundreds of tools cost several times more than the same tools spread across agents.
 - **Keep every agent to a focused set of tools.** This applies to subagents too: a subagent with hundreds of tools has the same cost problem as a flat profile.
+- **Budget each agent separately.** Token budgets cover orchestration only, not tool tokens, so a profile’s budget doesn’t cap its subagents’ spend. See the recipe’s [gotchas](/developer-guide/cortex-ai-cookbook/multi-agent-orchestration#gotchas).
 - **Keep descriptions short and specific.** Every routing decision reads them, and on Gemini models the combined routing text has a hard size limit.
 
 ## Before you roll out
@@ -77,4 +81,6 @@ Before you roll out, confirm the following:
 - Instructions name the right semantic view for each topic and define key terms.
 - Every subagent has its own instructions.
 - Data that is queried together lives in the same agent.
+- Descriptions and display names contain nothing you wouldn’t show every user.
+- Each agent has its own budget.
 - You have tested with questions that reflect your real traffic, including ambiguous and cross-domain ones. The recipe’s [routing evaluation](/developer-guide/cortex-ai-cookbook/multi-agent-orchestration#the-routing-evaluation) is a starting point.

@@ -453,6 +453,10 @@ ALTER DATABASE <name> PRIMARY
     >   the data quality issue. If `false`, the notification is sent, but it doesn’t identify which object had the issue.
     >
     > For more information about setting this parameter, including an example, see [Configure database settings for data quality notifications](/user-guide/data-quality-notifications#label-data-quality-notifications-database).
+    >
+    > The role that sets this property on an existing database must own the database or have both `MODIFY` on the database and `MANAGE DATA QUALITY` on the database or account. Owning the database satisfies `MANAGE DATA QUALITY` for that database. The database owner role must have `USAGE` on each configured notification integration; integration access is checked as the database owner.
+    >
+    > When this property is set in a `CREATE DATABASE` statement, the role that creates the database owns it and satisfies `MANAGE DATA QUALITY` for the new database. A separate account-level `MANAGE DATA QUALITY` grant isn’t required. The role still needs `CREATE DATABASE` on the account and `USAGE` on each configured notification integration.
 
     `OAUTH_AUTHORIZATION_SERVER = integration_name`
     :   Specifies the name of an [External OAuth security integration](/sql-reference/sql/create-security-integration-oauth-external) to use as the authorization server for MCP servers in this database. When set, Snowflake advertises the external issuer in the Protected Resource Metadata endpoint for MCP servers in this database, and rejects OAuth tokens that weren’t issued by the specified authorization server. This enforcement applies only to OAuth calls against MCP server endpoints.

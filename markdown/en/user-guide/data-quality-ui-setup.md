@@ -107,7 +107,7 @@ Administrators with the ACCOUNTADMIN role have all the privileges that they need
 Other users must have the following privileges and roles:
 
 - OWNERSHIP privilege on the table
-- EXECUTE DATA METRIC FUNCTION privilege on the account
+- `EXECUTE DATA METRIC FUNCTION` on the account. Snowflake grants this privilege to `SNOWFLAKE.PUBLIC`, so account roles inherit it unless an administrator opts out of or revokes the grant. See [Data quality: EXECUTE DATA METRIC FUNCTION granted to SNOWFLAKE.PUBLIC by default](/release-notes/bcr-bundles/un-bundled/bcr-2471).
 - SNOWFLAKE.DATA\_METRIC\_USER database role
 - SNOWFLAKE.CORTEX\_USER database role
 

@@ -288,7 +288,7 @@ The following configuration properties from v3 aren’t accepted in v4:
 The following Snowflake-provided custom converters aren’t available in v4:
 
 - `com.snowflake.kafka.connector.records.SnowflakeJsonConverter`
-- `com.snowflake.kafka.connector.records.SnowflakeAvroConverter`
+- `com.snowflake.kafka.connector.records.SnowflakeAvroConverter`. To keep its `RECORD_CONTENT` format while you migrate, see [Maintain compatibility with the v3 SnowflakeAvroConverter](#label-kafkahp-v3-avro-converter).
 - `com.snowflake.kafka.connector.records.SnowflakeAvroConverterWithoutSchemaRegistry`
 
 Use standard community converters instead:
@@ -314,6 +314,29 @@ Show lessSee more
 Warning
 
 If you use `org.apache.kafka.connect.json.JsonConverter` with `value.converter.schemas.enable=false`, integer values outside the 64-bit signed range (`-9223372036854775808` to `9223372036854775807`) aren’t stored correctly, and no error is reported. The v3 `SnowflakeJsonConverter` stored these values correctly. To keep these values, send them as JSON strings.
+
+### Maintain compatibility with the v3 SnowflakeAvroConverter
+
+Note
+
+`V3SnowpipeAvroConverter` is a compatibility feature for migrating from v3. For new connectors, we recommend `io.confluent.connect.avro.AvroConverter`.
+
+If you used `SnowflakeAvroConverter` in v3 and your queries, views, or streams depend on the format it wrote to `RECORD_CONTENT`, use `V3SnowpipeAvroConverter`. It’s available starting with connector version 4.5.0:
+
+Copy code
+
+```
+value.converter=com.snowflake.kafka.connector.records.V3SnowpipeAvroConverter
+value.converter.schema.registry.url=<schema_registry_url>
+snowflake.enable.schematization=false
+```
+
+It writes `RECORD_CONTENT` in the same format as `SnowflakeAvroConverter`, and adds `schema_id` to `RECORD_METADATA`. To read every record with one schema, as in v3, set `value.converter.reader.schema` to an Avro schema in JSON format.
+
+The converter needs Confluent Schema Registry. It differs from v3 in two ways:
+
+- It doesn’t write records it can’t convert to the table stage. Instead, the task fails, or with `errors.tolerance=all`, the record is skipped or sent to the dead-letter queue if you configured one.
+- For a record with a null value, it stores NULL instead of `{}`, and `behavior.on.null.values` decides whether a row is written.
 
 ### Authentication
 

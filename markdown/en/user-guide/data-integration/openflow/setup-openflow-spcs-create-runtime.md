@@ -24,7 +24,7 @@ To create a runtime in your Snowflake deployment:
    | --- | --- |
    | **Runtime Name** | Enter a name for your runtime. |
    | **Deployment** drop down | Choose the deployment previously created in [Set up Openflow - Snowflake Deployment: Create deployment](/user-guide/data-integration/openflow/setup-openflow-spcs-deployment) |
-   | **Node type tier** | Choose a node type tier from the **Node type tier** drop-down list. This specifies the CPU and heap memory available to each node. For guidance on choosing a tier, see [Runtime sizing and packing for CDC connectors](/user-guide/data-integration/openflow/connectors/cdc-runtime-sizing). |
+   | **Node type tier** | Choose a node type tier from the **Node type tier** drop-down list. This specifies the CPU and memory available to each node. For guidance on choosing a tier, see [Runtime sizing and packing for CDC connectors](/user-guide/data-integration/openflow/connectors/cdc-runtime-sizing). |
    | **Min/Max node** | In the **Min/Max node** range selector, select a range. The minimum value specifies the number of nodes that the runtime starts with when idle and the maximum value specifies the number of nodes that the runtime can scale up to, in the event of high data volume or CPU load. |
    | **Execute-as role** | Choose the execute-as role previously created in [Set up Openflow - Snowflake Deployment: Create the execute-as role and external access integrations](/user-guide/data-integration/openflow/setup-openflow-spcs-create-rr). |
    | **Usage Roles** | Optionally, select the roles created to grant usage to the runtime for required databases, schema, and table access. |

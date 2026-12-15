@@ -816,7 +816,7 @@ Non-relevant statement.
 
 Warning
 
-Notice that this statement removed from the migration because it is a non-relevant syntax. It means that it is not required in Snowflake.\*\*
+Notice that this statement removed from the migration because it is a non-relevant syntax. It means that it is not required in Snowflake.
 
 ### Description
 

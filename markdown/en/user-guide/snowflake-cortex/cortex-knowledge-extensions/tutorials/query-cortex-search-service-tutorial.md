@@ -399,7 +399,7 @@ if __name__ == "__main__":
 ## Step 3: Test the app
 
 1. Click **Run** to launch the Streamlit application.
-2. Select a CKE from the drop down menu on the left pane under **Select Cortex Knowledge Extension**.`
+2. Select a CKE from the drop down menu on the left pane under **Select Cortex Knowledge Extension**.
 3. Ask a question in the chat text box.
 
 ![A screenshot showing the "Ask a question" chat text box.](/static/images/cortex-knowledge-extensions/cke-chat-tester.png)

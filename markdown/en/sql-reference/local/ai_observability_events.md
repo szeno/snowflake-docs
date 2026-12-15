@@ -20,6 +20,7 @@ Typical records include:
 - **User feedback** on Cortex Agent and CoWork responses. CoCo ratings are [product feedback to Snowflake](/user-guide/cortex-code/observability#label-coco-product-feedback) and aren’t stored here.
 - **Evaluation runs** for Cortex Agents and External Agent (TruLens) applications
 - Cortex Search **request logs** when `REQUEST_LOGGING` is enabled on a service
+- **CoCo spans and events** for each prompt. For more information, see [Observability](/user-guide/cortex-code/observability).
 
 Ingested rows **can’t be modified**. Only administrators with the `SNOWFLAKE.AI_OBSERVABILITY_ADMIN` application role can delete rows for retention management.
 
@@ -106,6 +107,7 @@ Grant **object privileges** on the Cortex Agent, External Agent, or Cortex Searc
 | --- | --- | --- |
 | **Table functions** (recommended) | `MONITOR` (or OWNERSHIP) on the Cortex Agent or Cortex Search service; `USAGE` on the External Agent; plus `SNOWFLAKE.CORTEX_USER` where required by the feature | Routine monitoring and SQL queries scoped to one object |
 | **`AI_OBSERVABILITY_READER`** | `GRANT APPLICATION ROLE SNOWFLAKE.AI_OBSERVABILITY_READER TO ROLE …` | Limited admin scenarios that must read the raw table directly (bypasses object scoping) |
+| **`AI_OBSERVABILITY_COCO_READER`** | `GRANT APPLICATION ROLE SNOWFLAKE.AI_OBSERVABILITY_COCO_READER TO ROLE …`; plus `SNOWFLAKE.CORTEX_USER` | Read CoCo events across the account through `GET_AI_OBSERVABILITY_EVENTS` with the `SNOWFLAKE COCO` type |
 | **`AI_OBSERVABILITY_ADMIN`** | `GRANT APPLICATION ROLE SNOWFLAKE.AI_OBSERVABILITY_ADMIN TO ROLE …` | Delete rows for retention management only |
 
 Expand
@@ -130,8 +132,15 @@ GRANT APPLICATION ROLE SNOWFLAKE.AI_OBSERVABILITY_ADMIN
   TO ROLE <admin_role_name>;
 ```
 
+To let a role read CoCo events from all users in the account without granting access to the event table, grant the `AI_OBSERVABILITY_COCO_READER` application role. For the grant statements, see [Query CoCo events across your account](/user-guide/cortex-code/observability#label-coco-observability-reader).
+
 - **`AI_OBSERVABILITY_READER`**: Read the raw event table directly. Does not replace object privileges for the recommended table-function path.
-- **`AI_OBSERVABILITY_ADMIN`**: Delete rows in the event table for retention management.
+- **`AI_OBSERVABILITY_ADMIN`**: Delete rows in the event table for retention management. This role can also call `GET_AI_OBSERVABILITY_EVENTS` with the `SNOWFLAKE COCO` type.
+- **`AI_OBSERVABILITY_COCO_READER`** (preview): Call [GET\_AI\_OBSERVABILITY\_EVENTS](/sql-reference/functions/get_ai_observability_events-snowflake-local) with the `SNOWFLAKE COCO` type. This role can’t read, modify, or delete rows in the event table directly, and it doesn’t provide access to events for Cortex Agents, External Agents, or Cortex Search services.
+
+[Preview Feature](/release-notes/preview-features) — Open
+
+The `AI_OBSERVABILITY_COCO_READER` application role is available to all accounts. The other roles in the previous list aren’t in preview.
 
 Direct `SELECT` on the table typically requires `ACCOUNTADMIN` or membership in a role granted `AI_OBSERVABILITY_READER`, in addition to warehouse and database access as usual.
 

@@ -44,7 +44,7 @@ connector, choose the variant that meets your requirements.
 
 ## Limitations
 
-- Changes caused by moving or renaming folders aren’t captured during
+- Changes caused by moving, renaming, or deleting folders aren’t captured during
   incremental ingestion.
 - The connector doesn’t ingest empty (0-byte) files. It writes an info-level message for each skipped
   file to the event table. For more information, see [Logs](/user-guide/data-integration/openflow/monitor#label-openflow-logs).

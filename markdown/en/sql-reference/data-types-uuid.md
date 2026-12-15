@@ -28,6 +28,9 @@ The following considerations apply to the UUID data type:
   [Data types for Apache Iceberg™ tables](/user-guide/tables-iceberg-data-types).
 - [Hybrid tables](/user-guide/tables-hybrid) support UUID columns, including as a primary key, a foreign key, or a
   secondary index.
+- To generate a time-ordered version 7 UUID, use [UUIDV7](/sql-reference/functions/uuidv7). To read the
+  embedded Unix epoch timestamp in milliseconds from a version 7 UUID, use
+  [EXTRACT](/sql-reference/functions/extract) with the `epoch_millisecond` part.
 
 ## Specify a UUID data type
 
@@ -60,6 +63,7 @@ The following examples insert UUID values into tables:
 
 - [Insert a UUID value into a table](#label-uuid-example-inserting)
 - [Automatically generate UUID values when you insert rows into a table](#label-uuid-example-generating)
+- [Automatically generate time-ordered version 7 UUID values](#label-uuid-example-generating-v7)
 - [Store a UUID value in a semi-structured or structured type](#label-uuid-example-semi-structured)
 
 ### Insert a UUID value into a table
@@ -113,6 +117,56 @@ The following example shows you how to automatically generate UUID values when y
    | f353ca91-4fc5-49f2-9b9e-304f83d11914 | value_a       |
    | da563283-e201-4744-b158-221dd204a61f | value_b       |
    +--------------------------------------+---------------+
+   ```
+
+### Automatically generate time-ordered version 7 UUID values
+
+The following example shows you how to automatically generate time-ordered version 7 UUID values
+when you insert rows into a table:
+
+1. Create a table that uses the [UUIDV7](/sql-reference/functions/uuidv7) function to generate a
+   version 7 UUID value for each row inserted into the table:
+
+   Copy code
+
+   ```
+   CREATE OR REPLACE TABLE sample_generate_uuidv7 (
+     id UUID DEFAULT UUIDV7() NOT NULL,
+     sample_column VARCHAR);
+   ```
+2. Insert values into the table and omit the `id` column so that a UUID value is generated and
+   inserted automatically:
+
+   Copy code
+
+   ```
+   INSERT INTO sample_generate_uuidv7 (sample_column) VALUES
+     ('value_a'),
+     ('value_b');
+   ```
+3. Query the table and convert the embedded timestamp from each version 7 UUID to a
+   TIMESTAMP\_NTZ value. The scale argument `3` tells [TO\_TIMESTAMP](/sql-reference/functions/to_timestamp)
+   that the numeric input from [EXTRACT](/sql-reference/functions/extract) is in milliseconds:
+
+   Copy code
+
+   ```
+   SELECT
+     id,
+     sample_column,
+     EXTRACT(EPOCH_MILLISECOND FROM id) AS epoch_ms,
+     TO_TIMESTAMP_NTZ(EXTRACT(EPOCH_MILLISECOND FROM id), 3) AS created_ntz
+   FROM sample_generate_uuidv7
+   ORDER BY id;
+   ```
+
+   ```
+   +--------------------------------------+---------------+---------------+-------------------------+
+   | ID                                   | SAMPLE_COLUMN | EPOCH_MS      | CREATED_NTZ             |
+   |--------------------------------------+---------------+---------------+-------------------------|
+   | 01a21246-54e2-70f8-80fd-a9fa6ed155af | value_a       | 1795602928866 | 2026-11-25 10:35:28.866 |
+   | 01a21246-54e2-70f8-816b-d83dacd5ce40 | value_b       | 1795602928866 | 2026-11-25 10:35:28.866 |
+   +--------------------------------------+---------------+---------------+-------------------------+
    ```
 
 ### Store a UUID value in a semi-structured or structured type

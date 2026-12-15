@@ -19,7 +19,7 @@ For training, tuning, orchestrating, and governing machine learning models, see 
 
 Recipes follow the AI lifecycle, in reading order: start at Scope and work through to Operate. Select stages to filter.
 
-Scope2→Build13→Secure7→Evaluate10→Operate12
+Scope2→Build14→Secure7→Evaluate11→Operate12
 
 SearchTopicAllAI ObservabilityCortex AgentsCortex AI FunctionsCortex AI GatewayCortex CodeSemantic ViewsSnowflake MCPStatusAllGAPreview
 
@@ -50,6 +50,7 @@ SearchTopicAllAI ObservabilityCortex AgentsCortex AI FunctionsCortex AI GatewayC
 | [Cortex AI Gateway governance quickstart](/en/developer-guide/cortex-ai-cookbook/gateway-governance-quickstart) Route an app through Cortex AI Gateway with its own identity: both API formats, a model allowlist, traces, per-user cost, and a blocking quota. | OperateSecure | Cortex AI GatewayAI Observability | Preview |
 | [Agent CI/CD with dbt: per-PR builds, versioned deploys, and an evaluation gate](/en/developer-guide/cortex-ai-cookbook/agent-ci-cd-with-dbt) dbt builds the tables and semantic view, the agent ships as a versioned spec from a stage, and an evaluation gate in GitHub Actions blocks promotion. | OperateEvaluate | Cortex AgentsSemantic Views | GA |
 | [RLHF-like long-term memory for Cortex Agents](/en/developer-guide/cortex-ai-cookbook/agent-feedback-to-memory) Turn thumbs-up/down feedback into human-approved lessons that a Cortex Agent retrieves at runtime, with a memory vs. no-memory accuracy eval. | OperateEvaluateBuild | AI ObservabilityCortex AgentsSemantic Views | GA |
+| [Evaluate and optimize custom AI functions with experiments](/en/developer-guide/cortex-ai-cookbook/evaluate-optimize-ai-functions) Score a built-in AI call and a custom AI function on a labeled dataset, optimize the custom function's prompt and model, then deploy and compare the winner. | EvaluateBuild | Cortex AI Functions | GA |
 
 Expand
 

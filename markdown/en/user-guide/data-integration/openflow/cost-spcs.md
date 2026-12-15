@@ -53,8 +53,8 @@ Openflow uses compute pools for two different purposes:
   When all runtimes associated with a compute pool are stopped, the compute pool associated
   with the runtimes is scaled down to 0 nodes. No costs are incurred for a runtime compute pool when it is not in use.
 
-Credits are billed per-second with a 5-minute minimum. For information on the rate per Snowpark Container Services
-Compute Instance Family per hour, refer to Table 1(d) in the
+Credits are billed per second with a 60-second minimum. For information on the rate per Snowpark Container Services
+Compute Instance Family per hour, see Table 1(f) (First Generation SPCS Instances) in the
 [Snowflake Service Consumption Table](https://www.snowflake.com/legal-files/CreditConsumptionTable.pdf).
 
 The following views in the [Account Usage](/sql-reference/account-usage) schema provide additional details on Openflow
@@ -274,7 +274,7 @@ The runtime type you choose determines the runtime pods that are scheduled on th
 
 Each runtime type has size tiers that set the vCPUs and memory of the runtime pod. The runtime sizes and their scaling behavior are described in the following table:
 
-| Runtime type | Size tier | vCPUs | Heap memory (GB) | Snowflake Compute Pool instance family | Snowflake Compute Pool | Instance Family - vCPUs | Instance Family - memory (GB) |
+| Runtime type | Size tier | vCPUs | Memory (GB) | Snowflake Compute Pool instance family | Snowflake Compute Pool | Instance Family - vCPUs | Instance Family - memory (GB) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Small | S1 | 1 | 4 | CPU\_X64\_S | INTERNAL\_OPENFLOW\_0\_SMALL | 4 | 16 |
 | Small | S2 | 2 | 8 | CPU\_X64\_S | INTERNAL\_OPENFLOW\_0\_SMALL | 4 | 16 |
@@ -286,6 +286,9 @@ Each runtime type has size tiers that set the vCPUs and memory of the runtime po
 Expand
 
 Show lessSee more
+
+The JVM heap available to each runtime pod is approximately 60% of the pod’s memory. The remaining
+memory is available for direct memory, thread stacks, metaspace, and other non-heap use.
 
 The `INTERNAL_OPENFLOW_0_*` names shown here are the default; some deployments have a different, unique compute
 pool name instead. See [Compute pool naming and per-deployment attribution](#label-openflow-spcs-compute-pool-naming) for the full naming pattern.
@@ -312,7 +315,7 @@ disk volumes, and the Azure instance type used for CPU\_X64\_S supports seven.
 #### Example: M6 compared with L8
 
 The following example compares the best-case compute pool node counts for the same number of runtimes.
-Multiply the node count by the hourly rate for the instance family in Table 1(d) of the
+Multiply the node count by the hourly rate for the instance family in Table 1(f) (First Generation SPCS Instances) of the
 [Snowflake Service Consumption Table](https://www.snowflake.com/legal-files/CreditConsumptionTable.pdf).
 
 | Runtimes | M6: CPU\_X64\_SL nodes | L8: CPU\_X64\_L nodes (best case) |

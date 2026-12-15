@@ -48,8 +48,9 @@ where:
   default value of the variable.
 - `description` is a comment that describes the variable.
 
-You can use variables in the definitions of facts, dimensions, and metrics. You can also use variables in the WHERE clause when you
-[query the semantic view](#label-semantic-view-variable-query) with `SEMANTIC_VIEW(...)`.
+You can use variables in the definitions of facts, dimensions, and metrics. When you
+[query the semantic view](#label-semantic-view-variable-query) with the SEMANTIC\_VIEW clause, you can also use variables in the
+WHERE clause.
 
 Note
 
@@ -178,7 +179,8 @@ This example defines three variables:
   variable, the category is `HIGH`.
 - `multiplier` determines the calculation of the `weighted_sales` metric. The sales amounts are multiplied by this variable
   before being added up.
-- `target_region` filters results by region in the query WHERE clause. Unlike the other two variables, it isn’t
+- `target_region` filters results by region in the WHERE clause of a query that uses the
+  [SEMANTIC\_VIEW clause](#label-semantic-view-variable-query-semantic-view-clause). Unlike the other two variables, it isn’t
   referenced in a fact, dimension, or metric definition.
 
 Both `min_amount` and `multiplier` have default values, which means that you don’t need to set these variables when
@@ -240,8 +242,68 @@ You can’t use a subquery for the value of a variable (when creating the semant
 
 ## Setting a variable in a query
 
-When you query the semantic view, you can set values for variables in the
-[SEMANTIC\_VIEW](/sql-reference/constructs/semantic_view) expression:
+When you query a semantic view, you can set values for its variables. How you set the values depends on how you query the
+semantic view:
+
+- [Setting variables when querying with standard SQL](#label-semantic-view-variable-query-standard-sql) (recommended)
+- [Setting variables in the SEMANTIC\_VIEW clause](#label-semantic-view-variable-query-semantic-view-clause)
+
+If a variable doesn’t have a default value, you must set the variable when your query uses it. A query uses a variable if
+the variable appears in the definition of a fact, dimension, or metric that the query references, or (with the SEMANTIC\_VIEW
+clause) in the WHERE clause. If the query doesn’t use the variable, you don’t need to set it.
+
+### Setting variables when querying with standard SQL
+
+When you [specify the name of the semantic view in the FROM clause](/user-guide/views-semantic/querying#label-semantic-views-querying-standard-sql),
+set the variables in parentheses after the name of the semantic view:
+
+Copy code
+
+```
+SELECT ...
+  FROM <semantic_view> ( <variable> => <value> [ , ... ] ) [ AS <alias> ]
+  ...
+```
+
+For example, to query [the semantic view that you defined earlier](#label-semantic-view-variable-example):
+
+Copy code
+
+```
+SELECT region, sale_category, AGG(weighted_sales)
+  FROM sales_analysis(min_amount => 2000, multiplier => 1.5)
+  WHERE region = 'West'
+  GROUP BY region, sale_category;
+```
+
+Copy code
+
+```
++--------+---------------+---------------------+
+| REGION | SALE_CATEGORY | AGG(WEIGHTED_SALES) |
+|--------+---------------+---------------------|
+| West   | LOW           |              1500.0 |
++--------+---------------+---------------------+
+```
+
+This example overrides the default values of the `min_amount` and `multiplier` variables.
+
+When you set variables in a standard SQL query, follow these rules:
+
+- Use the `=>` operator between the variable name and the value. The `=` operator isn’t supported, unlike in the
+  SEMANTIC\_VIEW clause.
+- Specify the name of each variable that you set. You can’t pass values by position.
+- Set the variables in any order. Set only the variables that you want to override and any variables without a default
+  value that the query uses.
+- Don’t refer to a variable directly in the rest of the query. For example, you can’t use `target_region` in the WHERE
+  clause or the SELECT list. Variables only affect the facts, dimensions, and metrics whose definitions use them.
+
+  To filter on a value that you pass in a variable, define a dimension that uses the variable, and use that dimension in the
+  WHERE clause.
+
+### Setting variables in the SEMANTIC\_VIEW clause
+
+When you use the [SEMANTIC\_VIEW](/sql-reference/constructs/semantic_view) clause, set the variables in the VARIABLES clause:
 
 Copy code
 
@@ -290,11 +352,17 @@ Copy code
 
 This example overrides the default values of the `min_amount` and `multiplier` variables.
 
-The example also sets the `target_region` variable and uses the variable in the WHERE clause of the query.
+The example also sets the `target_region` variable and uses the variable in the WHERE clause of the query. Unlike the
+standard SQL form, the SEMANTIC\_VIEW clause lets you refer to variables in its WHERE clause.
 
-Note
+The `target_region` variable doesn’t have a default value. If the WHERE clause refers to `target_region` and you don’t set
+the variable, the query fails:
 
-If you define a variable that doesn’t have a default value and you don’t set that variable in the query, the query fails.
+Copy code
+
+```
+No value provided for variable 'TARGET_REGION', and no default value is defined.
+```
 
 ## Limitations
 

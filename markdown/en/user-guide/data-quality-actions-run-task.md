@@ -24,18 +24,19 @@ quarantine the rows that fail a check, start a remediation pipeline, or record t
 
 To configure an `EXECUTE_TASK` action, the role must have the following privileges:
 
-- The privileges required to modify the DMF association, such as MANAGE DATA QUALITY on the account or ownership of the table or view.
-  For more information, see [Access control for data quality](/user-guide/data-quality-access-control).
+- The privileges required to modify the DMF association. When the statement requires `MANAGE DATA QUALITY`, the role can satisfy
+  it through ownership of the schema or database that contains the monitored object, or through a grant on that schema, its
+  database, or the account. For more information, see [Access control for data quality](/user-guide/data-quality-access-control).
 - The EXECUTE TASK privilege on the account. This is the same privilege required to run [EXECUTE TASK](/sql-reference/sql/execute-task).
 - The OPERATE privilege on the target task.
 
-For example, suppose the `data_steward` role owns the table and configures the violation action. To let it run the
-`quarantine_bad_rows` task, grant the following privileges:
+For example, suppose the `data_steward` role owns a monitored table in `my_db.my_schema`. To grant `MANAGE DATA QUALITY` for
+the schema and let the role run the `quarantine_bad_rows` task, use the following statements:
 
 Copy code
 
 ```
-GRANT MANAGE DATA QUALITY ON ACCOUNT TO ROLE data_steward;
+GRANT MANAGE DATA QUALITY ON SCHEMA my_db.my_schema TO ROLE data_steward;
 GRANT EXECUTE TASK ON ACCOUNT TO ROLE data_steward;
 GRANT OPERATE ON TASK my_db.my_schema.quarantine_bad_rows TO ROLE data_steward;
 ```

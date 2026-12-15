@@ -48,7 +48,7 @@ Copy code
 ```
 REVOKE [ GRANT OPTION FOR ]
     {
-       { CREATE SCHEMA | MODIFY | MONITOR | USAGE } [ , ... ] } ON DATABASE <object_name>
+       { CREATE SCHEMA | MANAGE DATA QUALITY | MODIFY | MONITOR | USAGE } [ , ... ] } ON DATABASE <object_name>
        { globalPrivileges         | ALL [ PRIVILEGES ] } ON ACCOUNT
      | { accountObjectPrivileges  | ALL [ PRIVILEGES ] } ON { RESOURCE MONITOR | WAREHOUSE | COMPUTE POOL | DATABASE | INTEGRATION | EXTERNAL VOLUME } <object_name>
      | { schemaPrivileges         | ALL [ PRIVILEGES ] } ON { SCHEMA <schema_name> | ALL SCHEMAS IN DATABASE <db_name> }
@@ -81,7 +81,10 @@ globalPrivileges ::=
          | TAG }
       | EXECUTE { ALERT | DATA METRIC FUNCTION | MANAGED ALERT | MANAGED TASK | TASK }
       | IMPORT { SHARE | ORGANIZATION LISTING }
- | MANAGE { ACCOUNT SUPPORT CASES | APPLICATION SPECIFICATIONS | CORTEX EXTENSION SECURITY SCAN | EVENT SHARING | GRANTS | LISTING AUTO FULFILLMENT | ORGANIZATION SUPPORT CASES | SHARE TARGET | USER SUPPORT CASES | VISIBILITY | WAREHOUSES }
+      | MANAGE { ACCOUNT SUPPORT CASES | APPLICATION SPECIFICATIONS
+          | CORTEX EXTENSION SECURITY SCAN | DATA QUALITY | EVENT SHARING | GRANTS
+          | LISTING AUTO FULFILLMENT | ORGANIZATION SUPPORT CASES | SHARE TARGET
+          | USER SUPPORT CASES | VISIBILITY | WAREHOUSES }
       | MODIFY { LOG LEVEL | TRACE LEVEL | SESSION LOG LEVEL | SESSION TRACE LEVEL }
       | MONITOR { CORTEX EXTENSIONS | EXECUTION | SECURITY | USAGE }
       | OVERRIDE SHARE RESTRICTIONS | PURCHASE DATA EXCHANGE LISTING | RESOLVE ALL
@@ -108,7 +111,7 @@ accountObjectPrivileges ::=
    { MODIFY | USAGE } [ , ... ]
 -- For DATABASE
    { APPLYBUDGET | CREATE { DATABASE ROLE | SCHEMA }
-   | IMPORTED PRIVILEGES | MODIFY | MONITOR | USAGE } [ , ... ]
+   | IMPORTED PRIVILEGES | MANAGE DATA QUALITY | MODIFY | MONITOR | USAGE } [ , ... ]
 -- For EXTERNAL VOLUME
    { USAGE } [ , ... ]
 -- For FAILOVER GROUP
@@ -155,7 +158,7 @@ schemaPrivileges ::=
       | [ { DYNAMIC | EXTERNAL | HYBRID | ICEBERG | INTERACTIVE | ONLINE FEATURE } ] TABLE
       | TAG | TASK | TYPE | WORKSPACE | [ { MATERIALIZED | SEMANTIC } ] VIEW | ZEROCOPY CONNECTOR
       }
-   | MODIFY | MONITOR | USAGE
+   | MANAGE DATA QUALITY | MODIFY | MONITOR | USAGE
    [ , ... ]
 ```
 
@@ -392,6 +395,7 @@ Revoking grants on future objects of a specified type:
 
 ## Usage notes
 
+- `REVOKE ALL` and `REVOKE ALL PRIVILEGES` on a database or schema remove an explicit `MANAGE DATA QUALITY` grant. Revoking that grant doesn’t remove the privilege satisfied by ownership.
 - Privileges cannot be granted or revoked directly on any class. You can, however, create an instance of a class and
   revoke [instance roles](/sql-reference/snowflake-db-classes#label-instance-roles) from an
   account role. Revoke the CREATE <class\_name> privilege on the schema to prevent a role from creating an instance of a

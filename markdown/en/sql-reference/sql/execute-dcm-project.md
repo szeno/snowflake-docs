@@ -95,6 +95,10 @@ Where:
 :   Deploys the changes defined in the project’s definition files to the account; optionally specifies an alias for the
     deployment.
 
+    The alias must be a valid Snowflake identifier. It cannot contain slashes (`/`), be `FIRST`, `LAST`, `LIVE`, or `DEFAULT`
+    (case-insensitive), start with `version$` (case-insensitive), or match `DEPLOYMENT$N` or `VERSION$N` (case-insensitive,
+    where `N` is any number).
+
 `FROM ...`
 :   Specifies the source of the project definitions. `PREVIEW` always reads from a directory of source files. For `PLAN`
     and `DEPLOY`, provide exactly one of the following:

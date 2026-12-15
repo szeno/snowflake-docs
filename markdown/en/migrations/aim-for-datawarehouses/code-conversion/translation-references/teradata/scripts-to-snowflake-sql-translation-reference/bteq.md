@@ -190,11 +190,11 @@ $$
 
 #### 3. `.IF`, `.GOTO`, and `.LABEL` (Snowflake Scripting)
 
-When the BTEQ script target is **Snowflake Scripting** (SnowScript), **`.IF`**, **`.GOTO`**, and **`.LABEL`** are translated by modeling jumps as **nested procedure calls** and **early returns** inside a single **`EXECUTE IMMEDIATE`  … ``** block. Snowflake does not provide BTEQ-style goto/label semantics.
+When the BTEQ script target is **Snowflake Scripting** (SnowScript), **`.IF`**, **`.GOTO`**, and **`.LABEL`** are translated by modeling jumps as **nested procedure calls** and **early returns** inside a single **`EXECUTE IMMEDIATE $$ … $$`** block. Snowflake does not provide BTEQ-style goto/label semantics.
 
 | BTEQ construct | Snowflake Scripting approach |
 | --- | --- |
-| Script body with labels | Wrapped in `EXECUTE IMMEDIATE`  … `` with `DECLARE`, nested procedures, and a top-level `BEGIN … END` |
+| Script body with labels | Wrapped in `EXECUTE IMMEDIATE $$ … $$` with `DECLARE`, nested procedures, and a top-level `BEGIN … END` |
 | `.LABEL name` | Section `name` becomes a **nested procedure**; handoffs use `CALL name();` |
 | `.GOTO name` | `CALL name();` followed by `RETURN 'PROCESS FINISHED';` |
 | `.IF ERRORCODE …` | `IF (STATUS_OBJECT['SQLCODE'] …)` using a status object updated in `EXCEPTION` handlers |

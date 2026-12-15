@@ -50,7 +50,7 @@ The most significant difference is how data is stored in Snowflake:
 | Aspect | Legacy connector | New connector |
 | --- | --- | --- |
 | Issues table | Single table with an `ISSUE` column containing the full raw JSON as an `OBJECT` type. A flattened `_VIEW` is auto-generated. | Explicit columns per field. Column names are derived from Jira field display names. No raw JSON fallback. |
-| Other entities | Not available. Comments and worklogs are embedded in the issue JSON. | Separate tables: `BOARD`, `BOARD_ISSUE`, `BOARD_PROJECT`, `BOARD_SPRINT`, `CHANGELOG`, `COMMENT`, `DELETED_ISSUE`, `FIELD`, `ISSUE_REMOTE_LINK`, `ISSUE_SECURITY_SCHEME`, `ISSUE_TYPE`, `ISSUE_VOTE`, `ISSUE_WATCHER`, `PERMISSION`, `PRIORITY`, `PROJECT`, `PROJECT_COMPONENT`, `PROJECT_VERSION`, `RESOLUTION`, `SPRINT`, `STATUS`, `USER`, `USER_GROUP`, `WORKLOG`. See [Destination tables](/user-guide/data-integration/openflow/connectors/jira-cloud/about#label-jira-entities) for the full inventory. |
+| Other entities | Not available. Comments and worklogs are embedded in the issue JSON. | Separate tables: `BOARD`, `BOARD_ISSUE`, `BOARD_PROJECT`, `BOARD_SPRINT`, `CHANGELOG`, `COMMENT`, `DELETED_ISSUE`, `FIELD`, `FIELD_OPTION`, `ISSUE_REMOTE_LINK`, `ISSUE_SECURITY_SCHEME`, `ISSUE_TYPE`, `ISSUE_VOTE`, `ISSUE_WATCHER`, `PERMISSION`, `PRIORITY`, `PROJECT`, `PROJECT_COMPONENT`, `PROJECT_VERSION`, `RESOLUTION`, `SPRINT`, `STATUS`, `USER`, `USER_GROUP`, `WORKLOG`. See [Destination tables](/user-guide/data-integration/openflow/connectors/jira-cloud/about#label-jira-entities) for the full inventory. |
 | Views | Auto-generated `<table>_VIEW` with all issue fields flattened. | No views created. Data is directly queryable from the destination tables. |
 
 Expand

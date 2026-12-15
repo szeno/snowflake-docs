@@ -10,6 +10,37 @@ Snowflake uses semantic versioning for [Snowpark Library for Python](/developer-
 
 See [Snowpark Developer Guide for Python](/developer-guide/snowpark/python/index) for documentation.
 
+## Version 1.60.0: Dec 9, 2026
+
+### Snowpark Python API updates
+
+#### New features
+
+- `DataFrameReader.documents()` (Private Preview) reads with a schema now support `.heic` and `.heif` images.
+
+#### Improvements
+
+- Removed the experimental `Session.debug` API.
+- The `DataFrameReader.documents()` (Private Preview) docstring now recommends raising the warehouse’s `MAX_CONCURRENCY_LEVEL` to read more documents at the same time, because a larger warehouse does not help throughput.
+- Improved the `DataFrameReader.documents()` (Private Preview) docstring with more detailed descriptions and examples.
+
+#### Bug fixes
+
+- Fixed input validation in `DataFrameReader.jdbc` for incomplete partition options, invalid query timeouts, and missing required UDTF configuration. Package lists and pinned Snowpark versions are now preserved.
+- Hardened credential handling in `DataFrameReader.jdbc`: credentials come from Snowflake secrets, unsupported connection syntax is rejected, and driver error details are suppressed. Fixed special-character escaping in generated Java.
+- Fixed a bug in `DataFrameReader.jdbc` where `session_init_statement` and `query_timeout` were not applied during schema inference.
+- Fixed `DataFrameReader.jdbc` compilation errors for special-character, keyword, and case-distinct column names, and function-signature length errors for wide tables.
+- Fixed event table log collection with OpenTelemetry 1.46 and later, and logging calls that raised `TypeError` when another handler used the global OpenTelemetry logger provider.
+- Fixed a bug where `DataFrameReader.documents()` (Private Preview) could not read files on an external stage, such as one on Amazon S3: every file failed with a “file not found” error.
+
+### Snowpark local testing updates
+
+#### Bug fixes
+
+- Fixed a bug where `lag` and `lead` raised `ValueError` when the window was partitioned by more than one column, and where window functions over a `rows_between` frame returned wrong results with multiple partition columns.
+- Fixed a bug where `SnowflakeFile` raised `AttributeError` on cleanup after its constructor failed, and accepted unsupported modes.
+- Fixed a bug where the `%` operator returned the floor modulo instead of Snowflake’s truncated remainder for negative operands.
+
 ## Version 1.59.0: Dec 1, 2026
 
 ### Snowpark Python API updates

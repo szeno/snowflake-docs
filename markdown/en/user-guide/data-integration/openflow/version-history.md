@@ -6,6 +6,103 @@ To apply the latest updates to your deployment, runtimes, or connectors, see [Ma
 
 Show entries for:DeploymentRuntime / ConnectorControl Plane
 
+## December 11, 2026
+
+### Runtime Server 2026.12.11.13 + Runtime Extensions 2026.12.11.15
+
+- Applied security patches and dependency upgrades.
+
+## December 10, 2026
+
+### Runtime Server 2026.12.10.17
+
+- Applied security patches and dependency upgrades.
+- Upgraded the Runtime UI to version 0.99.0.
+- Added the ability to drain process groups from the canvas.
+
+### Runtime Extensions 2026.12.10.14
+
+- Salesforce (GA): Fixed empty values of non-nillable text fields, such as formula or auto-number fields, being written as the text “null” instead of NULL.
+- Salesforce (GA): Fixed Salesforce formula views failing the query when a formula divides by zero. They now return NULL.
+- CDC PostgreSQL (GA): Fixed snapshot pagination failing on tables with `jsonb` primary key columns.
+- CDC SQL Server (GA): Fixed a table schema change that was pending during a restart being missed. The SQL Server CDC processor now rebuilds its schema-change detection from SQL Server’s CDC DDL history when it starts.
+- CDC SQL Server (GA): Changed SQL Server CDC capture to commit its progress only after a capture batch completes, roll back uncommitted changes on failure, and re-emit table DDL on retry, so snapshots and changes don’t proceed without a durable starting LSN or schema event.
+- CDC SQL Server (GA): Added `MicrosoftSQLServerConnectionService`, with a bundled Microsoft SQL Server JDBC driver, for connecting to SQL Server with TLS.
+- Veeva Vault (Public Preview): Fixed Number fields with decimal places being truncated to whole numbers. They are now created in Snowflake with the scale declared in Vault. This requires the Veeva Vault Client Service to be configured on Unpack Veeva Vault Archive. Tables created before this change keep their existing column types and must be recreated to load decimal values.
+
+#### Gen 2 Connectors
+
+- CDC MySQL, CDC PostgreSQL (Public Preview), CDC SQL Server (Private Preview): Changed connectors to retry failed Snowflake and source database operations for about 72 hours. Earlier settings often retried errors effectively indefinitely, which could block replication.
+- CDC MySQL, CDC PostgreSQL (Public Preview), CDC SQL Server (Private Preview): Changed migration of a gen 1 connector whose Parameter Contexts inherit more than one level deep to fail with a clear error instead of silently dropping parameters. For SQL Server, if the required connection or destination parameters are only below the first inherited level, the flow is not offered for migration.
+- CDC MySQL, CDC PostgreSQL (Public Preview): Reduced redundant merge queries while the connectors work through a large change backlog.
+- CDC MySQL, CDC PostgreSQL (Public Preview): Improved connector setup. The table and column selection panels no longer shrink below a usable width in narrow windows, the RegEx table selection step shows the pattern above the preview, and field helper and error messages are spaced consistently below their fields.
+- CDC SQL Server (Private Preview): Improved connector setup. The table and column selection panels no longer shrink below a usable width in narrow windows, and field helper and error messages are spaced consistently below their fields.
+- SharePoint (Private Preview): Improved connector setup. The Replication details step shows the step name provided by the connector, long dialog titles no longer stretch the dialog, and field helper and error messages are spaced consistently below their fields.
+
+#### Gen 1 Connectors
+
+- CDC MySQL 0.68.0 (GA): Added a Merge Strategy parameter (`BASE` or `ADAPTIVE`) for the journal merge. The default `BASE` keeps the previous behavior.
+- Oracle Embedded License 0.59.0, Oracle Embedded License Public Sector 0.59.0, Oracle Independent License 0.58.0 (GA): Changed Fetch Rows by ROWID Range to discard snapshot work for tables that are no longer replicating, instead of continuing to fetch their rows.
+- Google Drive No Cortex 0.26.0, Google Drive No Cortex No DWD 0.8.0, Unstructured Google Drive CDC 0.32.0, Unstructured Google Drive CDC No DWD 0.9.0 (GA): Changed file deletion to remove a file’s staged objects by file ID prefix instead of a stage-wide pattern, so Snowflake no longer lists the whole stage on each delete.
+- Unstructured Box CDC 0.26.0, Unstructured Box To Stage No Cortex 0.23.0 (Public Preview): Changed file deletion and renaming to remove a file’s staged objects by file ID prefix instead of a stage-wide pattern, so Snowflake no longer lists the whole stage on each delete or rename.
+- Shopify 0.5.0 (Public Preview): Fixed failures while staging or writing Shopify data silently stopping the staging group. Each failure now raises an ERROR bulletin and the batch is dropped so processing continues.
+- Veeva Vault 0.11.0 (Public Preview): Fixed Number fields being truncated to whole numbers. Unpack Veeva Vault Archive now uses the Veeva Vault Client Service, so Number fields are created with the scale declared in Vault. Tables created before this change keep their existing column types and must be recreated to load decimal values.
+
+## December 9, 2026
+
+### Control Plane Core 0.144.0
+
+- BYOC Deployment upgrades that fail during preflight checks are now retried automatically.
+- Fixed an issue that caused deprovisioning some Gen 2 BYOC Deployments to fail.
+- Security patches and dependency upgrades.
+
+### Control Plane UI 0.104.0
+
+- Form field hints and error messages no longer overlap the next field.
+- Security patches and dependency upgrades.
+
+### Data Plane Service 0.144.0
+
+- Improved reliability of connector updates and Runtime resume.
+- Fixed an issue that caused connectors to fail to start with a missing-secret error after a Runtime restart.
+- Fixed an issue that caused Runtime create and update operations to fail on transient connection errors.
+- Fixed an issue that prevented resizing some Runtimes to a different size.
+- Security patches and dependency upgrades.
+
+### Data Plane UI 0.33.0
+
+- Form field hints and error messages no longer overlap the next field.
+- Security patches and dependency upgrades.
+
+### Runtime Operator 0.90.0
+
+- Fixed an issue that occasionally caused Runtime starts to fail, timing out resume and upgrade operations.
+- Security patches and dependency upgrades.
+
+### Ingress Controller 2026.12.9-13
+
+- Improved resilience of unauthenticated Openflow Endpoints, so a failing endpoint no longer affects other endpoints.
+- Security patches and dependency upgrades.
+
+### Openflow Token Refresher 1.25.0
+
+- Security patches and dependency upgrades.
+
+### SPCS Data Plane Agent 1.63.0
+
+- Fixed an issue where an interrupted Deployment update could leave the Deployment unable to recover.
+- Fixed an issue that caused gaps in Runtime telemetry for some Deployments.
+- Security patches and dependency upgrades.
+
+### AWS Data Plane Agent 1.83.0
+
+- Running `./upgrade.sh` without arguments no longer starts a deployment upgrade. The command reports whether an upgrade is available and directs you to start the upgrade from the Openflow UI.
+- New and existing BYOC Deployments are upgraded to Amazon EKS 1.37.
+- Underused Runtime nodes are now scaled down more readily, reducing infrastructure cost.
+- Improved resilience of unauthenticated Openflow Endpoints.
+- Fixed an issue that caused infrastructure updates to fail for Deployments with custom ingress security groups.
+- Security patches and dependency upgrades.
+
 ## December 8, 2026
 
 ### Runtime Server 2026.12.8.2
@@ -1437,6 +1534,7 @@ N/A
 ### AWS Data Plane Agent 1.61.0
 
 - Security patches and dependency upgrades.
+- Added support for upgrading deployments from the Openflow UI.
 - Fixed an intermittent deployment creation failure caused by IAM role availability
   delays due to eventual consistency.
 - Fixed a rare deployment deletion failure that occurred when Custom Resource

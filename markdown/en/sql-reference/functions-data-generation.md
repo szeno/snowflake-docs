@@ -29,6 +29,7 @@ is explicitly specified and because you can choose a data-generation function th
 | [RANDOM](/sql-reference/functions/random) | Returns a pseudo-random 64-bit integer. |
 | [RANDSTR](/sql-reference/functions/randstr) | Returns a random string of specified length. |
 | [UUID\_STRING](/sql-reference/functions/uuid_string) | Returns a random RFC 4122-compliant UUID as a formatted string. |
+| [UUIDV7](/sql-reference/functions/uuidv7) | Returns a time-ordered version 7 UUID as a UUID value. |
 | **Controlled Distribution** |  |
 | [NORMAL](/sql-reference/functions/normal) | Returns a normal-distributed floating point number, with specified mean and standard deviation. |
 | [UNIFORM](/sql-reference/functions/uniform) | Returns a uniformly random number within the specified range. |

@@ -20,7 +20,7 @@ The driver runs only when all of the following are true:
 
 - A 64-bit JVM, Java 8 or later.
 - Linux x86\_64 or aarch64, macOS x86\_64 or aarch64, or Windows x86\_64 or ARM64. On Linux the driver selects the glibc or musl library. When it cannot detect the C library, it selects glibc. Set `-Djdbc.libc=musl` on a musl host in that case.
-- `net.snowflake:snowflake-jdbc-native:5.0.0` with a platform classifier, or `net.snowflake:snowflake-jdbc-native-all:5.0.0`.
+- `net.snowflake:snowflake-jdbc-native:5.0.1` with a platform classifier, or `net.snowflake:snowflake-jdbc-native-all:5.0.1`.
 - A writable `java.io.tmpdir`. The driver copies the native library from the jar there and loads it with JNI.
 - No `snowflake-jdbc`, `snowflake-jdbc-fips`, or `snowflake-jdbc-thin` jar on the classpath.
 
@@ -35,7 +35,7 @@ To replace `snowflake-jdbc-fips`, use `snowflake-jdbc-native-fips` with a platfo
 - They reject `verify_certificates=false`, `tls_skip_verify=true`, and a private key that is 3DES-encrypted PKCS#8 or traditional encrypted PEM. AES-encrypted PKCS#8 and unencrypted keys work.
 - `SnowflakeDriver.getFipsStatus().isFips()` reports whether the process loaded the FIPS build in FIPS mode.
 
-After connecting, `DatabaseMetaData.getDriverVersion()` returns `5.0.0`.
+After connecting, `DatabaseMetaData.getDriverVersion()` returns `5.0.1`.
 
 ### `snowflake-jdbc-native`
 
@@ -49,7 +49,7 @@ Copy code
 <dependency>
   <groupId>net.snowflake</groupId>
   <artifactId>snowflake-jdbc-native</artifactId>
-  <version>5.0.0</version>
+  <version>5.0.1</version>
   <classifier>linux-x86_64</classifier>
 </dependency>
 ```
@@ -59,7 +59,7 @@ Gradle:
 Copy code
 
 ```
-implementation "net.snowflake:snowflake-jdbc-native:5.0.0:linux-x86_64"
+implementation "net.snowflake:snowflake-jdbc-native:5.0.1:linux-x86_64"
 ```
 
 ### `snowflake-jdbc-native-all`
@@ -74,7 +74,7 @@ Copy code
 <dependency>
   <groupId>net.snowflake</groupId>
   <artifactId>snowflake-jdbc-native-all</artifactId>
-  <version>5.0.0</version>
+  <version>5.0.1</version>
 </dependency>
 ```
 
@@ -83,7 +83,7 @@ Gradle:
 Copy code
 
 ```
-implementation "net.snowflake:snowflake-jdbc-native-all:5.0.0"
+implementation "net.snowflake:snowflake-jdbc-native-all:5.0.1"
 ```
 
 ### Set the classifier from the build machine

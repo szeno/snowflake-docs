@@ -263,6 +263,95 @@ you can monitor query activity in your Snowflake account.
 
 - To monitor query history in Snowflake, follow the instructions in [Monitor query activity with Query History](/user-guide/ui-snowsight-activity).
 
+## Best practices for optimizing queries on policy-protected tables
+
+Queries on tables that are protected by Snowflake masking or row access policies can be optimized further when the policy definitions
+follow the recommended patterns in this section. When a policy qualifies for optimization, queries run with lower latency, and the Spark
+connector doesn’t need to establish a connection with Snowflake to grant access to the data.
+
+A policy qualifies for optimization when Snowflake can evaluate the policy logic from session context alone (such as the current role, user,
+or tags) and determine that the session either has full, unmodified access to the data or, for a row access policy, sees no rows. When a
+policy has to inspect column values, run a subquery, or transform data, it doesn’t qualify for optimization and stays enforced through
+Snowflake.
+
+### Use supported context and system functions
+
+The following context and system functions can be evaluated from the session alone and qualify for optimization. This list isn’t
+exhaustive.
+
+| Function | Usage notes |
+| --- | --- |
+| `CURRENT_ROLE`, `CURRENT_USER`, `CURRENT_ACCOUNT`, `CURRENT_ACCOUNT_NAME`, `CURRENT_REGION` | Compare the value with a literal, an `IN` list, a computed value, or the result of a SQL UDF. You can also call these functions inside a SQL UDF that the policy uses. |
+| `IS_ROLE_IN_SESSION(name)` | `name` can be a literal, a computed value, the result of a SQL UDF, or a value derived from the column’s tag. Roles that the active role inherits are included. |
+| `IS_DATABASE_ROLE_IN_SESSION(name)` | `name` can be a literal, a computed value, the result of a SQL UDF, or a value read from the column’s tag. |
+| `SYSTEM$GET_TAG(tag, object, domain)` | Arguments can’t reference a column; Snowflake rejects a column argument when you create the policy. Always use the fully qualified tag name. For example, to read a tag on the current user, use `SYSTEM$GET_TAG('governance_db.public.dept_code', CURRENT_USER(), 'USER')`. |
+| `SYSTEM$GET_TAG_ON_CURRENT_COLUMN(tag)` | Masking policies only. Returns the tag value on the masked column. To check whether a column is untagged, use `IS NULL`. |
+
+Expand
+
+Show lessSee more
+
+Role names follow standard SQL comparison rules. `CURRENT_ROLE()` returns the stored role name, and `=`, `IN`, and `ARRAY_CONTAINS`
+compare it case-sensitively, so `'analyst'` doesn’t match the role `ANALYST`. By contrast, `IS_ROLE_IN_SESSION('analyst')` with a literal
+matches `ANALYST`, the same as an unquoted identifier.
+
+### Use supported operators and functions
+
+When you apply the following operators and functions to values that qualify for optimization (such as literals or the session functions
+listed above), the resulting expression also qualifies.
+
+- **Comparisons:** `=`, `<>`, `BETWEEN`, `IN`, `NOT IN`
+- **String functions:** `UPPER`, `LOWER`, `CONCAT`, `||`, `LEFT`, `SUBSTR`, `TRIM`, `STARTSWITH`, `ENDSWITH`, `CONTAINS`
+- **Array checks:** `ARRAY_CONTAINS` over an array literal or `ARRAY_CONSTRUCT`
+- **Null handling:** `COALESCE`, `NVL`, and `NULLIF`, compared with a value
+- **Pattern matching:** `LIKE` with no wildcard or with a single trailing `%`
+- **Logic and conditionals:** `NOT`, `AND`, `OR`, `CASE`, `IFF`, `DECODE`
+- **SQL UDFs:** Snowflake expands the UDF body into the policy and evaluates it together with the rest of the expression.
+
+### Combine multiple conditions with AND and OR
+
+When a policy combines multiple conditions with `AND` or `OR`, Snowflake can still optimize the query when one side alone determines the
+result, even if the other side doesn’t qualify (such as an `EXISTS` subquery or a column check):
+
+- With `OR`, the condition evaluates to `TRUE` as soon as a qualifying side is `TRUE`, without evaluating the other side.
+- With `AND`, the condition evaluates to `FALSE` as soon as a qualifying side is `FALSE`, without evaluating the other side. For a row
+  access policy, this case also qualifies for optimization and the session sees no rows.
+- Otherwise, Snowflake must evaluate the remaining expression, and the policy stays enforced.
+
+For example, consider a row access policy with the following body:
+
+Copy code
+
+```
+CURRENT_ROLE() IN ('ADMIN') OR EXISTS (SELECT 1 FROM mapping WHERE ...)
+```
+
+For a session running as `ADMIN`, the left side is `TRUE`, so the `OR` condition evaluates to `TRUE` without running the subquery, and the
+policy qualifies for optimization. For any other role, the left side is `FALSE`, so Snowflake must evaluate the `EXISTS` subquery and the
+policy stays enforced.
+
+### Order CASE and IFF branches for optimization
+
+Snowflake evaluates the branches of a `CASE` or `IFF` expression in order from top to bottom:
+
+- A branch whose condition evaluates to `FALSE` or `NULL` is skipped.
+- The first branch whose condition evaluates to `TRUE` determines the result. All later branches are ignored, even if they contain
+  `EXISTS` or `IN (SELECT ...)` subqueries or memoizable functions.
+- For a masking policy, the policy qualifies for optimization only when that matching branch returns the masked column’s values unchanged.
+
+Follow these guidelines when writing multi-branch policies:
+
+- **Put qualifying conditions first.** Place branches that check session context before branches that inspect column values or run
+  subqueries. If an earlier branch has a non-qualifying condition, the policy stays enforced even if that branch would return the same
+  value.
+- **Return the column unchanged in the branch that grants access.** Returning a partial mask, a function around the column, a subquery, or
+  a memoizable function keeps the policy enforced. Return the column as is, or with a cast that preserves every value: a wider policy
+  return type (such as `RETURNS STRING` for `VARCHAR(10)` or `RETURNS NUMBER(38,2)` for `NUMBER(10,0)`) or a round-trip cast through a
+  wider type and back (such as `val::TIME(9)::TIME(3)`). Casts that can change values, and `BINARY` values cast to a wider type and back,
+  don’t qualify.
+- **Account for memoizable functions.** A memoizable function whose body is an expression qualifies like any other SQL UDF. One whose body
+  runs a query doesn’t qualify, unless it appears only in the result of a skipped (`FALSE`) branch or in a branch after the matching one.
+
 ## Considerations for configuring data protection policies
 
 Consider the following items when you configure data protection policies:

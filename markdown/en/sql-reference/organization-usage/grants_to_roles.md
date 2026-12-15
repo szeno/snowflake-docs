@@ -47,7 +47,7 @@ Show lessSee more
 | NAME | VARCHAR | Name of the object on which the privilege is granted. |
 | TABLE\_CATALOG | VARCHAR | Name of the database for the current table or the name of the database that stores the instance of a class. |
 | TABLE\_SCHEMA | VARCHAR | Name of the schema for the current table or the name of the schema that stores the instance of a class. |
-| GRANTED\_TO | VARCHAR | `ACCOUNT ROLE`, `APPLICATION`, `APPLICATION_ROLE`, `DATABASE_ROLE`, `INSTANCE_ROLE`, or `USER`. |
+| GRANTED\_TO | VARCHAR | `ROLE` (an account role), `APPLICATION`, `APPLICATION_ROLE`, `DATABASE_ROLE`, `INSTANCE_ROLE`, or `USER`. |
 | GRANTEE\_NAME | VARCHAR | Identifier for the recipient role, the role to which the privilege is granted, or the name of the Snowflake Native App object. |
 | GRANT\_OPTION | BOOLEAN | `TRUE / FALSE`. If set to `TRUE`, the recipient role can grant the privilege to other roles. |
 | GRANTED\_BY | VARCHAR | Indicates the role that authorized a privilege grant to the grantee. `GRANTED_BY` displays empty for privileges granted by the SNOWFLAKE system role. |

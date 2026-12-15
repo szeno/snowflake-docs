@@ -9,6 +9,7 @@ For more recent feature updates, see [Snowflake server release notes and feature
 - [Dec 11, 2026: Hybrid tables in China (General availability)](/release-notes/2026/other/2026-12-11-hybrid-tables-china-ga)
 - [Dec 11, 2026: Caller’s-rights semantic views (Preview)](/release-notes/2026/other/2026-12-11-semantic-views-callers-rights-preview)
 - [Dec 11, 2026: Composable semantic views (Preview)](/release-notes/2026/other/2026-12-11-semantic-views-composability-preview)
+- [Dec 11, 2026: Implicit user memory in Snowflake CoWork (Preview)](/release-notes/2026/other/2026-12-11-si-implicit-user-memory-preview)
 - [Dec 10, 2026: AI\_EXTRACT updates (General availability)](/release-notes/2026/other/2026-12-10-ai-extract-accuracy-ga)
 - [Dec 10, 2026: Inverse functions for UDFs and external functions (General availability)](/release-notes/2026/other/2026-12-10-alter-function-inverse-function-ga)
 - [Dec 10, 2026: Claude Haiku 5.5, Grok 4.7, Gemini 4 Carbon and Hydrogen, and GPT-6.1 models (General availability)](/release-notes/2026/other/2026-12-10-cortex-models-ga)

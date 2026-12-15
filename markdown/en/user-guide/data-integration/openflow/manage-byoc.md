@@ -10,22 +10,29 @@ backing up flows, upgrading runtimes and connectors, and removing a deployment f
 
 ## Upgrade a BYOC deployment
 
-BYOC deployments aren’t upgraded automatically. You determine upgrade timing and frequency. You can upgrade a BYOC
-deployment [from the UI](#label-openflow-byoc-upgrade-ui) or
-[with the deployment agent script](#label-openflow-byoc-upgrade-agent-script).
+BYOC deployments aren’t upgraded automatically. You determine upgrade timing and frequency.
+
+Openflow offers an upgrade when a newer version is available and shows it in the Openflow UI. Upgrade from the UI on
+agent version 1.61.0 and newer, when the More options ([![Three vertical dots indicating more options](/static/images/icons/vertical-more-icon.png)](/static/images/icons/vertical-more-icon.png)) menu includes **Upgrade**. For older
+agents whose menu shows **Upgrade documentation**, use
+[Upgrade an older BYOC deployment from the agent](#label-openflow-byoc-upgrade-agent-script).
 
 ### What an upgrade changes
 
-When you upgrade a BYOC deployment from the UI or with the deployment agent script, Openflow updates the following:
+When you upgrade a BYOC deployment, Openflow updates the following:
 
 - **The deployment agent.** The agent image on the agent host is replaced. The agent EC2 instance isn’t replaced.
 - **The agent host operating system.** The agent host is upgraded in place with the latest Amazon Linux 2023 packages. The host
   reboots only when the kernel changes, and the reboot affects only the agent host, not the EKS cluster or running runtimes.
 - **Openflow components in the EKS cluster.** These components include the deployment service, deployment UI, ingress controller, runtime operator, and the supporting
   components that Openflow deploys, such as cert-manager and the other Helm-managed applications.
-- **EKS worker nodes.** Nodes are replaced one at a time with the latest Amazon EKS-optimized Amazon Linux 2023 AMI. Software that you installed
-  directly on a worker node isn’t kept, and Snowflake doesn’t support third-party software installed directly on EKS worker nodes. For more information, see
+- **EKS worker nodes.** Nodes are replaced one at a time with the latest Amazon EKS-optimized Amazon Linux 2023 AMI
+  recommended by [AWS Systems Manager](https://aws.amazon.com/systems-manager/). Software that you installed directly on a
+  worker node isn’t kept, and Snowflake doesn’t support third-party software installed directly on EKS worker nodes. For
+  more information, see
   [What happens to your software](/user-guide/data-integration/openflow/byoc-third-party-software#label-openflow-byoc-third-party-persistence).
+  Runtimes on a replaced node restart, and Openflow runtimes and connectors maintain data integrity across restarts
+  automatically.
 - **EKS add-ons.** Openflow pins and manages the versions of the EKS add-ons that it uses, such as `kube-proxy` and the Amazon EBS CSI driver. Don’t update them manually.
 - **The bundled Snowflake CLI on the agent host.** Each upgrade installs the CLI version that ships with that Openflow release.
 - **The EKS cluster’s Kubernetes version.** Openflow upgrades the cluster to the Kubernetes version that the release supports.
@@ -33,24 +40,22 @@ When you upgrade a BYOC deployment from the UI or with the deployment agent scri
 Openflow creates and manages the Amazon EKS cluster for a BYOC deployment. Don’t upgrade the EKS cluster or its node groups
 yourself with the AWS Management Console, AWS CLI, or `eksctl`. Changes made outside Openflow can break the deployment. If AWS
 notifies you that your cluster’s Kubernetes version is approaching the end of standard support, upgrade the deployment
-[from the UI](#label-openflow-byoc-upgrade-ui) or [with the deployment agent script](#label-openflow-byoc-upgrade-agent-script).
+[from the UI](#label-openflow-byoc-upgrade-ui) (or, for older agents,
+[with the deployment agent script](#label-openflow-byoc-upgrade-agent-script)).
 
 Important
 
-**Don’t update the CloudFormation stack after the initial setup**, for example from a Terraform or CI/CD pipeline. A stack update might replace
-the agent EC2 instance, and the replacement starts from the agent version and settings in the original stack, not the version
-that you upgraded to. Upgrade only from the UI or with the deployment agent script. If you manage the stack with automation,
-exclude the stack from routine automated updates. To add tags to an existing deployment, see
+**Don’t update the CloudFormation stack after the initial setup**, for example from a Terraform or CI/CD pipeline. A stack
+update might replace the agent EC2 instance, and the replacement starts from the agent version and settings in the
+original stack, not the version that you upgraded to. Upgrade only through Openflow: from the UI, or with the deployment
+agent script for agents older than 1.61.0. If you manage the stack with automation, exclude the stack from routine
+automated updates. To add tags to an existing deployment, see
 [Add or change tags on an existing deployment](/user-guide/data-integration/openflow/setup-openflow-byoc#label-openflow-byoc-tag-existing-deployment).
-
-To patch the agent host operating system without a new Openflow version, [connect to the deployment agent](#label-openflow-byoc-connect-agent) and run `./upgrade.sh`
-as the same user that you connected with (typically `ec2-user`), and not as `root`. The script refreshes the host operating system and reboots the host if required.
 
 ### Upgrade from the UI
 
-On the **Deployments** tab, an eligible BYOC deployment shows an **Upgrade** option in its More options
-([![Three vertical dots indicating more options](/static/images/icons/vertical-more-icon.png)](/static/images/icons/vertical-more-icon.png)) menu. If a deployment isn’t eligible, that option doesn’t appear, so
-[upgrade it with the deployment agent script](#label-openflow-byoc-upgrade-agent-script) instead.
+On agent version 1.61.0 and newer, when an upgrade is available, the **Deployments** tab shows an **Upgrade** option in the deployment’s More options
+([![Three vertical dots indicating more options](/static/images/icons/vertical-more-icon.png)](/static/images/icons/vertical-more-icon.png)) menu.
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
 2. In the navigation menu, select **Ingestion** » **Openflow**.
@@ -59,10 +64,14 @@ On the **Deployments** tab, an eligible BYOC deployment shows an **Upgrade** opt
 5. Look for the upgrade arrow to the left of the deployment name. This indicates an upgrade is available.
    [![Deployments tab showing the upgrade arrow indicator next to a deployment name](/static/images/openflow/upgrade-available-deployment.png)](/static/images/openflow/upgrade-available-deployment.png)
 6. Select [![Three vertical dots indicating more options](/static/images/icons/vertical-more-icon.png)](/static/images/icons/vertical-more-icon.png) next to the deployment » **Upgrade**.
+7. Review the current and target versions in the dialog, then confirm the upgrade.
+8. Monitor the deployment’s **State** on the **Deployments** tab. It changes to **Upgrading** while the upgrade runs and returns to **Active** when the upgrade completes. If the upgrade fails, the state changes to **Upgrade failed**.
 
-### Upgrade with the deployment agent script
+### Upgrade an older BYOC deployment from the agent
 
-Use the deployment agent script for older BYOC deployments that cannot be upgraded via the UI, or when you prefer to upgrade manually. This upgrades the agent, deployment service, deployment UI, ingress controller, runtime operator, and all other component dependencies.
+Use these steps when the deployment’s More options menu shows **Upgrade documentation** instead of **Upgrade**.
+That happens for BYOC deployments on an agent older than 1.61.0. This path upgrades the agent, deployment service,
+deployment UI, ingress controller, runtime operator, and other component dependencies.
 
 #### Connect to the deployment agent
 
@@ -82,7 +91,7 @@ Copy code
 cat ~/.upgrade
 ```
 
-The script will display the latest available version of the various deployment components.
+The output shows the latest available version of the various deployment components.
 
 If no upgrades are available, you will see an output similar to this:
 
@@ -104,19 +113,11 @@ DPS_CHART_VERSION_UPGRADE=
 DPUI_CHART_VERSION_UPGRADE=
 ```
 
-#### Upgrading the AMI for the Openflow BYOC deployment
-
-When you upgrade your Openflow BYOC deployment, Openflow will find and upgrade to the latest AMI for Amazon Linux 2023 recommended by
-[AWS Systems Manager](https://aws.amazon.com/systems-manager/).
-
-If a new AMI is found, it will restart all Openflow services in your deployment, and runtimes will be temporarily halted.
-Openflow runtimes and connectors maintain data integrity across restarts automatically.
-
-Snowflake does not automatically upgrade deployments. You determine upgrade timing and frequency.
-
 #### Initiate the upgrade
 
-If the output indicates that upgrades are available, run the following script to initiate the upgrade. Older Openflow deployments may use the script `upgrade-data-plane.sh` instead.
+If the output indicates that upgrades are available, run the following script to initiate the upgrade. On these agents,
+`./upgrade.sh` sets the upgrade versions from `~/.upgrade`. Older Openflow deployments may use the script
+`upgrade-data-plane.sh` instead.
 
 Copy code
 
@@ -171,9 +172,8 @@ openflow-apply-infrastructure.service: Deactivated successfully
 
 ## BYOC runtime restarts
 
-Snowflake doesn’t automatically upgrade BYOC runtimes. Upgrades happen only when a deployment owner
-initiates them through the Openflow UI or the deployment agent. For general restart behavior and guidance
-on designing resilient flows, see
+Snowflake doesn’t automatically upgrade BYOC runtimes. Runtime upgrades happen only when a deployment owner initiates
+them through the Openflow UI. For general restart behavior and guidance on designing resilient flows, see
 [Runtime availability and autoscaling behavior](/user-guide/data-integration/openflow/manage#label-openflow-runtime-availability).
 
 In addition to upgrades, BYOC runtimes can restart for the following reasons:

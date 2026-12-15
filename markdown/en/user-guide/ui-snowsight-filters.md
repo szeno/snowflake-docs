@@ -23,7 +23,7 @@ You can only use Snowsight to grant roles the ability to create custom filters.
 To grant a role permission to create custom filters for your account, do the following:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Projects** » **Dashboards** or another project tool.
+2. In the navigation menu, select **Projects** » **Legacy Dashboards** or another project tool.
 3. Select [![Show or hide filter](/static/images/snowsight/snowsight-query-history-filter.png)](/static/images/snowsight/snowsight-query-history-filter.png) and, if in a worksheet, select **Manage Filters**.
 4. In the dialog that appears, select **Edit Permission**.
 5. In the **Filter Permissions** dialog, select the roles you want to grant the ability to create filters to.
@@ -36,7 +36,7 @@ You must use Snowsight to create a filter, and you must use a role with permissi
 To create a custom filter, do the following:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Projects** » **Dashboards** or another project tool.
+2. In the navigation menu, select **Projects** » **Legacy Dashboards** or another project tool.
 3. Select [![Show or hide filter](/static/images/snowsight/snowsight-query-history-filter.png)](/static/images/snowsight/snowsight-query-history-filter.png) and, if in a worksheet, select **Manage Filters**.
 4. In the **Filters** dialog that appears, select **+ Filter**.
 5. To add a filter, complete the following:

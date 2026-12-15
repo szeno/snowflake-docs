@@ -111,7 +111,7 @@ regardless of generation.
 | **Account- or schema-level object** | Account-level `OPENFLOW RUNTIME INTEGRATION` object | Schema-level object; fully qualified name `<database>.<schema>.<runtime_name>`. Read and write access during connector execution is dictated by the runtime’s `EXECUTE_AS_ROLE`, not by the schema where the runtime object lives. |
 | **Required privilege** | `CREATE OPENFLOW RUNTIME INTEGRATION` on the account | `CREATE OPENFLOW RUNTIME` on the target schema, `USAGE` on the containing database, and `USAGE` on the deployment (schema owners can create without the explicit `CREATE OPENFLOW RUNTIME` grant) |
 | **Runtime object privileges** | `USAGE`, `OPERATE`, or `MONITOR` on the `OPENFLOW RUNTIME INTEGRATION` object | `USAGE`, `OPERATE`, or `MONITOR` on the runtime, and `USAGE` on its database and schema |
-| **Deletion** | Suspend, then delete from the UI (see [Runtime deletion workflow](#label-openflow-generations-runtime-deletion)) | **UI:** **Suspend** → **Delete** → **Drop** from the runtime menu on the **Runtimes** tab (see [Runtime deletion workflow](#label-openflow-generations-runtime-deletion)). **SQL:** `ALTER OPENFLOW RUNTIME ... SUSPEND` → `TERMINATE` → `DROP` |
+| **Deletion** | Suspend, then delete from the UI (see [Runtime deletion workflow](#label-openflow-generations-runtime-deletion)) | **UI:** **Suspend** → **Delete** → **Drop** from the runtime menu on the **Runtimes** tab (see [Runtime deletion workflow](#label-openflow-generations-runtime-deletion)). **SQL:** `ALTER OPENFLOW RUNTIME ... TERMINATE CASCADE` → `DROP ... CASCADE` (or `TERMINATE` → `DROP` for a runtime with no connectors) |
 | **Documentation** | [Set up Openflow - Snowflake Deployment: Create runtime](/user-guide/data-integration/openflow/setup-openflow-spcs-create-runtime), [Manage Openflow](/user-guide/data-integration/openflow/manage), [Openflow privileges](/user-guide/data-integration/openflow/privileges) | [Quickstart: gen 2 Openflow](/user-guide/data-integration/openflow/gen2/quickstart), [Second generation Openflow objects and interfaces](/user-guide/data-integration/openflow/gen2/index) |
 | **Generation** | Determined by the parent deployment. All runtimes added to a gen 1 deployment are gen 1. | Determined by the parent deployment. All runtimes added to a gen 2 deployment are gen 2. |
 
@@ -178,7 +178,10 @@ runtime, you can configure connectors in that runtime and manage their configura
 
 ### Runtime deletion workflow
 
-Before you delete a runtime in either generation, stop the connectors in that runtime.
+Before you delete a gen 1 runtime, stop the connectors in that runtime. For a gen 2 runtime, either
+terminate and drop its connectors first, or use `TERMINATE CASCADE` to terminate the runtime and
+its connectors together. With `TERMINATE CASCADE`, you don’t need to stop the connectors or suspend
+the runtime first.
 
 Gen 1 runtimes follow this workflow:
 
@@ -188,24 +191,36 @@ Copy code
 ACTIVE → (stop connectors) → (suspend) → SUSPENDED → (delete from UI) → removed
 ```
 
-Gen 2 runtimes follow this workflow:
+Gen 2 runtimes without connectors follow this workflow:
 
 Copy code
 
 ```
-ACTIVE → (stop connectors) → (suspend) → SUSPENDED → (terminate) → TERMINATED → (drop) → removed
+ACTIVE → (suspend) → SUSPENDED → (terminate) → TERMINATED → (drop) → removed
 ```
 
-`ALTER OPENFLOW RUNTIME ... TERMINATE` drains in-flight connector data before removal. Use
-`TERMINATE FORCE` to purge queues instead of draining when you accept possible data loss.
+Gen 2 runtimes with connectors follow this workflow when you use `TERMINATE CASCADE`:
+
+Copy code
+
+```
+ACTIVE → (terminate cascade) → TERMINATED → (drop cascade) → removed
+```
+
+If the runtime still contains connectors, `ALTER OPENFLOW RUNTIME ... TERMINATE` fails. Terminate
+and drop the connectors first, or use `TERMINATE CASCADE` to terminate the runtime and its
+connectors in one statement.
 
 From the UI:
 
-1. Stop connectors in the runtime.
+1. For a gen 1 runtime, stop the connectors in the runtime. For a gen 2 runtime, you don’t need to
+   stop or delete its connectors first, because **Delete** also terminates them (see step 4).
 2. Select **Launch Openflow**, open the **Runtimes** tab, and open the runtime **menu**.
 3. Select **Suspend**.
-4. From the same menu, select **Delete** (terminates the runtime).
-5. From the same menu, select **Drop**.
+4. From the same menu, select **Delete**. For a gen 2 runtime, this runs `TERMINATE CASCADE`, so
+   the runtime and its connectors are terminated together.
+5. From the same menu, select **Drop**. For a gen 2 runtime, this runs `DROP ... CASCADE`, so it also
+   removes the records for the runtime’s connectors.
 
 From SQL:
 
@@ -219,6 +234,19 @@ ALTER OPENFLOW RUNTIME my_db.my_schema.my_runtime TERMINATE;
 SELECT SYSTEM$WAIT_FOR_STABLE_OPENFLOW_RUNTIMES(600, 'my_db.my_schema.my_runtime');
 
 DROP OPENFLOW RUNTIME my_db.my_schema.my_runtime;
+```
+
+This example works only for a runtime that has no connectors. To delete a runtime that still has
+connectors, use the `CASCADE` variants of the same commands. `TERMINATE CASCADE` leaves the
+runtime and connector records in `TERMINATED` status, so `DROP` also needs `CASCADE`:
+
+Copy code
+
+```
+ALTER OPENFLOW RUNTIME my_db.my_schema.my_runtime TERMINATE CASCADE;
+SELECT SYSTEM$WAIT_FOR_STABLE_OPENFLOW_RUNTIMES(600, 'my_db.my_schema.my_runtime');
+
+DROP OPENFLOW RUNTIME my_db.my_schema.my_runtime CASCADE;
 ```
 
 In UI-driven workflows, wait for each step to finish before starting the next. In scripts, call
