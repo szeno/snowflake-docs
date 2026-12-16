@@ -2,6 +2,19 @@
 
 Some Snowflake features use the LOCAL schema of the SNOWFLAKE database to store telemetry data for logging and results analysis. The tables, views, and functions available in the LOCAL schema depend on which features you use in an account. Visibility of available objects in the LOCAL schema is access-controlled.
 
+The application roles or privileges that a role needs to query an object in the LOCAL schema depend on the
+feature that the object belongs to. For example:
+
+- **Cortex Analyst:** To query the [CORTEX\_ANALYST\_REQUESTS\_V](/sql-reference/local/cortex_analyst_requests_v) view, the role
+  must be granted the SNOWFLAKE.CORTEX\_ANALYST\_REQUESTS\_VIEWER or SNOWFLAKE.CORTEX\_ANALYST\_REQUESTS\_ADMIN application role.
+- **Data Quality:** To query the data quality views, such as
+  [DATA\_QUALITY\_MONITORING\_RESULTS](/sql-reference/local/data_quality_monitoring_results), the role must be granted the
+  SNOWFLAKE.DATA\_QUALITY\_MONITORING\_VIEWER or SNOWFLAKE.DATA\_QUALITY\_MONITORING\_ADMIN application role.
+- **AI Observability:** For the object privileges and application roles that are required to access AI Observability events,
+  see [AI\_OBSERVABILITY\_EVENTS table](/sql-reference/local/ai_observability_events).
+
+For the requirements for a specific table, view, or function, see its reference page.
+
 For the full reference on `AI_OBSERVABILITY_EVENTS`, see [AI\_OBSERVABILITY\_EVENTS table](/sql-reference/local/ai_observability_events).
 
 ## LOCAL tables

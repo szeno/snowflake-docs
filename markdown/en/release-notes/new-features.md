@@ -44,6 +44,7 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 
 ## Recent feature updates
 
+- [Dec 15, 2026: DeepSeek V4.1 Flash 1214 model (Preview)](/release-notes/2026/other/2026-12-15-deepseek-v4-1-flash-1214-preview)
 - [Dec 14, 2026: Significant improvements to the data quality dashboard public preview](/release-notes/2026/other/2026-12-14-data-quality-dashboard-rbac)
 - [Dec 14, 2026: Embedding Streamlit in Snowflake apps over private connectivity (General availability)](/release-notes/2026/other/2026-12-14-sis-embedding-private-connectivity-ga)
 - [JDBC Driver (v5.0.1)](/release-notes/clients-drivers/jdbc-2026)
@@ -54,6 +55,7 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 - [Python Connector (v5.4.0)](/release-notes/clients-drivers/python-connector-2026)
 - [Dec 10, 2026: AI\_EXTRACT updates (General availability)](/release-notes/2026/other/2026-12-10-ai-extract-accuracy-ga)
 - [Dec 10, 2026: Inverse functions for UDFs and external functions (General availability)](/release-notes/2026/other/2026-12-10-alter-function-inverse-function-ga)
+- [Dec 10, 2026: CoCo Desktop v2.1.7](/release-notes/2026/other/2026-12-10-coco-desktop-v2-1-7)
 - [Dec 10, 2026: Claude Haiku 5.5, Grok 4.7, Gemini 4 Carbon and Hydrogen, and GPT-6.1 models (General availability)](/release-notes/2026/other/2026-12-10-cortex-models-ga)
 - [Dec 10, 2026: Snowflake Data Clean Rooms updates](/release-notes/2026/other/2026-12-10-dcr)
 - [Dec 10, 2026: Google Gemini 4 Neon model (General availability)](/release-notes/2026/other/2026-12-10-gemini-4-neon-ga)
@@ -94,6 +96,7 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 - [Dec 3, 2026: Semantic View Autopilot import of Looker explores from Horizon Catalog connectors (Preview)](/release-notes/2026/other/2026-12-03-semantic-view-autopilot-looker-import-preview)
 - [Dec 3, 2026: Data Movement Policy Events scanner in the Trust Center (General availability)](/release-notes/2026/other/2026-12-03-trust-center-data-movement-policy-events-scanner-ga)
 - [PHP PDO Driver (v4.4.0)](/release-notes/clients-drivers/php-pdo-2026)
+- [Snowflake CLI (v3.35.0)](/release-notes/clients-drivers/snowflake-cli-2026)
 - [Dec 2, 2026: CoCo Desktop v2.1.2](/release-notes/2026/other/2026-12-02-coco-desktop-v2-1-2)
 - [Dec 2, 2026: Data registration billing for Parquet Direct tables](/release-notes/2026/other/2026-12-02-parquet-direct-data-registration-billing)
 - [Dec 1, 2026: Migrate Tableau and Power BI dashboards from Horizon Catalog connectors on Azure (Preview)](/release-notes/2026/other/2026-12-01-dashboards-connected-bi-migration-azure-preview)

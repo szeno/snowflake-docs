@@ -13,7 +13,7 @@ Alternative for [DATEDIFF](/sql-reference/functions/datediff).
 Copy code
 
 ```
-TIMEDIFF( <date_or_time_part> , <date_or_time_expr1> , <date_or time_expr2> )
+TIMEDIFF( <date_or_time_part> , <date_or_time_expr1> , <date_or_time_expr2> )
 ```
 
 ## Arguments
@@ -35,6 +35,7 @@ Returns an integer representing the number of units (seconds, days, etc.) differ
 ## Usage notes
 
 - Output values can be negative, for example, -12 days.
+- If either argument is NULL, the function returns NULL.
 
 - The function supports units of years, quarters, months, weeks, days, hours, minutes, seconds, milliseconds, microseconds, and nanoseconds.
 - If `date_or_time_part` is `week` (or any of its variations), the output is controlled by the [WEEK\_START](/sql-reference/parameters#label-week-start) session parameter. For more details, including examples, see

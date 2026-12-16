@@ -148,6 +148,44 @@ of the job is the same as the per\_capita\_GDP in that country.
 >     ON pcg.per_capita_GDP = p.annual_wage AND p.country = pcg.name;
 > ```
 
+## IN subqueries
+
+An IN subquery checks whether a value is included in the values that the subquery returns. IN is shorthand for `= ANY`, and NOT IN
+is shorthand for `!= ALL`. IN subqueries can be correlated or uncorrelated.
+
+For example, the following query finds the departments that have at least one employee:
+
+Copy code
+
+```
+SELECT department_id
+  FROM departments d
+  WHERE d.department_id IN (
+    SELECT e.department_id
+      FROM employees e);
+```
+
+To find the departments that have no employees, use
+[NOT EXISTS](/sql-reference/operators-subquery#label-operators-subquery-exists):
+
+Copy code
+
+```
+SELECT department_id
+  FROM departments d
+  WHERE NOT EXISTS (
+    SELECT 1
+      FROM employees e
+      WHERE e.department_id = d.department_id);
+```
+
+Don’t use NOT IN for this query unless the subquery can’t return NULL values. If any value that the subquery returns
+is NULL, NOT IN returns no rows. To use NOT IN, filter out NULL values in the subquery, for example with
+`WHERE e.department_id IS NOT NULL`.
+
+For the syntax and usage notes, see [IN and NOT IN subquery operators](/sql-reference/operators-subquery#label-operators-subquery-in). To use IN with a list of
+values instead of a subquery, see [[ NOT ] IN](/sql-reference/functions/in).
+
 ## Limitations
 
 Although subqueries can contain a wide range of SELECT statements, they have the following limitations:

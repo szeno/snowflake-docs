@@ -16,7 +16,6 @@ releases, features are updated, and new versions of clients, drivers, libraries,
     - For earlier release notes, see:
       - [Server releases and feature updates in 2025](/release-notes/new-features-2025)
       - [Server releases and feature updates in 2024](/release-notes/new-features-2024)
-      - [Server releases and feature updates in 2023](/release-notes/new-features-2023)
 
 Client, driver, and library release notes
 :   [Release notes](/release-notes/clients-drivers/monthly-releases) and [support information](/release-notes/requirements) on clients (such as

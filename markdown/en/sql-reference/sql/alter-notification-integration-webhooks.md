@@ -59,33 +59,23 @@ ALTER [ NOTIFICATION ] INTEGRATION [ IF EXISTS ] <name> UNSET {
         You can only specify the following URLs:
 
         - URLs for Slack webhooks. These URLs must start with `https://hooks.slack.com/services/`.
-        - URLs for Microsoft Teams webhooks. These URLs must use one of the following formats:
+        - URLs for Microsoft Teams webhooks. These URLs must use the following format:
 
-          - Up until November 30, 2025, Microsoft Teams supports URLs in the following format:
+          Copy code
 
-            Copy code
+          ```
+          https://<host>.environment.api.powerplatform.com/powerautomate/automations/direct/workflows/<secret>/triggers/manual/paths/invoke
+          ```
 
-            ```
-            https://<hostname>.<region>.logic.azure.com:443/workflows/<secret>
-            ```
-          - [From November 30, 2025 onward](https://learn.microsoft.com/en-us/troubleshoot/power-platform/power-automate/flow-run-issues/triggers-troubleshoot?tabs=new-designer#changes-to-http-or-teams-webhook-trigger-flows),
-            Microsoft Teams supports URLs in the following format:
+          `<host>` can be the host of a default environment (for example, `default<id>.<n>`) or of a managed or production environment (without the `default` prefix). Some trigger URLs include an additional `/cu/<digits>/` path segment, in the following format:
 
-            Copy code
+          Copy code
 
-            ```
-            https://<host>.environment.api.powerplatform.com/powerautomate/automations/direct/workflows/<secret>/triggers/manual/paths/invoke
-            ```
+          ```
+          https://<host>.environment.api.powerplatform.com/powerautomate/automations/direct/cu/<digits>/workflows/<secret>/triggers/manual/paths/invoke
+          ```
 
-            `<host>` can be the host of a default environment (for example, `default<id>.<n>`) or of a managed or production environment (without the `default` prefix). Some trigger URLs include an additional `/cu/<digits>/` path segment, in the following format:
-
-            Copy code
-
-            ```
-            https://<host>.environment.api.powerplatform.com/powerautomate/automations/direct/cu/<digits>/workflows/<secret>/triggers/manual/paths/invoke
-            ```
-
-            The trigger URL can also include a query string (for example, `api-version`, `sp`, `sv`, and `sig`). Use the full trigger URL, exactly as Power Automate issues it, as the value of the secret.
+          The trigger URL can also include a query string (for example, `api-version`, `sp`, `sv`, and `sig`). Use the full trigger URL, exactly as Power Automate issues it, as the value of the secret.
 
           Note
 

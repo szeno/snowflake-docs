@@ -96,7 +96,7 @@ Show lessSee more
 | [`secrets`](#label-snowflake-apps-manifest-secrets) | Snowflake secrets mounted under `/secrets/<name>/` |
 | [`external_access_integrations`](#label-snowflake-apps-manifest-external-access-integrations) | External access integrations for the running service |
 | [`compute_resource`](#label-snowflake-app-runtime-app-yml-serverless) | Compute the service runs on. Default `MANAGED_COMPUTE_POOL`. `SERVERLESS` is in Public Preview |
-| [`url_prefix`](#label-snowflake-app-runtime-app-yml-serverless-url), [`health_check`](#label-snowflake-app-runtime-app-yml-serverless-health-check) | Endpoint prefix and readiness path. Serverless only |
+| [`url_prefix`](#label-snowflake-app-runtime-app-yml-serverless-url), [`health_check`](#label-snowflake-app-runtime-app-yml-serverless-health-check) | Endpoint prefix and health check path. Serverless only |
 | [`install`](#label-snowflake-apps-manifest-install) | Commands run before the build. Top-level only |
 | `runtime` | `python` or `node` (case-insensitive). Default `node`. Top-level only; ignored inside a target. Python runs on serverless compute (Public Preview) |
 | [`build`](#label-snowflake-apps-manifest-build) | Build commands. Top-level only |
@@ -500,8 +500,9 @@ deploy. Update links and bookmarks when you do.
 
 Available to all accounts.
 
-Serverless only. An HTTP path that Snowflake uses to determine whether the app
-is ready:
+Serverless only. An HTTP path that Snowflake requests to check the app’s
+health, both when a new version starts and about every 5 seconds while the app
+runs:
 
 Copy code
 
@@ -509,12 +510,26 @@ Copy code
 health_check: /healthz
 ```
 
-If you omit it, Snowflake checks `/`. Make sure the route responds without
-depending on a user interaction.
+If you omit it, Snowflake checks `/`. A check passes only when the route
+answers `200` within 100 milliseconds. Any other status, such as `503`, or a
+slower answer fails the check. Make sure the route responds without depending
+on a user interaction.
 
 A deploy waits up to one minute for the new version to pass this check. If it
 doesn’t, the deploy fails and the app goes back to the last version that
 passed.
+
+While the app runs, if the check keeps failing for about 15 seconds,
+Snowflake marks the app unhealthy and stops it within a few minutes. The next
+request to the app starts it again.
+
+Write the route so that it answers at once:
+
+- Don’t query Snowflake or do other slow work in it. Answer from state that the
+  app keeps in memory.
+- Return `503` when the app has detected that it can’t do its job, for example
+  when its queries keep failing or timing out. Otherwise, return `200`. A single
+  failing query isn’t a reason to return `503`.
 
 ### install
 

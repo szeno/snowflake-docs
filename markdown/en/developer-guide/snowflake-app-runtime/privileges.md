@@ -5,10 +5,11 @@ apps. The [deploy pipeline](/developer-guide/snowflake-app-runtime/deploy)
 packages your application during the build phase and creates the service in the
 deploy phase. You don’t provision build or packaging infrastructure yourself.
 
-Have an account administrator complete
-[account setup](/developer-guide/snowflake-app-runtime/account-admin-setup)
-so `snow app setup` and `snow app deploy` use shared account defaults. Until an
-administrator completes setup, deploys go to a
+Have an account administrator set up
+[account or role defaults](/developer-guide/snowflake-app-runtime/account-admin-setup)
+so `snow app setup` writes a shared database into each project’s `app.yml`.
+`snow app deploy` then deploys to whatever `app.yml` says. Until an administrator
+sets defaults, `snow app setup` uses your
 [personal database](/user-guide/personal-databases), which you can’t share with
 other roles.
 
@@ -41,19 +42,22 @@ all of them in a schema, or on those created later. See
 
 ## Deploy with the CLI
 
-For the recommended team path (`snow app setup` then `snow app deploy` to shared
-account defaults), you need:
+For the recommended team path (`snow app setup` writes a shared database from the
+account or role defaults into `app.yml`, then `snow app deploy` deploys there), you need:
 
-- [Account administrator setup for Snowflake App Runtime](/developer-guide/snowflake-app-runtime/account-admin-setup)
-  completed (or equivalent account defaults and grants).
-- A deploy role that was selected during that setup (or equivalent privileges).
+- Account or role defaults set in
+  [Account administrator setup for Snowflake App Runtime](/developer-guide/snowflake-app-runtime/account-admin-setup)
+  (or equivalent grants on the database, schema, and warehouse in `app.yml`).
+- A deploy role that has role defaults, or that gets the account defaults’
+  grants through `PUBLIC` (or equivalent privileges).
 - A project with an `app.yml` file.
 
 Personal-database deploys don’t require administrator setup, but you can’t share
 apps deployed there. See
 [Getting started with Snowflake App Runtime](/developer-guide/snowflake-app-runtime/getting-started).
 
-Deploy roles receive the grants they need during Snowsight setup. When you run
+Saving defaults in Snowsight grants the deploy privileges: role defaults grant them
+to the role, and account defaults grant them to `PUBLIC`. When you run
 `snow app deploy`, Snowflake provisions the artifact repository and runs the
 remote build for you.
 
@@ -72,8 +76,8 @@ role, because a new app is owned by the primary role.
 If you run [CREATE APPLICATION SERVICE](/sql-reference/sql/create-application-service) directly (without
 `snow app deploy`), the creating role needs the privileges listed on that
 command page. Schema-level `CREATE` privileges for deploy roles are normally
-granted during
-[account administrator setup](/developer-guide/snowflake-app-runtime/account-admin-setup).
+granted when an administrator saves
+[account or role defaults](/developer-guide/snowflake-app-runtime/account-admin-setup).
 
 ## Artifact repository privileges for SQL workflows
 

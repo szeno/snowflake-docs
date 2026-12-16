@@ -12,6 +12,8 @@ snow dbt deploy
   --source <source>
   --profiles-dir <profiles_dir>
   --env-file-dir <env_file_dir>
+  --exclude <exclude>
+  --exclude-gitignore
   --force / --no-force
   --default-target <default_target>
   --unset-default-target
@@ -83,6 +85,12 @@ snow dbt deploy
 
 `--env-file-dir TEXT`
 :   Path to directory containing env.yml. If provided, the file is injected into the deployed project root, overwriting any env.yml present in –source.
+
+`--exclude TEXT`
+:   Folder or file in the project to leave out of the upload, as a path relative to the project root, e.g. docs or models/scratch.sql. Repeatable: pass –exclude once per path. An excluded folder is excluded with everything in it. A path that does not exist prints a warning and is skipped. Excluded files are not uploaded to the dbt project object. Default: [].
+
+`--exclude-gitignore`
+:   Leave out files matched by the .gitignore file in the project root. Only the project-root .gitignore is read. dbt\_project.yml and the profiles file used for the deploy are always uploaded. Can be combined with –exclude. Default: False.
 
 `--force / --no-force`
 :   Recreates the dbt project object with CREATE OR REPLACE DBT PROJECT. This removes all existing versions and run history. Default: False.
@@ -251,6 +259,19 @@ The `snow dbt deploy` command uploads local files to a temporary stage and eithe
 - [dbt\_projects\_profiles.yml](/user-guide/data-engineering/dbt-projects-on-snowflake-best-practices#label-dbt-projects-profiles-file) or `profiles.yml`: A dbt connection profile definition referenced in `dbt_project.yml`. The selected profile file must define the database, role, schema, and type. If both files are present, Snowflake uses `dbt_projects_profiles.yml` and ignores `profiles.yml` during deployment, compilation, and subsequent commands.
 - By default, dbt Projects on Snowflake uses your target schema (`target.schema`) specified from your dbt environment or profile. When you execute a dbt project object, dbt attempts to create the target schema specified in the profile file if it doesn’t already exist. For more information, see [Understand schema generation and customization](/user-guide/data-engineering/dbt-projects-on-snowflake-schema-customization).
 
+The command uploads every file and folder under `--source` except names that start with a dot, such as `.git`, `.env`, and `.venv`. To leave out other files, use `--exclude`, `--exclude-gitignore`, or both. When files are excluded, the command output shows how many. These rules apply:
+
+- `--exclude` takes a folder or file path relative to the project root (`--source`), not to the current directory. Pass `--exclude` once for each path.
+- An excluded folder is excluded with everything in it. Values are paths, not glob patterns. For example, `--exclude docs` excludes only the `docs` folder at the project root, not every folder named `docs`.
+- If an `--exclude` path does not exist, the command prints a warning, skips the path, and continues the deploy. A CI job can exclude a generated folder such as `dbt_packages` even when a fresh checkout does not have it.
+- `--exclude-gitignore` applies the `.gitignore` file in the project root with standard gitignore rules, including `!` negation, `/` anchoring, `**`, and a trailing `/` for folders. As in git, a file cannot be included again once its parent folder is excluded.
+- Only the `.gitignore` file in the project root is read. Nested `.gitignore` files, `.git/info/exclude`, and the global git excludes file are not applied. If the project root has no `.gitignore` file, the command prints a warning and deploys without gitignore filtering.
+- When you combine the two options, an `--exclude` path stays excluded even if a `.gitignore` negation rule would include it again.
+- `dbt_project.yml` and the profiles file that the deploy uses are always uploaded. A `.gitignore` rule never removes them. If one of them comes from `--source` and matches a rule, the command prints a warning. Passing one of them to `--exclude` is an error.
+- A source `env.yml` file that you exclude with either option is not uploaded or validated. An `env.yml` file from `--env-file-dir` is always uploaded, and passing `env.yml` to `--exclude` together with `--env-file-dir` is an error.
+- The command fails before it uploads anything if an `--exclude` value is empty, points to the project root, or points outside the project, such as `../shared`. Passing `--exclude .gitignore` is also an error. Use `--exclude-gitignore` instead.
+- When auto-compile is enabled, the compile on deploy writes new `target` and `logs` folders to the dbt project object. These come from the compile, not from your upload, so they appear even when you exclude your local `target` and `logs` folders.
+
 A profile defines `target`, `outputs`, and per-output fields such as `database`, `role`, `schema`, `warehouse`, and `type: snowflake`.
 
 When `snow dbt deploy` runs in GitHub Actions, Snowflake CLI automatically captures the commit and branch. For other CI runners, explicitly pass `--git-commit` and `--git-branch` to preserve this source metadata.
@@ -317,4 +338,21 @@ Don’t use `--force` unless you intentionally want to recreate the dbt project 
   snow dbt deploy jaffle_shop --source /path/to/dbt/directory \
     --env-file-dir /path/to/env/directory \
     --default-env prod
+  ```
+- Deploy a project named `jaffle_shop` and leave the `docs` and `integration_tests` folders and one model file out of the upload:
+
+  Copy code
+
+  ```
+  snow dbt deploy jaffle_shop \
+    --exclude docs \
+    --exclude integration_tests \
+    --exclude models/scratch.sql
+  ```
+- Deploy a project named `jaffle_shop`, leave out the files that the project-root `.gitignore` file matches, and also leave out the `docs` folder:
+
+  Copy code
+
+  ```
+  snow dbt deploy jaffle_shop --exclude-gitignore --exclude docs
   ```

@@ -286,5 +286,6 @@ You cannot modify details about the service account user.
 
 To see details about the service account for this Clean Room environment you need the MANAGE\_DCR\_PROFILE\_AND\_FEATURES role.
 
+1. Navigate to the [Snowflake Data Clean Rooms login page](https://cleanroom.c1.us-east-1.aws.app.snowflake.com).
 2. Navigate to **Admin > Snowflake Admin**.
 3. On the **Snowflake Admin** page you can see information such as the service user name and service user email.

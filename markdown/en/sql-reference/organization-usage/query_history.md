@@ -171,6 +171,10 @@ Show lessSee more
   [QUERY\_HISTORY](/sql-reference/functions/query_history) (an Information Schema table function).
 - Canceled queries are identified by their `error_message` text (`SQL execution canceled`), not by their `execution_status` value.
 - The `bytes_scanned` value for a query (shown as **Bytes scanned** in Query Profile) might differ between sources, such as the `QUERY_HISTORY` views, the `QUERY_HISTORY` table functions, the per-operator statistics returned by `GET_QUERY_OPERATOR_STATS`, and Query Profile in Snowsight, because each source accounts for scanned data differently. When comparing queries or tracking trends over time, use the same source consistently.
+- If a query fails because of a syntax or parsing error, the query text is replaced with `<redacted>`. The user who ran the query can
+  still see the query text. A user with a role that has the AUDIT privilege can set the
+  [ENABLE\_UNREDACTED\_QUERY\_SYNTAX\_ERROR](/sql-reference/parameters#label-enable-unredacted-query-syntax-error) parameter to `TRUE` for the user who needs to see the full query text. For more
+  information, see [Query History: Redacted SQL Upon Syntax Error](/release-notes/bcr-bundles/2023_01/bcr-936).
 
 # Query retry columns
 
@@ -181,6 +185,11 @@ For example, if a query is retried due to an out of memory error, modifying ware
 Some query retries are caused by a fault that is not actionable. That is, there is no change a user can make to prevent the
 query retry. For example, a network outage might result in a query retry. In this case, there is no change to the query or to the
 warehouse that executes it that can prevent the query retry.
+
+Retry time counts toward QUERY\_RETRY\_TIME, and QUERY\_RETRY\_CAUSE is populated, only when Snowflake identifies a specific actionable cause
+for the failure, such as an out of memory error. If Snowflake can’t identify an actionable cause, the retry time counts toward
+FAULT\_HANDLING\_TIME instead. As a result, a query that was retried because of a problem such as insufficient memory can have
+FAULT\_HANDLING\_TIME populated, rather than QUERY\_RETRY\_TIME, when Snowflake couldn’t identify that cause.
 
 The QUERY\_RETRY\_TIME, QUERY\_RETRY\_CAUSE, and FAULT\_HANDLING\_TIME columns can help you optimize queries that are retried and better
 understand fluctuations in query performance.

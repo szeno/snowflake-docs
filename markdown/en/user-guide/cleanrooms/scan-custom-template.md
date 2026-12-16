@@ -32,9 +32,8 @@ To view results of security scans:
    2. Navigate to `SAMOOHA_BY_SNOWFLAKE_LOCAL_DB` » `PUBLIC` » `Tables` » `TEMPLATE_SCANNER_RESULTS`.
    3. Select **Data Preview**.
 
-   1. In the navigation menu, select **Projects** » **Worksheets**.
-   2. Select **+ SQL Worksheet**.
-   3. To list the results of the security scans, paste and run the following
+   1. In the navigation menu, select **Create** » **SQL file**. A new SQL file opens in Workspaces.
+   2. To list the results of the security scans, paste and run the following
       statement:
 
       Copy code

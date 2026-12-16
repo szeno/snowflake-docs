@@ -56,8 +56,8 @@ Tip
 
 To run the sample data generator:
 
-1. In Snowsight, go to **Projects** > **Worksheets** > **+** > **Python Worksheet**.
-2. Paste the contents of the downloaded file into the worksheet.
+1. In Snowsight, select **Create** > **Python file**.
+2. Paste the contents of the downloaded file into the file.
 3. Set **Handler** to `main` and **Return type** to `String`.
 4. Update the `DATABASE_NAME` and `SCHEMA_NAME` variables with your values.
 5. Select **Run**.

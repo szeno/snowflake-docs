@@ -90,7 +90,7 @@ that contains empty strings:
 Copy code
 
 ```
-SELECT SPLIT('%a%|', '|');
+SELECT SPLIT('|a||', '|');
 ```
 
 ```

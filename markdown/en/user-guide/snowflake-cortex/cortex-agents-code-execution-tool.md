@@ -216,7 +216,7 @@ tool_resources:
 
 When both are set, `sandbox_config` is used. The sandbox uses one repository: if the list has more than one entry, the sandbox ignores the extra entries and the response includes a warning.
 
-To access the PyPI repository, you must also assign the role `SNOWFLAKE.PYPI_REPOSITORY_USER` to the owner of the Cortex Agent.
+To access the PyPI repository, the role that calls the agent must have the `SNOWFLAKE.PYPI_REPOSITORY_USER` role.
 
 Important
 

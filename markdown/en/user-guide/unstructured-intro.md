@@ -121,8 +121,7 @@ Users can select a generated scoped, pre-signed, or file URL in the results tabl
 worksheet and download the referenced file.
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Projects** » **Worksheets** » **My Worksheets**, or open a local worksheet by navigating to **Recent**
-   or **Folders** » *<worksheet\_name>*.
+2. In the navigation menu, select **Create** » **SQL file**, or select **Workspaces** and open an existing SQL file.
 3. Return a scoped, pre-signed, or file URL in a query using any one of the supported methods.
 4. Select the URL in the results table. Snowsight downloads the file referenced by the URL.
    ![Download pre-signed URL in Snowsight results table](/static/images/screens/unstructured-snowsight-download.png)

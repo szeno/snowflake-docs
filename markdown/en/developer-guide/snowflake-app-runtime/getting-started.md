@@ -108,8 +108,10 @@ To redeploy changes, describe them and ask Cortex Code to redeploy.
    snow app setup
    ```
 
-   Setup uses the account defaults from account setup, or your personal
-   database if they aren’t set. To choose the destination, pass `--database`,
+   Setup uses the role defaults for your current primary role, then the account
+   defaults, both set in
+   [Account administrator setup for Snowflake App Runtime](/developer-guide/snowflake-app-runtime/account-admin-setup), or your
+   personal database if neither is set. To choose the destination, pass `--database`,
    `--schema`, or `--warehouse`. To see the result without writing the file,
    pass `--dry-run`. If the project has a `snowflake.yml`, see
    [Migrate from snowflake.yml to app.yml](/developer-guide/snowflake-app-runtime/migrate-to-app-yml).

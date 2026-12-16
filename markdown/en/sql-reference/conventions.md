@@ -9,6 +9,10 @@ avoid syntax errors, do not include them when entering a command or writing code
 
 However, brackets and braces have specific meanings in JSON and XML, and therefore must be included when working with JSON or XML documents/data.
 
+Square brackets and curly braces are also part of SQL syntax for [ARRAY constants](/sql-reference/data-types-semistructured#label-array-constant)
+(for example, `[1, 2, 3]`) and [OBJECT constants](/sql-reference/data-types-semistructured#label-object-constant) (for example,
+`{'key1': 'value1'}`). When a syntax description includes an ARRAY or OBJECT constant, enter those brackets and braces as shown.
+
 ## Syntax, examples, and text
 
 | Notation | Description |

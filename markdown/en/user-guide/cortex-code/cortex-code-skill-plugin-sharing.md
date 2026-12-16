@@ -652,7 +652,7 @@ Certification is tied to a version, so you can certify versions of the same skil
 user browses the catalog, they see the latest certified version if one exists, and the latest version otherwise. An
 administrator can see all versions.
 
-Certification status is recorded with the `SNOWFLAKE.CORE.CERTIFICATION_STATUS`
+Certification status is recorded with the `SNOWFLAKE.TAGS.CERTIFICATION_STATUS`
 [Snowflake-provided tag](/user-guide/object-tagging/snowflake-provided-tags), set to `'CERTIFIED'` on the version being
 certified.
 
@@ -710,7 +710,7 @@ GRANT READ ON CORTEX EXTENSION new_db.new_schema.new_ext TO ROLE PUBLIC;
 
 -- Certify a specific version of a skill or plugin
 ALTER CORTEX EXTENSION new_db.new_schema.new_ext VERSION VERSION$1
-  SET TAG SNOWFLAKE.CORE.CERTIFICATION_STATUS = 'CERTIFIED';
+  SET TAG SNOWFLAKE.TAGS.CERTIFICATION_STATUS = 'CERTIFIED';
 
 -- Drop an old extension
 DROP CORTEX EXTENSION old_db.old_schema.old_ext;

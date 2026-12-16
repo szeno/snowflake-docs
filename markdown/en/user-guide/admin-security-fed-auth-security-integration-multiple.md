@@ -29,8 +29,8 @@ The identifier-first login flow must be enabled if you are using multiple IdPs. 
 [ENABLE\_IDENTIFIER\_FIRST\_LOGIN](/sql-reference/parameters#label-enable-identifier-first-login) parameter to `TRUE`:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Projects** » **Worksheets**.
-3. Execute the following SQL statements:
+2. In the navigation menu, select **Create** » **SQL file**.
+3. In the new SQL file, execute the following SQL statements:
 
    Copy code
 
@@ -118,7 +118,7 @@ ID:
 1. Ensure you [configured Microsoft Entra ID](#label-configure-microsoft-idp-to-append-app-ids-to-identifier-urls).
 2. Ensure you [gathered the Login URL, Microsoft Entra identifier, and application ID](#label-gather-the-microsoft-entra-identifier-and-application-id).
 3. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-4. In the navigation menu, select **Projects** » **Worksheets**.
+4. In the navigation menu, select **Create** » **SQL file**.
 5. Switch to a role with the [CREATE INTEGRATION](/sql-reference/sql/create-security-integration-saml2#label-create-security-integration-saml2-access-control-requirements) privilege.
 6. Execute the following SQL statement to create a SAML2 security integration:
 

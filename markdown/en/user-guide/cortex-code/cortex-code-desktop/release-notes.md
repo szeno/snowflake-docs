@@ -13,6 +13,7 @@ For information about CoCo Desktop, see [CoCo Desktop](/user-guide/cortex-code/c
 
 | Version | Date | Highlights |
 | --- | --- | --- |
+| [v2.1.7](/user-guide/cortex-code/cortex-code-desktop/release-notes/v2-1-7) | December 2026 | Clearer messages when a request is refused, dates in your time zone, dbt runs that survive a window reload, and a fix for the terminal on Linux remotes |
 | [v2.1.6](/user-guide/cortex-code/cortex-code-desktop/release-notes/v2-1-6) | December 2026 | Live previews for every HTML file, skill installs from pasted catalog links, faster Snowflake-managed dbt runs, and an Electron security update |
 | [v2.1.2](/user-guide/cortex-code/cortex-code-desktop/release-notes/v2-1-2) | December 2026 | A Sessions row for chats outside a project, an admin policy to turn off the Agentic Browser, Auto mode approval for automations, and SSH and split pane fixes |
 | [v2.1.1](/user-guide/cortex-code/cortex-code-desktop/release-notes/v2-1-1) | November 2026 | A fix so that Gemini reasoning no longer appears as answer text |

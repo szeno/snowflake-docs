@@ -242,13 +242,13 @@ as a single delimiter, so it only splits where that exact sequence appears:
 Copy code
 
 ```
-SELECT STRTOK('data1|%data2%-data3---data4', '|-', 1) AS strtok_1,
-       STRTOK('data1|%data2%-data3---data4', '|-', 2) AS strtok_2,
-       STRTOK('data1|%data2%-data3---data4', '|-', 3) AS strtok_3,
-       STRTOK('data1|%data2%-data3---data4', '|-', 4) AS strtok_4,
-       SPLIT_PART('data1|%data2%-data3---data4', '|-', 1) AS split_part_1,
-       SPLIT_PART('data1|%data2%-data3---data4', '|-', 2) AS split_part_2,
-       SPLIT_PART('data1|%data2%-data3---data4', '|-', 3) AS split_part_3;
+SELECT STRTOK('data1||data2|-data3---data4', '|-', 1) AS strtok_1,
+       STRTOK('data1||data2|-data3---data4', '|-', 2) AS strtok_2,
+       STRTOK('data1||data2|-data3---data4', '|-', 3) AS strtok_3,
+       STRTOK('data1||data2|-data3---data4', '|-', 4) AS strtok_4,
+       SPLIT_PART('data1||data2|-data3---data4', '|-', 1) AS split_part_1,
+       SPLIT_PART('data1||data2|-data3---data4', '|-', 2) AS split_part_2,
+       SPLIT_PART('data1||data2|-data3---data4', '|-', 3) AS split_part_3;
 ```
 
 ```

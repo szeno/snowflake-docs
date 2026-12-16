@@ -1016,8 +1016,8 @@ To view your app in Snowsight, follow these steps:
 6. If needed, select a warehouse to proceed.
 
    The content of the `HELLO_SNOWFLAKE_DATA` database displays in a Streamlit data frame.
-7. To open the app in a worksheet, in the navigation menu, select **Projects** » **Worksheets**.
-8. [Create a new SQL worksheet](/user-guide/ui-snowsight-worksheets-gs#label-snowsight-worksheets-create) named **HELLO\_SNOWFLAKE\_APP**.
+7. In the navigation menu, select **Create** » **SQL file**.
+8. Name the new SQL file **HELLO\_SNOWFLAKE\_APP**.
 9. If necessary, select the warehouse where you installed the app.
 10. Select the `tutorial1_role` role you created:
 

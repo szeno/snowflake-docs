@@ -96,6 +96,6 @@ top-level router’s `subagents`, or give the intermediate agent that agent’s 
 
 ## Route between agents in Snowflake CoWork
 
-A router agent that you attach to the Snowflake CoWork object is a Snowflake CoWork profile, and it
-can live in any schema. For profile setup, see
-[Set up profile routing in Snowflake CoWork](/user-guide/snowflake-cortex/snowflake-cowork/set-up-cowork-profile-routing).
+An agent with an `agent_router` tool that you attach to the Snowflake CoWork object is a
+Snowflake CoWork agent router, and it can live in any schema. For setup, see
+[Set up an agent router in Snowflake CoWork](/user-guide/snowflake-cortex/snowflake-cowork/set-up-cowork-profile-routing).

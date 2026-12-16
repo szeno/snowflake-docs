@@ -37,6 +37,7 @@ URL for your UI.
 
 After an administrator has added you to the clean room, you can sign in to the UI using the following procedure:
 
+1. Navigate to the [Snowflake Data Clean Rooms login page](https://cleanroom.c1.us-east-1.aws.app.snowflake.com).
 2. Choose or provide the account locator for the account you want to sign in to.
 3. Provide your Snowflake account credentials.
 4. Do one of the following:

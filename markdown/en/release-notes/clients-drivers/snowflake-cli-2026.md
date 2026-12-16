@@ -8,6 +8,30 @@ This article contains the release notes for the Snowflake CLI, including the fol
 
 See [Snowflake CLI](/developer-guide/snowflake-cli/index) for documentation.
 
+## Version 3.35.0 (Dec 03, 2026)
+
+### New additions
+
+- Added `--overrides` option to `snow bundle execute`. It takes a path to a YAML file that replaces the code bundle configuration file.
+- `snow app deploy --format JSON` for a Snowflake App Runtime project reports the package version a build published and the version the service is serving. `--promote-only --version` promotes an existing version, such as `VERSION$1`. A serverless health-check failure leaves the app offline until a later deploy passes, and names the version that did not take effect. With `--format JSON` that failure is also one JSON object on stdout, with `status` `failed`.
+- `snow sql` accepts `-o timing=<true|false>` and `-o timing_in_output_file=<true|false>`, with the same values and error messages as the matching `!set` options. They apply before any SQL runs. Only the interactive REPL prints the `Time Elapsed` line, so with `-q`, `-f`, or `-i` a false value changes nothing and a true value prints a warning. An invalid value fails before any SQL runs. When an option is given more than once, the last value wins.
+- `snow spcs service logs --follow` is now generally available. It prints new lines from a service container until the command is stopped. `--follow-interval` sets the refresh interval in seconds (default 2, minimum 1).
+- Added `--exclude` and `--exclude-gitignore` options to `snow dbt deploy`, which leave project paths or files matched by the root `.gitignore` out of the upload.
+- `snow dbt execute` accepts `--external-access-integration`, which adds an `EXTERNAL_ACCESS_INTEGRATIONS` clause to the run. Repeat the option to pass more than one integration. Use it when a dbt command needs network access during execution, for example `snow dbt execute --external-access-integration my_eai --writeback my_project deps` on a project deployed with `--no-auto-compile`. Integration names are validated before any SQL runs.
+
+### Fixes and improvements
+
+- `snow sql` runs an inline `EXECUTE DCM PLAN` or `EXECUTE DCM DEPLOY` script (`BEGIN` … `END`) as one statement, so the semicolons inside the block are sent to Snowflake with the script.
+- The Windows direct installer installs the x64 package on ARM64 Windows when the channel has no ARM package. Windows runs that package under emulation.
+- On Windows, permission checks decode `icacls` and `whoami` output with the OEM code page and allow the local names of SYSTEM and Administrators. `snow dcm plan --save-output` no longer crashes on a French locale when that output contains `É`, and those accounts are not reported as unauthorized.
+- `snow dcm` commands no longer crash on Windows when stdout is redirected to a file whose encoding cannot represent progress and plan glyphs. ASCII stand-ins are used instead. Set `cli.encoding.stdout` to `utf-8` to keep the original symbols in captured logs.
+- Entity deploys that sync files to a named stage (`snow notebook deploy`, and legacy `snow streamlit deploy`) check whether the stage already exists before issuing `CREATE STAGE IF NOT EXISTS`. A role with only `USAGE`, `READ`, and `WRITE` on that stage can deploy without `CREATE STAGE` on the schema.
+- `snow app deploy` for a Snowflake App Runtime project prints the role it deploys as, and stops before creating anything when that is not the role requested by `--role`, the connection, or `meta.role`, such as when a connection reuses a session through a session token. It also warns when an application service or artifact repository it updates is owned by another role.
+- `snow app validate` checks a schema in a database whose name needs quoting, such as `my-db`, instead of failing with an unhandled `invalid identifier` error. If Snowflake rejects the database or schema lookup, the command reports an error that names the database and schema. `snow app deploy` creates a schema named after the app in such a database instead of failing with `invalid identifier`.
+- Upgraded setuptools from 84.0.0 to 84.2.1.
+- Improved validation of user-supplied values in `snow dbt deploy`.
+- `snow spcs service build-image` runs the image build job on `sf-image-build` 0.0.7, which ships `runc` and `buildctl` on Go versions that include the CVE-2026-111943 fix and updated zlib and libcrypto3 packages.
+
 ## Version 3.34.0 (Nov 16, 2026)
 
 ### New additions

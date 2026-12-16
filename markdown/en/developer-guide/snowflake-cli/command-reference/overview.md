@@ -9,6 +9,9 @@ Snowflake CLI supports commands for the following objects and activities:
 - Bootstrap commands
 
   - [snow bootstrap commands](/developer-guide/snowflake-cli/command-reference/bootstrap-commands/overview)
+- Bundle commands
+
+  - [snow bundle commands](/developer-guide/snowflake-cli/command-reference/bundle-commands/overview)
 - Connection commands
 
   - [snow connection commands](/developer-guide/snowflake-cli/command-reference/connection-commands/overview)
@@ -24,9 +27,9 @@ Snowflake CLI supports commands for the following objects and activities:
 - dcm commands
 
   - [snow dcm commands](/developer-guide/snowflake-cli/command-reference/dcm-commands/overview)
-- Feedback command
+- Feedback commands
 
-  - [snow feedback](/developer-guide/snowflake-cli/command-reference/feedback-commands/feedback)
+  - [snow feedback commands](/developer-guide/snowflake-cli/command-reference/feedback-commands/overview)
 - Git commands
 
   - [snow git commands](/developer-guide/snowflake-cli/command-reference/git-commands/overview)
@@ -64,6 +67,6 @@ Snowflake CLI supports commands for the following objects and activities:
 - Streamlit commands
 
   - [snow streamlit commands](/developer-guide/snowflake-cli/command-reference/streamlit-commands/overview)
-- Upgrade command
+- Upgrade commands
 
-  - [snow upgrade](/developer-guide/snowflake-cli/command-reference/upgrade-commands/upgrade)
+  - [snow upgrade commands](/developer-guide/snowflake-cli/command-reference/upgrade-commands/overview)

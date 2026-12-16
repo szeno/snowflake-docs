@@ -31,7 +31,7 @@ To view a list of release note announcements, filtered by date and release type,
 | [Node.js Driver](/release-notes/clients-drivers/nodejs) | 3.5.0 | 10-Dec-2026 |  |
 | [ODBC Driver](/release-notes/clients-drivers/odbc) | 4.5.0 | 10-Dec-2026 |  |
 | [PHP PDO Driver for Snowflake](/release-notes/clients-drivers/php-pdo) | 4.4.0 | 03-Dec-2026 |  |
-| [Snowflake CLI](/release-notes/clients-drivers/snowflake-cli) | TBD | TBD |  |
+| [Snowflake CLI](/release-notes/clients-drivers/snowflake-cli) | 3.35.0 | 03-Dec-2026 |  |
 | [Snowflake Connector for Kafka](/release-notes/clients-drivers/kafka-connector) | TBD | TBD |  |
 | [Snowflake Connector for Python](/release-notes/clients-drivers/python-connector) | 5.3.0 | 07-Dec-2026 |  |
 | 5.4.0 | 11-Dec-2026 |  |

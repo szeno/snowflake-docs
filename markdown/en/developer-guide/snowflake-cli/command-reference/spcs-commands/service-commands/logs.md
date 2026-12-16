@@ -19,6 +19,8 @@ snow spcs service logs
   --previous-logs
   --since <since_timestamp>
   --include-timestamps
+  --follow
+  --follow-interval <follow_interval>
   --connection <connection>
   --host <host>
   --port <port>
@@ -86,6 +88,12 @@ snow spcs service logs
 
 `--include-timestamps`
 :   Include timestamps in logs. Default: False.
+
+`--follow`
+:   Stream logs in real-time. Default: False.
+
+`--follow-interval INTEGER RANGE`
+:   Set custom polling intervals for log streaming (–follow flag) in seconds. Default: 2.
 
 `--connection, -c, --environment TEXT`
 :   Name of the connection, as defined in your `config.toml` file. Default: `default`.

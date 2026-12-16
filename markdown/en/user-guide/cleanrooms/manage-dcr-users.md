@@ -197,6 +197,7 @@ Clean rooms UIClean rooms API
 
 To manage the collaborator list used in the clean rooms UI, you need the [MANAGE\_DCR\_COLLABORATORS role](#label-dcr-manage-ui-users).
 
+1. Navigate to the [Snowflake Data Clean Rooms login page](https://cleanroom.c1.us-east-1.aws.app.snowflake.com).
 2. In the left navigation, select **Collaborators**.
 3. Do one of the following:
    - If the collaborator has a Snowflake account, select **Snowflake Partners** » **+ Snowflake Partner**. Respond to the

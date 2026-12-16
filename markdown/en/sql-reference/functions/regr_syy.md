@@ -56,7 +56,7 @@ returned type is FLOAT.
 Copy code
 
 ```
-CREATE OR REPLACE TABLEE aggr(k INT, v DECIMAL(10,2), v2 DECIMAL(10, 2));
+CREATE OR REPLACE TABLE aggr(k INT, v DECIMAL(10,2), v2 DECIMAL(10, 2));
 INSERT INTO aggr VALUES(1, 10, null);
 INSERT INTO aggr VALUES(2, 10, 11), (2, 20, 22), (2, 25, null), (2, 30, 35);
 

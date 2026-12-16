@@ -162,12 +162,14 @@ Running `snow app deploy` with no phase flags performs the full pipeline:
 The command name covers all three phases. **Deploy phase** means publishing the
 built package to a running service, not a separate CLI command.
 
-We recommend
-[account administrator setup](/developer-guide/snowflake-app-runtime/account-admin-setup)
-before team deploys to shared account defaults (for example `SNOWFLAKE_APPS`). If
-account defaults aren’t configured,
+`snow app deploy` deploys to the database, schema, and warehouse in `app.yml`. It
+doesn’t read the account or role defaults. For team deploys to a shared database
+(for example `SNOWFLAKE_APPS`), we recommend that an administrator set
+[account or role defaults](/developer-guide/snowflake-app-runtime/account-admin-setup),
+which
 [`snow app setup`](/developer-guide/snowflake-cli/command-reference/snowflake-app-runtime-commands/setup)
-may resolve to a [personal database](/user-guide/personal-databases) instead; see
+writes into `app.yml`. Without defaults, `snow app setup` uses your
+[personal database](/user-guide/personal-databases) instead; see
 [Getting started with Snowflake App Runtime](/developer-guide/snowflake-app-runtime/getting-started).
 
 Run `snow app setup` to generate `app.yml` for your deploy destination.

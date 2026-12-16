@@ -267,10 +267,9 @@ Snowflake accepts the following forms of [IAM identifiers](https://docs.aws.amaz
 **To create a service user for your workload:**
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. To open the list of worksheets, in the navigation menu, select **Projects** » **Worksheets**.
-3. To open a new SQL worksheet, select **+**.
-4. To create a service user that uses WIF to authenticate with Snowflake, run a
-   [CREATE USER](/sql-reference/sql/create-user) statement in the worksheet:
+2. In the navigation menu, select **Create** » **SQL file**. A new SQL file opens in Workspaces.
+3. To create a service user that uses WIF to authenticate with Snowflake, run a
+   [CREATE USER](/sql-reference/sql/create-user) statement in the SQL file:
 
    Copy code
 
@@ -476,10 +475,9 @@ To successfully configure Snowflake, you need the following information:
 **To create a service user for your workload:**
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. To open the list of worksheets, in the navigation menu, select **Projects** » **Worksheets**.
-3. To open a new SQL worksheet, select **+**.
-4. To create a service user that uses WIF to authenticate with Snowflake, run a
-   [CREATE USER](/sql-reference/sql/create-user) statement in the worksheet:
+2. In the navigation menu, select **Create** » **SQL file**. A new SQL file opens in Workspaces.
+3. To create a service user that uses WIF to authenticate with Snowflake, run a
+   [CREATE USER](/sql-reference/sql/create-user) statement in the SQL file:
 
    Copy code
 
@@ -564,10 +562,9 @@ gcloud iam service-accounts describe "<SERVICE_ACCOUNT_EMAIL_ADDRESS>" --format=
 **To create a service user for your workload:**
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. To open the list of worksheets, in the navigation menu, select **Projects** » **Worksheets**.
-3. To open a new SQL worksheet, select **+**.
-4. To create a service user that uses WIF to authenticate with Snowflake, run a
-   [CREATE USER](/sql-reference/sql/create-user) statement in the worksheet:
+2. In the navigation menu, select **Create** » **SQL file**. A new SQL file opens in Workspaces.
+3. To create a service user that uses WIF to authenticate with Snowflake, run a
+   [CREATE USER](/sql-reference/sql/create-user) statement in the SQL file:
 
    Copy code
 
@@ -674,10 +671,9 @@ To successfully configure Snowflake, you need the following information:
 **To create a service user for your workload:**
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. To open the list of worksheets, in the navigation menu, select **Projects** » **Worksheets**.
-3. To open a new SQL worksheet, select **+**.
-4. To create a service user that uses WIF to authenticate with Snowflake, run a
-   [CREATE USER](/sql-reference/sql/create-user) statement in the worksheet:
+2. In the navigation menu, select **Create** » **SQL file**. A new SQL file opens in Workspaces.
+3. To create a service user that uses WIF to authenticate with Snowflake, run a
+   [CREATE USER](/sql-reference/sql/create-user) statement in the SQL file:
 
    Copy code
 
@@ -780,10 +776,9 @@ To successfully configure Snowflake, you need the following information:
 **To create a service user for your workload:**
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. To open the list of worksheets, in the navigation menu, select **Projects** » **Worksheets**.
-3. To open a new SQL worksheet, select **+**.
-4. To create a service user that uses WIF to authenticate with Snowflake, run a
-   [CREATE USER](/sql-reference/sql/create-user) statement in the worksheet:
+2. In the navigation menu, select **Create** » **SQL file**. A new SQL file opens in Workspaces.
+3. To create a service user that uses WIF to authenticate with Snowflake, run a
+   [CREATE USER](/sql-reference/sql/create-user) statement in the SQL file:
 
    Copy code
 
@@ -882,10 +877,9 @@ To successfully configure Snowflake, you need the following information:
 **To create a service user for your workload:**
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. To open the list of worksheets, in the navigation menu, select **Projects** » **Worksheets**.
-3. To open a new SQL worksheet, select **+**.
-4. To create a service user that uses WIF to authenticate with Snowflake, run a
-   [CREATE USER](/sql-reference/sql/create-user) statement in the worksheet:
+2. In the navigation menu, select **Create** » **SQL file**. A new SQL file opens in Workspaces.
+3. To create a service user that uses WIF to authenticate with Snowflake, run a
+   [CREATE USER](/sql-reference/sql/create-user) statement in the SQL file:
 
    Copy code
 
@@ -993,10 +987,9 @@ The `iss` claim is the issuer URL and the `sub` claim is the SPIFFE ID.
 **To create a service user for your workload:**
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. To open the list of worksheets, in the navigation menu, select **Projects** » **Worksheets**.
-3. To open a new SQL worksheet, select **+**.
-4. To create a service user that uses WIF to authenticate with Snowflake, run a
-   [CREATE USER](/sql-reference/sql/create-user) statement in the worksheet:
+2. In the navigation menu, select **Create** » **SQL file**. A new SQL file opens in Workspaces.
+3. To create a service user that uses WIF to authenticate with Snowflake, run a
+   [CREATE USER](/sql-reference/sql/create-user) statement in the SQL file:
 
    Copy code
 
@@ -1117,10 +1110,9 @@ To learn how to obtain an ID token, see the documentation for your OIDC Provider
 **To create a service user for your workload:**
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. To open the list of worksheets, in the navigation menu, select **Projects** » **Worksheets**.
-3. To open a new SQL worksheet, select **+**.
-4. To create a service user that uses WIF to authenticate with Snowflake, run a
-   [CREATE USER](/sql-reference/sql/create-user) statement in the worksheet:
+2. In the navigation menu, select **Create** » **SQL file**. A new SQL file opens in Workspaces.
+3. To create a service user that uses WIF to authenticate with Snowflake, run a
+   [CREATE USER](/sql-reference/sql/create-user) statement in the SQL file:
 
    Copy code
 

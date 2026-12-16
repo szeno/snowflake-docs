@@ -59,9 +59,8 @@ Use a role that can create databases, schemas, warehouses, stages, and tables.
 To create the objects:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in).
-2. In the navigation menu, select **Projects** » **Worksheets**, and then select the **+** button. A new SQL worksheet appears.
-3. Paste the SQL code below into the worksheet, then select **Run All** from the drop-down menu at the top right
-   of the worksheet.
+2. In the navigation menu, select **Create** » **SQL file**. A new SQL file opens in Workspaces.
+3. Paste the SQL code below into the file, and then run all of the statements.
 
 Copy code
 

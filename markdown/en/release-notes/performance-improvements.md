@@ -14,5 +14,3 @@ If you have questions about any of these features, please feel free to contact
 - [2026 Performance improvements](/release-notes/performance-improvements-2026)
 - [2025 Performance improvements](/release-notes/performance-improvements-2025)
 - [2024 Performance Improvements](/release-notes/performance-improvements-2024)
-- [2023 Performance Improvements](/release-notes/performance-improvements-2023)
-- [2022 Performance Improvements](/release-notes/performance-improvements-2022)

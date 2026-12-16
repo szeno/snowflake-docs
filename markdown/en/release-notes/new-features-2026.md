@@ -303,6 +303,7 @@ For more recent releases and feature updates, see [Snowflake server release note
 
 ## Feature updates earlier in 2026
 
+- [Dec 15, 2026: DeepSeek V4.1 Flash 1214 model (Preview)](/release-notes/2026/other/2026-12-15-deepseek-v4-1-flash-1214-preview)
 - [Dec 14, 2026: Significant improvements to the data quality dashboard public preview](/release-notes/2026/other/2026-12-14-data-quality-dashboard-rbac)
 - [Dec 14, 2026: Embedding Streamlit in Snowflake apps over private connectivity (General availability)](/release-notes/2026/other/2026-12-14-sis-embedding-private-connectivity-ga)
 - [Dec 11, 2026: Hybrid tables in China (General availability)](/release-notes/2026/other/2026-12-11-hybrid-tables-china-ga)
@@ -311,6 +312,7 @@ For more recent releases and feature updates, see [Snowflake server release note
 - [Dec 11, 2026: Implicit user memory in Snowflake CoWork (Preview)](/release-notes/2026/other/2026-12-11-si-implicit-user-memory-preview)
 - [Dec 10, 2026: AI\_EXTRACT updates (General availability)](/release-notes/2026/other/2026-12-10-ai-extract-accuracy-ga)
 - [Dec 10, 2026: Inverse functions for UDFs and external functions (General availability)](/release-notes/2026/other/2026-12-10-alter-function-inverse-function-ga)
+- [Dec 10, 2026: CoCo Desktop v2.1.7](/release-notes/2026/other/2026-12-10-coco-desktop-v2-1-7)
 - [Dec 10, 2026: Claude Haiku 5.5, Grok 4.7, Gemini 4 Carbon and Hydrogen, and GPT-6.1 models (General availability)](/release-notes/2026/other/2026-12-10-cortex-models-ga)
 - [Dec 10, 2026: Snowflake Data Clean Rooms updates](/release-notes/2026/other/2026-12-10-dcr)
 - [Dec 10, 2026: Google Gemini 4 Neon model (General availability)](/release-notes/2026/other/2026-12-10-gemini-4-neon-ga)

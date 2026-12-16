@@ -47,6 +47,8 @@ ALTER ZEROCOPY CONNECTOR [ IF EXISTS ] <name> REMOVE SHARE <share_name>
 `RENAME TO new_name`
 :   Changes the name of the connector to `new_name`. The new identifier must be unique for the schema.
 
+    The grants on the connector are retained. Roles that hold privileges on the connector, such as USAGE or OPERATE, keep them after the rename.
+
     For more information, see [Identifier requirements](/sql-reference/identifiers-syntax).
 
 `CONNECT WITH CONFIG = ( config_key = 'value' [ , ... ] )`
@@ -181,6 +183,7 @@ A [role](/user-guide/security-access-control-overview#label-access-control-overv
 | `SET`, `UNSET` | MODIFY | The connector. |
 | `ADD SHARE`, `REMOVE SHARE` | USAGE | The connector. You must also have the OWNERSHIP privilege on the share. |
 | `RENAME TO` | OWNERSHIP | The connector. |
+| `RENAME TO` | CREATE ZEROCOPY CONNECTOR | The schema for `new_name`, even if it’s the current schema. |
 
 Expand
 

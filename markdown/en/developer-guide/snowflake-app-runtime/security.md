@@ -420,9 +420,9 @@ schema), see [Feature policy rules](/user-guide/feature-policy-rules#label-featu
 
 ### Restricting app creation in personal databases
 
-By default, `snow app deploy` targets each user’s
-[personal database](/user-guide/personal-databases), so any user with the CLI can
-create an app without administrator involvement. To require deployment
+Until an administrator sets account or role defaults, `snow app setup` points new
+projects at each user’s [personal database](/user-guide/personal-databases), and any
+user can deploy there without administrator involvement. To require deployment
 to a shared, administrator-managed database instead, block App Runtime object creation
 in personal databases:
 
@@ -436,9 +436,10 @@ ALTER ACCOUNT SET FEATURE POLICY block_apps_in_pdb FOR ALL PERSONAL DATABASES;
 ```
 
 After the policy is set, attempts to create an app or Artifact
-Repository in a personal database fail. Users must deploy to the shared destination
-database configured by
-[account administrator setup](/developer-guide/snowflake-app-runtime/account-admin-setup).
+Repository in a personal database fail, so users must deploy to a shared database.
+`snow app setup` writes the shared database from the
+[account or role defaults](/developer-guide/snowflake-app-runtime/account-admin-setup)
+into `app.yml`, and `snow app deploy` deploys wherever `app.yml` says.
 
 ### Requiring serverless compute for new apps
 

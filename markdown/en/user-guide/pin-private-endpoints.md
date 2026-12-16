@@ -167,6 +167,47 @@ As a representative example, register an endpoint to route your connection to th
    [Azure Private Link](/user-guide/privatelink-azure) for your Snowflake account. If you already have this service configured,
    skip to the next step.
 2. Log in to Snowflake by using the public internet, and use the URL that doesn’t contain a `privatelink` segment in the URL.
+3. Call the [SYSTEM$REGISTER\_PRIVATELINK\_ENDPOINT](/sql-reference/functions/system_register_privatelink_endpoint) system function to register the VPC endpoint with your
+   Snowflake account. The `token` arguments contain truncated values and the delay time unit is minutes:
+
+   **AWS**
+
+   Copy code
+
+   ```
+   SELECT SYSTEM$REGISTER_PRIVATELINK_ENDPOINT(
+     'vpce-0c1...',
+     '123.....',
+     '{
+       "Credentials": {
+         "AccessKeyId": "ASI...",
+         "SecretAccessKey": "alD...",
+         "SessionToken": "IQo...",
+         "Expiration": "2024-12-10T08:20:20+00:00"
+       },
+       "FederatedUser": {
+         "FederatedUserId": "0123...:snowflake",
+         "Arn": "arn:aws:sts::174...:federated-user/snowflake"
+       },
+       "PackedPolicySize": 9,
+       }',
+     120
+     );
+   ```
+
+   **Azure**
+
+   Copy code
+
+   ```
+   SELECT SYSTEM$REGISTER_PRIVATELINK_ENDPOINT(
+     '123....',
+     '/subscriptions/0cc51670-.../resourceGroups/dbsec_test_rg/providers/Microsoft.Network/
+     privateEndpoints/...',
+     'eyJ...',
+     120
+   );
+   ```
 4. To confirm the private connectivity endpoint mapping, call the
    [SYSTEM$GET\_PRIVATELINK\_ENDPOINT\_REGISTRATIONS](/sql-reference/functions/system_get_privatelink_endpoint_registrations) system function.
 

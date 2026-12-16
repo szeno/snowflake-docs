@@ -363,10 +363,9 @@ SnowsightSQL
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in) with the same account where you ran the clean room. Use the Snowflake UI, not the clean
    rooms UI.
-2. In the navigation menu, select **Projects** » **Worksheets**.
-3. Select **+ SQL Worksheet**.
-4. to list the activation data that was pushed to the consumer’s clean room environment, paste and run the following statement
-   into the new worksheet. Substitute the segment name that you entered when you ran the activation in the clean rooms UI.
+2. In the navigation menu, select **Create** » **SQL file**. A new SQL file opens in Workspaces.
+3. to list the activation data that was pushed to the consumer’s clean room environment, paste and run the following statement
+   into the new SQL file. Substitute the segment name that you entered when you ran the activation in the clean rooms UI.
 
    Copy code
 
@@ -393,9 +392,8 @@ You can delete the clean room and activation data that you created for this tuto
 To delete the activation data from the provider’s Snowflake account:
 
 1. Sign in to [Snowsight](/user-guide/ui-snowsight-gs#label-snowsight-getting-started-sign-in) for the provider account. Sign in to the **Snowflake UI**, not the clean rooms UI.
-2. In the navigation menu, select **Projects** » **Worksheets**.
-3. Select **+ SQL Worksheet**.
-4. In the new worksheet, paste and run the following statement to delete the activation data created for this tutorial.
+2. In the navigation menu, select **Create** » **SQL file**. A new SQL file opens in Workspaces.
+3. In the new SQL file, paste and run the following statement to delete the activation data created for this tutorial.
    Substitute your custom segment name in the location indicated:
 
    Copy code

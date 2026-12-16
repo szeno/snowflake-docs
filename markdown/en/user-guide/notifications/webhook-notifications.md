@@ -33,15 +33,6 @@ Most webhooks require a secret or integration key in the incoming HTTP request. 
   ```
 - When you [create an incoming webhook with Workflows for Microsoft Teams](https://support.microsoft.com/en-us/office/create-incoming-webhooks-with-workflows-for-microsoft-teams-8ae491c7-0394-4861-ba59-055e33f75498), the URL for the webhook includes a secret.
 
-  Up until November 30, 2025, Microsoft Teams supports URLs in the following format:
-
-  Copy code
-
-  ```
-  https://<hostname>.<region>.logic.azure.com:443/workflows/<secret>
-  ```
-
-  [From November 30, 2025 onward](https://learn.microsoft.com/en-us/troubleshoot/power-platform/power-automate/flow-run-issues/triggers-troubleshoot?tabs=new-designer#changes-to-http-or-teams-webhook-trigger-flows),
   Microsoft Teams supports URLs in the following format:
 
   Copy code
@@ -124,22 +115,13 @@ CREATE OR REPLACE SECRET my_slack_webhook_secret
 
 ### Example 2: Creating a secret for a Workflows for Microsoft Teams webhook
 
-Suppose that you want to send notifications to a [Workflows for Microsoft Teams webhook](https://support.microsoft.com/en-us/office/create-incoming-webhooks-with-workflows-for-microsoft-teams-8ae491c7-0394-4861-ba59-055e33f75498) with one of the following URLs:
+Suppose that you want to send notifications to a [Workflows for Microsoft Teams webhook](https://support.microsoft.com/en-us/office/create-incoming-webhooks-with-workflows-for-microsoft-teams-8ae491c7-0394-4861-ba59-055e33f75498) with the following URL:
 
-- Up until November 30, 2025:
+Copy code
 
-  Copy code
-
-  ```
-  https://prod-114.westeurope.logic.azure.com:443/workflows/xxxxxxxx
-  ```
-- [From November 30, 2025 onward](https://learn.microsoft.com/en-us/troubleshoot/power-platform/power-automate/flow-run-issues/triggers-troubleshoot?tabs=new-designer#changes-to-http-or-teams-webhook-trigger-flows):
-
-  Copy code
-
-  ```
-  https://defaultcac999b557e445acf1fefefe4ae5ff4.34.environment.api.powerplatform.com/powerautomate/automations/direct/workflows/xxxxxxxx/triggers/manual/paths/invoke
-  ```
+```
+https://defaultcac999b557e445acf1fefefe4ae5ff4.34.environment.api.powerplatform.com/powerautomate/automations/direct/workflows/xxxxxxxx/triggers/manual/paths/invoke
+```
 
 For information about the Microsoft API data format, see <https://adaptivecards.io/>.
 
@@ -307,55 +289,31 @@ CREATE OR REPLACE NOTIFICATION INTEGRATION my_slack_webhook_int
 
 ### Example 2: Creating a notification integration for a Workflows for Microsoft Teams webhook
 
-Suppose that you want to send notifications to a Workflows for Microsoft Teams webhook with one of the following URLs:
+Suppose that you want to send notifications to a Workflows for Microsoft Teams webhook with the following URL:
 
-- Up until November 30, 2025:
+Copy code
 
-  Copy code
-
-  ```
-  https://prod-114.westeurope.logic.azure.com:443/workflows/xxxxxxxx
-  ```
-- [From November 30, 2025 onward](https://learn.microsoft.com/en-us/troubleshoot/power-platform/power-automate/flow-run-issues/triggers-troubleshoot?tabs=new-designer#changes-to-http-or-teams-webhook-trigger-flows):
-
-  Copy code
-
-  ```
-  https://defaultcac999b557e445acf1fefefe4ae5ff4.34.environment.api.powerplatform.com/powerautomate/automations/direct/workflows/xxxxxxxx/triggers/manual/paths/invoke
-  ```
+```
+https://defaultcac999b557e445acf1fefefe4ae5ff4.34.environment.api.powerplatform.com/powerautomate/automations/direct/workflows/xxxxxxxx/triggers/manual/paths/invoke
+```
 
 Suppose that you [created a secret object](#label-notifications-webhook-secret-teams) named `my_teams_webhook_secret`
 for the secret `xxxxxxxx` that appears in the URL.
 (For information about the Microsoft API data format, see <https://adaptivecards.io/>.)
 
-Execute one of the following statements to create a notification integration for this webhook:
+Execute the following statement to create a notification integration for this webhook:
 
-- For the `logic.azure.com` URL:
+Copy code
 
-  Copy code
-
-  ```
-  CREATE OR REPLACE NOTIFICATION INTEGRATION my_teams_webhook_int
-    TYPE=WEBHOOK
-    ENABLED=TRUE
-    WEBHOOK_URL='https://prod-114.westeurope.logic.azure.com/workflows/SNOWFLAKE_WEBHOOK_SECRET'
-    WEBHOOK_SECRET=my_secrets_db.my_secrets_schema.my_teams_webhook_secret
-    WEBHOOK_BODY_TEMPLATE='{"text": "SNOWFLAKE_WEBHOOK_MESSAGE"}'
-    WEBHOOK_HEADERS=('Content-Type'='application/json');
-  ```
-- For the `environment.api.powerplatform.com` URL:
-
-  Copy code
-
-  ```
-  CREATE OR REPLACE NOTIFICATION INTEGRATION my_teams_webhook_int
-    TYPE=WEBHOOK
-    ENABLED=TRUE
-    WEBHOOK_URL='https://defaultcac999b557e445acf1fefefe4ae5ff4.34.environment.api.powerplatform.com/powerautomate/automations/direct/workflows/xxxxxxxx/triggers/manual/paths/invoke'
-    WEBHOOK_SECRET=my_secrets_db.my_secrets_schema.my_teams_webhook_secret
-    WEBHOOK_BODY_TEMPLATE='{"text": "SNOWFLAKE_WEBHOOK_MESSAGE"}'
-    WEBHOOK_HEADERS=('Content-Type'='application/json');
-  ```
+```
+CREATE OR REPLACE NOTIFICATION INTEGRATION my_teams_webhook_int
+  TYPE=WEBHOOK
+  ENABLED=TRUE
+  WEBHOOK_URL='https://defaultcac999b557e445acf1fefefe4ae5ff4.34.environment.api.powerplatform.com/powerautomate/automations/direct/workflows/SNOWFLAKE_WEBHOOK_SECRET/triggers/manual/paths/invoke'
+  WEBHOOK_SECRET=my_secrets_db.my_secrets_schema.my_teams_webhook_secret
+  WEBHOOK_BODY_TEMPLATE='{"text": "SNOWFLAKE_WEBHOOK_MESSAGE"}'
+  WEBHOOK_HEADERS=('Content-Type'='application/json');
+```
 
 Note
 

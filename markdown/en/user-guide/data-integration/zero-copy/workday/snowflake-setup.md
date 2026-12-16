@@ -32,7 +32,7 @@ You can complete this step using SQL or Snowsight.
 
 ### Using SQL
 
-In Snowsight, go to **Projects** > **Worksheets**, click **+ Worksheet**, set your role to `ACCOUNTADMIN`, and run:
+In Snowsight, select **Create** > **SQL file**, set your role to `ACCOUNTADMIN`, and run:
 
 Copy code
 

@@ -83,7 +83,8 @@ if __name__ == "__main__":
 ## Configure app.yml
 
 Generate deployment settings. Setup resolves the database, schema, and warehouse
-from its options, then account defaults, then your personal database. It
+from its options, then the role defaults for your current primary role, then the account
+defaults, then your personal database. It
 doesn’t fill the database from the active connection. See
 [Build with the Snowflake CLI](/developer-guide/snowflake-app-runtime/getting-started#label-getting-started-cli-path).
 

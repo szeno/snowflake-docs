@@ -139,6 +139,35 @@ the agent compares what’s rendered to your requirements.
 Ask “what network requests happen when I click Submit?” —
 the agent monitors traffic and reports back the API calls, payloads, and responses.
 
+## Limitations
+
+The Agentic Browser is a browser built into CoCo Desktop with its own profile. It isn’t your
+Chrome, Edge, or Safari installation, so features that depend on your system browser or its
+integration with your operating system aren’t available in it. A site that works in your system
+browser might not work in the Agentic Browser.
+
+- **Passkeys and security keys**: The Agentic Browser doesn’t support sign-in with passkeys,
+  Windows Hello, Touch ID, hardware security keys, or a phone. If your identity provider requires
+  one of these methods, sign-in fails. For example, Microsoft Entra ID returns error `AADSTS53003`
+  when a Conditional Access policy requires passkeys.
+- **Device single sign-on**: The Agentic Browser doesn’t sign you in automatically with your
+  Windows or macOS account. Conditional Access policies that require a compliant or registered
+  device block sign-in.
+- **Sessions from your system browser**: The Agentic Browser keeps its own cookies and doesn’t
+  share sign-in sessions with your system browser. Sign in again in the Agentic Browser, even if
+  you’re already signed in to the same site in your system browser.
+- **Browser extensions**: The Agentic Browser doesn’t run browser extensions, such as password
+  managers or single sign-on extensions.
+- **Managed browser policies**: Policies that your administrator sets for Chrome or Edge don’t
+  apply to the Agentic Browser.
+
+If one of these limitations blocks a workflow, try one of the following:
+
+- If the service has an API, ask CoCo to use it through an [MCP server](/user-guide/cortex-code/cortex-code-desktop/mcp-support)
+  or connector instead of the browser. Sign-in for these connections opens in your system browser,
+  where your identity provider’s sign-in methods are available.
+- Select **Open External** to finish the task in your system browser.
+
 ## Security
 
 The agentic browser runs within CoCo Desktop’s security model:

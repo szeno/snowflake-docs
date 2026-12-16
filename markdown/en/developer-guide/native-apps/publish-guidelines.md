@@ -192,20 +192,25 @@ First-time Connected Application providers must meet the [requirements above](#l
 
 ### Connected Application listing enablement on Snowflake Marketplace
 
-Complete the following steps to verify eligibility against the [requirements to publish a Connected Application on Snowflake Marketplace](#label-guidelines-reqs-connected-apps-publish) and enable your account for listing. Steps 1–3 are submitted through the SPN portal. After submission, Snowflake reviews your inputs and follows up within 10 business days. Reach out to your Partner Development Manager (PDM) for questions. If you do not have a PDM, use the **Contact Marketplace Operations** button in [Provider Studio](https://app.snowflake.com/#/provider-studio). You must use the ACCOUNTADMIN role or a role with the CREATE LISTING privilege.
+Complete the following steps to verify eligibility against the [requirements to publish a Connected Application on Snowflake Marketplace](#label-guidelines-reqs-connected-apps-publish) and enable your account for listing.
+
+After submission, Snowflake reviews your inputs and follows up within 10 business days. Reach out to your Partner Development Manager (PDM) for questions. If you do not have a PDM, use the **Contact Marketplace Operations** button in [Provider Studio](https://app.snowflake.com/#/provider-studio). You must use the ACCOUNTADMIN role or a role with the CREATE LISTING privilege.
+
+#### Steps 1–3 are completed in the [SPN portal](https://spn.snowflake.com/s/welcome)
 
 1. **Be an active SPN partner.** Enroll at the **Connected Application Select** tier designation or higher within the AI Data Cloud Products Partner Program.
 
-   - Enroll through the [Snowflake Partner Network (SPN) portal](https://spn.snowflake.com/s/welcome).
    - For tiering requirements, see the [Snowflake Partner Program guide, slide 15](https://docs.google.com/presentation/d/1Mx4M1yUqxsn2Nh-7kAH6Pt-SCwbqWhV4gLY5x-cBHoU/edit?slide=id.h23d130bb7332773c_12_1595#slide=id.h23d130bb7332773c_12_1595).
 2. **Register a valid Connection String Identifier (CSID).** Register a valid CSID for your application.
 
-   - Register your CSID in the [SPN portal](https://spn.snowflake.com/s/welcome).
    - For instructions, see [CSID registration instructions](https://snowflake.seismic.com/Link/Content/DChDM4jJ3qTp3GTHXg2mcX74hmM8).
    - For connector best practices, see the [Snowflake Native Connector Best Practices guide](https://drive.google.com/file/d/1brffBv7QXPFzv5lsEtUU9fjD5U8KxcXq/view).
-3. **Complete Connected Application technical validation.** Apply for Connected Application technical validation through the SPN portal.
+3. **Complete Connected Application technical validation.** Apply for Connected Application technical validation.
 
    - For details, see [Connected Application technical validation instructions](https://snowflake.seismic.com/Link/Content/DCCJjM7QPm9V9GqG2c4c8hfJqW3V).
+
+#### Steps 4–7 are completed in [Snowsight](https://app.snowflake.com/#/provider-studio). Steps 4–7 require a Capacity or On Demand account. [Trial and Partner Access accounts are not eligible for Snowflake Marketplace listings](/collaboration/provider-becoming#label-requirements-to-become-a-provider).
+
 4. **Create a provider profile.** Create a Snowflake Marketplace provider profile if your organization does not already have one.
 
    - See [Manage your provider profile](/collaboration/provider-profiles-managing) and the [Snowflake Marketplace Provider Playbook, page 46](https://www.snowflake.com/wp-content/uploads/2023/08/sm-provider-playbook-extended-ver.pdf#page=46).

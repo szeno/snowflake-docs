@@ -585,7 +585,7 @@ For more information, see [Logging, tracing, and metrics overview](/developer-gu
 
 ## Trusted data assets
 
-These skills form a certification loop around the built-in system tag `SNOWFLAKE.CORE.CERTIFICATION_STATUS = 'CERTIFIED'`: find candidates, apply certification, and consume certified data.
+These skills form a certification loop around the built-in system tag `SNOWFLAKE.TAGS.CERTIFICATION_STATUS = 'CERTIFIED'`: find candidates, apply certification, and consume certified data.
 
 ### `recommend-object`
 
@@ -599,13 +599,13 @@ Ways to use it:
 
 ### `certify-object`
 
-Applies `SNOWFLAKE.CORE.CERTIFICATION_STATUS = 'CERTIFIED'` to a confirmed table or view, with permission checks and immediate verification.
+Applies `SNOWFLAKE.TAGS.CERTIFICATION_STATUS = 'CERTIFIED'` to a confirmed table or view, with permission checks and immediate verification.
 
 Ways to use it:
 
 - Certify a specific table or view as the authoritative source after confirming the fully qualified name
 - Verify the tag was applied with `SYSTEM$GET_TAG` immediately after certification
-- Surface the exact grant SQL when `APPLY TAG` on `SNOWFLAKE.CORE.CERTIFICATION_STATUS` is missing
+- Surface the exact grant SQL when permission to apply `SNOWFLAKE.TAGS.CERTIFICATION_STATUS` is missing
 
 ### `certified-data-product-discovery`
 

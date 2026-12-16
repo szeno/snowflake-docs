@@ -1,26 +1,24 @@
 # Account administrator setup
 
-We recommend that an account administrator complete Snowsight **App Development
-Setup** once per account. Setup sets account-level defaults for where apps deploy
-and grants the roles you choose permission to build and deploy. It points
-`snow app setup` and `snow app deploy` at a destination database, schema, and query
-warehouse, so your team’s apps land in a shared database from the start.
+We recommend that an account administrator set up deployment defaults for Snowflake
+App Runtime in Snowsight. Defaults tell `snow app setup` which database, schema, and
+query warehouse to write into a project’s `app.yml`, so your team’s apps start in a
+shared database. You can set an account default that applies to all roles, defaults
+for a specific role, or both.
 
-Setup configures **deploy destination** defaults. It does not change where the
-build job runs, how artifact repositories are provisioned, or default build
-egress. See
+`snow app deploy` doesn’t read the defaults. It deploys to whatever `app.yml` says, and
+a developer can set any database, schema, or warehouse there. Changing a default
+doesn’t move existing apps: a developer reruns `snow app setup` or edits `app.yml` to
+pick up the change.
+
+Defaults configure the **deploy destination**. They don’t change where the build job
+runs, how artifact repositories are provisioned, or default build egress. See
 [Deploy an app](/developer-guide/snowflake-app-runtime/deploy).
 
-Until an administrator completes setup,
+Until an administrator sets up defaults,
 [`snow app setup`](/developer-guide/snowflake-cli/command-reference/snowflake-app-runtime-commands/setup)
-and
-[`snow app deploy`](/developer-guide/snowflake-cli/command-reference/snowflake-app-runtime-commands/deploy)
-deploy to a [personal database](/user-guide/personal-databases). You can build and
-test apps there, but you can’t grant other roles access to them.
-
-After setup, those same CLI commands use the destination database, schema, and
-warehouse you configure here. Quick start uses the `SNOWFLAKE_APPS` database,
-`PUBLIC` schema, and `SNOWFLAKE_APPS_QUERY_WH` warehouse.
+uses each developer’s [personal database](/user-guide/personal-databases). You
+can build and test apps there, but you can’t share them.
 
 [Preview Feature](/release-notes/preview-features) — Open
 
@@ -32,86 +30,119 @@ The App Runtime admin page is in preview. Features and workflows might change be
   [trial account](/user-guide/admin-trial-account)).
 - A role that can change account settings, usually `ACCOUNTADMIN`.
 
-## Open the App Runtime page
+## Open the Defaults tab
 
 In Snowsight, select **Apps** in the navigation menu, then select **App Runtime admin**.
+On the App Runtime admin page, select the **Defaults** tab.
 
-![Snowsight navigation menu with Apps selected and App Runtime admin shown in the submenu](/static/images/screens/snowflake-apps-admin-setup-nav-menu.png)
+If no defaults exist yet, the **Role defaults** section shows **Set up where apps deploy**.
+The message explains that app development isn’t set up in the account, so apps deploy
+to each developer’s personal database by default. It offers two choices:
 
-On the App Runtime page, select **Settings** in the page header. The **Settings**
-button appears only for users with the `ACCOUNTADMIN` role.
+- **Set up account defaults**: Set the database, schema, and warehouse for all roles.
+- **Set up role defaults**: Set the database, schema, and warehouse for a specific role.
 
-![App Runtime page header showing the Settings button](/static/images/screens/snowflake-apps-admin-setup-settings-button.png)
+![App Runtime admin page with the Defaults tab selected, showing the Set up where apps deploy message with the Set up account defaults and Set up role defaults buttons](/static/images/screens/snowflake-apps-admin-setup-roles-empty-state.png)
 
-If setup hasn’t run yet, the Settings panel shows **App development is not set up** and a
-**Begin Setup** button.
+## Set up account defaults
 
-![Settings panel showing App development is not set up and the Begin Setup button](/static/images/screens/snowflake-apps-admin-setup-begin-setup.png)
+Account defaults are the database, schema, and warehouse that `snow app setup` uses
+when the developer’s role has no defaults of its own. By default, Snowsight proposes
+the database `SNOWFLAKE_APPS`, the schema `PUBLIC`, and a Small warehouse named
+`SNOWFLAKE_APPS_QUERY_WH`.
 
-## Run App Development Setup
+Saving account defaults grants the `PUBLIC` role the privileges to deploy into these
+objects, so every user in the account can deploy apps there. To limit who can deploy
+to a shared database, use [role defaults](#label-snowflake-app-runtime-account-admin-setup-role-defaults)
+instead.
 
-Select **Begin Setup** to open **App Development Setup**.
+1. On the **Defaults** tab, select **Set up account defaults**. After you set up
+   role defaults, select **Set account default** on the `PUBLIC` card instead.
 
-### Choose roles
+   The **Account defaults** dialog lists the objects under **Apps deploy to**. An
+   asterisk marks an object that doesn’t exist yet. Snowsight creates it along with
+   the defaults. The dialog also notes that the `PUBLIC` role is granted the
+   necessary privileges on these objects.
+2. To use different objects, select **Edit details**.
+3. Optional: Select **Preview SQL** to review the statements before you apply them.
+4. Select **Save**.
 
-Under **What roles will be making apps?**, select every role that should build,
-deploy and own apps (for example `PRODUCT_MANAGER` and `DATA_ENGINEER`). See
-[The deploy role is the owner role](/developer-guide/snowflake-app-runtime/privileges#label-snowflake-app-runtime-privileges-deploy-role-owner).
+![Account defaults dialog showing SNOWFLAKE_APPS, PUBLIC, and SNOWFLAKE_APPS_QUERY_WH (Small) marked as not yet created, a note that PUBLIC is granted privileges on these objects, and Preview SQL, Cancel, and Save buttons](/static/images/screens/snowflake-apps-admin-setup-account-defaults.png)
 
-![App Development Setup dialog with Selected roles chosen and DATA_ENGINEER and PRODUCT_MANAGER listed under Who will be making apps, with the Resources section collapsed](/static/images/screens/snowflake-apps-admin-setup-choose-roles.png)
+To change the account defaults later, select **Edit** on the `PUBLIC` card. To remove
+them, select **More actions** on the `PUBLIC` card, then select **Remove defaults**.
+Removing them clears the account defaults and revokes the grants to `PUBLIC` that set
+them up. It doesn’t drop the database, schema, or warehouse.
 
-Until at least one role is selected, **Preview SQL** stays disabled.
+## Set up role defaults
 
-### Choose resources
+Role defaults apply when a developer runs `snow app setup` with that account role as
+the current primary role. Secondary roles aren’t used. A role that has defaults of its
+own doesn’t use the account defaults. For the privileges a deploy role needs, see
+[Snowflake App Runtime privileges](/developer-guide/snowflake-app-runtime/privileges).
 
-Expand **Resources** and pick **Quick start** or **Custom**.
+Saving role defaults also creates a developer role named `<ROLE>_APP_DEV`, such as
+`ENGINEER_APP_DEV`. If a role with that name already exists, Snowsight appends `_2`,
+`_3`, and so on. Snowsight grants this role `USAGE` on the database, schema, and
+warehouse, and `CREATE APPLICATION SERVICE`, `CREATE ARTIFACT REPOSITORY`, and
+`CREATE STAGE` on the schema, and then grants it to the account role you selected.
 
-**Quick start** creates new objects with recommended defaults:
+1. On the **Defaults** tab, select **Set up role defaults**. After you set up
+   defaults, select **Create role defaults** in the tab header instead.
+2. In the **Create role defaults** dialog, select an **Account role**. The list
+   includes only roles that don’t have defaults yet.
 
-- **Destination database**: `SNOWFLAKE_APPS`
-- **Destination schema**: `PUBLIC`
-- **Query warehouse**: `SNOWFLAKE_APPS_QUERY_WH`
+   An asterisk marks an object that doesn’t exist yet. Snowsight creates it along
+   with the defaults.
+3. To use different objects, select **Edit details**.
+4. Optional: Select **Preview SQL** to review the statements before you apply them.
+5. Select **Create**.
 
-Snowsight also sets account defaults so `snow app setup` and deploy resolve to
-these objects.
+![Create role defaults dialog with the ENGINEER account role selected and ENGINEER_APPS, PUBLIC, and ENGINEER_APPS_WH (Small) marked as not yet created, with Preview SQL, Cancel, and Create buttons](/static/images/screens/snowflake-apps-admin-setup-create-role-defaults.png)
 
-![App Development Setup dialog with Selected roles set to DATA_ENGINEER and PRODUCT_MANAGER, Quick start selected, and SNOWFLAKE_APPS, PUBLIC, and SNOWFLAKE_APPS_QUERY_WH filled in](/static/images/screens/snowflake-apps-admin-setup-quick-start-filled.png)
+## Review defaults on the Defaults tab
 
-**Custom** uses databases, schemas, and warehouses you already have. Pick values
-from the dropdowns for destination database, destination schema, and query
-warehouse.
+After you set up defaults, the **Role defaults** section of the **Defaults** tab shows
+one card for each role that has defaults. The section header has **Search roles** to
+find a role and **Create role defaults** to add another.
 
-![App Development Setup with Custom selected, showing Use existing resources from your Snowflake account and destination database, schema, and query warehouse dropdowns](/static/images/screens/custom-resources.png)
+- The `PUBLIC` card is first. It’s tagged **Account default** and shows the account
+  default database, schema, and query warehouse. If no account default is set, the card
+  shows **Not set** and a **Set account default** button.
+- Each role card, such as `ENGINEER`, shows the database, schema, and query warehouse
+  for that role.
 
-### Preview and run setup
+To change the objects for a card, select **Edit**.
 
-Select **Preview SQL** to open the statements Snowsight will run. The list
-includes `CREATE` for the database, schema, and warehouse; `ALTER ACCOUNT SET`
-for default destination and query warehouse; and `GRANT` for each role you chose.
-
-![Preview SQL view of App Development Setup showing CREATE, ALTER ACCOUNT SET, and GRANT statements, with Cancel, Back, and Execute Setup buttons](/static/images/screens/snowflake-apps-admin-setup-review-sql.png)
-
-Select **Execute Setup** to apply the configuration. Use **Back** to return and
-change roles or resources.
-
-## After setup
-
-The **Settings** panel on the App Runtime page shows two sections you can change later with **Update**:
-
-1. **Destination database**, **Destination schema**, and **Query warehouse**
-   (defaults for where apps are stored and which warehouse runs in-app queries).
-2. **Roles with access** (roles that can create apps using those defaults).
-
-![App Runtime Settings panel after setup with destination database SNOWFLAKE_APPS, schema PUBLIC, query warehouse SNOWFLAKE_APPS_QUERY_WH, and roles with access](/static/images/screens/snowflake-apps-admin-setup-complete.png)
+![Role defaults section of the Defaults tab after setup with a PUBLIC card tagged Account default showing SNOWFLAKE_APPS, PUBLIC, and SNOWFLAKE_APPS_QUERY_WH, and an ENGINEER card showing ENGINEER_APPS, PUBLIC, and ENGINEER_APPS_WH, each with an Edit button](/static/images/screens/snowflake-apps-admin-setup-roles-after-setup.png)
 
 When setup finishes, send developers to
 [Getting started with Snowflake App Runtime](/developer-guide/snowflake-app-runtime/getting-started).
 
+## Remove role defaults
+
+To remove a role’s defaults, select **More actions** on the role’s card, then select
+**Remove defaults**. Snowsight asks you to confirm in a dialog such as
+**Remove ENGINEER’s defaults?**. The dialog explains that the defaults will be
+cleared and the grants that set them up will be revoked, and it shows the SQL that
+runs. For the `ENGINEER` role, the SQL does the following:
+
+- Unsets the application service configuration for `ENGINEER` and for
+  `ENGINEER_APP_DEV`, the developer role that holds the grants.
+- Revokes the deployment grants from `ENGINEER_APP_DEV`: `USAGE` on the database,
+  schema, and warehouse, and `CREATE APPLICATION SERVICE`, `CREATE ARTIFACT REPOSITORY`,
+  and `CREATE STAGE` on the schema.
+- Revokes `ENGINEER_APP_DEV` from `ENGINEER`.
+
+The SQL doesn’t drop the role, database, schema, or warehouse. Select **Remove defaults**
+to apply it, or **Cancel** to keep the defaults.
+
+![Remove ENGINEER's defaults dialog showing the SQL that unsets the ENGINEER and ENGINEER_APP_DEV configuration and revokes the deployment grants, with Cancel and Remove defaults buttons](/static/images/screens/snowflake-apps-admin-setup-remove-role-defaults.png)
+
 ## Restrict app creation in personal databases
 
-Until an administrator completes **App Development Setup**,
-[`snow app deploy`](/developer-guide/snowflake-cli/command-reference/snowflake-app-runtime-commands/deploy)
-deploys to the calling user’s [personal database](/user-guide/personal-databases).
+Account and role defaults affect only what `snow app setup` writes into `app.yml`.
+They don’t stop a developer from deploying to a personal database in `app.yml`.
 If your account policy doesn’t permit users to create apps in personal databases,
 use a [feature policy](/sql-reference/sql/create-feature-policy) to block the
 underlying object types.
@@ -129,8 +160,9 @@ ALTER ACCOUNT SET FEATURE POLICY block_apps_in_pdb FOR ALL PERSONAL DATABASES;
 ```
 
 After you set the policy, attempts to create an Application Service or Artifact
-Repository in a personal database fail. Users can still build and deploy apps to
-the shared destination database you configure with **App Development Setup**.
+Repository in a personal database fail. `snow app setup` still writes an `app.yml`
+that points at the shared database you configure with account or role defaults, and
+deploys to that database still work.
 
 To remove the restriction, unset the policy:
 
