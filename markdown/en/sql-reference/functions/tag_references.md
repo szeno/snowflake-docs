@@ -56,6 +56,7 @@ TAG_REFERENCES( '<object_name>' , '<object_domain>' )
     > - `'INTEGRATION'`
     > - `'INSTANCE'`
     > - `'NETWORK POLICY'`
+    > - `'OPENFLOW DEPLOYMENT'`
     > - `'PROCEDURE'`
     > - `'REPLICATION GROUP'`
     > - `'ROLE'`
@@ -91,7 +92,7 @@ The function returns the following columns:
 | TAG\_SCHEMA | TEXT | The schema in which the tag is set. |
 | TAG\_NAME | TEXT | The name of the tag. This is the `key` in the `key = 'value'` pair of the tag. |
 | TAG\_VALUE | TEXT | The value of the tag. This is the `'value'` in the `key = 'value'` pair of the tag. |
-| APPLY\_METHOD | TEXT | Specifies how the tag got assigned to the object. Possible values include the following:   - `CLASSIFIED`: The tag was automatically applied to a column that was classified as containing sensitive data. See [label-classify\_auto\_map\_tags](/user-guide/classify-auto#label-classify-auto-map-tags). - `INHERITED`: The object inherited the tag from an object higher up in the Snowflake securable object hierarchy. See [Tag inheritance](/user-guide/object-tagging/inheritance). - `MANUAL`: Someone manually set the tag on the object using a CREATE <object> or ALTER <object> command. See [label-object\_tagging\_set](/user-guide/object-tagging/work#label-object-tagging-set). - `PROPAGATED`: The tag was automatically propagated from one object to another. See [Automatic tag propagation with user-defined tags](/user-guide/object-tagging/propagation). - `NULL`: Legacy record. - `NONE`: Legacy record. |
+| APPLY\_METHOD | TEXT | Specifies how the tag got assigned to the object. Possible values include the following:   - `CLASSIFIED`: The tag was automatically applied to a column that was classified as containing sensitive data. See [label-classify\_auto\_map\_tags](/user-guide/classify-auto#label-classify-auto-map-tags). - `INHERITED`: The object inherited the tag from an object higher up in the Snowflake securable object hierarchy. See [Tag inheritance](/user-guide/object-tagging/inheritance). - `MANUAL`: Someone manually set the tag on the object using a CREATE <object> or ALTER <object> command. See [label-object\_tagging\_set](/user-guide/object-tagging/work#label-object-tagging-set). - `OPENFLOW`: Openflow applied the tag to a runtime or compute pool owned by a gen 2 Openflow deployment that has the tag. This isn’t [tag inheritance](/user-guide/object-tagging/inheritance) through the securable object hierarchy. - `PROPAGATED`: The tag was automatically propagated from one object to another. See [Automatic tag propagation with user-defined tags](/user-guide/object-tagging/propagation). - `NULL`: Legacy record. - `NONE`: Legacy record. |
 | LEVEL | TEXT | The object domain on which the tag is set. |
 | OBJECT\_DATABASE | TEXT | Database name of the referenced object for database and schema objects. If the object is not a database or schema object, the value is empty. |
 | OBJECT\_SCHEMA | TEXT | Schema name of the referenced object (for schema objects). If the referenced object is not a schema object (e.g. warehouse), this value is empty. |

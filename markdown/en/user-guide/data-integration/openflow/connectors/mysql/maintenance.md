@@ -277,33 +277,60 @@ CALL verify_error_logging('"my_schema"');
 
 ## Reclaim journal table storage
 
-Journal tables hold every change to a replicated table. The connector never drops them, but it only
-reads the latest journal for each replicated source table, using append-only streams on top of the
-journals. To reclaim storage, you can:
+Journal tables hold every change to a replicated table. The connector never drops them. It reads each
+journal through an append-only stream on top of it until all of the journal’s changes are merged. To
+reclaim storage, you can:
 
 - Truncate all journal tables at any time.
-- Drop the journal tables related to source tables that were removed from replication.
-- Drop all but the latest generation journal tables for actively replicated tables.
+- Drop the journal tables of source tables that were removed from replication, together with their
+  streams.
+- Drop older-generation journal tables of actively replicated source tables once all their changes
+  have been merged into the destination table.
 
-When you drop a journal table, also drop its stream. The stream has the same name as the journal
-table, followed by `_STREAM`. For example:
+Important
+
+For actively replicated source tables, don’t drop journal streams, and don’t drop a journal table
+while its stream exists. Doing so disrupts ingestion for that table, and you might need to restart
+table replication to recover.
+
+Each journal table has a stream with the same name, followed by `_STREAM`. An older-generation
+journal table is fully merged when its stream no longer exists, because the connector drops that
+stream after merging the journal’s last changes.
+
+To check which journal streams still exist for a table, for example `orders`:
+
+Copy code
+
+```
+SHOW STREAMS LIKE 'ORDERS_JOURNAL_%' IN SCHEMA <destination_database>.<destination_schema>;
+```
+
+To drop a removed table’s journal and its stream:
 
 Copy code
 
 ```
 DROP STREAM IF EXISTS <destination_database>.<destination_schema>.<journal_table_name>_STREAM;
+DROP TABLE IF EXISTS <destination_database>.<destination_schema>.<journal_table_name>;
 ```
 
 For example, if your connector is set to actively replicate source table `orders`, and you have
-earlier removed table `customers` from replication, you may have the following journal tables. In
-this case you can drop all of them *except* `orders_5678_2`.
+earlier removed table `customers` from replication, you might have the following journal tables. In
+this case you can drop both `customers` journal tables and their streams. You can drop
+`ORDERS_JOURNAL_1782136437_1` once its stream `ORDERS_JOURNAL_1782136437_1_STREAM` no longer exists.
+Don’t drop `ORDERS_JOURNAL_1782136437_2`.
 
 ```
-customers_1234_1
-customers_1234_2
-orders_5678_1
-orders_5678_2
+CUSTOMERS_JOURNAL_1782136401_1
+CUSTOMERS_JOURNAL_1782136401_2
+ORDERS_JOURNAL_1782136437_1
+ORDERS_JOURNAL_1782136437_2
 ```
+
+With case-insensitive **Object Identifier Resolution**, the default for gen 2 connectors, these names
+are uppercase. With case-sensitive resolution, the default for gen 1 connectors, the names keep
+their source case, so you must enclose them in double quotes in SQL, for example
+`"orders_JOURNAL_1782136437_2"`.
 
 ## Reinstall the connector
 

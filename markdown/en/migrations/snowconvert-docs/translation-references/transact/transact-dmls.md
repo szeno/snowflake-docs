@@ -3374,9 +3374,9 @@ Show lessSee more
 
 | Col1 | Col2 | Col3 | Col4 | Col5 | Col6 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | A1 | B1 | C1 | *\*\*X1* | *null* |
-| 2 | A2 | B2 | C2 | *\*\*X2* | *null* |
-| 3 | A3 | B3 | C3 | *\*\*X3* | *null* |
+| 1 | A1 | B1 | C1 | *X1* | *null* |
+| 2 | A2 | B2 | C2 | *X2* | *null* |
+| 3 | A3 | B3 | C3 | *X3* | *null* |
 
 Expand
 
@@ -3416,9 +3416,9 @@ Show lessSee more
 
 | Col1 | Col2 | Col3 | Col4 | Col5 | Col6 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | A1 | B1 | C1 | *\*\*X1* | *null* |
-| 2 | A2 | B2 | C2 | *\*\*X2* | *null* |
-| 3 | A3 | B3 | C3 | *\*\*X3* | *null* |
+| 1 | A1 | B1 | C1 | *X1* | *null* |
+| 2 | A2 | B2 | C2 | *X2* | *null* |
+| 3 | A3 | B3 | C3 | *X3* | *null* |
 
 Expand
 

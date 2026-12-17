@@ -173,9 +173,8 @@ COMMENT = '\{ "origin": "sf_sc", "name": "snowconvert", "version": \{  "major": 
 
 > Ensures the table is created only if it does not already exist, preventing duplication and errors in your SQL script. ([Sybase SQL Language Reference](https://help.sap.com/docs/SAP_IQ/a898e08b84f21015969fa437e89860c8/a619764084f21015b8039a8346dc622c.html)).
 
-Note
+Tip
 
-:class: tip
 This syntax is fully supported in Snowflake.
 
 ### Grammar Syntax

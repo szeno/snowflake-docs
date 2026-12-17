@@ -46,9 +46,8 @@ For more information please refer to each of the following links:
 
 The `CONNECT BY` clause specifies the relationship between rows in a hierarchy. You can use `CONNECT BY` to select rows in a hierarchical order by joining the table to itself and processing the hierarchical data. ([Redshift SQL Language Reference CONNECT BY Clause](https://docs.aws.amazon.com/redshift/latest/dg/r_CONNECT_BY_clause.html))
 
-Note
+Tip
 
-:class: tip
 The [CONNECT BY clause](https://docs.snowflake.com/en/sql-reference/constructs/connect-by) is supported in Snowflake.
 
 ### Grammar Syntax
@@ -671,9 +670,8 @@ Show lessSee more
 
 The `GROUP BY` clause identifies the grouping columns for the query. Grouping columns must be declared when the query computes aggregates with standard functions such as `SUM`, `AVG`, and `COUNT`. ([Redshift SQL Language Reference GROUP BY Clause](https://docs.aws.amazon.com/redshift/latest/dg/r_GROUP_BY_clause.html))
 
-Note
+Tip
 
-:class: tip
 The [GROUP BY clause](https://docs.snowflake.com/en/sql-reference/constructs/group-by) is fully supported in Snowflake.
 
 ### Grammar Syntax
@@ -945,9 +943,8 @@ There are no known issues.
 
 The `HAVING` clause applies a condition to the intermediate grouped result set that a query returns. ([Redshift SQL Language Reference HAVING Clause](https://docs.aws.amazon.com/redshift/latest/dg/r_HAVING_clause.html))
 
-Note
+Tip
 
-:class: tip
 The [HAVING clause](https://docs.snowflake.com/en/sql-reference/constructs/having) is fully supported in Snowflake.
 
 ### Grammar Syntax
@@ -1067,9 +1064,8 @@ There are no known issues.
 
 The `ORDER BY` clause sorts the result set of a query. ([Redshift SQL Language Reference Order By Clause](https://docs.aws.amazon.com/redshift/latest/dg/r_ORDER_BY_clause.html))
 
-Note
+Tip
 
-:class: tip
 The [ORDER BY clause](https://docs.snowflake.com/en/sql-reference/constructs/order-by) is fully supported in Snowflake.
 
 ### Grammar Syntax
@@ -1189,9 +1185,8 @@ There are no known issues.
 
 The `QUALIFY` clause filters results of a previously computed window function according to user‑specified search conditions. You can use the clause to apply filtering conditions to the result of a window function without using a subquery. ([Redshift SQL Language Reference QUALIFY Clause](https://docs.aws.amazon.com/redshift/latest/dg/r_QUALIFY_clause.html))
 
-Note
+Tip
 
-:class: tip
 The [QUALIFY clause](https://docs.snowflake.com/en/sql-reference/constructs/qualify) is supported in Snowflake.
 
 ### Grammar Syntax
@@ -1302,9 +1297,8 @@ There are no known issues.
 
 > The SELECT list names the columns, functions, and expressions that you want the query to return. The list represents the output of the query. ([Redshift SQL Language Reference SELECT list](https://docs.aws.amazon.com/redshift/latest/dg/r_SELECT_list.html))
 
-Note
+Tip
 
-:class: tip
 The [query start options](https://docs.snowflake.com/en/sql-reference/sql/select) are fully supported in Snowflake. Just keep in mind that in Snowflake the `DISTINCT` and `ALL` options must go at the beginning of the query.
 
 Note
@@ -1556,9 +1550,8 @@ There are no known issues.
 
 The `UNION`, `INTERSECT`, and `EXCEPT` *set operators* are used to compare and merge the results of two separate query expressions. ([Redshift SQL Language Reference Set Operators](https://docs.aws.amazon.com/redshift/latest/dg/r_UNION.html))
 
-Note
+Tip
 
-:class: tip
 [Set operators](https://docs.snowflake.com/en/sql-reference/operators-query) are fully supported in Snowflake.
 
 ### Grammar Syntax
@@ -1693,9 +1686,8 @@ There are no known issues.
 
 > The `WHERE` clause contains conditions that either join tables or apply predicates to columns in tables. ([Redshift SQL Language Reference WHERE Clause](https://docs.aws.amazon.com/redshift/latest/dg/r_WHERE_clause.html))
 
-Note
+Tip
 
-:class: tip
 The [WHERE clause](https://docs.snowflake.com/en/sql-reference/constructs/where) is fully supported in Snowflake.
 
 ### Grammar Syntax
@@ -1808,9 +1800,8 @@ There are no known issues.
 
 A `WITH` clause is an optional clause that precedes the SELECT list in a query. The `WITH` clause defines one or more *common\_table\_expressions*. Each common table expression (CTE) defines a temporary table, which is similar to a view definition. You can reference these temporary tables in the `FROM` clause. ([Redshift SQL Language Reference WITH Clause](https://docs.aws.amazon.com/redshift/latest/dg/r_WITH_clause.html))
 
-Note
+Tip
 
-:class: tip
 The [WITH clause](https://docs.snowflake.com/en/sql-reference/constructs/with) is fully supported in Snowflake.
 
 ### Grammar Syntax

@@ -1,5 +1,3 @@
-:toc-depth: 3
-
 # Snowflake Data Clean Rooms: Machine Learning
 
 End-of-life notice

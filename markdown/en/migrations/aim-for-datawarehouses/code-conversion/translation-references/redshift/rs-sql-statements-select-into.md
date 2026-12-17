@@ -219,9 +219,8 @@ See [SELECT](rs-sql-statements-select#select) transformation for related EWIs.
 
 > The `GROUP BY` clause identifies the grouping columns for the query. Grouping columns must be declared when the query computes aggregates with standard functions such as `SUM`, `AVG`, and `COUNT`. ([Redshift SQL Language Reference GROUP BY Clause](https://docs.aws.amazon.com/redshift/latest/dg/r_GROUP_BY_clause.html))
 
-Note
+Tip
 
-:class: tip
 The [GROUP BY clause](https://docs.snowflake.com/en/sql-reference/constructs/group-by) is fully supported in Snowflake.
 
 ### Grammar Syntax
@@ -354,9 +353,8 @@ There are no related EWIs.
 
 > The `HAVING` clause applies a condition to the intermediate grouped result set that a query returns. ([Redshift SQL Language Reference HAVING Clause](https://docs.aws.amazon.com/redshift/latest/dg/r_HAVING_clause.html))
 
-Note
+Tip
 
-:class: tip
 The [HAVING clause](https://docs.snowflake.com/en/sql-reference/constructs/having) is fully supported in Snowflake.
 
 ### Grammar Syntax
@@ -482,9 +480,8 @@ There are no related EWIs.
 
 > The LIMIT and OFFSET clauses retrieves and skips the number of rows specified in the number.
 
-Note
+Tip
 
-:class: tip
 The [LIMIT and OFFSET](https://docs.snowflake.com/en/sql-reference/constructs/limit) clauses are fully supported in Snowflake.
 
 ### Grammar Syntax
@@ -692,9 +689,8 @@ There are no related EWIs.
 
 > Redshift also allows SELECT INTO variables when the statement is executed inside stored procedures.
 
-Note
+Tip
 
-:class: tip
 This pattern is fully supported in Snowflake.
 
 ### Grammar Syntax
@@ -847,9 +843,8 @@ There are no related EWIs.
 
 > The `ORDER BY` clause sorts the result set of a query. ([Redshift SQL Language Reference Order By Clause](https://docs.aws.amazon.com/redshift/latest/dg/r_ORDER_BY_clause.html))
 
-Note
+Tip
 
-:class: tip
 The [ORDER BY clause](https://docs.snowflake.com/en/sql-reference/constructs/order-by) is fully supported in Snowflake.
 
 ### Grammar Syntax
@@ -975,9 +970,8 @@ There are no related EWIs.
 
 > The SELECT list names the columns, functions, and expressions that you want the query to return. The list represents the output of the query. ([Redshift SQL Language Reference SELECT list](https://docs.aws.amazon.com/redshift/latest/dg/r_SELECT_list.html))
 
-Note
+Tip
 
-:class: tip
 The [query start options](https://docs.snowflake.com/en/sql-reference/sql/select) are fully supported in Snowflake. Just keep in mind that in Snowflake the `DISTINCT` and `ALL` options must go at the beginning of the query.
 
 Note
@@ -1244,9 +1238,8 @@ There are no related EWIs.
 
 > The `UNION`, `INTERSECT`, and `EXCEPT` *set operators* are used to compare and merge the results of two separate query expressions. ([Redshift SQL Language Reference Set Operators](https://docs.aws.amazon.com/redshift/latest/dg/r_UNION.html))
 
-Note
+Tip
 
-:class: tip
 [Set operators](https://docs.snowflake.com/en/sql-reference/operators-query) are fully supported in Snowflake.
 
 ### Grammar Syntax
@@ -1387,9 +1380,8 @@ There are no related EWIs.
 
 > The `WHERE` clause contains conditions that either join tables or apply predicates to columns in tables. ([Redshift SQL Language Reference WHERE Clause](https://docs.aws.amazon.com/redshift/latest/dg/r_WHERE_clause.html))
 
-Note
+Tip
 
-:class: tip
 The [WHERE clause](https://docs.snowflake.com/en/sql-reference/constructs/where) is fully supported in Snowflake.
 
 ### Grammar Syntax
@@ -1508,9 +1500,8 @@ There are no related EWIs.
 
 > A `WITH` clause is an optional clause that precedes the SELECT INTO in a query. The `WITH` clause defines one or more *common\_table\_expressions*. Each common table expression (CTE) defines a temporary table, which is similar to a view definition. You can reference these temporary tables in the `FROM` clause. ([Redshift SQL Language Reference WITH Clause](https://docs.aws.amazon.com/redshift/latest/dg/r_WITH_clause.html))
 
-Note
+Tip
 
-:class: tip
 The [WITH clause](https://docs.snowflake.com/en/sql-reference/constructs/with) is fully supported in Snowflake.
 
 ### Grammar Syntax

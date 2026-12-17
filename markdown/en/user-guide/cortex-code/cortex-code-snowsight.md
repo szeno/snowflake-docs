@@ -34,17 +34,26 @@ You can rate a CoCo response with thumbs-up or thumbs-down and optionally add a 
 ### Restrict a chat
 
 Use a [Restricted Session Scope](/user-guide/restricted-session-scope) (RSS) to reduce what CoCo can
-do in the current chat. You can apply read-only access or restrict the chat to selected roles. An
-RSS only narrows the privileges available through your roles and any administrator-enforced scope.
+do in the current chat. You can apply Adaptive RSS, read-only access, or restrict the chat to selected
+roles. An RSS only narrows the privileges available through your roles and any
+administrator-enforced scope.
 
 To restrict the current chat:
 
 1. In the CoCo panel, select **+**, then **Restrict this chat**.
-2. Select read-only access or restrict the chat to selected roles.
+2. Select **Adaptive** (*Preview*) to start the chat on account-wide data read without
+   picking a named scope. Writes outside that ceiling ask before they run. See
+   [Adaptive RSS in CoCo (Preview)](/user-guide/adaptive-restricted-session-scope). Or select read-only access or restrict the
+   chat to selected roles.
 3. Review and apply the restriction. The chat displays the active restriction.
 
 After an RSS is active, you can switch to another RSS, but you can’t remove or relax the
 restriction in the current chat. Start a new chat to run without the user-managed RSS.
+
+Adaptive RSS (*Preview*) is the exception: you can turn it off from
+**Restrict this chat** (**Turn off Adaptive**), reset the chat’s scope to data
+read (**Reset to data-read**), or widen it by allowing a statement for the rest
+of the session. See [Adaptive RSS in CoCo (Preview)](/user-guide/adaptive-restricted-session-scope).
 
 For RSS behavior, role inheritance details, and instructions for other CoCo clients, see
 [Restrict a CoCo chat](/user-guide/restricted-session-scope#label-agent-rss-user-managed).

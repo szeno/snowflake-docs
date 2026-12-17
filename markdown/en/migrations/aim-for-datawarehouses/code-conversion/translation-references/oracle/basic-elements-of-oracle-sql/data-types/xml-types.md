@@ -60,7 +60,7 @@ SELECT SYS.URIFACTORY.ESCAPEURI('http://www.<->') FROM dual;
 
 #### Result
 
-| SYS.URIFACTORY.ESCAPEURI(‘<HTTP://WWW.&lt;->>’) |
+| `SYS.URIFACTORY.ESCAPEURI('HTTP://WWW.<->')` |
 | --- |
 | `http://www.%3C-%3E` |
 
@@ -93,7 +93,7 @@ SELECT SYS.URIFACTORY.UNESCAPEURI('http://www.%24-%26-%3C-%3E-%3F') FROM dual;
 
 | SYS.URIFACTORY.UNESCAPEURI(`'HTTP://WWW.%24-%26-%3C-%3E-%3F'`) |
 | --- |
-| <http://www.$-&-&lt;-&gt;->? |
+| `http://www.$-&-<->-?` |
 
 Expand
 

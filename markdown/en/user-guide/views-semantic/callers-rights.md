@@ -10,10 +10,15 @@ Semantic views can run with owner’s rights or caller’s rights, the same mode
 `execute_as` key in the [YAML specification](/user-guide/views-semantic/semantic-view-yaml-spec),
 to set the mode.
 
+The rights mode controls *object-level* authorization: which role must have privileges on the tables and functions
+that a query on the semantic view uses. It doesn’t change *data-level* security. Masking policies and row access policies on
+the underlying tables are enforced in both modes. For details, see
+[Masking policies and row access policies](#label-semantic-views-callers-rights-policies).
+
 By default, a semantic view runs with **owner’s rights**: anyone granted `SELECT` on the view
 can query it, and Snowflake authorizes the underlying tables and functions as the view owner.
-That’s convenient for sharing a curated metric layer, but it also means the owner is lending
-their access to every caller.
+This is the same model as a [standard view](/user-guide/views-introduction#label-views-privileges). It’s convenient for
+sharing a curated metric layer, because the querying role doesn’t need its own privileges on the underlying tables.
 
 **Caller’s rights** keeps the semantic model (dimensions, metrics, and relationships) while
 authorizing every underlying object as the querying role. Granting `SELECT` on the view is no
@@ -99,6 +104,7 @@ The following table compares the privileges that each mode checks:
 | Who must hold `SELECT` on the semantic view | The querying role | The querying role |
 | Who must hold `SELECT` on base tables used by the query | The view owner | The querying role |
 | Who must hold `USAGE` on UDFs used in calculations | The view owner | The querying role |
+| Masking and row access policies on base tables | Enforced | Enforced |
 | Typical use | Let roles query the semantic view without needing their own access to the base tables | Keep table-level access control; the view doesn’t widen data access |
 
 Expand
@@ -118,8 +124,23 @@ Authorization is checked per table. In a multi-table semantic view, a query that
 touches tables the caller can access succeeds. A query that needs an unauthorized table fails
 and names the missing table in the error message.
 
+## Masking policies and row access policies
+
+The rights mode doesn’t bypass data-level security. In both owner’s-rights and caller’s-rights mode, Snowflake enforces
+[masking policies](/user-guide/security-column-intro) and [row access policies](/user-guide/security-row-intro) that are
+set on the underlying tables and columns, just as it does when you query a standard view.
+
+- With owner’s rights, a role that can query the semantic view without having privileges on the base tables still sees
+  only the rows and unmasked values that the policies allow.
+- With caller’s rights, the querying role must also have privileges on the base tables, and the same policies apply.
+
 `CURRENT_ROLE()` in a masking policy or row access policy always returns the role that issued
-the query, in both owner’s-rights and caller’s-rights mode.
+the query, in both modes. Policies that check `CURRENT_ROLE()` or
+[IS\_ROLE\_IN\_SESSION](/sql-reference/functions/is_role_in_session) therefore evaluate the querying user’s role, not the
+owner of the semantic view.
+
+Policies that use `INVOKER_ROLE()` behave differently through a semantic view than through a standard view. See
+[Limitations](#label-semantic-views-callers-rights-limitations).
 
 ## Example
 
@@ -213,5 +234,11 @@ views in [Information Schema](/sql-reference/info-schema/semantic_views) and
 - **Importing semantic views**: An owner’s-rights semantic view can’t import a caller’s-rights semantic view. A
   caller’s-rights semantic view can import either caller’s-rights or owner’s-rights semantic views. See
   [Composable semantic views](/user-guide/views-semantic/composable-semantic-views).
+- **`INVOKER_ROLE()` in policies**: Currently, when a masking policy or row access policy on an underlying table is
+  evaluated through a semantic view, [INVOKER\_ROLE](/sql-reference/functions/invoker_role) returns the querying role,
+  even for an owner’s-rights semantic view. This differs from a standard view, where `INVOKER_ROLE()` returns the view
+  owner. Policies that use `INVOKER_ROLE()` or
+  [IS\_GRANTED\_TO\_INVOKER\_ROLE](/sql-reference/functions/is_granted_to_invoker_role) to grant access based on the view
+  owner don’t grant that access through a semantic view.
 - **Secondary roles**: If a querying user has secondary roles active (`USE SECONDARY ROLES ALL`)
   that include base table access, the query might succeed unexpectedly. Use `USE SECONDARY ROLES NONE` when testing access boundaries.

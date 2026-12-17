@@ -81,13 +81,14 @@ deployment share the same compute pool. Per-deployment attribution is possible i
 #### Compute pool naming and per-deployment attribution
 
 Compute pool names follow the pattern `<cluster_name>_CONTROL_POOL`, `<cluster_name>_SMALL`,
-`<cluster_name>_MEDIUM`, or `<cluster_name>_LARGE`. The `<cluster_name>` portion depends on when the deployment
-was created:
+`<cluster_name>_MEDIUM`, `<cluster_name>_LARGE`, or `<cluster_name>_RUNTIME`. The `<cluster_name>` portion depends on
+when the deployment was created:
 
 - Most existing deployments use the shared default cluster name `INTERNAL_OPENFLOW_0`, so their compute pools are
-  named `INTERNAL_OPENFLOW_0_CONTROL_POOL`, `INTERNAL_OPENFLOW_0_SMALL`, `INTERNAL_OPENFLOW_0_MEDIUM`, and
-  `INTERNAL_OPENFLOW_0_LARGE`. **Every Openflow Snowflake Deployment in the account that uses the default cluster
-  name shares these same compute pools.**
+  named `INTERNAL_OPENFLOW_0_CONTROL_POOL`, `INTERNAL_OPENFLOW_0_SMALL`, `INTERNAL_OPENFLOW_0_MEDIUM`,
+  `INTERNAL_OPENFLOW_0_LARGE`, and `INTERNAL_OPENFLOW_0_RUNTIME` (when present).
+  **Every Openflow Snowflake Deployment in the account that uses the default cluster name shares these same
+  compute pools.**
 - Some deployments have a unique, generated cluster name that embeds an internal deployment identifier, for
   example `OPENFLOW_1234567890_SMALL` or `OPENFLOW_A1B2C3D4_E5F6_7890_ABCD_EF1234567890_SMALL`. Each such
   deployment has its own dedicated set of compute pools.
@@ -104,7 +105,7 @@ names appear only in cost and usage data such as
 [METERING\_HISTORY](/sql-reference/account-usage/metering_history).
 
 When every Openflow Snowflake Deployment in an account uses the default cluster name, you can split *management*
-(`CONTROL_POOL`) costs from *runtime* (`SMALL`/`MEDIUM`/`LARGE`) costs, but you can’t attribute credits to a
+(`CONTROL_POOL`) costs from *runtime* (`SMALL`/`MEDIUM`/`LARGE`/`RUNTIME`) costs, but you can’t attribute credits to a
 specific deployment, because the pools are shared. When a deployment has a unique generated cluster name, you can
 additionally group `METERING_HISTORY` rows by that cluster-name prefix to attribute credits to that deployment; see
 [Query: Openflow compute credit consumption per deployment](#label-openflow-spcs-cost-openflow-per-deployment-query).
@@ -169,13 +170,13 @@ ORDER BY start_time DESC;
 #### Query: Openflow compute credit consumption per deployment
 
 The following query groups Openflow compute credit consumption by `cluster_name`, the shared prefix of each
-compute pool’s *NAME* (everything before the trailing `_CONTROL_POOL`, `_SMALL`, `_MEDIUM`, or `_LARGE`):
+compute pool’s *NAME* (everything before the trailing `_CONTROL_POOL`, `_SMALL`, `_MEDIUM`, `_LARGE`, or `_RUNTIME`):
 
 Copy code
 
 ```
 SELECT
-  REGEXP_REPLACE(name, '_(CONTROL_POOL|SMALL|MEDIUM|LARGE)$', '') AS cluster_name,
+  REGEXP_REPLACE(name, '_(CONTROL_POOL|SMALL|MEDIUM|LARGE|RUNTIME)$', '') AS cluster_name,
   SUM(credits_used_compute) AS credits_used
 FROM snowflake.account_usage.metering_history
 WHERE service_type = 'OPENFLOW_COMPUTE_SNOWFLAKE'
@@ -188,6 +189,129 @@ If every row for the account returns the same `cluster_name` (for example, `INTE
 Snowflake Deployment in the account shares the same compute pools and this query can’t separate their costs.
 Distinct `cluster_name` values identify separate deployments; see
 [Compute pool naming and per-deployment attribution](#label-openflow-spcs-compute-pool-naming).
+
+#### Track a gen 2 deployment with a tag and a custom budget
+
+For gen 2 deployments, you can monitor Openflow compute usage by tagging the deployment and adding that tag to a
+[custom budget](/user-guide/budgets/custom-budget). The following example uses a Snowflake deployment and assumes that you already
+[created the custom budget](/user-guide/budgets/custom-budget#label-create-custom-budget-sql) `my_budget` in
+`budgets_db.budgets_schema` and
+[granted the `budget_admin` role access to it](/user-guide/budgets/custom-budget#label-custom-budgets-admin-role).
+
+To set a tag on a deployment, you need the global `APPLY TAG` privilege, or the `APPLY` privilege on the tag. If you use the
+`APPLY` privilege on the tag, you also need `USAGE` on the database and schema that contain the tag, and, for an existing
+deployment, `OWNERSHIP` on the deployment. For more information, see [CREATE OPENFLOW DEPLOYMENT](/sql-reference/sql/create-openflow-deployment) and
+[ALTER OPENFLOW DEPLOYMENT](/sql-reference/sql/alter-openflow-deployment).
+
+Note
+
+For a Snowflake deployment, the budget tracks the compute pools that Openflow tags on behalf of the deployment.
+Deployments that share the default cluster name also share compute pools, so a budget can’t isolate the credits for one
+of them. For more information, see [Compute pool naming and per-deployment attribution](#label-openflow-spcs-compute-pool-naming).
+
+1. Create a tag and a deployment that has the tag. To tag an existing deployment instead, use
+   [ALTER OPENFLOW DEPLOYMENT … SET TAG](/sql-reference/sql/alter-openflow-deployment).
+
+   Copy code
+
+   ```
+   CREATE TAG cost_mgmt_db.tags.cost_center;
+
+   CREATE OPENFLOW DEPLOYMENT my_deployment
+     DEPLOYMENT_TYPE = SNOWFLAKE
+     WITH TAG (cost_mgmt_db.tags.cost_center = 'finance');
+   ```
+2. Enable the `budget_admin` role to reference the tag:
+
+   Copy code
+
+   ```
+   GRANT USAGE ON DATABASE cost_mgmt_db TO ROLE budget_admin;
+   GRANT USAGE ON SCHEMA cost_mgmt_db.tags TO ROLE budget_admin;
+   GRANT APPLYBUDGET ON TAG cost_mgmt_db.tags.cost_center TO ROLE budget_admin;
+   ```
+3. Add the tag and value to the budget:
+
+   Copy code
+
+   ```
+   USE ROLE budget_admin;
+
+   CALL budgets_db.budgets_schema.my_budget!ADD_RESOURCE_TAG(
+     (SELECT SYSTEM$REFERENCE('TAG',
+       'cost_mgmt_db.tags.cost_center',
+       'SESSION',
+       'applybudget')),
+     'finance');
+   ```
+4. Verify that the deployment has the tag and that the budget tracks the deployment:
+
+   Copy code
+
+   ```
+   SELECT *
+   FROM TABLE(cost_mgmt_db.INFORMATION_SCHEMA.TAG_REFERENCES('my_deployment', 'OPENFLOW DEPLOYMENT'));
+
+   SELECT SYSTEM$SHOW_BUDGETS_FOR_RESOURCE('openflow_deployment', 'my_deployment');
+   ```
+
+   The second statement returns the budgets that track the deployment, for example
+   `[BUDGETS_DB.BUDGETS_SCHEMA.MY_BUDGET]`.
+
+After you add the tag, the budget doesn’t show usage for the deployment until the next
+[budget refresh](/user-guide/budgets#label-budgets-refresh-interval). To see usage
+sooner, call the budget’s [REFRESH\_USAGE](/sql-reference/classes/budget/methods/refresh_usage) method. Credit usage
+appears in the [METERING\_HISTORY view](/sql-reference/account-usage/metering_history) under the
+*OPENFLOW\_COMPUTE\_SNOWFLAKE* service type for a Snowflake deployment, or *OPENFLOW\_COMPUTE\_BYOC* for a BYOC deployment.
+
+To see every object that carries the tag, including the objects that Openflow tagged on behalf of the deployment, query
+the [TAG\_REFERENCES view](/sql-reference/account-usage/tag_references) in the `ACCOUNT_USAGE` schema. For the expected
+latency, see the [usage notes](/sql-reference/account-usage/tag_references#label-tag-references-usage-notes-acctuse)
+for the view.
+
+Copy code
+
+```
+SELECT tag_name, tag_value, domain, object_name, apply_method
+  FROM snowflake.account_usage.tag_references
+  WHERE tag_name = 'COST_CENTER'
+    AND tag_value = 'finance';
+```
+
+The query filters on the tag name (`COST_CENTER`) and the tag value (`finance`) that you set in step 1 for the deployment
+named `my_deployment`. For a Snowflake deployment with a dedicated set of compute pools, it returns rows like the
+following:
+
+| TAG\_NAME | TAG\_VALUE | DOMAIN | OBJECT\_NAME | APPLY\_METHOD |
+| --- | --- | --- | --- | --- |
+| COST\_CENTER | finance | OPENFLOW DEPLOYMENT | MY\_DEPLOYMENT | MANUAL |
+| COST\_CENTER | finance | COMPUTE POOL | OPENFLOW\_11409162549\_CONTROL\_POOL | OPENFLOW |
+| COST\_CENTER | finance | COMPUTE POOL | OPENFLOW\_11409162549\_SMALL | OPENFLOW |
+| COST\_CENTER | finance | COMPUTE POOL | OPENFLOW\_11409162549\_MEDIUM | OPENFLOW |
+| COST\_CENTER | finance | COMPUTE POOL | OPENFLOW\_11409162549\_LARGE | OPENFLOW |
+| COST\_CENTER | finance | COMPUTE POOL | OPENFLOW\_11409162549\_RUNTIME | OPENFLOW |
+
+Expand
+
+Show lessSee more
+
+In this example:
+
+- The *TAG\_NAME* and *TAG\_VALUE* columns show the tag that you set on the deployment (`COST_CENTER` = `finance`).
+  Openflow applies the same tag and value to the deployment’s compute pools.
+- The *OBJECT\_NAME* of the *OPENFLOW DEPLOYMENT* row is the deployment name (`MY_DEPLOYMENT`).
+- The compute pool names embed the deployment’s generated cluster name, `OPENFLOW_11409162549`. The number
+  `11409162549` is an example of the internal deployment identifier that Snowflake generates. You don’t choose it, and
+  your value differs. For more information, see [Compute pool naming and per-deployment attribution](#label-openflow-spcs-compute-pool-naming).
+- The *APPLY\_METHOD* column shows *MANUAL* for the tag that you set, and *OPENFLOW* for the tags that Openflow applied
+  to the deployment’s compute pools.
+
+A deployment that uses the shared default cluster name shows pool names such as `INTERNAL_OPENFLOW_0_SMALL` instead.
+
+You can also track a BYOC deployment (`DEPLOYMENT_TYPE = BYOC`) this way. Openflow applies the deployment’s tag to the
+deployment’s runtimes, and Snowflake meters BYOC usage per runtime. The budget tracks only the Snowflake credits that
+appear under the *OPENFLOW\_COMPUTE\_BYOC* service type. It doesn’t track the infrastructure costs that your cloud provider
+bills you for. For more information, see [Openflow BYOC cost and scaling considerations](/user-guide/data-integration/openflow/cost-byoc).
 
 ### Snowpark Container Services infrastructure costs
 

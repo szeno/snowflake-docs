@@ -94,9 +94,8 @@ It’s important to know that Snowflake requires the backslash to be escaped (`\
 
 ### Sample Source Patterns
 
-Note
+Tip
 
-:class: tip
 This syntax is fully supported in [Snowflake](https://docs.snowflake.com/en/sql-reference/sql/create-view).
 
 #### Vertica

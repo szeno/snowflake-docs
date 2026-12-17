@@ -31,7 +31,7 @@ against it.
   32,768 output tokens. `gemini-4-argon` has a 1,048,576-token context window.
 - **Moonshot AI Kimi** (`kimi-k3.1-pro`, Public Preview): a multimodal model for reasoning, coding, and agentic tasks,
   with a 1,048,576-token context window and up to 65,536 output tokens.
-- **OpenAI GPT Astra** (`openai-gpt-6.2-astra`, `openai-gpt-6-astra`): OpenAI’s most capable model, suited for complex,
+- **OpenAI GPT Astra** (`openai-gpt-6.3-astra`, `openai-gpt-6.2-astra`, `openai-gpt-6-astra`): OpenAI’s most capable model, suited for complex,
   demanding reasoning work.
 - **OpenAI GPT Sol** (`openai-gpt-6.2-sol`, `openai-gpt-6-sol`, `openai-gpt-5.6-sol`): OpenAI’s frontier models for
   agentic coding and long-horizon tasks.

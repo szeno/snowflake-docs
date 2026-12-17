@@ -25,6 +25,7 @@ SYSTEM$SHOW_BUDGETS_FOR_RESOURCE( '<resource_domain>' , '<resource_name>' )
 - `compute_pool`
 - `database`
 - `materialized_view`
+- `openflow_deployment`
 - `pipe`
 - `schema`
 - `table`

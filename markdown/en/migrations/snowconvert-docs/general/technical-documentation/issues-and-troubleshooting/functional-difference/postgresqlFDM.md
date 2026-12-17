@@ -1017,9 +1017,8 @@ $$;
 
 ##### Result
 
-Note
+Tip
 
-:class: tip
 This assignment will not fail in Snowflake.
 
 #### Best Practices

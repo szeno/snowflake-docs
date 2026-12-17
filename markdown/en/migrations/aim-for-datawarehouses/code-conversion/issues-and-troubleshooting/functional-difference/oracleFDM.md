@@ -458,9 +458,8 @@ Another important considerations:
 
 This message is shown when a `NUMBER` has a smaller precision than its scale. Snowflake does not support this feature, and this message is used to indicate that the precision’s value was increased to maintain equivalence.
 
-Note
+Tip
 
-:class: tip
 Please consider that there are cases where this issue can either stack alongside other known transformations or not happen at all. For example, cases where the scale is replaced by nineteen and the former precision is greater than nineteen; will NOT show this message.
 
 #### Example Code
@@ -2440,9 +2439,8 @@ Copy code
 
 ##### Example of default TIMESTAMP output in Oracle
 
-Note
+Tip
 
-:class: tip
 13-JAN-21 04.18.37.288656 PM +00:00
 
 ##### Generated Code:
@@ -2457,9 +2455,8 @@ FROM DUAL;
 
 ##### Example of default TIMESTAMP output in Snowflake
 
-Note
+Tip
 
-:class: tip
 2021-01-13 08:18:19.720 -080
 
 #### Best Practices

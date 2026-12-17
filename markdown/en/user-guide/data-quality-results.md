@@ -52,6 +52,21 @@ The view exists in the LOCAL schema in the shared SNOWFLAKE database: `SNOWFLAKE
 
 For information, see the [DATA\_QUALITY\_MONITORING\_RESULTS](/sql-reference/local/data_quality_monitoring_results) view.
 
+For example, the following query returns the most recent DMF results for the table named `my_table`:
+
+Copy code
+
+```
+SELECT measurement_time,
+       metric_name,
+       value
+  FROM SNOWFLAKE.LOCAL.DATA_QUALITY_MONITORING_RESULTS
+  WHERE table_database = 'MY_DB'
+    AND table_schema = 'MY_SCHEMA'
+    AND table_name = 'MY_TABLE'
+  ORDER BY measurement_time DESC;
+```
+
 Note
 
 The SNOWFLAKE.GOVERNANCE\_VIEWER database role does not have access to query the DATA\_QUALITY\_MONITORING\_RESULTS view.
@@ -62,3 +77,14 @@ This option enables you to call the [DATA\_QUALITY\_MONITORING\_RESULTS](/sql-re
 results. The function returns the same columns as the DATA\_QUALITY\_MONITORING\_RESULTS view. However, you can only specify a single table
 when calling the function. This option is best when you want to limit data metric function results to a single table and not provide
 access to the measurements of other tables or the event table.
+
+For example, the following query returns a row for each data metric function result for the table named `my_table`:
+
+Copy code
+
+```
+SELECT *
+  FROM TABLE(SNOWFLAKE.LOCAL.DATA_QUALITY_MONITORING_RESULTS(
+    REF_ENTITY_NAME => 'my_db.my_schema.my_table',
+    REF_ENTITY_DOMAIN => 'table'));
+```

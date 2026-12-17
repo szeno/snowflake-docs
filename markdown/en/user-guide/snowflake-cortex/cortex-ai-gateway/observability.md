@@ -200,16 +200,17 @@ For Nexus Auto (`auto`) turns, this query groups by the requested model. The spa
 
 ### Trace Claude requests
 
-You can send Claude traces to the gateway from your application, through the Claude SDKs or Claude
-Code, and from the Claude API. Set up either one, or both.
+You can send Claude traces to the gateway from your application, through the Anthropic SDKs or Claude
+Code, and from the Claude API. Set up either one, or both. For an overview of how Claude traces work, see
+[OpenTelemetry tracing for the Claude API](https://platform.claude.com/docs/en/manage-claude/opentelemetry).
 
-#### Claude Code and SDK
+#### Claude Code and Anthropic SDK
 
-The Claude SDKs and Claude Code emit an OpenTelemetry span for each request they send. Configure the
+The Anthropic SDKs and Claude Code emit an OpenTelemetry span for each request they send. Configure the
 exporter to send spans to the gateway, and route the requests through the gateway. Each client span then
 shares a `trace_id` with the gateway span for the same request.
 
-Claude SDK PythonClaude SDK TypeScriptClaude Code
+Anthropic SDK PythonAnthropic SDK TypeScriptClaude Code
 
 Register a tracer provider before the first call. The SDK uses whichever provider your application
 registers:
@@ -239,7 +240,7 @@ trace.set_tracer_provider(provider)
 client = Anthropic(base_url="<gateway-endpoint>", auth_token=PAT)
 
 message = client.messages.create(
-  model="claude-sonnet-4-5",
+  model="claude-sonnet-5-5",
   max_tokens=1024,
   messages=[{"role": "user", "content": "How does a snowflake get its unique pattern?"}],
 )
@@ -272,7 +273,7 @@ provider.register();
 const client = new Anthropic({ baseURL: "<gateway-endpoint>", authToken: PAT });
 
 const message = await client.messages.create({
-  model: "claude-sonnet-4-5",
+  model: "claude-sonnet-5-5",
   max_tokens: 1024,
   messages: [{ role: "user", content: "How does a snowflake get its unique pattern?" }],
 });
@@ -306,7 +307,7 @@ correlation between client and server spans. For more information, see
 
 By default, the SDKs record metadata, not prompts or responses. To record prompts and responses, or to
 change the content size limit, set a conversation ID, or turn off tracing for a client, see the SDK options in
-[Set up OpenTelemetry with the Claude SDK](https://platform.claude.com/docs/en/manage-claude/opentelemetry/sdk#4-configure-the-sdk).
+[Set up OpenTelemetry with the Anthropic SDK](https://platform.claude.com/docs/en/manage-claude/opentelemetry/sdk#4-configure-the-sdk).
 
 #### Claude API
 
@@ -314,28 +315,32 @@ The Claude API exports spans for the requests it serves, including each model ru
 it runs. To enable this, add the gateway as a telemetry destination in the Claude Console. Your
 application code doesn’t change.
 
+API export works on the Claude API, Claude Platform on AWS, and Claude Models on Google Cloud
+(Anthropic managed). It doesn’t cover Amazon Bedrock, Google Vertex AI, or Microsoft Foundry, though
+Anthropic SDK tracing works on all of them.
+
+Add the destination in the Claude Console as an admin. An API key, including an Admin API key, can only
+view and test destinations.
+
 1. In the Claude Console, open the
-   [OpenTelemetry settings page](https://platform.claude.com/settings/telemetry-destinations) and click
-   **Add destination**.
-2. For **Provider**, select **Snowflake**.
-3. Enter the gateway’s base URL, derived by running `DESCRIBE AI GATEWAY SNOWFLAKE`.
-4. Enter an authorization token: a programmatic access token, or another form of identification accepted by
+   [Add destination page](https://platform.claude.com/settings/opentelemetry/new?provider=snowflake).
+   **Provider** is already set to **Snowflake**.
+2. Enter the gateway’s base URL, derived by running `DESCRIBE AI GATEWAY SNOWFLAKE`.
+3. Enter an authorization token: a programmatic access token, or another form of identification accepted by
    the gateway for inference. See [Setting up authentication](/user-guide/snowflake-cortex/cortex-ai-gateway/inference#label-cortex-ai-gateway-authentication).
-5. Click **Add destination**, then use **Test** in the destination’s **More actions** menu to send a test
-   span.
+4. Save the destination. The destination’s page opens. Click **Send test** to send a test span.
 
 Note
 
 By default, a programmatic access token works only for a user who is subject to a network policy. If you
 use one here, the user’s network policy must allow traffic from the Claude API, which sends spans from
-[Anthropic’s IP addresses](https://platform.claude.com/docs/en/api/ip-addresses) (such as
-`160.79.104.0/21`). Claude Platform on AWS sends traffic from different addresses. For more information,
+[Anthropic’s IP addresses](https://platform.claude.com/docs/en/api/ip-addresses) (`160.79.104.0/21` or `153.61.216.0/21`). Claude Platform on AWS sends traffic from different addresses. For more information,
 see [Network policy requirements](/user-guide/programmatic-access-tokens#label-pat-prerequisites-network).
 
-The other fields are optional. **Content mode** defaults to metadata only, and **Workspaces** sets which
+The other fields are optional. **Span content** defaults to metadata only, and **Workspaces** sets which
 Claude Console workspaces send spans.
 
-Claude API spans have `service.name` set to `claude-platform`. If the request came from a Claude SDK
+Claude API spans have `service.name` set to `claude-platform`. If the request came from an Anthropic SDK
 client with tracing set up, the API span appears under the SDK span in the same trace. For more
 information about destination settings, delivery, and limits, see
 [Set up OpenTelemetry with the Claude API](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api).

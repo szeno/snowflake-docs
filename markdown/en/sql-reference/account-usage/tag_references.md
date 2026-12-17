@@ -5,7 +5,7 @@ Schema:
 
 This Account Usage view can be used to identify the associations between objects and tags.
 
-This view only records the direct relationship between the object and the tag. [Tag inheritance](/user-guide/object-tagging/inheritance) is not included in this view.
+This view records the direct relationship between the object and the tag. [Tag inheritance](/user-guide/object-tagging/inheritance) through the securable object hierarchy isn’t included in this view.
 
 The view is complementary to the information schema table function [TAG\_REFERENCES](/sql-reference/functions/tag_references).
 
@@ -26,7 +26,7 @@ The view is complementary to the information schema table function [TAG\_REFEREN
 | DOMAIN | VARCHAR | Domain of the reference object (e.g. table, view) if the tag association is on the object. For columns, the domain is COLUMN if the tag association is on a column. For more information, see [supported domains](/sql-reference/functions/tag_references#label-tag-refs-function-arguments). |
 | COLUMN\_ID | NUMBER | The local identifier of the reference column; not applicable if the tag association is not a column. |
 | COLUMN\_NAME | VARCHAR | Name of the referenced column; not applicable if the tag association is not a column. |
-| APPLY\_METHOD | VARCHAR | Specifies how the tag got assigned to the object.   - `CLASSIFIED`: The tag was automatically applied to a column that was classified as containing sensitive data. See [About tag mapping](/user-guide/classify-auto#label-classify-auto-map-tags). - `MANUAL`: Someone manually set the tag on the object using a CREATE <object> command or ALTER <object> command. See [Set a tag](/user-guide/object-tagging/work#label-object-tagging-set). - `PROPAGATED`: The tag was automatically propagated from one object to another. See [Automatic tag propagation with user-defined tags](/user-guide/object-tagging/propagation). - `NULL`: Legacy record. - `NONE`: Legacy record. |
+| APPLY\_METHOD | VARCHAR | Specifies how the tag got assigned to the object.   - `CLASSIFIED`: The tag was automatically applied to a column that was classified as containing sensitive data. See [About tag mapping](/user-guide/classify-auto#label-classify-auto-map-tags). - `MANUAL`: Someone manually set the tag on the object using a CREATE <object> command or ALTER <object> command. See [Set a tag](/user-guide/object-tagging/work#label-object-tagging-set). - `OPENFLOW`: Openflow applied the tag to a runtime or compute pool owned by a gen 2 Openflow deployment that has the tag. This isn’t [tag inheritance](/user-guide/object-tagging/inheritance) through the securable object hierarchy. - `PROPAGATED`: The tag was automatically propagated from one object to another. See [Automatic tag propagation with user-defined tags](/user-guide/object-tagging/propagation). - `NULL`: Legacy record. - `NONE`: Legacy record. |
 
 Expand
 
@@ -35,6 +35,8 @@ Show lessSee more
 ## Usage notes
 
 - Latency for the view may be up to 120 minutes (2 hours).
+- Tags that Openflow applies to the runtimes and compute pools owned by a gen 2 Openflow deployment are included in this view, with the `OPENFLOW` apply method.
+- Gen 2 Snowflake deployments run on compute pools that Openflow manages and hides from users. Tags on these compute pools appear in this view with the `COMPUTE POOL` domain regardless of their apply method.
 
 - The view only displays objects for which the current role for the session has been granted access privileges.
 - The view does not contain information about columns that have been deleted.

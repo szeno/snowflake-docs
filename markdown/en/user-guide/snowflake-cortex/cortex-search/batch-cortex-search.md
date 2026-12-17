@@ -49,7 +49,7 @@ The `CORTEX_SEARCH_BATCH` function supports the following parameters:
 
     Note
 
-    For performance reasons, `multi_index_query` currently supports at most one vector index entry in the query array.
+    For best performance, Snowflake recommends that `multi_index_query` includes no more than one vector index entry in the query array. Queries with more than one vector index entry are supported, but each additional vector index might degrade performance.
 
 `filter` (variant, optional)
 :   Column containing filter objects to apply to the search results.

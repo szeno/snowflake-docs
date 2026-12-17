@@ -342,6 +342,29 @@ The converter needs Confluent Schema Registry. It differs from v3 in two ways:
 
 v4.0 supports key-pair authentication only. Starting with v4.1.0, the connector also supports OAuth, and starting with v4.2.0 it supports workload-identity (SPCS) authentication. If you used OAuth with v3, you must use key-pair authentication when initially migrating to v4.0; you can switch to OAuth after upgrading to v4.1.0 or later, or to SPCS authentication after upgrading to v4.2.0 or later. For details, see [Authentication](/user-guide/kafka-connector/setup-kafka#label-kafkahp-authentication).
 
+### Proxy settings
+
+Starting with v4.4.0, proxy properties have new names and are scoped per connector (instead of
+modifying JVM-wide system properties as in v3). They cover Snowflake login and SQL, OAuth token
+requests, Snowpipe Streaming, and Amazon S3 or Azure Blob Storage uploads (Google Cloud Storage
+uploads require worker environment variables). If your v3 connector uses a proxy, rename these
+properties in your v4 configuration; connector validation rejects the old names. Use v4.5.0 or
+later for consistent OAuth proxy support.
+
+| v3 property | v4.4.0 and later |
+| --- | --- |
+| `jvm.proxy.host` | `snowflake.https.proxy.host` |
+| `jvm.proxy.port` | `snowflake.https.proxy.port` |
+| `jvm.nonProxy.hosts` | `snowflake.proxy.bypasshosts` |
+| `jvm.proxy.username` | `snowflake.https.proxy.username` |
+| `jvm.proxy.password` | `snowflake.https.proxy.password` |
+
+Expand
+
+Show lessSee more
+
+To configure the proxy, see [Configure proxy access](/user-guide/kafka-connector/configure-proxy).
+
 ## Migration steps
 
 1. **Review breaking changes**: Review the breaking changes above and determine how they affect your current deployment.
@@ -365,12 +388,14 @@ v4.0 supports key-pair authentication only. Starting with v4.1.0, the connector 
    For more information, see [Compatibility validation](/user-guide/kafka-connector/setup-kafka#label-kafkahp-compatibility-validator).
 5. **Replace custom converters**: If you use Snowflake-provided converters, replace them with the
    community equivalents listed above.
-6. **Follow the migration path for your ingestion mode**: See
+6. **Rename proxy properties**: If your v3 connector uses a proxy, rename the proxy properties. See
+   [Proxy settings](#label-kafkahp-migrate-proxy-settings).
+7. **Follow the migration path for your ingestion mode**: See
    [Migrating from Snowpipe mode](#label-migrate-from-snowpipe-mode) or
    [Migrating from Snowpipe Streaming mode](#label-migrate-from-streaming-mode) above.
-7. **Test with sample data**: Deploy the new connector configuration against a test environment and
+8. **Test with sample data**: Deploy the new connector configuration against a test environment and
    verify that data flows correctly before migrating production workloads.
-8. **Adopt v4 defaults incrementally**: Once your migration is validated, consider incrementally
+9. **Adopt v4 defaults incrementally**: Once your migration is validated, consider incrementally
    adopting v4 defaults (server-side validation, case-sensitive identifiers) for improved performance
    and alignment with Snowflake conventions.
 

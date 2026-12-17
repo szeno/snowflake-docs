@@ -4,9 +4,8 @@
 
 Creates a new view. ([BigQuery SQL Language Reference Create view statement](https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language?hl=en#create_view_statement))
 
-Note
+Tip
 
-:class: tip
 This syntax is fully supported in [Snowflake](https://docs.snowflake.com/en/sql-reference/sql/create-view).
 
 ## Grammar Syntax
@@ -81,9 +80,8 @@ There are no related EWIs.
 
 The view’s column name list is optional. The names must be unique but do not have to be the same as the column names of the underlying SQL query. ([BigQuery SQL Language Reference View column name list](https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language?hl=en#view_column_name_list))
 
-Note
+Tip
 
-:class: tip
 This syntax is fully supported in [Snowflake](https://docs.snowflake.com/en/sql-reference/sql/create-view).
 
 ### Grammar Syntax

@@ -140,6 +140,9 @@ Show lessSee more
 
 ## Usage notes
 
+- Setting or unsetting tags on a runtime (`ALTER OPENFLOW RUNTIME ... SET TAG` or `UNSET TAG`)
+  isn’t supported. Tag the parent deployment instead. See
+  [ALTER OPENFLOW DEPLOYMENT](/sql-reference/sql/alter-openflow-deployment).
 - To delete a gen 2 runtime, terminate and drop it (UI or SQL). To terminate the connectors and the
   runtime in one step from SQL, use `ALTER OPENFLOW RUNTIME ... TERMINATE CASCADE`, and then
   `DROP OPENFLOW RUNTIME ... CASCADE`. From SQL, you don’t need to suspend the runtime first. See

@@ -190,6 +190,50 @@ curl -sS -X POST \
 
 For a retry of this rowset, reuse `REQUEST_ID` and increment `retryCount`. To use a custom pipe, replace the table path with `/pipes/$PIPE/channels/ELASTIC/rows`.
 
+### Get Elastic Channel status
+
+To get the status of a pipe’s Elastic Channel, call the [Bulk Get Channel Status](#bulk-get-channel-status) endpoint with `ELASTIC` in `channel_names`. For ingestion through the table endpoint, use the managed default pipe named `<tableName>-STREAMING`; for a custom pipe, use that pipe’s name. No open-channel operation or offset token is required for Elastic Channels.
+
+```
+POST /v2/streaming/databases/{databaseName}/schemas/{schemaName}/pipes/{pipeName}:bulk-channel-status
+```
+
+Request:
+
+Copy code
+
+```
+{"channel_names":["ELASTIC"]}
+```
+
+Response:
+
+Copy code
+
+```
+{
+  "channel_statuses": {
+    "ELASTIC": {
+      "channel_status_code": "SUCCESS",
+      "last_committed_offset_token": null,
+      "database_name": "MY_DB",
+      "schema_name": "MY_SCHEMA",
+      "pipe_name": "MY_TABLE-STREAMING",
+      "channel_name": "ELASTIC",
+      "rows_inserted": 1024,
+      "rows_parsed": 1024,
+      "rows_error_count": 0,
+      "last_error_offset_upper_bound": null,
+      "last_error_message": null,
+      "last_error_timestamp": null,
+      "snowflake_avg_processing_latency_ms": 120
+    }
+  }
+}
+```
+
+Because Elastic Channels don’t use offset tokens, `last_committed_offset_token` and `last_error_offset_upper_bound` are always `null` for the `ELASTIC` channel. For the meaning of each field, see the [`channel_statuses` field descriptions](#bulk-get-channel-status) in the Named Channel section.
+
 ## Named Channel endpoints
 
 Named Channels require explicit channel lifecycle, continuation tokens, and source offset tokens. The following operations support ordered, exactly-once ingestion.
@@ -365,7 +409,7 @@ This operation returns a payload with no specific successful response other than
 
 ### Get Named Channel status in bulk
 
-The `Bulk Get Channel Status` operation returns the status of a channel for a specific client sequencer.
+The `Bulk Get Channel Status` operation returns the status of a channel for a specific client sequencer. This operation also works for a pipe’s Elastic Channel; see [Get Elastic Channel status](#label-elastic-channel-status).
 
 ```
 POST /v2/streaming/databases/{databaseName}/schemas/{schemaName}/pipes/{pipeName}:bulk-channel-status

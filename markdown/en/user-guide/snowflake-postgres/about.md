@@ -84,8 +84,7 @@ Show lessSee more
 
 ## Postgres versions
 
-Postgres major versions 16-18 are currently available. When you choose a major version for your new instance, Snowflake Postgres automatically uses the latest available minor version. The latest available minor versions for each major version are 16.13, 17.9,
-and 18.3.
+Postgres major versions 16-19 are currently available. When you choose a major version for your new instance, Snowflake Postgres automatically uses the latest available minor version.
 
 For details on upgrading the Postgres version of your existing Snowflake Postgres instances see [Snowflake Postgres version upgrades](/user-guide/snowflake-postgres/postgres-upgrades).
 

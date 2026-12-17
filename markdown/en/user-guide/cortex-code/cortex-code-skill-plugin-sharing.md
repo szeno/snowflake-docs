@@ -46,8 +46,9 @@ snow://skill_catalog/DB.SCHEMA.CORTEX_EXTENSION_NAME/versions/version$1
 You can send this link through any channel (Slack, email, and so on). The recipient pastes the URI into
 CoCo to install and use the skill or plugin.
 
-`snow://skill_catalog/` and `snow://cortex_extension/` are interchangeable prefixes for the same object, so a link in
-either form works wherever a URI is accepted.
+`snow://skill_catalog/` and `snow://cortex_extension/` are interchangeable prefixes in CoCo wherever a share URI is
+accepted. In SQL, `CREATE CORTEX EXTENSION ... FROM` requires the `snow://cortex_extension/` prefix with an explicit
+version segment (for example, `/versions/version$1`).
 
 Note
 
@@ -702,8 +703,9 @@ Copy code
 ```
 -- Create a Cortex Extension from an existing one
 -- Note: CLONE isn't supported yet; use this pattern instead
+-- A version segment (for example, version$1) is required; specify the version you want to copy
 CREATE CORTEX EXTENSION new_db.new_schema.new_ext
-  FROM 'snow://skill_catalog/old_db.old_schema.old_ext';
+  FROM 'snow://cortex_extension/old_db.old_schema.old_ext/versions/version$1';
 
 -- Set RBAC
 GRANT READ ON CORTEX EXTENSION new_db.new_schema.new_ext TO ROLE PUBLIC;

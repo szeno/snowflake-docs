@@ -24,9 +24,8 @@ Click [here](https://www.ibm.com/docs/en/db2/11.5?topic=subselect-where-clause) 
 
 [![image](/static/images/migrations/sc-assets/where_clause_syntax.png "image")](/static/images/migrations/sc-assets/where_clause_syntax.png)
 
-Note
+Tip
 
-:class: tip
 All the grammar specified in this where clause of DB2 is ANSI compliant, equivalent to Snowflake, and is therefore translated as is.
 
 ## Group By Clause

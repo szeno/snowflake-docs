@@ -511,19 +511,25 @@ For example, if your destination table is `SALES.ORDERS`, the journal table migh
 
 Important
 
-Do not drop journal tables while replication is in progress. Removing an active journal table may
-cause data loss or replication failures. Only drop journal tables after the corresponding source
-table has been fully removed from replication.
+Don’t drop a journal table while the connector still needs its changes. Removing an active journal
+table may cause data loss or replication failures. Only drop a journal table after the
+corresponding source table has been fully removed from replication, or, for an actively replicated
+source table, after all changes in that older-generation journal table have been merged into the
+destination table.
 
 ### Managing journal table storage
 
 If you need to manage storage costs by removing old journal data, you can create a Snowflake task
-that periodically cleans up journal tables for tables that are no longer being replicated.
+that periodically cleans up journal tables that the connector no longer needs.
 
-Before implementing journal cleanup, verify that:
+Before implementing journal cleanup, verify that, for each journal table:
 
-- The corresponding source tables have been fully removed from replication.
+- The corresponding source table has been fully removed from replication, or the journal table is
+  an older generation whose changes have all been merged into the destination table.
 - You no longer need the journal data for auditing or processing purposes.
+
+For how to check whether a journal table is fully merged, see the journal table storage section of
+your connector’s documentation.
 
 For information on creating and managing tasks for automated cleanup, see
 [Introduction to tasks](/user-guide/tasks-intro).

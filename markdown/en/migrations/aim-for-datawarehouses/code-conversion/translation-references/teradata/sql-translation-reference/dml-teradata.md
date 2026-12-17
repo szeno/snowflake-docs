@@ -598,9 +598,8 @@ Copy code
 
 **Snowflake syntax**
 
-Note
+Tip
 
-:class: tip
 In subquery form, IN is equivalent to `= ANY` and NOT IN is equivalent to `<> ALL`. Review the following [Snowflake documentation](https://docs.snowflake.com/en/sql-reference/functions/in) for more information.
 
 To compare individual values:

@@ -105,7 +105,7 @@ What this means for your application:
 Customer impact:
 
 - Existing applications that already connect to Snowflake over HTTPS continue to work without changes.
-- HTTPS-only enforcement applies to destination URLs, not the proxy URL scheme. An HTTP proxy can tunnel HTTPS traffic; it doesn’t need to terminate TLS. For Kafka worker proxy settings and the distinction between JVM and native SDK traffic, see [Configure proxy access](/user-guide/kafka-connector/setup-kafka#label-kafkahp-proxy-configuration). Also complete the [network connectivity prerequisites](/user-guide/snowpipe-streaming/snowpipe-streaming-network-connectivity).
+- HTTPS-only enforcement applies to destination URLs, not the proxy URL scheme. An HTTP proxy can tunnel HTTPS traffic; it doesn’t need to terminate TLS. For Kafka connector proxy settings, see [Configure proxy access](/user-guide/kafka-connector/configure-proxy). Also complete the [network connectivity prerequisites](/user-guide/snowpipe-streaming/snowpipe-streaming-network-connectivity).
 - For SnowGov regions and other deployments with formal FIPS 140-2 or 140-3 requirements, see [Supported cloud regions](/user-guide/intro-regions) for the regional compliance posture.
 
 ## Configuration examples

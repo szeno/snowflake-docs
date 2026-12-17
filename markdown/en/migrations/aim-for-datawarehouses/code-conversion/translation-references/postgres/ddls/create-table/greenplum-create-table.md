@@ -70,9 +70,8 @@ COMMENT = '{ "origin": "sf_sc", "name": "snowconvert", "version": {  "major": 0,
 
 ## DISTRIBUTED BY
 
-Note
+Tip
 
-:class: tip
 This syntax is fully supported in Snowflake.
 
 The DISTRIBUTED BY clause in Greenplum controls how table data is physically distributed across the system’s segments. Meanwhile, CLUSTER BY is a subset of columns in a table (or expressions on a table) that are explicitly designated to co-locate the data in the table in the same micro-partitions.

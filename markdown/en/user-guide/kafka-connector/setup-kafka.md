@@ -54,37 +54,6 @@ The instructions in this topic specify which steps apply only to either version 
 
 For a list of the operating systems supported by Snowflake clients, see [Operating system support](/release-notes/requirements#label-client-operating-system-support).
 
-## Configure proxy access
-
-Kafka Connector v4 uses separate networking stacks:
-
-- Java and JDBC clients use the JVM proxy settings configured by the `jvm.proxy.*` connector properties or equivalent Java system properties supplied through `KAFKA_OPTS`.
-- Streaming data traffic uses the native Rust Snowpipe Streaming SDK. This includes file-mode uploads to Snowflake-managed cloud storage.
-
-The native SDK doesn’t read the connector-level JVM proxy settings or Java system properties such
-as `https.proxyHost`. Consequently, setting these properties doesn’t configure native SDK traffic.
-
-To route native SDK traffic through a system proxy, set standard proxy environment variables on
-every Kafka Connect worker before its JVM starts:
-
-Copy code
-
-```
-export HTTP_PROXY=http://proxy.example.com:3128
-export HTTPS_PROXY=http://proxy.example.com:3128
-export NO_PROXY=localhost,127.0.0.1,.svc.cluster.local
-```
-
-You can also set `ALL_PROXY` as a fallback. Restart the Kafka Connect worker after changing these
-variables so the worker process inherits the updated environment. Restarting only a connector or
-task doesn’t change the worker process environment.
-
-The worker must be able to reach both Snowflake service endpoints and the cloud-storage stage
-endpoints returned by Snowflake. To identify the required hostnames, see
-[Snowpipe Streaming network connectivity prerequisites](/user-guide/snowpipe-streaming/snowpipe-streaming-network-connectivity). Configure `NO_PROXY` according to which
-destinations should bypass the proxy. Separate `NO_PROXY` entries with commas. The Java
-`http.nonProxyHosts` property uses pipes (`|`) instead.
-
 ## Installing the connector
 
 This section provides instructions for installing and configuring the Kafka connector for Confluent.
@@ -817,27 +786,54 @@ channels. They’re only relevant when migrating from a v3 connector that used
 `value.converter.break.on.schema.registry.error`
 :   If loading Avro data from the Schema Registry Service, this property determines if the Kafka connector should stop consuming records if it encounters an error while fetching the schema id. The default value is `false`. Set the value to `true` to enable this behavior.
 
+`snowflake.https.proxy.host`
+:   Host name or IP address of the HTTP forward proxy that the connector uses for traffic to Snowflake.
+    Enter only the host name or IP address (no `http://` or `https://` scheme; wrap IPv6 addresses in
+    brackets, for example `[::1]`). Set together with `snowflake.https.proxy.port`. If set, this
+    property takes precedence over the JVM system property `https.proxyHost` and the `HTTPS_PROXY`
+    environment variable. Available in version 4.4.0 and later. For details, including Google Cloud
+    Storage requirements, see [Configure proxy access](/user-guide/kafka-connector/configure-proxy).
+
+`snowflake.https.proxy.port`
+:   Port of the proxy, an integer from 1 to 65535. Set together with `snowflake.https.proxy.host`.
+    Available in version 4.4.0 and later.
+
+`snowflake.https.proxy.username`
+:   User name for Basic authentication to the proxy. Set together with
+    `snowflake.https.proxy.password`. Available in version 4.4.0 and later.
+
+`snowflake.https.proxy.password`
+:   Password for Basic authentication to the proxy. Set together with
+    `snowflake.https.proxy.username`. Available in version 4.4.0 and later.
+
+`snowflake.proxy.bypasshosts`
+:   Hosts that the connector reaches directly instead of through the proxy, in the JDK
+    `http.nonProxyHosts` format, for example `localhost|127.*|*.internal.example.com`. For the format
+    rules, see [Bypass list format](/user-guide/kafka-connector/configure-proxy#label-kafkahp-proxy-bypass-list). Available in version 4.4.0 and later.
+
 `jvm.proxy.host`
-:   Specifies the proxy host for Java and JDBC traffic. This property doesn’t configure the native
-    Snowpipe Streaming SDK used by Kafka Connector v4. For more information, see
-    [Configure proxy access](#label-kafkahp-proxy-configuration).
+:   Removed in version 4.4.0 (rejected by validation). Use `snowflake.https.proxy.host` instead.
 
 `jvm.proxy.port`
-:   Specifies the proxy port for Java and JDBC traffic. This property doesn’t configure the native
-    Snowpipe Streaming SDK.
+:   Removed in version 4.4.0 (rejected by validation). Use `snowflake.https.proxy.port` instead.
+
+`jvm.nonProxy.hosts`
+:   Removed in version 4.4.0 (rejected by validation). Use `snowflake.proxy.bypasshosts` instead.
 
 `jvm.proxy.username`
-:   Specifies the username that Java and JDBC clients use to authenticate with the proxy server.
+:   Removed in version 4.4.0 (rejected by validation). Use `snowflake.https.proxy.username` instead.
 
 `jvm.proxy.password`
-:   Specifies the password that Java and JDBC clients use to authenticate with the proxy server.
+:   Removed in version 4.4.0 (rejected by validation). Use `snowflake.https.proxy.password` instead.
 
 `snowflake.jdbc.map`
 :   Example: `"snowflake.jdbc.map": "networkTimeout:20,tracing:WARNING"`
 
-    Additional JDBC properties (see [JDBC Driver connection parameter reference](/developer-guide/jdbc/jdbc-parameters)) are not validated. These additional properties
-    are not validated, and must not override nor be used instead of required properties such as: `jvm.proxy.xxx`,
+    Additional JDBC properties (see [JDBC Driver connection parameter reference](/developer-guide/jdbc/jdbc-parameters)) aren’t validated and
+    must not override or be used instead of connector-owned properties such as `snowflake.https.proxy.*`,
     `snowflake.user.name`, `snowflake.private.key`, `snowflake.schema.name`, and similar properties.
+    Duplicating connector-owned properties (case-insensitively) in `snowflake.jdbc.map` causes connector
+    initialization to fail.
 
     Specifying either of the following combinations:
     :   - `tracing` property along with `JDBC_TRACE` env variable

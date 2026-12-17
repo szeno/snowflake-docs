@@ -1412,9 +1412,8 @@ Copy code
 
 Code skips the `INSERT` statement by using `CONTINUE`.
 
-Note
+Tip
 
-:class: tip
 This case is functionally equivalent.
 
 ##### Oracle
@@ -1610,9 +1609,8 @@ Show lessSee more
 
 Code skips line 19, and the inner loop is only executed once because the `CONTINUE` is always jumping to the outer loop using the label.
 
-Note
+Tip
 
-:class: tip
 This case is functionally equivalent applying the same process as the previous sample.
 
 Note
@@ -2819,9 +2817,8 @@ Note that you can change `EXIT`with `BREAK`and everything will work the same.
 
 Code skips the `INSERT` statement by using `EXIT`.
 
-Note
+Tip
 
-:class: tip
 This case is functionally equivalent.
 
 ##### Oracle
@@ -2910,9 +2907,8 @@ Show lessSee more
 
 Code exits the loop when the iterator is greater than 5.
 
-Note
+Tip
 
-:class: tip
 This case is functionally equivalent by turning the condition into an `IF` statement.
 
 ##### Oracle
@@ -3015,9 +3011,8 @@ Show lessSee more
 
 Code breaks both loops by using the `EXIT` statement pointing to the outer loop.
 
-Note
+Tip
 
-:class: tip
 This case is functionally equivalent applying the same process as the previous sample.
 
 Note
@@ -3426,9 +3421,8 @@ Oracle `FOR LOOP` behavior can also be modified by using the statements:
 
 #### 1. FOR LOOP
 
-Note
+Tip
 
-:class: tip
 This case is functionally equivalent.
 
 ##### Oracle FOR LOOP Example
@@ -3912,9 +3906,8 @@ VALUES (101, 'Anurag', 10);
 
 ##### Oracle
 
-Note
+Tip
 
-:class: tip
 The three cases below have the same transformation to Snowflake Scripting and are functionally equivalent.
 
 ##### Source
@@ -6612,9 +6605,8 @@ VALUES (101, 'Anurag', 10);
 
 ##### Oracle
 
-Note
+Tip
 
-:class: tip
 The three cases below have the same transformation to Snowflake Scripting and are functionally equivalent.
 
 ##### Case 1
@@ -7428,9 +7420,8 @@ Oracle `BASIC LOOP` behavior can also be modified by using the statements:
 
 #### Loop simple case
 
-Note
+Tip
 
-:class: tip
 This case is functionally equivalent.
 
 ##### Oracle
@@ -9899,9 +9890,8 @@ Oracle `WHILE` behavior can also be modified by using the statements:
 
 #### While simple case
 
-Note
+Tip
 
-:class: tip
 This case is functionally equivalent.
 
 ##### Oracle

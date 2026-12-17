@@ -306,9 +306,8 @@ There are no related EWIs.
 
 Declare variables inside the block’s `DECLARE` area. Variables can specify an initial value using `DEFAULT`. Subsequent assignments use the `SET` statement.
 
-Note
+Tip
 
-:class: tip
 Variable declarations are fully supported by [Snowflake](https://docs.snowflake.com/en/developer-guide/snowflake-scripting/variables#declaring-a-variable).
 
 ### Grammar Syntax

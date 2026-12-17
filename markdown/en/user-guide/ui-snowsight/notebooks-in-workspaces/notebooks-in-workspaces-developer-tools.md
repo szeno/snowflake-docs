@@ -7,7 +7,7 @@ Available to all AWS, Azure, and GCP commercial regions. PrivateLink is supporte
 Developer tools include the **Variables Explorer**, the **Terminal**, the **Scratchpad**, and the **Dependency graph**.
 These tools allow you to explore and interact with your data and the notebook environment.
 
-To access the developer tools, in the control bar at the top of the notebook, select <icon>:ui:*Tools*.
+To access the developer tools, in the control bar at the top of the notebook, select **Tools**.
 
 [![Notebook tools icon](/static/images/snowsight/workspaces/notebook-tools-icon.png)](/static/images/snowsight/workspaces/notebook-tools-icon.png)
 

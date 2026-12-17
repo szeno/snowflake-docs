@@ -69,7 +69,9 @@ For how gen 2 differs from gen 1 in supported operations and lifecycle, see
 
 **Platform integration**
 
-- Object tagging (`ALTER ... SET TAG`) isn’t supported on gen 2 deployments, runtimes, or connectors.
+- You can set tags on gen 2 deployments with `CREATE OPENFLOW DEPLOYMENT ... WITH TAG` or
+  `ALTER OPENFLOW DEPLOYMENT ... SET TAG`. Object tagging isn’t supported on gen 2 runtimes or
+  connectors. See [ALTER OPENFLOW DEPLOYMENT](/sql-reference/sql/alter-openflow-deployment).
 - Gen 2 deployments, runtimes, and connectors aren’t tracked by `ACCOUNT_USAGE.OBJECT_DEPENDENCIES`,
   `ACCOUNT_USAGE.ACCESS_HISTORY`, or `GET_LINEAGE` (including the Snowsight **Lineage** tab).
 - `CREATE ... CLONE` isn’t supported for gen 2 deployments, runtimes, or connectors.
@@ -81,8 +83,9 @@ For how gen 2 differs from gen 1 in supported operations and lifecycle, see
 
 **Cost management and availability**
 
-- Resource monitors don’t support gen 2 Snowflake deployment compute pools.
-- Gen 2 deployments and runtimes can’t be added to a [budget](/user-guide/budgets).
+- Resource monitors don’t directly support gen 2 deployments, runtimes, and compute pools. You can
+  track gen 2 deployment spend with a custom [budget](/user-guide/budgets) by tagging the deployment
+  and adding that tag to the budget.
 - Gen 2 deployments can’t be added to a replication or failover group. Gen 2 runtimes and
   connectors aren’t supported for database replication either: if their containing database is
   replicated, they’re skipped and won’t exist in the target account after failover. There’s no

@@ -15,8 +15,12 @@ ALTER OPENFLOW DEPLOYMENT [ IF EXISTS ] <name> SET
   [ COMMENT = <string> ]
   [ EVENT_TABLE = { '<database>.<schema>.<tablename>' | NONE } ]
 
+ALTER OPENFLOW DEPLOYMENT [ IF EXISTS ] <name> SET TAG <tag_name> = '<tag_value>' [ , <tag_name> = '<tag_value>' ... ]
+
 ALTER OPENFLOW DEPLOYMENT [ IF EXISTS ] <name> UNSET
   { DISPLAY_NAME | COMMENT | EVENT_TABLE } [ , ... ]
+
+ALTER OPENFLOW DEPLOYMENT [ IF EXISTS ] <name> UNSET TAG <tag_name> [ , <tag_name> ... ]
 
 ALTER OPENFLOW DEPLOYMENT [ IF EXISTS ] <name> RENAME TO <new_name>
 
@@ -37,8 +41,30 @@ ALTER OPENFLOW DEPLOYMENT [ IF EXISTS ] <name> TERMINATE [ CASCADE ]
 `SET ...`
 :   Updates metadata properties. Requires `OWNERSHIP`.
 
+`SET TAG tag_name = 'tag_value' [ , tag_name = 'tag_value' ... ]`
+:   Sets a tag on the deployment. Requires one of the following:
+
+    - The global `APPLY TAG` privilege on the account.
+    - The `APPLY` privilege on the tag and the `OWNERSHIP` privilege on the deployment.
+
+    If you use the `APPLY` privilege on the tag, you also need `USAGE` on the database and schema that
+    contain the tag. For more information, see
+    [tag privileges](/user-guide/object-tagging/work#label-object-tags-ddl-privilege-summary).
+
+    You don’t need any privileges on the runtimes or compute pools that Openflow tags on your behalf.
+
+    The tag value is always a string, and the maximum number of characters for the tag value is 256.
+    [Multi-value tags](/user-guide/object-tagging/multi-value-tags) aren’t supported on Openflow
+    deployments.
+
 `UNSET ...`
 :   Removes metadata properties. Requires `OWNERSHIP`.
+
+`UNSET TAG tag_name [ , tag_name ... ]`
+:   Removes a tag from the deployment. Requires the same privileges as `SET TAG`: the global APPLY TAG
+    privilege on the account, or the `APPLY` privilege on the tag and the `OWNERSHIP` privilege on the
+    deployment. Removing the tag also removes it from the runtimes and compute pools that Openflow
+    tagged.
 
 `RENAME TO new_name`
 :   Renames the deployment. Requires `OWNERSHIP` and `CREATE OPENFLOW DEPLOYMENT`.
@@ -77,7 +103,9 @@ A [role](/user-guide/security-access-control-overview#label-access-control-overv
 
 | Privilege | Object | Notes |
 | --- | --- | --- |
-| OWNERSHIP | Deployment | To set or unset properties, rename, or terminate (`TERMINATE` or `TERMINATE CASCADE`). |
+| OWNERSHIP | Deployment | To set or unset properties, rename, or terminate (`TERMINATE` or `TERMINATE CASCADE`). To set or unset a tag, you also need either the `APPLY` privilege on the tag or the global `APPLY TAG` privilege. |
+| APPLY TAG | Account | To set or unset a tag. Alternatively, use the `APPLY` privilege on the tag. |
+| APPLY | Tag | To set or unset the tag, in addition to `OWNERSHIP` on the deployment and `USAGE` on the database and schema that contain the tag. |
 | OPERATE | Deployment | To upgrade the deployment. |
 | CREATE OPENFLOW DEPLOYMENT | Account | To rename the deployment, in addition to `OWNERSHIP`. |
 
@@ -87,6 +115,15 @@ Show lessSee more
 
 ## Usage notes
 
+- Setting or unsetting tags is supported on gen 2 Openflow deployments. It isn’t supported on
+  Openflow runtimes or connectors. [Multi-value tags](/user-guide/object-tagging/multi-value-tags)
+  aren’t supported on Openflow deployments.
+- Openflow applies a tag that you set on a deployment to the deployment’s runtimes. For Snowflake
+  deployments, Openflow also applies the tag to the deployment’s compute pools. Runtimes and
+  compute pools created later also receive the tag. These associations have the `OPENFLOW` apply
+  method in the [TAG\_REFERENCES](/sql-reference/account-usage/tag_references) view.
+- After you tag a deployment, you can add that tag to a [custom budget](/user-guide/budgets) so the
+  budget monitors Openflow compute usage for the deployment.
 - `TERMINATE CASCADE` can’t be undone. It terminates every runtime and connector in the deployment.
   Back up your flow definitions before you run it. See
   [Back up flow definitions and protect runtime state](/user-guide/data-integration/openflow/manage#label-openflow-backup-flow-definitions).
@@ -96,6 +133,22 @@ Show lessSee more
   `TERMINATE CASCADE`, use `DROP OPENFLOW DEPLOYMENT ... CASCADE` to remove those records too.
 
 ## Examples
+
+Set a tag on a deployment:
+
+Copy code
+
+```
+ALTER OPENFLOW DEPLOYMENT my_deployment SET TAG cost_center = 'finance';
+```
+
+Remove the tag:
+
+Copy code
+
+```
+ALTER OPENFLOW DEPLOYMENT my_deployment UNSET TAG cost_center;
+```
 
 Terminate a deployment and all of its runtimes and connectors:
 

@@ -53,8 +53,8 @@ You can also import a model from a Horizon Catalog connector, without exporting 
 is available to all accounts in AWS and Azure deployments. In addition to the preceding prerequisites for creating a
 semantic view, importing from a Horizon Catalog connector requires:
 
-- A [Horizon Catalog connector](/user-guide/snowflake-horizon/connectors) for a supported BI tool that has completed at
-  least one full ingestion.
+- A [Horizon Catalog connector](/user-guide/snowflake-horizon/connectors) for a
+  [supported BI tool](#label-semantic-view-autopilot-supported-bi-tools) that has completed at least one full ingestion.
 - A role with `READ EXTERNAL METADATA` or `USAGE` on the connector, and `USAGE` on the database and schema that contain
   it. For details, see [View metadata and lineage](/user-guide/snowflake-horizon/connectors/access-control#view-metadata-and-lineage).
 - Lineage in Horizon Catalog from Snowflake tables to the model. At least one of the model’s tables must read from a
@@ -111,7 +111,8 @@ To create a semantic view with the generator:
    You can also provide context by uploading a Tableau file, a Power BI file, or a YAML specification. For details on
    each option, see [Options for providing context](#label-semantic-view-autopilot-options-for-providing-context).
    To import a model from a Horizon Catalog connector instead, see
-   [Create a semantic view from a Horizon Catalog connector](#label-semantic-view-autopilot-connected-bi).
+   [Create a semantic view from a Horizon Catalog connector](#label-semantic-view-autopilot-connected-bi). To import a supported BI dashboard instead of a model, see
+   [Create a semantic view from a connected dashboard](#label-semantic-view-autopilot-connected-dashboards).
 7. For **Select tables**, provide the data source that you’re using to create the semantic view.
    You must provide at least one table or view. For your first semantic view, Snowflake recommends using fewer than 10
    tables or views to keep it easy to understand and use. This is not a hard limit.
@@ -145,6 +146,21 @@ semantic view directly from one of the models that the connector ingests. You do
 don’t select tables and columns, because Autopilot reads the model’s tables, relationships, and measures from Horizon
 Catalog. Before you start, check the
 [prerequisites for importing from a Horizon Catalog connector](#label-semantic-view-autopilot-prerequisites).
+
+#### Supported BI tools
+
+You can import from Horizon Catalog connectors for the following BI tools:
+
+| BI tool | What you import | Details |
+| --- | --- | --- |
+| Tableau | A data source | [Tableau](/user-guide/views-semantic/tableau-ingestion#label-tableau-ingestion-connected) |
+| Power BI | A semantic model | [Power BI](/user-guide/views-semantic/power-bi-ingestion#label-power-bi-ingestion-connected) |
+| Looker | An explore | [Looker](#label-semantic-view-autopilot-connected-bi-looker) |
+| Sigma, Metabase, ThoughtSpot, Hex, Amazon QuickSight, CRM Analytics | A dashboard | [Create a semantic view from a connected dashboard](#label-semantic-view-autopilot-connected-dashboards) |
+
+Expand
+
+Show lessSee more
 
 You can start an import from Semantic View Autopilot or from Horizon Catalog.
 
@@ -212,6 +228,99 @@ The following parts of a Looker explore aren’t converted. Add them to the sema
 - Views that don’t read exactly one Snowflake table.
 - Views based on a derived table (`derived_table`). The derived SQL isn’t converted, so Autopilot leaves these views
   out of the semantic view.
+
+### Create a semantic view from a connected dashboard
+
+[Preview Feature](/release-notes/preview-features) — Open
+
+Available to all accounts in AWS and Azure deployments.
+
+For some BI tools, Autopilot imports dashboards instead of semantic models. You can create a semantic view from a
+dashboard that a [Horizon Catalog connector](/user-guide/snowflake-horizon/connectors) ingests. What Autopilot imports
+depends on the BI tool:
+
+- For Sigma, Metabase, ThoughtSpot, and Hex, Autopilot uses the SQL that each chart runs on Snowflake. It imports the
+  tables and columns that the charts read and proposes metrics from SQL aggregates. It checks the metrics against the
+  charts’ grouped results on your warehouse and can add relationships for joins used by metrics that pass the check.
+- For Amazon QuickSight and CRM Analytics, Horizon Catalog doesn’t store the SQL of a chart. Autopilot imports only the
+  Snowflake tables and columns that lineage links to the dashboard’s charts. It doesn’t import relationships, metrics,
+  or filters.
+
+#### Prerequisites
+
+In addition to the [prerequisites for creating a semantic view](#label-semantic-view-autopilot-prerequisites), creating
+a semantic view from a connected dashboard requires:
+
+- A [Horizon Catalog connector](/user-guide/snowflake-horizon/connectors) for Sigma, Metabase, ThoughtSpot, Hex, Amazon
+  QuickSight, or CRM Analytics that has completed at least one full ingestion.
+- A role with `READ EXTERNAL METADATA` or `USAGE` on the connector, and `USAGE` on the database and schema that contain
+  it. For details, see [View metadata and lineage](/user-guide/snowflake-horizon/connectors/access-control#view-metadata-and-lineage).
+- Lineage in Horizon Catalog from Snowflake tables to the dashboard or to one of its charts. Dashboards without this
+  lineage are marked **No Snowflake source** and can’t be imported.
+- Read access to the Snowflake tables and columns that the dashboard uses.
+- A current warehouse, or a default warehouse for your user. When chart SQL is available, Autopilot runs it with your
+  role on this warehouse to check the metrics that it imports. These queries consume credits.
+- Access to `claude-sonnet-4-6` or `claude-sonnet-4-5` in your region or through
+  [cross-region inference](/user-guide/snowflake-cortex/cross-region-inference). Autopilot uses one of these models to
+  propose chart metrics. The import fails if neither model is available.
+
+#### Steps to create a semantic view from a dashboard
+
+1. [Open Semantic View Autopilot](#label-semantic-view-autopilot-entry-point).
+2. Select **Connected BI tools**.
+3. Select the dashboard to import. The list contains the dashboards from every connector that your role can see, grouped
+   by connector and project, and you can search it by name.
+
+   By default, the list shows only dashboards that Autopilot can import. To see the others too, clear **Only show
+   importable models**. Dashboards that can’t be imported are marked **No Snowflake source** and can’t be selected.
+4. Select **Next**.
+5. On **Name your semantic view**, select a location to store the semantic view. The name is filled in from the
+   dashboard; change it if needed.
+6. Complete the last step of the wizard to generate the semantic view. Generation can take several minutes when
+   Autopilot runs chart SQL to check metrics.
+
+If **Create semantic view** appears on a supported dashboard’s page in Horizon Catalog, select it. Semantic View
+Autopilot opens on **Connected BI tools**. If Autopilot selects the dashboard, continue from step 4. If the dashboard
+has no Snowflake source, Autopilot clears the selection and tells you that the dashboard can’t be imported.
+
+Review the semantic view before you deploy it. Autopilot uses AI to propose the metrics of each chart, so importing the
+same dashboard again can produce different metrics.
+
+#### What is imported from a dashboard
+
+For a Sigma, Metabase, ThoughtSpot, or Hex dashboard, Autopilot imports the following:
+
+- **Tables:** A logical table for each Snowflake table that lineage links to the dashboard.
+- **Columns:** The columns that the charts read, and the columns that lineage links to the charts.
+- **Relationships:** Joins used by metrics that passed validation can become relationships if the joined key is unique
+  in Snowflake and the relationship doesn’t create a cycle.
+- **Metrics:** Autopilot proposes metrics from aggregates in a chart’s SQL, such as `SUM(ORDERS.PRICE)`. On your
+  warehouse, it compares each proposed metric with the chart’s results using the chart’s grouping and filters. It
+  keeps the metric only if the grouped results match, allowing for small differences from rounding or floating-point
+  arithmetic.
+- **Time dimensions:** Date and timestamp columns, and the date buckets that charts group by, such as the month of a
+  date.
+- **Filters:** Autopilot uses chart filters to check metrics but doesn’t carry the filters into the imported metrics.
+  It can add columns used in filters as dimensions so that you can apply those filters when you ask a question.
+
+For an Amazon QuickSight or CRM Analytics dashboard, Autopilot imports only the tables and the columns.
+
+#### Limitations
+
+- The list contains only supported dashboards. Metabase questions, ThoughtSpot Answers, Amazon QuickSight analyses,
+  CRM Analytics reports, and Salesforce Lightning dashboards and reports aren’t listed. For ThoughtSpot, the list
+  contains Liveboards.
+- Omni dashboards aren’t supported.
+- Autopilot checks up to 30 charts with SQL per dashboard for metrics. Other charts can still contribute tables and
+  columns through lineage.
+- A chart can’t contribute metrics if its SQL reads a table outside the dashboard’s lineage, its SQL fails on the
+  warehouse, or none of the proposed metrics passes validation. If Autopilot finishes checking the charts and
+  doesn’t keep any metrics, it can still create a semantic view with only the tables and columns.
+- If Autopilot can’t import a dashboard, the error message gives the most common reason that its charts were dropped.
+- For a large dashboard, Autopilot might not check every chart in the time available. If this leaves the semantic view
+  without metrics, the import fails; try it again.
+- Semantic Studio warns you when the connected BI model that a semantic view was imported from has changed. It doesn’t
+  do this for a semantic view created from a dashboard. To pick up changes to a dashboard, import it again.
 
 ### Using CoCo to create a semantic view
 

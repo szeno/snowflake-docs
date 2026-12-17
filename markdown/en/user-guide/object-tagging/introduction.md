@@ -156,6 +156,7 @@ A tag can be set on a column using a CREATE TABLE, CREATE VIEW, ALTER TABLE … 
 |  | Failover group |  |
 |  | Integration | All [types](/sql-reference/sql/create-integration) are supported.  Use an [ALTER INTEGRATION](/sql-reference/sql/alter-integration) command to set a tag on the integration. |
 |  | Network policy | Use an [ALTER NETWORK POLICY](/sql-reference/sql/alter-network-policy) command to set a tag on a network policy. |
+|  | Openflow deployment | Use [CREATE OPENFLOW DEPLOYMENT](/sql-reference/sql/create-openflow-deployment) with `WITH TAG` or [ALTER OPENFLOW DEPLOYMENT](/sql-reference/sql/alter-openflow-deployment) with `SET TAG` to tag a gen 2 Openflow deployment. Direct tagging isn’t supported on Openflow runtimes or connectors. |
 |  | Postgres instance | Use an [ALTER POSTGRES INSTANCE](/sql-reference/sql/alter-postgres-instance) command to set a tag on a Postgres instance. |
 |  | Replication group |  |
 |  | Role |  |

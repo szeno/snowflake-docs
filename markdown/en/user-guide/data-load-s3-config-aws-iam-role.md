@@ -230,7 +230,7 @@ Create an external (i.e. S3) stage that references the AWS role you created.
    AWS\_EXTERNAL\_ID:
    :   A unique ID assigned to the specific stage. The ID has the following format:
 
-       `snowflakeAccountSFCRole=snowflakeRoleIdrandomId`
+       `snowflakeAccount_SFCRole=snowflakeRoleId_randomId`
 
    Note that the AWS\_ROLE, AWS\_EXTERNAL\_ID, and SNOWFLAKE\_IAM\_USER values used in this example are for illustration purposes only.
 
@@ -279,7 +279,7 @@ In the AWS Management Console, configure the IAM role using the stage properties
 
      The permission to assume the IAM role is associated with the external ID. An external ID has the following format:
 
-     `snowflake_accountSFCRole=snowflake_role_idrandom_id`
+     `snowflake_account_SFCRole=snowflake_role_id_random_id`
 
      Where:
 
@@ -296,7 +296,7 @@ In the AWS Management Console, configure the IAM role using the stage properties
 
      If you require a trust policy with a less secure set of restrictions (i.e. a policy that supports all external stages in your account), replace `random_id` in the external ID with a wildcard character (`*`):
 
-     `snowflake_account*SFCRole=snowflake_role_id**`, e.g. `MYACCOUNT_SFCRole=2_*` in the current example.
+     `snowflake_account_SFCRole=snowflake_role_id_*`, e.g. `MYACCOUNT_SFCRole=2_*` in the current example.
 
      This form of the external ID allows any external S3 stage created by a user in your account with the same Snowflake role (i.e. SYSADMIN) to assume the IAM role, and in turn any S3 bucket the IAM role has access to. Note that if you implement this less secure type of trust policy, you must change the `Condition` from `StringEquals` to `StringLike`.
 6. Click the **Update Trust Policy** button.

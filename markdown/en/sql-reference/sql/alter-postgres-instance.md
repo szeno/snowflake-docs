@@ -22,7 +22,7 @@ ALTER POSTGRES INSTANCE [ IF EXISTS ] <name> SET
   [ COMPUTE_FAMILY = '<compute_family>' ]
   [ STORAGE_SIZE_GB = <storage_gb> ]
   [ STORAGE_INTEGRATION = '<storage_integration_name>' ]
-  [ POSTGRES_VERSION = { 16 | 17 | 18 } ]
+  [ POSTGRES_VERSION = { 16 | 17 | 18 | 19 } ]
   [ MAINTENANCE_WINDOW_START = <hour_of_day> ]
   [ POSTGRES_SETTINGS = '<json_string>' ]
   [ APPLY { IMMEDIATELY | ON '<timestamp>' } ]
@@ -129,7 +129,7 @@ ALTER POSTGRES INSTANCE [ IF EXISTS ] <name> UNSET TAG <tag_name>
 
         Available to all accounts.
 
-    `POSTGRES_VERSION = { 16 | 17 | 18 }`
+    `POSTGRES_VERSION = { 16 | 17 | 18 | 19 }`
     :   Specifies the Postgres major version to upgrade to. You can only upgrade to a newer version; downgrading isn’t supported.
 
     `MAINTENANCE_WINDOW_START = hour_of_day`

@@ -85,7 +85,7 @@ See [Allowing hostnames](/user-guide/hostname-allowlist). Include the discovered
 
 For SDK and Kafka uploads, verify the actual storage destinations returned by Snowflake rather than testing only a generic cloud hostname. Don’t assume the inventory covers every streaming upload destination. If uploads identify a destination missing from the inventory, confirm the required hostname and supported routing with Snowflake Support. Don’t substitute a blanket wildcard for an account-specific inventory.
 
-For Kafka proxy configuration, follow [Configure proxy access](/user-guide/kafka-connector/setup-kafka#label-kafkahp-proxy-configuration). The native SDK and JVM use separate settings. Set worker process environment variables before starting the worker; restarting only a connector or task doesn’t reload the worker environment.
+For Kafka connector proxy configuration, see [Configure proxy access](/user-guide/kafka-connector/configure-proxy). If you use proxy environment variables, set them before you start the worker; restarting only a connector or task doesn’t reload the worker environment.
 
 DNS, routing, and firewall egress are customer-side connectivity requirements. [Snowflake network policies](/user-guide/network-policies) control access to Snowflake; changing them doesn’t fix an unresolved hostname.
 

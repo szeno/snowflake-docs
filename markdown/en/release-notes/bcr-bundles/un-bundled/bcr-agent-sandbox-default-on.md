@@ -23,9 +23,8 @@ On the Cortex Agents API, `mount_user_default_workspace` takes precedence over t
 
 ## Timeline
 
-- **December 9, 2026:** Sandbox by default takes effect for accounts that haven’t opted out.
-- **December 9, 2026 – February 20, 2027:** You can opt out to keep the previous behavior while you validate your agents.
-- **February 20, 2027:** The opt-out is removed, and every account gets a sandbox by default.
+- **Effective date:** TBD. This page will be updated with the date when it’s confirmed.
+- **Opt-out period:** After the change takes effect, you can opt out for a limited time to keep the previous behavior while you validate your agents. The end date is TBD.
 
 ## Opting out
 

@@ -76,6 +76,7 @@ You can create a custom budget to monitor the following types of Snowflake objec
 | Cortex Sense | Build and refresh usage, tracked with tags applied directly to the context. For setup and scope, see [Set up budgets for Cortex Sense](/user-guide/snowflake-cortex/cortex-sense/resource-budgets). |
 | Databases | When you add a database to a budget, all supported objects that the database contains are also automatically added. The budget monitors credit usage for the following objects and serverless features:   - Supported schema objects as described above. - Replication for secondary (replica) databases.   Note    Replication costs for secondary databases that are replicated in a replication or failover group can only be monitored by the account budget. |
 | Materialized views | Background maintenance for the materialized view. For more information, see [Materialized Views Cost](/user-guide/views-materialized#label-materialized-views-maintenance-billing). |
+| Openflow deployment | Openflow compute usage for a gen 2 deployment. Add a deployment to a custom budget by [tagging](/sql-reference/sql/alter-openflow-deployment) the deployment and adding that tag to the budget. For an example, see [Track a gen 2 deployment with a tag and a custom budget](/user-guide/data-integration/openflow/cost-spcs#label-openflow-spcs-cost-tag-budget). |
 | Schemas | When you add a schema to a budget, all supported objects that the schema contains are also automatically added. The budget monitors the credit usage for schema objects as described above. |
 | Pipes | Resource consumption for loading data using Snowpipe. For more information, see [Snowpipe costs](/user-guide/data-load-snowpipe-billing). |
 | Snowflake CoWork | Snowflake CoWork interactions, including orchestration and tool usage. |
@@ -252,7 +253,7 @@ You need OWNERSHIP privilege on the custom budget to execute the following examp
   ```
   GRANT USAGE ON DATABASE budgets_db TO ROLE budget_admin;
 
-  GRANT USAGE ON SCHEMA budget_db.budgets_schema TO ROLE budget_admin;
+  GRANT USAGE ON SCHEMA budgets_db.budgets_schema TO ROLE budget_admin;
 
   GRANT SNOWFLAKE.CORE.BUDGET ROLE budgets_db.budgets_schema.my_budget!ADMIN
   TO ROLE budget_admin;
@@ -338,11 +339,11 @@ Tags must be added to or removed from a budget by [reference](/sql-reference/ref
 
       ```
       CALL budgets_db.budgets_schema.my_budget!ADD_RESOURCE_TAG(
-         SELECT SYSTEM$REFERENCE('TAG',
-      'cost_mgmt_db.tags.cost_center',
-      'SESSION',
-      'applybudget'),
-      'finance');
+         (SELECT SYSTEM$REFERENCE('TAG',
+            'cost_mgmt_db.tags.cost_center',
+            'SESSION',
+            'applybudget')),
+         'finance');
       ```
 
       The [SYSTEM$REFERENCE](/sql-reference/functions/system_reference) function creates a reference for the tag `cost_center`, with the
@@ -352,7 +353,7 @@ Tags must be added to or removed from a budget by [reference](/sql-reference/ref
       with any transient reference scope (that is, the third parameter can be either ‘SESSION’ or ‘CALL’).
 2. You can remove the tag *cost\_center* from the budget `my_budget` by using the following steps:
 
-   1. Grant the APPLYBUDGET privilege on the database to the role `budget_admin` by executing the following statement:
+   1. Grant the APPLYBUDGET privilege on the tag to the role `budget_admin` by executing the following statement:
 
       Copy code
 
@@ -366,11 +367,11 @@ Tags must be added to or removed from a budget by [reference](/sql-reference/ref
 
       ```
       CALL budgets_db.budgets_schema.my_budget!REMOVE_RESOURCE_TAG(
-         SELECT SYSTEM$REFERENCE('TAG',
-      'cost_mgmt_db.tags.cost_center',
-      'SESSION',
-      'applybudget'),
-      'finance');
+         (SELECT SYSTEM$REFERENCE('TAG',
+            'cost_mgmt_db.tags.cost_center',
+            'SESSION',
+            'applybudget')),
+         'finance');
       ```
 
 ## Add or remove objects from a custom budget

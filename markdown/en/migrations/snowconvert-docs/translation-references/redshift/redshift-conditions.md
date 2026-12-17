@@ -14,9 +14,8 @@ Copy code
  expression [ NOT ] BETWEEN expression AND expression
 ```
 
-Note
+Tip
 
-:class: tip
 This function is fully supported by [Snowflake](https://docs.snowflake.com/en/sql-reference/functions/coalesce).
 
 ### Sample Source Patterns
@@ -606,9 +605,8 @@ Copy code
  [ NOT ] EXISTS (table_subquery)
 ```
 
-Note
+Tip
 
-:class: tip
 This function is fully supported by [Snowflake](https://docs.snowflake.com/en/sql-reference/functions/coalesce).
 
 ### Sample Source Patterns
@@ -728,9 +726,8 @@ Copy code
  expression [ NOT ] IN (expr_list | table_subquery)
 ```
 
-Note
+Tip
 
-:class: tip
 This function is fully supported by [Snowflake](https://docs.snowflake.com/en/sql-reference/functions/coalesce).
 
 ### Sample Source Patterns
@@ -910,9 +907,8 @@ No issues were found.
 
 > Logical conditions combine the result of two conditions to produce a single result. All logical conditions are binary operators with a Boolean return type. ([Redshift SQL Language reference Logical Conditions](https://docs.aws.amazon.com/redshift/latest/dg/r_logical_condition.html)).
 
-Note
+Tip
 
-:class: tip
 This grammar is fully supported in [Snowflake](https://docs.snowflake.com/en/sql-reference/operators-logical).
 
 ### Grammar Syntax
@@ -1045,9 +1041,8 @@ Copy code
  expression IS [ NOT ] NULL
 ```
 
-Note
+Tip
 
-:class: tip
 This function is fully supported by [Snowflake](https://docs.snowflake.com/en/sql-reference/functions/coalesce).
 
 ### Sample Source Patterns
@@ -1214,9 +1209,8 @@ Pattern-matching conditions
 
 > The LIKE operator compares a string expression, such as a column name, with a pattern that uses the wildcard characters % (percent) and \_ (underscore). LIKE pattern matching always covers the entire string. To match a sequence anywhere within a string, the pattern must start and end with a percent sign. ([Redshift SQL Language reference LIKE](https://docs.aws.amazon.com/redshift/latest/dg/r_patternmatching_condition_like.html)).
 
-Note
+Tip
 
-:class: tip
 This grammar is fully supported in [Snowflake](https://docs.snowflake.com/en/sql-reference/operators-logical).
 
 Note

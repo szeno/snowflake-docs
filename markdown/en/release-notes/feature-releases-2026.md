@@ -5,9 +5,11 @@ This topic lists the feature updates that occurred earlier in 2026.
 For more recent feature updates, see [Snowflake server release notes and feature updates](/release-notes/new-features).
 
 - [Dec 15, 2026: DeepSeek V4.1 Flash 1214 model (Preview)](/release-notes/2026/other/2026-12-15-deepseek-v4-1-flash-1214-preview)
+- [Dec 14, 2026: Adaptive RSS in Snowflake CoCo (Preview)](/release-notes/2026/other/2026-12-14-coco-adaptive-preview)
 - [Dec 14, 2026: Significant improvements to the data quality dashboard public preview](/release-notes/2026/other/2026-12-14-data-quality-dashboard-rbac)
 - [Dec 14, 2026: Embedding Streamlit in Snowflake apps over private connectivity (General availability)](/release-notes/2026/other/2026-12-14-sis-embedding-private-connectivity-ga)
 - [Dec 11, 2026: Hybrid tables in China (General availability)](/release-notes/2026/other/2026-12-11-hybrid-tables-china-ga)
+- [Dec 11, 2026: OpenAI GPT-6.3 Astra model (Preview)](/release-notes/2026/other/2026-12-11-openai-gpt-63-astra-preview)
 - [Dec 11, 2026: Caller’s-rights semantic views (Preview)](/release-notes/2026/other/2026-12-11-semantic-views-callers-rights-preview)
 - [Dec 11, 2026: Composable semantic views (Preview)](/release-notes/2026/other/2026-12-11-semantic-views-composability-preview)
 - [Dec 11, 2026: Implicit user memory in Snowflake CoWork (Preview)](/release-notes/2026/other/2026-12-11-si-implicit-user-memory-preview)
@@ -24,6 +26,7 @@ For more recent feature updates, see [Snowflake server release notes and feature
 - [Dec 9, 2026: Cortex Sense (Preview)](/release-notes/2026/other/2026-12-09-cortex-sense-preview)
 - [Dec 09, 2026: Stable egress IP addresses for Horizon Catalog connectors (Preview)](/release-notes/2026/other/2026-12-09-horizon-catalog-connectors-stable-egress-ips)
 - [Dec 9, 2026: Join policies (General availability)](/release-notes/2026/other/2026-12-09-join-policies-ga)
+- [Dec 9, 2026: Openflow deployment tagging and tag-based budgets (General availability)](/release-notes/2026/other/2026-12-09-openflow-deployment-tagging-budgets)
 - [Dec 9, 2026: INTEGRATIONS view in ORGANIZATION\_USAGE (Preview)](/release-notes/2026/other/2026-12-09-organization-usage-integrations-view-preview)
 - [Dec 9, 2026: Snowflake App Runtime restrict users to apps only (Preview)](/release-notes/2026/other/2026-12-09-snowflake-app-runtime-restrict-users-to-apps-preview)
 - [Dec 9, 2026: Horizontal scaling for Snowflake App Runtime serverless apps (Preview)](/release-notes/2026/other/2026-12-09-snowflake-app-runtime-serverless-horizontal-scaling-preview)
@@ -32,6 +35,7 @@ For more recent feature updates, see [Snowflake server release notes and feature
 - [Dec 8, 2026: HTTP rules for external access integrations (Preview)](/release-notes/2026/other/2026-12-08-http-rules-preview)
 - [December 8, 2026: Long-running agent tool calls in the Snowflake-managed MCP server are automatically backgrounded](/release-notes/2026/other/2026-12-08-mcp-agent-tool-wait)
 - [Dec 8, 2026: ALTER APPLICATION PACKAGE … DROP PATCH for Snowflake Native Apps (Preview)](/release-notes/2026/other/2026-12-08-native-apps-drop-patch-preview)
+- [Dec 8, 2026: Semantic View Autopilot import from connected dashboards (Preview)](/release-notes/2026/other/2026-12-08-semantic-view-autopilot-connected-dashboards-preview)
 - [December 8, 2026: New Snowpark Container Services GPU\_R4K instance family (General availability)](/release-notes/2026/other/2026-12-08-spcs-gpu-r4k-instance-family-ga)
 - [Dec 7, 2026: Caller grants for shared database roles and SNOWFLAKE application roles](/release-notes/2026/other/2026-12-07-caller-grants-shared-database-roles)
 - [Dec 7, 2026: AI mode for sensitive data classification (General availability)](/release-notes/2026/other/2026-12-07-sensitive-data-classification-ai-mode-ga)

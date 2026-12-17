@@ -25,9 +25,8 @@ AS <query>
 
 ## DISTRIBUTED BY
 
-Note
+Tip
 
-:class: tip
 This syntax is translated to its most equivalent form in Snowflake.
 
 The DISTRIBUTED BY clause in Greenplum controls how data is physically distributed across the system’s segments. Meanwhile, CLUSTER BY is a subset of columns in a dynamic table (or expressions on a dynamic table) explicitly designated to co-locate the data in the table in the same micro-partitions. While they operate at different architectural levels, they aim to improve query performance by distributing data efficiently.

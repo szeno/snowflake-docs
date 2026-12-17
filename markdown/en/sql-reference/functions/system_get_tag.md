@@ -67,6 +67,7 @@ SYSTEM$GET_TAG( '<tag_name>' , '<obj_name>' , '<obj_domain>' )
     > - `'INTEGRATION'`
     > - `'INSTANCE'`
     > - `'NETWORK POLICY'`
+    > - `'OPENFLOW DEPLOYMENT'`
     > - `'PROCEDURE'`
     > - `'REPLICATION GROUP'`
     > - `'ROLE'`

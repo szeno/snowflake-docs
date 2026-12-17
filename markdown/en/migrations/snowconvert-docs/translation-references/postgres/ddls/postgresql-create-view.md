@@ -29,9 +29,8 @@ CREATE [OR REPLACE] [TEMP | TEMPORARY] [RECURSIVE] VIEW <name> [ ( <column_name>
 
 ### [OR REPLACE] [TEMP | TEMPORARY] [RECURSIVE]
 
-Note
+Tip
 
-:class: tip
 This syntax is fully supported in Snowflake.
 
 #### Input Code:
@@ -173,9 +172,8 @@ orders
 
 ### VALUES OPTION
 
-Note
+Tip
 
-:class: tip
 This syntax is fully supported in Snowflake.
 
 #### Input Code:

@@ -18,9 +18,8 @@ Standard SQL identifiers adhere to a set of rules and must:
 - Contain no quotation marks and no spaces.
 - Not be a reserved SQL keyword. ([Redshift SQL Language reference Standard identifiers](https://docs.aws.amazon.com/redshift/latest/dg/r_names.html#r_names-standard-identifiers))
 
-Note
+Tip
 
-:class: tip
 This syntax is fully supported by Snowflake.
 
 ### Special characters identifiers

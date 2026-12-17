@@ -17,7 +17,7 @@ To collect Azure AD information for Snowflake, follow these steps:
        :   The endpoint should be similar to `https://login.microsoftonline.com/<tenant-id>/discovery/v2.0/keys`.
    - For the **Federation metadata document**, open the URL in a new browser window.
    - Locate the *“entityID”* parameter in the *XML Root Element* and copy its value.
-   - This parameter value will be known as the *<AZURE\_AD\_ISSUER>* in the following configuration steps. The entityID value should be similar to *<https://sts.windows.net/&lt;tenant-id&gt;/>*.
+   - This parameter value will be known as the *<AZURE\_AD\_ISSUER>* in the following configuration steps. The entityID value should be similar to `https://sts.windows.net/<tenant-id>/`.
 
 ## Next steps
 

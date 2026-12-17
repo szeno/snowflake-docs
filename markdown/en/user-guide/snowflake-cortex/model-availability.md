@@ -151,6 +151,7 @@ Availability of OpenAI models from GPT-5.6 onward can vary by account because of
 
 | Model | AI Functions | Cortex Inference | Cortex Agents / CoWork | Agent Evaluations | CoCo |
 | --- | --- | --- | --- | --- | --- |
+| `openai-gpt-6.3-astra` | \* | \* | \* |  | \* |
 | `openai-gpt-6.2-sol` | ✔ | ✔ | ✔ |  |  |
 | `openai-gpt-6.2-astra` | ✔ | ✔ | ✔ |  |  |
 | `openai-gpt-6.1-sol` | ✔ | ✔ | ✔ |  | ✔ |
@@ -521,6 +522,7 @@ Cross-regionNorth America
 
 | Model | Cross Cloud (Any Region) | AWS Global (Cross-Region) | AWS US (Cross-Region) | AWS US Commercial Gov (Cross-Region) | AWS US FedRAMP High Plus (Cross-Region) | AWS US DoD (Cross-Region) | AWS EU (Cross-Region) | AWS APJ (Cross-Region) | AWS JP (Cross-Region) | AWS AU (Cross-Region) | AWS IN (Cross-Region) | AWS KR (Cross-Region) | AWS UK (Cross-Region) | AWS CA (Cross-Region) | Azure Global (Cross-Region) | Azure US (Cross-Region) | Azure US FedRAMP High Plus (Cross-Region)† | Azure EU (Cross-Region) | Google Cloud US (Cross-Region) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `openai-gpt-6.3-astra` | \* | \* | \* |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `openai-gpt-6.2-sol` | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `openai-gpt-6.2-astra` | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `openai-gpt-6.1-sol` | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |

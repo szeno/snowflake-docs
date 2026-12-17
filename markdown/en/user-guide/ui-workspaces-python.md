@@ -36,13 +36,13 @@ For full details on creating, suspending, and governing notebook services, see
 
 ## Tools panel
 
-Select <icon>:ui:*Tools* in the editor toolbar to open the Tools panel.
+Select **Tools** in the editor toolbar to open the Tools panel.
 
 | Tab | Python files |
 | --- | --- |
 | **Output** | Primary surface for run results. Opens automatically when you select **Run**. Use **Clear output** to clear this pane. |
 | **Terminal** | Same behavior as for notebooks. See [Using the Terminal](/user-guide/ui-snowsight/notebooks-in-workspaces/notebooks-in-workspaces-edit-run#label-nb-in-ws-edit-run-terminal). |
-| **Variables** | Same behavior as for notebooks. See [Developer tools](/user-guide/ui-snowsight/notebooks-in-workspaces/notebooks-in-workspaces-edit-run#label-nb-in-ws-edit-run-terminal). |
+| **Variables** | Same behavior as for notebooks. See [Developer tools](/user-guide/ui-snowsight/notebooks-in-workspaces/notebooks-in-workspaces-developer-tools). |
 | **Dependency graph** | Not available. |
 | **Scratchpad** | Not available. |
 

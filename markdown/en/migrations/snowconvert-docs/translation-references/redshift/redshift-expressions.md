@@ -6,9 +6,8 @@
 
 > An expression list is a combination of expressions, and can appear in membership and comparison conditions (WHERE clauses) and in GROUP BY clauses. ([Redshift SQL Language Reference Expression lists](https://docs.aws.amazon.com/redshift/latest/dg/r_expression_lists.html)).
 
-Note
+Tip
 
-:class: tip
 This syntax is fully supported in Snowflake.
 
 ### Grammar Syntax

@@ -10,6 +10,30 @@ Snowflake uses semantic versioning for Go Snowflake Driver updates.
 
 See [Go Snowflake Driver](/developer-guide/golang/go-driver) for documentation.
 
+## Version 2.4.1 (Dec 10, 2026)
+
+### Security fixes
+
+- Updated dependencies to address security vulnerabilities:
+  - `github.com/klauspost/compress` from v1.18.0 to v1.20.2
+  - `go.opentelemetry.io/otel` from v1.40.0 to v1.46.0
+  - `golang.org/x/crypto` from v0.46.0 to v0.51.0
+  - `golang.org/x/net` from v0.48.0 to v0.54.0
+  - `golang.org/x/sys` from v0.40.0 to v0.44.0
+
+### New features and updates
+
+- Increased the number of idle connections so parallel result chunk downloads can reuse them.
+- Reduced CPU usage for result chunk decompression by requesting gzip explicitly and decoding it with `klauspost/compress`.
+
+### Bug fixes
+
+- Fixed Arrow batch conversion of `TIME` columns to apply the column scale. Previously, values in `TIME(0)` through `TIME(8)` columns were treated as nanoseconds since midnight, so `TIME(3)` values came out 1,000,000 times too small.
+- Fixed a panic during Okta native SSO authentication when the identity provider’s response contains a form whose `action` isn’t an absolute URL. The driver now returns the SSO URL mismatch error instead.
+- Fixed `GET` failing with `264002: cannot find executable path` when `os.Executable()` is unavailable. Relative `PUT` source paths still resolve next to the executable, and now fall back to the working directory when the executable path is unavailable.
+- Fixed repeated macOS Keychain prompts for cached tokens. New entries now trust the application that created them instead of trusting no application. Existing entries keep their old access list until they’re deleted, so after upgrading, remove the `snowflake_credential_cache` entries in Keychain Access once. Applications that aren’t Developer ID signed are still prompted after each rebuild or upgrade, because macOS identifies them by their exact build.
+- Fixed `UploadStream` and `DownloadStream` to escape backslashes in the unquoted stage, prefix, and file names that they put in SQL. A stage name that the caller already enclosed in single quotes is passed through as written, matching the JDBC Driver. `UploadStream` also now keeps those names as given instead of trimming surrounding spaces.
+
 ## Version 2.4.0 (Nov 04, 2026)
 
 ### New features and updates

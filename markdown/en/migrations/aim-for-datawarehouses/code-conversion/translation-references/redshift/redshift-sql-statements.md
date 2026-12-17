@@ -890,9 +890,8 @@ There are some exceptions, however, of one unsupported clause from Redshift, the
 
 > Deletes rows from tables. ([Redshift SQL Language Reference Delete Statement](https://docs.aws.amazon.com/redshift/latest/dg/r_DELETE.html)).
 
-Note
+Tip
 
-:class: tip
 This syntax is fully supported in Snowflake.
 
 ### Grammar Syntax
@@ -1926,9 +1925,8 @@ There are no known issues.
 
 > Updates values in one or more table columns when a condition is satisfied. ([Redshift SQL Language Reference Update Statement](https://docs.aws.amazon.com/redshift/latest/dg/r_UPDATE.html)).
 
-Note
+Tip
 
-:class: tip
 This syntax is fully supported in Snowflake.
 
 ### Grammar Syntax

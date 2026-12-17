@@ -16,9 +16,8 @@ CREATE [ OR REPLACE ] VIEW [[database.]schema.]view [ (column[,...]) ]
 
 ## Sample Source Patterns
 
-Note
+Tip
 
-:class: tip
 This syntax is fully supported in [Snowflake](https://docs.snowflake.com/en/sql-reference/sql/create-view).
 
 ### Vertica

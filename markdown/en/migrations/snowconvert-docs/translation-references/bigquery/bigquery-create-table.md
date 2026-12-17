@@ -1015,9 +1015,8 @@ LIKE [[project_name.]dataset_name.]source_table_name
 [OPTIONS(table_option_list)]
 ```
 
-Note
+Tip
 
-:class: tip
 CREATE TABLE LIKE is fully supported by Snowflake.
 
 Note

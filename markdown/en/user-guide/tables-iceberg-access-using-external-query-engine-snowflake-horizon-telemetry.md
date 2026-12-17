@@ -157,3 +157,27 @@ WHERE scope:"name"::string = 'snow.managed_polaris'
   AND observed_timestamp >= DATEADD('day', -1, CURRENT_TIMESTAMP())
 ORDER BY observed_timestamp DESC;
 ```
+
+### Example: return the largest 1-second request burst each hour
+
+The following query returns the largest 1-second burst of Horizon IRC requests (RPS) for your account for each hour in the last day. For each request, the query counts captured IRC requests, including successful and failed requests, in the 1-second span ending at that request. Snowflake doesn’t necessarily calculate rate limiting this way, but the result can help you find the largest 1-second burst of requests in each hour.
+
+Copy code
+
+```
+WITH windowed AS (
+  SELECT observed_timestamp,
+         COUNT(*) OVER (
+           ORDER BY observed_timestamp
+           RANGE BETWEEN INTERVAL '1 second' PRECEDING AND CURRENT ROW
+         ) AS requests_in_1s
+  FROM my_database.my_schema.horizon_irc_events
+  WHERE scope:"name"::string = 'snow.managed_polaris'
+    AND observed_timestamp >= DATEADD('day', -1, CURRENT_TIMESTAMP())
+)
+SELECT DATE_TRUNC('hour', observed_timestamp) AS hour_start,
+       MAX(requests_in_1s) AS peak_requests_per_second
+FROM windowed
+GROUP BY hour_start
+ORDER BY hour_start DESC;
+```

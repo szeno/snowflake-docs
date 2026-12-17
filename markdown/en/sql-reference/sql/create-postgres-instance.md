@@ -20,7 +20,7 @@ CREATE POSTGRES INSTANCE [ IF NOT EXISTS ] <name>
   STORAGE_SIZE_GB = <storage_gb>
   AUTHENTICATION_AUTHORITY = { POSTGRES | POSTGRES_OR_SNOWFLAKE | EXTERNAL_OAUTH }
   [ AUTHENTICATION_PROPERTIES = ( <authentication_properties> ) ]
-  [ POSTGRES_VERSION = { 16 | 17 | 18 } ]
+  [ POSTGRES_VERSION = { 16 | 17 | 18 | 19 } ]
   [ NETWORK_POLICY = '<network_policy>' ]
   [ HIGH_AVAILABILITY = { TRUE | FALSE } ]
   [ STORAGE_INTEGRATION = '<storage_integration_name>' ]
@@ -118,7 +118,7 @@ CREATE POSTGRES INSTANCE [ IF NOT EXISTS ] <name>
     For the dialog, the stored audience, the limit of 10 accepted tokens, and when two accepted tokens are rejected, see
     [Configure authentication for Snowflake Postgres](/user-guide/snowflake-postgres/postgres-authentication).
 
-`POSTGRES_VERSION = { 16 | 17 | 18 }`
+`POSTGRES_VERSION = { 16 | 17 | 18 | 19 }`
 :   Specifies the major version of Postgres to use.
 
     While the latest version includes new features and improvements, you might choose an earlier version for application

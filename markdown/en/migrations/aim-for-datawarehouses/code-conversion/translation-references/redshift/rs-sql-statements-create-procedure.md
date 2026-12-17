@@ -274,7 +274,7 @@ Prompt the Snowflake AIM Agent for Data Warehouses to arrange the code before it
 
 ### Description
 
-Like Redshift, Snowflake supports CREATE PROCEDURE using ` procedure\_logic ` as the body. There is a difference in the Redshift syntax where a word can be inside the ` like $word$ and used as a delimiter body like $word$ procedure\_logic $word$. It will be transformed by removing the word, leaving the `.
+Like Redshift, Snowflake supports CREATE PROCEDURE using `$$ procedure_logic $$` as the body. There is a difference in the Redshift syntax where a word can be inside the `$$` like `$word$` and used as a delimiter body like `$word$ procedure_logic $word$`. It will be transformed by removing the word, leaving the `$$`.
 
 ### Grammar Syntax
 
@@ -772,9 +772,8 @@ There are no related EWIs.
 >
 > ([Redshift SQL Language Reference RAISE](https://docs.aws.amazon.com/es_es/redshift/latest/dg/c_PLpgSQL-statements.html#r_PLpgSQL-messages-errors))
 
-Note
+Tip
 
-:class: tip
 RAISE are fully supported by [Snowflake](https://docs.snowflake.com/en/developer-guide/snowflake-scripting/variables#declaring-a-variable).
 
 ### Grammar Syntax
@@ -1096,9 +1095,8 @@ There are no related EWIs.
 >
 > ([Redshift SQL Language Reference Variable Declaration](https://docs.aws.amazon.com/redshift/latest/dg/c_PLpgSQL-structure.html#r_PLpgSQL-variable-declaration))
 
-Note
+Tip
 
-:class: tip
 Variable declarations are fully supported by [Snowflake](https://docs.snowflake.com/en/developer-guide/snowflake-scripting/variables#declaring-a-variable).
 
 ### Grammar Syntax
@@ -2197,9 +2195,8 @@ There are no known issues.
 
 A simple CASE statement provides conditional execution based on equality of operands.
 
-Note
+Tip
 
-:class: tip
 Simple Case are fully supported by [Snowflake](https://docs.snowflake.com/en/developer-guide/snowflake-scripting/variables#declaring-a-variable).
 
 ### Grammar Syntax
@@ -2268,9 +2265,8 @@ $$;
 
 ### Searched Case
 
-Note
+Tip
 
-:class: tip
 Searched Case are fully supported by [Snowflake](https://docs.snowflake.com/en/developer-guide/snowflake-scripting/variables#declaring-a-variable).
 
 ### Grammar Syntax
@@ -2346,9 +2342,8 @@ $$;
 
 In Redshift, when a `CASE` expression is executed and none of the validated conditions are met, and there is no `ELSE` defined, the exception ‘CASE NOT FOUND’ is triggered. In Snowflake, the code executes but returns no result. To maintain the same functionality in Snowflake in this scenario, an exception with the same name will be declared and executed if none of the `CASE` conditions are met.
 
-Note
+Tip
 
-:class: tip
 Case Without Else are fully supported by [Snowflake](https://docs.snowflake.com/en/developer-guide/snowflake-scripting/variables#declaring-a-variable).
 
 ##### Input Code:
@@ -2957,9 +2952,8 @@ There are no related EWIs.
 
 > Closes all of the free resources that are associated with an open cursor.. ([Redshift SQL Language Reference Close Cursor](https://docs.aws.amazon.com/redshift/latest/dg/close.html)).
 
-Note
+Tip
 
-:class: tip
 This syntax is fully supported in Snowflake.
 
 ### Grammar Syntax
@@ -3192,9 +3186,8 @@ There are no known issues.
 
 > Before you can use a cursor to retrieve rows, it must be opened. ([Redshift SQL Language Reference Open Cursor](https://docs.aws.amazon.com/redshift/latest/dg/c_PLpgSQL-statements.html#r_PLpgSQL-cursors)).
 
-Note
+Tip
 
-:class: tip
 This syntax is fully supported in Snowflake.
 
 ### Grammar Syntax
@@ -3475,9 +3468,8 @@ There are no related EWIs.
 
 > Defines a new cursor. Use a cursor to retrieve a few rows at a time from the result set of a larger query. ([Redshift SQL Language Reference Declare Cursor](https://docs.aws.amazon.com/redshift/latest/dg/declare.html)).
 
-Note
+Tip
 
-:class: tip
 This syntax is fully supported in Snowflake.
 
 ### Grammar Syntax
@@ -3548,9 +3540,8 @@ There are no related EWIs.
 >
 > ([Redshift SQL Language Reference Refcursor Declaration](https://docs.aws.amazon.com/redshift/latest/dg/c_PLpgSQL-statements.html#r_PLpgSQL-cursors))
 
-Note
+Tip
 
-:class: tip
 Refcursor declarations are fully supported by [Snowflake](https://docs.snowflake.com/en/developer-guide/snowflake-scripting/variables#declaring-a-variable).
 
 ### Grammar Syntax

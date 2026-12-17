@@ -40,9 +40,9 @@ Database 'CORTEX_CODE' does not exist or not authorized.
 
 The settings agent is an AGENT object in the `CORTEX_CODE.CONFIG` schema. Cortex Code reads this object at session startup and applies the configured settings. This topic covers the `models.orchestration` key. The `CORTEX_CODE.CONFIG.DEFAULT` agent is also the account’s default profile, so it can set instructions and skills as well. You can also create it on the **Profiles** tab of the CoCo Admin page by selecting **Create default profile**. For more information, see [The default profile](/user-guide/cortex-code/cortex-code-snowsight/profiles#label-cortex-code-agent-profiles-default).
 
-:::note
+Note
+
 The settings agent can’t set session behaviors such as plan mode. Those are controlled per session. To enable plan mode, use the `/plan` command or press Ctrl-P. For more information, see [Agent mode and Plan mode](/user-guide/cortex-code/cortex-code-desktop/agent-mode-and-plan-mode).
-:::
 
 If `CORTEX_CODE.CONFIG.DEFAULT` already exists, for example because it was created on the CoCo Admin page, update it with `ALTER AGENT` as described in [Update agent settings](#label-cortex-code-default-model-update) instead. `CREATE OR REPLACE AGENT` replaces the whole object, including its instructions and skills, and removes its grants unless you specify `COPY GRANTS`.
 

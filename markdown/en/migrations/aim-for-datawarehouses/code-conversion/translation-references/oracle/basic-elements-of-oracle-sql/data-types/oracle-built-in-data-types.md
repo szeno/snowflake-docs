@@ -3595,9 +3595,8 @@ Expand
 
 Show lessSee more
 
-Note
+Tip
 
-:class: tip
 Besides these slight differences, the integrity of the data is preserved.
 
 ### Known Issues
@@ -3755,9 +3754,8 @@ Note
 
 In Snowflake, VARCHAR uses UTF-8, size can vary depending on the Unicode character that can be represented in 1, 2, 3, or 4 bytes. In this case, the Cambodian character is using 3 bytes to be stored.
 
-Note
+Tip
 
-:class: tip
 Besides these slight differences, the integrity of the data is preserved.
 
 ### Known Issues
@@ -3917,9 +3915,8 @@ Note
 
 In Snowflake, VARCHAR uses UTF-8, size can vary depending on the Unicode character that can be represented in 1, 2, 3, or 4 bytes. In this case, the Cambodian characters are using 3 bytes to be stored.
 
-Note
+Tip
 
-:class: tip
 Besides these slight differences, the integrity of the data is preserved.
 
 ### Known Issues

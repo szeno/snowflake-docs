@@ -72,9 +72,8 @@ GROUP BY category;
 
 ### IF NOT EXISTS
 
-Note
+Tip
 
-:class: tip
 This syntax is fully supported in Snowflake.
 
 This clause has been removed during the migration from PostgreSQL to Snowflake.

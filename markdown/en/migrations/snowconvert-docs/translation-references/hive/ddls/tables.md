@@ -61,9 +61,8 @@ CREATE TABLE [IF NOT EXISTS] table_identifier LIKE source_table_identifier
 
 > Ensures the table is created only if it does not already exist, preventing duplication and errors in your SQL script.
 
-Note
+Hint
 
-:class: hint
 This syntax is fully supported in Snowflake.
 
 ## Applies to

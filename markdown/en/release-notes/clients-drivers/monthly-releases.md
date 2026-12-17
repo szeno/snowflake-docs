@@ -23,7 +23,7 @@ To view a list of release note announcements, filtered by date and release type,
 | Client | Version | Date | BCR? |
 | --- | --- | --- | --- |
 | [.NET Driver](/release-notes/clients-drivers/dotnet) | 6.6.0 | 09-Dec-2026 |  |
-| [Go Snowflake Driver](/release-notes/clients-drivers/golang) | TBD | TBD |  |
+| [Go Snowflake Driver](/release-notes/clients-drivers/golang) | 2.4.1 | 10-Dec-2026 |  |
 | [Ingest Java SDK](/release-notes/clients-drivers/ingest-java-sdk) | TBD | TBD |  |
 | [JDBC Driver](/release-notes/clients-drivers/jdbc) | 4.4.2 | 09-Dec-2026 |  |
 | 5.0.0 | 01-Dec-2026 |  |

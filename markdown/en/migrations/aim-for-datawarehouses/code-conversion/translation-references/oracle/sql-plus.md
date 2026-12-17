@@ -512,9 +512,8 @@ Snowflake recommends not adding whitespace in the variable value assignment stat
 
 #### 1. Define with simple variable assignment
 
-Note
+Hint
 
-:class: hint
 This case is functionally equivalent.
 
 The `DEFINE` command is replaced by the [`!define`](https://docs.snowflake.com/en/user-guide/snowsql-use.html#define) command.
@@ -629,9 +628,8 @@ Copy code
 
 #### 1. Set with simple variable assignment
 
-Note
+Tip
 
-:class: tip
 This case is functionally equivalent.
 
 The `HOST` command is replaced by the [`!system`](https://docs.snowflake.com/en/user-guide/snowsql-use.html#system) command.
@@ -694,9 +692,8 @@ Copy code
 
 The `PROMPT` command is replaced by the [`!print`](https://docs.snowflake.com/en/user-guide/snowsql-use.html#print) command.
 
-Note
+Tip
 
-:class: tip
 This case is functionally equivalent.
 
 ##### Oracle
@@ -757,9 +754,8 @@ Snowflake does not have a direct equivalent for this command. However, some of i
 
 #### 1. Remark after the first line
 
-Note
+Tip
 
-:class: tip
 This case is functionally equivalent.
 
 When the `REMARK` command is not at the beginning of a script you can use the standard SQL comment markers and double hyphens.
@@ -879,9 +875,8 @@ Snowflake recommends not adding whitespace in the variable value assignment stat
 
 #### 1. Set with simple variable assignment
 
-Note
+Tip
 
-:class: tip
 This case is functionally equivalent.
 
 The `SET` command is replaced by the [`!set`](https://docs.snowflake.com/en/user-guide/snowsql-use.html#set) command.
@@ -1254,9 +1249,8 @@ Copy code
 
 #### 1. Spool without options
 
-Note
+Tip
 
-:class: tip
 This case is functionally equivalent.
 
 When the `SPOOL` command is not accompanied by any option, by default it creates a new file with the specified name and extension. The `SPOOL` command is replaced by the [`!spool`](https://docs.snowflake.com/en/user-guide/snowsql-use.html#spool) command.
@@ -1321,9 +1315,8 @@ Copy code
 
 #### 3. Spool turn off
 
-Note
+Tip
 
-:class: tip
 This case is functionally equivalent.
 
 Oracle has two options to turn off results spooling, OFF and OUT. both are meant to stop rolling, with the difference that the second also sends the file to the computer’s standard (default) printer. This option is not available on some operating systems. Snowflake only has the option to turn off results spooling
@@ -1390,9 +1383,8 @@ The Snowflake [`!source`](https://docs.snowflake.com/en/user-guide/snowsql-use.h
 
 The `START` command is replaced by the [`!load`](https://docs.snowflake.com/en/user-guide/snowsql-use.html#source-load) command.
 
-Note
+Tip
 
-:class: tip
 This case is functionally equivalent.
 
 ##### Oracle

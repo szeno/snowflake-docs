@@ -69,9 +69,7 @@ A collection’s replication cycle begins with an initial snapshot and transitio
 
 ## Openflow requirements
 
-The runtime size must be at least Medium. Use Large for high-throughput workloads or for
-replicating large collections.
-
+- Choose the runtime size based on the sustained replication workload. A Small runtime can be appropriate for light workloads. For guidance, see [Runtime sizing](/user-guide/data-integration/openflow/connectors/cdc-runtime-sizing#label-openflow-cdc-runtime-sizing).
 - The connector doesn’t support multi-node Openflow runtimes. Configure the runtime for this connector with **Min nodes** and **Max nodes** set to `1`.
 
 For information about creating a warehouse for the connector, see [Set up the target Snowflake account](/user-guide/data-integration/openflow/connectors/mongodb/connect#label-mongodb-set-up-target-snowflake-account).

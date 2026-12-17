@@ -216,9 +216,8 @@ Copy code
 
 ##### Example of default TIMESTAMP output in Oracle
 
-Note
+Tip
 
-:class: tip
 13-JAN-21 04.18.37.288656 PM +00:00
 
 ##### Generated Code:
@@ -233,9 +232,8 @@ FROM DUAL;
 
 ##### Example of default TIMESTAMP output in Snowflake
 
-Note
+Tip
 
-:class: tip
 2021-01-13 08:18:19.720 -080
 
 #### Best Practices

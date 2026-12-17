@@ -617,9 +617,10 @@ controls which column values are visible within those databases.
 ## Restrict a CoCo chat
 
 Use user-managed RSS to reduce what CoCo can do in an individual chat. You can apply read-only
-access, allow only selected roles, or block selected roles. If an admin-managed RSS also applies,
-Snowflake enforces the intersection of both ceilings. A user-managed RSS can’t expand the access
-allowed by RBAC or the admin-managed RSS.
+access, allow only selected roles, or block selected roles. In CoCo in Snowsight, you can also
+apply Adaptive RSS (*Preview*). If an admin-managed RSS also applies, Snowflake enforces the
+intersection of both ceilings. A user-managed RSS can’t expand the access allowed by RBAC or the
+admin-managed RSS.
 
 The CoCo role picker lists roles granted directly to you. Allowlists and blocklists match those
 role names exactly. They don’t walk the role hierarchy, and they don’t strip privileges that the
@@ -664,13 +665,21 @@ To restrict the current chat:
 To restrict the current chat:
 
 1. In the CoCo panel, select **+**, then **Restrict this chat**.
-2. Select read-only access or restrict the chat to selected roles.
+2. Select **Adaptive** (*Preview*) to start the chat on account-wide data read without
+   picking a named scope. Writes outside that ceiling ask before they run. See
+   [Adaptive RSS in CoCo (Preview)](/user-guide/adaptive-restricted-session-scope). Or select read-only access or restrict the
+   chat to selected roles.
 3. Review and apply the restriction. The chat displays the active restriction.
 
 ### Change or clear a user-managed RSS
 
 After an RSS is active, you can switch to another RSS, but you can’t remove or relax the ceiling in
 the current chat. To clear the restriction, start a new chat without applying an RSS.
+
+In CoCo in Snowsight, Adaptive RSS (*Preview*) is the exception: you can turn it off from
+**Restrict this chat** (**Turn off Adaptive**), reset the chat’s scope to data read (**Reset to
+data-read**), or widen it by allowing a statement for the rest of the session. See
+[Adaptive RSS in CoCo (Preview)](/user-guide/adaptive-restricted-session-scope).
 
 ## Considerations
 

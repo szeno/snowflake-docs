@@ -19,6 +19,7 @@ CREATE OPENFLOW DEPLOYMENT [ IF NOT EXISTS ] <name>
   [ DISPLAY_NAME = <string> ]
   [ COMMENT = <string> ]
   [ EVENT_TABLE = { '<database>.<schema>.<tablename>' | NONE } ]
+  [ WITH TAG ( <tag_name> = '<tag_value>' [ , <tag_name> = '<tag_value>' , ... ] ) ]
 ```
 
 ## Required parameters
@@ -73,10 +74,29 @@ CREATE OPENFLOW DEPLOYMENT [ IF NOT EXISTS ] <name>
     To view the current value, run `SHOW PARAMETERS LIKE 'EVENT_TABLE' IN OPENFLOW DEPLOYMENT <name>`.
     `EVENT_TABLE` is not shown in `SHOW OPENFLOW DEPLOYMENTS` or `DESCRIBE OPENFLOW DEPLOYMENT` output.
 
-## Access control
+`WITH TAG ( tag_name = 'tag_value' [ , tag_name = 'tag_value' , ... ] )`
+:   Specifies the [tag](/user-guide/object-tagging/introduction) name and the tag string value.
+
+    The tag value is always a string, and the maximum number of characters for the tag value is 256.
+    [Multi-value tags](/user-guide/object-tagging/multi-value-tags) aren’t supported on Openflow
+    deployments.
+
+    To set a tag, you need additional privileges. For details, see the access control requirements
+    later in this topic.
+
+## Access control requirements
 
 Requires `CREATE OPENFLOW DEPLOYMENT` on the account. For `DEPLOYMENT_TYPE = SNOWFLAKE` (the
 default), also requires `CREATE COMPUTE POOL` on the account.
+
+If the statement includes `WITH TAG`, you also need one of the following:
+
+- The global `APPLY TAG` privilege on the account.
+- The `APPLY` privilege on the tag.
+
+If you use the `APPLY` privilege on the tag, you also need `USAGE` on the database and schema that
+contain the tag. For more information, see
+[tag privileges](/user-guide/object-tagging/work#label-object-tags-ddl-privilege-summary).
 
 ## Usage notes
 
@@ -91,8 +111,10 @@ default), also requires `CREATE COMPUTE POOL` on the account.
   fails when the account already has three Snowflake deployments, regardless of generation.
 - After creating a BYOC deployment, complete cloud installation using the CloudFormation template from
   the Openflow UI. See [Set up Openflow - BYOC](/user-guide/data-integration/openflow/setup-openflow-byoc).
+- Runtimes and compute pools that Openflow creates for the deployment later inherit the tags that you
+  set with `WITH TAG`, as they do for [ALTER OPENFLOW DEPLOYMENT](/sql-reference/sql/alter-openflow-deployment) with `SET TAG`.
 
-## Example
+## Examples
 
 Copy code
 
@@ -109,4 +131,12 @@ Copy code
 CREATE OPENFLOW DEPLOYMENT my_snowflake_deployment
   DEPLOYMENT_TYPE = SNOWFLAKE
   EVENT_TABLE = 'openflow.telemetry.events';
+```
+
+Copy code
+
+```
+CREATE OPENFLOW DEPLOYMENT my_tagged_deployment
+  DEPLOYMENT_TYPE = SNOWFLAKE
+  WITH TAG (cost_center = 'finance');
 ```

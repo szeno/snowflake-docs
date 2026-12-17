@@ -140,6 +140,37 @@ In Agent Studio, what you see depends on `CORTEX_AGENT_SANDBOX_DEFAULT_ON`. Whil
 
 For full information on the agent specification format and instructions on how to modify an existing agent’s specification, see [Create and manage agents](/user-guide/snowflake-cortex/cortex-agents-manage).
 
+## Mounting workspaces and stages
+
+By default, the sandbox can access only the default user workspace and the stages mounted for skills. To give the sandbox access to other Snowflake workspaces or stages, add `workspace_mounts` or `stage_mounts` to the `code_execution` entry in `tool_resources`. The object key is the tool’s `tool_spec.name`:
+
+Copy code
+
+```
+{
+  "tools": [
+    { "tool_spec": { "type": "code_execution", "name": "code_execution" } }
+  ],
+  "tool_resources": {
+    "code_execution": {
+      "stage_mounts": [
+        {
+          "stage_name": "DB.SCHEMA.INPUT_FILES",
+          "is_vstage": false,
+          "mount_path": "/mnt/input",
+          "readonly": true,
+          "encryption_type": "auto"
+        }
+      ]
+    }
+  }
+}
+```
+
+`stage_name`, `is_vstage`, and `mount_path` are required for each `stage_mounts` entry. The mount fields, validation rules, and versioned-stage options are the same as for the `code_toolset_all` tool type. See [Attaching a workspace](/user-guide/snowflake-cortex/cortex-agents-coding-agent#attaching-a-workspace) and [Mounting stages and versioned stages](/user-guide/snowflake-cortex/cortex-agents-coding-agent#label-coding-agent-stage-mounts).
+
+Use a `mount_path` other than `/workspace`. When the [user’s default workspace](#user-workspace) is mounted, it uses `/workspace`, and a mount at the same path is rejected.
+
 ## Sandbox permission policy
 
 By default, tools that modify state require user approval before execution. You can control this behavior using the `permission_policy` field in `tool_resources` under the tool’s name. The policy applies to both the `code_execution` and `code_toolset_all` tool types.
@@ -229,5 +260,5 @@ Cortex Agent code execution tool is subject to the following known limitations:
 - **Thread-scoped sandbox**: A sandbox is scoped to a single conversation thread. It isn’t shared across threads, and in-memory state isn’t preserved between separate code executions. Files written to the mounted workspace do persist, because the workspace is backed by a stage.
 - **No owner’s rights support**: Calls to agents that use owner’s rights don’t support code execution. See [Enabling the code execution tool](#enabling-the-code-execution-tool).
 - **No table access in the sandbox**: Sandbox SQL is limited to RESULT\_SCAN on queries the agent already ran. See [SQL in the sandbox](#sql-in-the-sandbox). The sandbox can still call Snowflake REST API endpoints that don’t operate on a securable object, such as the Cortex Agent run and thread APIs, but its session is granted no data access, so those calls can’t reach your data either.
-- **Limited stage access**: The sandbox can only read and write the workspace stage mounted into it, not arbitrary stages in your account.
+- **Limited stage access**: The sandbox can only read and write the workspace stage mounted into it and the workspaces and stages you mount explicitly. See [Mounting workspaces and stages](#mounting-workspaces-and-stages). It can’t reach other stages in your account.
 - **`sandbox_config` and `code_toolset_all`**: The `sandbox_config` section applies to the `code_execution` tool and to the sandbox that agents get by default. It doesn’t apply to agents that use the `code_toolset_all` tool type.

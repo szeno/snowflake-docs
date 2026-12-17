@@ -62,7 +62,7 @@ CREATE POSTGRES INSTANCE [ IF NOT EXISTS ] <name>
   COMPUTE_FAMILY = '<compute_family>'
   STORAGE_SIZE_GB = <storage_gb>
   AUTHENTICATION_AUTHORITY = { POSTGRES | POSTGRES_OR_SNOWFLAKE | EXTERNAL_OAUTH }
-  [ POSTGRES_VERSION = { 16 | 17 | 18 } ]
+  [ POSTGRES_VERSION = { 16 | 17 | 18 | 19 } ]
   [ NETWORK_POLICY = '<network_policy>' ]
   [ HIGH_AVAILABILITY = { TRUE | FALSE } ]
   [ POSTGRES_SETTINGS = '<json_string>' ]
@@ -89,7 +89,7 @@ For the command parameters:
 >     is External OAuth and requires `AUTHENTICATION_PROPERTIES`. For the full statement, see
 >     [Configure authentication for Snowflake Postgres](/user-guide/snowflake-postgres/postgres-authentication).
 >
-> `POSTGRES_VERSION = { 16 | 17 | 18 }`
+> `POSTGRES_VERSION = { 16 | 17 | 18 | 19 }`
 > :   Specifies the version of Postgres to use.
 >
 >     Default: The latest Postgres version.

@@ -579,9 +579,8 @@ GEOGRAPHY data type and usages
 
 A collection of points, linestrings, and polygons, which is represented as a point set, or a subset of the surface of the Earth. For more information please refer to [BigQuery GEOGRAPHY data type](https://cloud.google.com/bigquery/docs/reference/standard-sql/data-types#geography_type).
 
-Note
+Tip
 
-:class: tip
 Supported data type in Snowflake.
 
 ### Sample Source Patterns
@@ -1592,9 +1591,8 @@ Timestamp data type and usages
 | --- | --- |
 | TIMESTAMP | 0001-01-01 00:00:00 to 9999-12-31 23:59:59.999999 UTC |
 
-Note
+Tip
 
-:class: tip
 TIMESTAMP data type currently transformed to [TIMESTAMP\_TZ](https://docs.snowflake.com/en/sql-reference/data-types-datetime#timestamp-ltz-timestamp-ntz-timestamp-tz).
 
 It is important to remark that BigQuery stores TIMESTAMP data in Coordinated Universal Time (UTC).

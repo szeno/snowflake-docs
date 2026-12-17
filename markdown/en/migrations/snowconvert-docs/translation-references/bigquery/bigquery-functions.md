@@ -350,9 +350,8 @@ Geography Function.
 
 For more information, please refer to [ST\_GEOGFROMTEXT](https://cloud.google.com/bigquery/docs/reference/standard-sql/geography_functions#st_geogfromtext) function.
 
-Note
+Tip
 
-:class: tip
 ST\_GEOGFROMTEXT function is supported in Snowflake.
 
 ### Grammar Syntax

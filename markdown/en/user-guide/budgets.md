@@ -94,6 +94,8 @@ service types in the Account Usage [METERING\_HISTORY view](/sql-reference/accou
 | DATA\_QUALITY\_MONITORING | ✔ | ✔ | Table |
 | ICEBERG\_DATA\_REGISTRATION | ✔ | ✔ | Table |
 | MATERIALIZED\_VIEW | ✔ | ✔ | Materialized view |
+| OPENFLOW\_COMPUTE\_BYOC | ✔ | ✔ | Openflow deployment (by tag) |
+| OPENFLOW\_COMPUTE\_SNOWFLAKE | ✔ | ✔ | Openflow deployment (by tag) |
 | PIPE | ✔ | ✔ | Pipe |
 | QUERY\_ACCELERATION | ✔ | ✔ | Warehouse |
 | REPLICATION | ✔ | ✔ | Database, Replication group |

@@ -1026,7 +1026,7 @@ Iceberg table writes. For stage-based file writes, use the session configuration
   semantics. Snowflake treats enclosure as optional, while Spark applies mandatory quoting rules.
 - **Text column constraint**: Text writes require exactly one string column in the DataFrame.
 - **XML via Spark SQL**: Reading XML files with `spark.sql()` (for example,
-  `SELECT * FROM xml.`@stage/file.xml``) isn’t supported. Use the `DataFrameReader` API instead.
+  `` SELECT * FROM xml.`@stage/file.xml` ``) isn’t supported. Use the `DataFrameReader` API instead.
 - **`input_file_name()` requires opt-in metadata**: Unlike Spark, file metadata isn’t populated by default. Set
   `snowpark.populateFileMetadata=true` on the read; otherwise `input_file_name()` returns an empty string. See
   [Using `input_file_name()` on file reads](#using-input_file_name-on-file-reads).
