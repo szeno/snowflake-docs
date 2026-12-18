@@ -37,8 +37,8 @@ Scenarios suited to custom incrementalization:
    directly into `REFRESH USING`. You gain managed scheduling and monitoring without
    rewriting to SELECT. Pipelines that use stored procedures or multi-statement
    transactions require restructuring into a single supported DML statement.
-6. **Avoiding repeated AI function calls:** Call an AI function only for new rows and for rows whose AI
-   input changed, so that reinitializations, upstream rewrites, and updates to other columns don’t incur AI costs. See
+6. **Avoiding repeated AI function calls:** Reinitializations of upstream tables, upstream rewrites, and updates to
+   other columns don’t repeat AI calls when the dynamic table uses the `MERGE INTO SELF` pattern on the AI functions page. See
    [Use AI functions in dynamic tables](/user-guide/dynamic-tables/ai-functions).
 
 ## Syntax

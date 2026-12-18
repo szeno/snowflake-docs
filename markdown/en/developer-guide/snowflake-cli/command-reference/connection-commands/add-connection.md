@@ -47,8 +47,7 @@ None
 :   Name of the new connection.
 
 `-a, --account, --accountname TEXT`
-:   Account name to use when authenticating with Snowflake. Specify the
-    [account identifier](/user-guide/admin-account-identifier), for example `myorganization-myaccount`.
+:   Account name to use when authenticating with Snowflake. Specify the [account identifier](/user-guide/admin-account-identifier), for example `myorganization-myaccount`.
 
 `-u, --user, --username TEXT`
 :   Username to connect to Snowflake.
@@ -69,8 +68,7 @@ None
 :   Schema to use on Snowflake.
 
 `-h, --host TEXT`
-:   Host name the connection attempts to connect to Snowflake. If you don’t specify a host, the connector builds
-    it from the account identifier, for example `myorganization-myaccount.snowflakecomputing.com`.
+:   Host name the connection attempts to connect to Snowflake. If you don’t specify a host, the connector builds it from the account identifier, for example `myorganization-myaccount.snowflakecomputing.com`.
 
 `-P, --port INTEGER`
 :   Port to communicate with on the host.
@@ -165,11 +163,7 @@ The `snow connection add` command adds the connection to your default `config.to
   ```
   Wrote new connection my_conn to <user-home>/.snowflake/config.toml
   ```
-
-  The following example shows the format of typical values, passed on the command line instead of at the prompts. The `--account`
-  value is your [account identifier](/user-guide/admin-account-identifier) in the `<orgname>-<account_name>` format. You
-  typically don’t need `--host`; if you do specify it, use the full host name, such as
-  `myorganization-myaccount.snowflakecomputing.com`.
+- The following example shows the format of typical values, passed on the command line instead of at the prompts. The `--account` value is your [account identifier](/user-guide/admin-account-identifier) in the `<orgname>-<account_name>` format. You typically don’t need `--host`; if you do specify it, use the full host name, such as `myorganization-myaccount.snowflakecomputing.com`. With the default configuration, `snow connection add` saves the connection in `connections.toml` if that file exists; otherwise it saves it in `config.toml`. The command reports the destination path.
 
   Copy code
 
@@ -183,10 +177,6 @@ The `snow connection add` command adds the connection to your default `config.to
     --schema public \
     --no-interactive
   ```
-
-  With the default configuration, snow connection add saves the connection in connections.toml if that file exists; otherwise it saves it in config.toml. The command reports the destination path.
-
-  Copy code
 
   ```
   # (default configuration)

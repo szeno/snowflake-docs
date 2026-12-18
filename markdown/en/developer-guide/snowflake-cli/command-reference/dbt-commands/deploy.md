@@ -108,7 +108,7 @@ snow dbt deploy
 :   Unset the default environment for the dbt project. Mutually exclusive with –default-env. Default: False.
 
 `--external-access-integration TEXT`
-:   External access integration to be used by the dbt object.
+:   External access integration for the dbt project. Repeatable. With auto-compile enabled, Snowflake uses it to run dbt deps during deploy.
 
 `--install-local-deps`
 :   Sets EXTERNAL\_ACCESS\_INTEGRATIONS = () on the dbt project. Snowflake still runs dbt deps at compile; Hub or Git packages in packages.yml still need network access. Default: False.

@@ -57,7 +57,7 @@ List the snapshots available for an Iceberg table named `my_iceberg_table`:
 Copy code
 
 ```
-SELECT * FROM TABLE(INFORMATION_SCHEMA.GET_TABLE_VERSIONS('my_db.my_schema.my_iceberg_table'));
+SELECT * FROM TABLE(my_db.INFORMATION_SCHEMA.GET_TABLE_VERSIONS('my_db.my_schema.my_iceberg_table'));
 ```
 
 Output:

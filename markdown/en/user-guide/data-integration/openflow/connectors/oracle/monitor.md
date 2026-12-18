@@ -93,7 +93,7 @@ The `db.table.status` metric encodes the replication status of a table as a numb
 | 4001 | COMMUNICATION\_FAILURE | The connector failed to communicate with the source database. |
 | 4003 | INVALID\_FETCH\_STRATEGY | The fetch strategy for the table is invalid or unsupported. |
 | 4004 | OVERSIZED\_VALUE | A column value exceeds the maximum allowed size. |
-| 4005 | MERGE\_QUERY\_FAILED | The merge query in Snowflake failed after the maximum number of retries. |
+| 4005 | MERGE\_QUERY\_FAILED | The merge query in Snowflake failed after the maximum number of retries.  If the logs show merge errors `091901` or `002003`, see [Journal table or stream dropped or not accessible](/user-guide/data-integration/openflow/connectors/oracle/troubleshoot#label-oracle-journal-dropped). |
 | 4006 | MERGE\_QUERY\_UNKNOWN\_STATUS | The merge query in Snowflake returned an unknown status. |
 | 4008 | MISSING\_PRIMARY\_KEYS | The table can't be replicated without a primary key. |
 | 4009 | MISSING\_REQUIRED\_ATTRIBUTES | A FlowFile is missing required attributes, or has invalid values for them. |
@@ -108,7 +108,7 @@ The `db.table.status` metric encodes the replication status of a table as a numb
 | 4020 | SNOWPIPE\_UPLOAD\_FAILED | The connector failed to upload data with Snowpipe Streaming. |
 | 4021 | VALUE\_MAPPING\_ERROR | A value couldn't be mapped during data transformation. |
 | 4022 | FLOWFILE\_READ\_ERROR | FlowFile content couldn’t be read or parsed. |
-| 4024 | SNOWPIPE2\_UPLOAD\_FAILED | Snowflake rejected data sent with Snowpipe Streaming because of invalid record content. |
+| 4024 | SNOWPIPE2\_UPLOAD\_FAILED | Snowflake rejected data sent with Snowpipe Streaming.  If the logs show `ERR_TABLE_DOES_NOT_EXIST_NOT_AUTHORIZED`, see [Journal table or stream dropped or not accessible](/user-guide/data-integration/openflow/connectors/oracle/troubleshoot#label-oracle-journal-dropped). |
 | 4025 | SCHEMA\_RECONCILE\_FAILED | Before a new snapshot, the connector failed to reconcile the destination table schema with the source table schema. |
 | 4026 | CLONE\_TO\_ARCHIVE\_FAILED | Before a new snapshot, the connector failed to clone the destination table to its archive. |
 | 4027 | TRUNCATE\_DESTINATION\_FAILED | Before a new snapshot, the connector failed to clear the destination table. |

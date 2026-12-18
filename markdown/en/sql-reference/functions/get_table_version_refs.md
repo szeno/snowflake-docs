@@ -65,7 +65,7 @@ List the tags and branches on an Iceberg table named `my_iceberg_table`:
 Copy code
 
 ```
-SELECT * FROM TABLE(INFORMATION_SCHEMA.GET_TABLE_VERSION_REFS('my_db.my_schema.my_iceberg_table'));
+SELECT * FROM TABLE(my_db.INFORMATION_SCHEMA.GET_TABLE_VERSION_REFS('my_db.my_schema.my_iceberg_table'));
 ```
 
 Output:
@@ -85,6 +85,6 @@ Copy code
 
 ```
 SELECT reference_name, version_id, max_reference_age_in_ms / 86400000 AS retain_days
-  FROM TABLE(INFORMATION_SCHEMA.GET_TABLE_VERSION_REFS('my_db.my_schema.my_iceberg_table'))
+  FROM TABLE(my_db.INFORMATION_SCHEMA.GET_TABLE_VERSION_REFS('my_db.my_schema.my_iceberg_table'))
   WHERE reference_type = 'TAG';
 ```

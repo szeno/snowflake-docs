@@ -39,14 +39,16 @@ Provider-run analyses run in the consumer’s account, and consumers are billed 
 costs from provider-run analyses, the consumer must uninstall the clean room.
 
 A consumer can estimate the number of credits consumed by the provider within the last *N* days by executing the following query.
-Specify the number of previous days as a negative number.
+The argument is the number of days to look back. It must be a positive number. A negative number returns no rows.
 
 Copy code
 
 ```
 -- Estimate the number of credits consumed in the past 5 days.
-SELECT * FROM TABLE(SAMOOHA_BY_SNOWFLAKE_LOCAL_DB.LIBRARY.PRA_CONSUMPTION_UDTF(-5));
+SELECT * FROM TABLE(SAMOOHA_BY_SNOWFLAKE_LOCAL_DB.LIBRARY.PRA_CONSUMPTION_UDTF(5));
 ```
+
+The query counts only provider-run queries (`run_provider_analysis` calls). It doesn’t count other usage, such as analyses that the consumer runs, so the result isn’t a full cost estimate.
 
 When a provider runs an analysis in the clean rooms UI, the clean room uses auto-scaling logic based on dataset sizes to choose a warehouse
 for the provider’s analysis.

@@ -128,7 +128,6 @@ The FILE data type currently cannot be used in:
 - CLUSTER BY, GROUP BY, and ORDER BY clauses
 - Hybrid tables, Iceberg tables, and external tables
 - SnowScript
-- Secured views
 - Binds
 - Search optimization
 - Clients and connectors except Snowpark Python

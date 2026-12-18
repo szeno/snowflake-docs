@@ -89,7 +89,7 @@ To list the data snapshots that Snowflake has indexed for a table, query the
 Copy code
 
 ```
-SELECT * FROM TABLE(INFORMATION_SCHEMA.GET_TABLE_VERSIONS('my_db.my_schema.my_iceberg_table'));
+SELECT * FROM TABLE(my_db.INFORMATION_SCHEMA.GET_TABLE_VERSIONS('my_db.my_schema.my_iceberg_table'));
 ```
 
 The function returns one row per indexed data snapshot, with the following columns:
@@ -252,7 +252,7 @@ Copy code
 
 ```
 SELECT reference_name, reference_type, version_id, version_created_at
-  FROM TABLE(INFORMATION_SCHEMA.GET_TABLE_VERSION_REFS('my_iceberg_table'))
+  FROM TABLE(my_db.INFORMATION_SCHEMA.GET_TABLE_VERSION_REFS('my_db.my_schema.my_iceberg_table'))
   WHERE reference_type = 'TAG';
 ```
 
@@ -261,7 +261,7 @@ To list every named ref:
 Copy code
 
 ```
-SELECT * FROM TABLE(INFORMATION_SCHEMA.GET_TABLE_VERSION_REFS('my_db.my_schema.my_iceberg_table'));
+SELECT * FROM TABLE(my_db.INFORMATION_SCHEMA.GET_TABLE_VERSION_REFS('my_db.my_schema.my_iceberg_table'));
 ```
 
 The function returns one row per indexed tag or branch whose target snapshot is present in the loaded metadata, with the following

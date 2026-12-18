@@ -80,7 +80,7 @@ Where:
 > ```
 > tableColumnAction ::=
 >   {
->      ADD [ COLUMN ] [ IF NOT EXISTS ] <col_name> <col_type> [ [ GENERATED ALWAYS ] AS ( <expr> ) [ VIRTUAL ] ]
+>      ADD [ COLUMN ] [ IF NOT EXISTS ] <col_name> <col_type> [ [ GENERATED ALWAYS ] AS ( <expr> ) [ VIRTUAL | MATERIALIZED ] ]
 >         [
 >            {
 >               DEFAULT <default_value>
@@ -577,14 +577,14 @@ For more information about clustering keys and reclustering, see [Understanding 
 
 ## Table column actions (`tableColumnAction`)
 
-`ADD [ COLUMN ] [ IF NOT EXISTS ] col_name col_data_type [ AS ( expr ) ]` `[ DEFAULT default_value | AUTOINCREMENT ... ]` `[ inlineConstraint ]` `[ COLLATE 'collation_specification' ]` `[ [ WITH ] MASKING POLICY policy_name ]` `[ [ WITH ] PROJECTION POLICY policy_name ]` `[ [ WITH ] TAG ( tag_name = 'tag_value' [ , tag_name = 'tag_value' , ... ] ) ] [ , ...]`
+`ADD [ COLUMN ] [ IF NOT EXISTS ] col_name col_data_type [ [ GENERATED ALWAYS ] AS ( expr ) [ VIRTUAL | MATERIALIZED ] ]` `[ DEFAULT default_value | AUTOINCREMENT ... ]` `[ inlineConstraint ]` `[ COLLATE 'collation_specification' ]` `[ [ WITH ] MASKING POLICY policy_name ]` `[ [ WITH ] PROJECTION POLICY policy_name ]` `[ [ WITH ] TAG ( tag_name = 'tag_value' [ , tag_name = 'tag_value' , ... ] ) ] [ , ...]`
 :   Adds a new column. You can specify a default value, an inline constraint, a [collation specification](/sql-reference/collation#label-collate-clause),
     a masking policy, and/or one or more tags.
 
     You can’t add a column with an inline CHECK constraint to a table that a pipe loads, even if the pipe is paused. For
     more information, see [Change the CHECK constraints on a table that a pipe loads](/user-guide/data-load-error-tables-pipes#label-data-load-error-tables-add-check).
 
-    To add a virtual column whose values are computed from an expression, include `AS ( <expr> )`. For ANSI SQL compatibility, you can also use the equivalent `[ GENERATED ALWAYS ] AS ( <expr> ) [ VIRTUAL ]` form. When you specify `AS`, the `DEFAULT` clause and the `NOT NULL` and `CHECK` constraints can’t be applied to the same column. For the full list of allowed expressions, data type rules, and restrictions, see [Virtual Columns](/sql-reference/virtual-columns).
+    To add a virtual column whose values are computed from an expression, include `AS ( <expr> )`. Add `MATERIALIZED` to store the computed values when rows are written; omit it, or specify `VIRTUAL`, to compute values at query time. For ANSI SQL compatibility, you can also use the equivalent `[ GENERATED ALWAYS ] AS ( <expr> ) [ VIRTUAL | MATERIALIZED ]` form. When you specify `AS`, the `DEFAULT` clause and `CHECK` constraints can’t be applied to the same column. `NOT NULL` can’t be applied to a non-materialized virtual column, and it’s allowed on a materialized virtual column only when it matches the nullability of the expression. For the full list of allowed expressions, data type rules, and restrictions, see [Virtual Columns](/sql-reference/virtual-columns).
 
     A default value for a column that you are adding must be a literal value; it cannot be an expression or a value
     returned by a function. For example, the following command returns an expected error:
@@ -648,7 +648,7 @@ For more information about clustering keys and reclustering, see [Understanding 
     If you are not sure if the column already exists, you can specify IF EXISTS when dropping the column. If the column does not
     exist, DROP COLUMN has no effect and does not result in an error.
 
-    DROP COLUMN is blocked if any [virtual column](/sql-reference/virtual-columns) in the table depends on the column being dropped, including chained dependencies between virtual columns. To drop the column, first drop the dependent virtual columns.
+    DROP COLUMN is blocked if any [virtual column](/sql-reference/virtual-columns) in the table depends on the column being dropped, including chained dependencies between virtual columns. To drop the column, first drop the dependent virtual columns, drop them in the same ALTER TABLE statement, or specify CASCADE to drop the dependent virtual columns along with the column.
 
     Dropping a column is a metadata-only operation. It does not immediately re-write the micro-partition(s) and
     therefore does not immediately free up the space used by the column. Typically, the space within an individual

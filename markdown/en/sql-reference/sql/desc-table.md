@@ -68,7 +68,7 @@ When `TYPE = COLUMNS`, the command output provides the following properties and 
 | --- | --- |
 | `name` | Name of the column in the table. |
 | `type` | Data type of the column in the table. If [collation](/sql-reference/collation) has been specified for the column, the collation specification is included. |
-| `kind` | The kind of column: `COLUMN` for regular columns or `VIRTUAL` for virtual columns defined by an expression. |
+| `kind` | The kind of column:   - `COLUMN` for regular columns. - `VIRTUAL` for non-materialized virtual columns defined by an expression. - `VIRTUAL_MATERIALIZED` for [materialized virtual columns](/sql-reference/virtual-columns#label-materialized-virtual-columns). |
 | `null?` | Whether the column accepts NULL values (`Y` or `N`). |
 | `default` | The default value for the column, if any (otherwise `NULL`). |
 | `primary key` | Whether the column is the primary key (or part of a multi-column primary key; `Y` or `N`). |

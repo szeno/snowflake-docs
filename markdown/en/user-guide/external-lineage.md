@@ -747,5 +747,5 @@ The user sending a request to remove lineage between objects must have the DELET
 - The fully qualified name of a dataset — that is, the input or output — can’t exceed 1000 characters.
 - A single event can’t produce more than 15,000 lineage edges. An event produces one edge for each combination of input and output, so an
   event with 100 inputs and 200 outputs produces 20,000 edges and is rejected.
-- You can’t store more than 20,000 external lineage edges in the same account. If you reach this limit, you must delete edges before adding
+- You can’t store more than 100,000 external lineage edges in the same account. If you reach this limit, you must delete edges before adding
   new ones.

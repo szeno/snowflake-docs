@@ -30,8 +30,8 @@ ALTER TABLE [ IF EXISTS ] <name> UNSET {
                                        MAX_DATA_EXTENSION_TIME_IN_DAYS     |
                                        CHANGE_TRACKING                     |
                                        CONTACT <purpose>                   |
-                                       COMMENT                             |
-                                       }
+                                       COMMENT
+                                       } [ , ... ]
 ```
 
 Where:
@@ -157,7 +157,7 @@ Where:
     :   Adds a comment or overwrites the existing comment for the event table.
 
 `UNSET ...`
-:   Specifies one or more properties/parameters to unset for the event table, which resets them back to their defaults:
+:   Specifies one or more properties/parameters to unset for the event table, which resets them back to their defaults. You can unset several properties in one statement by separating them with commas, except `CONTACT`:
 
     - `DATA_RETENTION_TIME_IN_DAYS`
     - `MAX_DATA_EXTENSION_TIME_IN_DAYS`

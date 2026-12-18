@@ -25,7 +25,7 @@ None
 ## Options
 
 `--definition-version [1|1.1|2]`
-:   Project definition version to generate the schema for. Default: ProjectDefinitionVersion.V2.
+:   Project definition version to generate the schema for. Default: 2.
 
 `--output-file, -o FILE`
 :   Write the JSON Schema to this file. When omitted, schema is printed to stdout.

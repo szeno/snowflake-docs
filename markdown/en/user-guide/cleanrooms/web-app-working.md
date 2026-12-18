@@ -29,13 +29,16 @@ the provider’s analysis. After the consumer has allowed the provider to run an
 incurring costs.
 
 If a consumer wants to obtain an estimate of the number of credits consumed by the provider within a specific time period, they can
-execute the following query, where `-5` returns an estimate of the previous 5 days of compute consumption by the provider:
+execute the following query, where `5` returns an estimate of the previous 5 days of compute consumption by the provider.
+The argument is the number of days to look back. It must be a positive number. A negative number returns no rows.
 
 Copy code
 
 ```
-SELECT * FROM TABLE(SAMOOHA_BY_SNOWFLAKE_LOCAL_DB.LIBRARY.PRA_CONSUMPTION_UDTF(-5));
+SELECT * FROM TABLE(SAMOOHA_BY_SNOWFLAKE_LOCAL_DB.LIBRARY.PRA_CONSUMPTION_UDTF(5));
 ```
+
+The query counts only provider-run queries (`run_provider_analysis` calls). It doesn’t count other usage, such as analyses that the consumer runs, so the result isn’t a full cost estimate.
 
 Administrators can monitor the analyses being run by the provider: see [Monitor provider-run analyses](/user-guide/cleanrooms/admin-tasks#label-cleanrooms-admin-monitor-provider-run).
 

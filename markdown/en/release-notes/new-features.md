@@ -50,6 +50,7 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 - [Dec 14, 2026: Embedding Streamlit in Snowflake apps over private connectivity (General availability)](/release-notes/2026/other/2026-12-14-sis-embedding-private-connectivity-ga)
 - [JDBC Driver (v5.0.1)](/release-notes/clients-drivers/jdbc-2026)
 - [Dec 11, 2026: Hybrid tables in China (General availability)](/release-notes/2026/other/2026-12-11-hybrid-tables-china-ga)
+- [Dec 11, 2026: Materialized virtual columns (General availability)](/release-notes/2026/other/2026-12-11-materialized-virtual-columns)
 - [Dec 11, 2026: OpenAI GPT-6.3 Astra model (Preview)](/release-notes/2026/other/2026-12-11-openai-gpt-63-astra-preview)
 - [Dec 11, 2026: Caller’s-rights semantic views (Preview)](/release-notes/2026/other/2026-12-11-semantic-views-callers-rights-preview)
 - [Dec 11, 2026: Composable semantic views (Preview)](/release-notes/2026/other/2026-12-11-semantic-views-composability-preview)
@@ -67,6 +68,7 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 - [Go Driver (v2.4.1)](/release-notes/clients-drivers/golang-2026)
 - [Node.js Driver (v3.5.0)](/release-notes/clients-drivers/nodejs-2026)
 - [ODBC Driver (v4.5.0)](/release-notes/clients-drivers/odbc-2026)
+- [Snowflake CLI (v3.36.0)](/release-notes/clients-drivers/snowflake-cli-2026)
 - [Dec 9, 2026: CoCo Desktop v2.1.6](/release-notes/2026/other/2026-12-09-coco-desktop-v2-1-6)
 - [Dec 9, 2026: Cortex Sense (Preview)](/release-notes/2026/other/2026-12-09-cortex-sense-preview)
 - [Dec 09, 2026: Stable egress IP addresses for Horizon Catalog connectors (Preview)](/release-notes/2026/other/2026-12-09-horizon-catalog-connectors-stable-egress-ips)
@@ -144,9 +146,5 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 - [Nov 18, 2026: Log mode for prompt injection guardrails](/release-notes/2026/other/2026-11-18-prompt-injection-guardrails-log-mode)
 - [Nov 18, 2026: Spark Monitoring UI (General availability)](/release-notes/2026/other/2026-11-18-spark-monitoring-ui-ga)
 - [Nov 18, 2026: Schema detection and evolution for structured types (General availability)](/release-notes/2026/other/2026-11-18-structured-type-inference)
-- [Nov 17, 2026: Auto mode in Snowflake CoCo (Preview)](/release-notes/2026/other/2026-11-17-coco-auto-mode-preview)
-- [Nov 17, 2026: CoCo Desktop v2.0.0](/release-notes/2026/other/2026-11-17-coco-desktop-v2-0-0)
-- [Nov 17, 2026: Cross-Cloud Auto-Fulfillment for Native Apps that share Iceberg tables](/release-notes/2026/other/2026-11-17-native-apps-iceberg-laf)
-- [Snowpipe Streaming SDK (v1.9.4)](/release-notes/clients-drivers/snowpipe-streaming-sdk-2026)
 
 For earlier feature updates, see [Feature updates earlier in 2026](/release-notes/feature-releases-2026).

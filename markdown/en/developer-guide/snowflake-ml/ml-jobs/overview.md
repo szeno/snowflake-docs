@@ -190,16 +190,18 @@ Submitting a file or directory returns a Snowflake `MLJob` object that can be us
 
 The `@remote` decorator, as well as the functions `submit_directory`, `submit_from_stage`, and `submit_file` all support the `runtime_environment` keyword. When you don’t provide this keyword in your decorator or function call, Snowflake automatically uses the latest available version of the Snowflake Container Runtime on your compute pool.
 
-To specify a container runtime for your ML Job, use the `runtime_environment` keyword with the full Container Runtime version string. For example, use `2.3.0`. See [Container Runtime releases](/developer-guide/snowflake-ml/container-runtime/releases) for the full list of available versions and what’s contained in these environments by default.
+To specify a container runtime for your ML Job, use the `runtime_environment` keyword with the full Container Runtime version string. For example, use `2.10.0`. See [Container Runtime releases](/developer-guide/snowflake-ml/container-runtime/releases) for the full list of available versions and what’s contained in these environments by default.
 
-The following example shows how to pin a function with the `@remote` decorator to Snowflake Container Runtime version `2.3.0`:
+For ML Jobs, only Stable versions and the newest minor release of the Latest major version receive security and bug fixes. For more information, see [Security and bug fixes for ML Jobs](/developer-guide/container-runtime/overview#label-container-runtime-ml-jobs-fixes).
+
+The following example shows how to pin a function with the `@remote` decorator to Snowflake Container Runtime version `2.10.0`:
 
 Copy code
 
 ```
 from snowflake.ml.jobs import remote
 
-@remote("MY_COMPUTE_POOL", stage_name="payload_stage", session=session, runtime_environment="2.3.0")
+@remote("MY_COMPUTE_POOL", stage_name="payload_stage", session=session, runtime_environment="2.10.0")
 def train_model(data_table: str):
   # Provide your ML code here, including imports and function calls
   ...
@@ -464,7 +466,7 @@ job2 = definition(name="ML Job Definition") # pass in the different parameter
 
 The `register` function takes `runtime_environment` as an optional keyword argument to select the container image that runs on your selected compute pool. By default, your job definition uses the latest available version of the Snowflake Container Runtime.
 
-To specify a container runtime for your ML Job, use the `runtime_environment` keyword with the full Container Runtime version string. For example, use `2.3.0`. See [Container Runtime releases](/developer-guide/snowflake-ml/container-runtime/releases) for the full list of available versions and what’s contained in these environments by default.
+To specify a container runtime for your ML Job, use the `runtime_environment` keyword with the full Container Runtime version string. For example, use `2.10.0`. See [Container Runtime releases](/developer-guide/snowflake-ml/container-runtime/releases) for the full list of available versions and what’s contained in these environments by default.
 
 Support integration with Tasks. Jobs executed from a Task do not run within a stored procedure. Refer to [ML Jobs Task Integration samples](https://github.com/Snowflake-Labs/sf-samples/tree/main/samples/ml/ml_jobs/e2e_task_graph) for examples of using Snowflake ML Job Definitions in Tasks.
 

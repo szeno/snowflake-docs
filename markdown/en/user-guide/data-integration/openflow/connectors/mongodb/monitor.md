@@ -94,7 +94,7 @@ The `db.table.status` metric encodes the replication status of a collection as a
 | 4018 | SNOWFLAKE\_OBJECT\_ALREADY\_EXISTS | The Snowflake object already exists and can't be created. |
 | 4019 | SNOWFLAKE\_OBJECT\_OPERATION\_FAILED | The connector failed to create, update, or manage a Snowflake object. |
 | 4022 | FLOWFILE\_READ\_ERROR | FlowFile content couldn’t be read or parsed. |
-| 4024 | SNOWPIPE2\_UPLOAD\_FAILED | Snowflake rejected data sent with Snowpipe Streaming because of invalid record content. |
+| 4024 | SNOWPIPE2\_UPLOAD\_FAILED | Snowflake rejected data sent with Snowpipe Streaming. |
 
 Expand
 

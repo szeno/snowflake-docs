@@ -81,6 +81,17 @@ To learn about vulnerability detection and management, Snowflake response protoc
 responsibilities, see the
 [Snowflake Security Addendum](https://www.snowflake.com/legal/security-addendum/2024-08-08/).
 
+### Security and bug fixes for ML Jobs
+
+For ML Jobs, Snowflake releases security and bug fixes only for Stable versions and for the newest minor release of
+the Latest major version. Snowflake recommends that you use one of these versions so that your jobs receive security
+fixes and product updates.
+
+If a job is pinned to another version, such as an earlier minor release of the Latest major version (for example, 3.0
+after 3.1 is released) or version 2.9 and earlier, the job continues to run. Snowflake provides fixes for issues in
+these versions in the Stable version or in newer versions, and recommends that you roll forward to one of those versions
+to receive critical fixes.
+
 ## Archived runtimes
 
 Container Runtime versions 2.2 through 2.9 will continue to receive patches for
@@ -89,6 +100,11 @@ they move to full End of Support: Snowflake no longer applies security patches,
 and workloads that use these versions aren’t eligible for technical support.
 Snowflake recommends upgrading workloads from those versions to Stable version
 2.10 or to Latest.
+
+For ML Jobs that use these versions, Snowflake provides fixes in the Stable
+version or in newer versions. Snowflake recommends that you roll forward to one
+of those versions to receive critical fixes. For more information, see
+[Security and bug fixes for ML Jobs](#label-container-runtime-ml-jobs-fixes).
 
 To change the runtime on an existing service, see [Using a runtime](/developer-guide/container-runtime/using-runtime).
 For historical Version 2 release notes (2.2 through 2.9), see

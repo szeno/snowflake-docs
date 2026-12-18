@@ -48,6 +48,9 @@ Snowflake CLI supports commands for the following objects and activities:
 - Snowflake objects commands
 
   - [snow object commands](/developer-guide/snowflake-cli/command-reference/object-commands/overview)
+- Postgres commands
+
+  - [snow postgres commands](/developer-guide/snowflake-cli/command-reference/postgres-commands/overview)
 - Snowpark commands
 
   - [snow snowpark commands](/developer-guide/snowflake-cli/command-reference/snowpark-commands/overview)

@@ -12,6 +12,13 @@ Snowflake provides container runtime environments for both CPU and GPU compute. 
 
 Each Snowflake container runtime can include different versions of Python, with various levels of package support. Container Runtime release notes inform you of the Python and package versions available on each runtime, in addition to the usual information about improvements, features, and important security or bug fixes.
 
+Important
+
+For ML Jobs, only Stable versions and the newest minor release of the Latest major version receive security and bug
+fixes. Snowflake recommends that you use one of these versions so that your jobs receive security fixes and product
+updates. For more information, see
+[Security and bug fixes for ML Jobs](/developer-guide/container-runtime/overview#label-container-runtime-ml-jobs-fixes).
+
 ## Snowflake Container Runtime on CPU compute
 
 - [Snowflake Container Runtime CPU Version 2.10](/developer-guide/snowflake-ml/container-runtime/releases/cpu/2_10)

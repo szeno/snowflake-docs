@@ -2,9 +2,9 @@
 
 AI function calls may cost significantly more than most SQL operations. For more information, see
 [Cost considerations for Cortex AI Functions](/user-guide/snowflake-cortex/aisql-cost). When a dynamic table calls
-[AI functions](/user-guide/snowflake-cortex/aisql), use `REFRESH_MODE = CUSTOM_INCREMENTAL` so that Snowflake
-calls the function only for new rows and for rows whose AI input changed. Avoid calling AI functions in the
-definition of a SELECT-based dynamic table.
+[AI functions](/user-guide/snowflake-cortex/aisql), use `REFRESH_MODE = CUSTOM_INCREMENTAL` and one of the
+patterns on this page, so that Snowflake calls the function only for new rows and for rows whose AI input
+changed. Avoid calling AI functions in the definition of a SELECT-based dynamic table.
 
 ## Choose a pattern
 
@@ -14,7 +14,7 @@ base table change:
 
 | Rows in the base table | Pattern | Example |
 | --- | --- | --- |
-| Are only added, never updated or deleted | `INSERT INTO SELF` with `CHANGES(INFORMATION => APPEND_ONLY)` | [Example: insert-only](#label-dynamic-tables-ai-functions-insert-only) |
+| Are only added, never updated, deleted, or rewritten | `INSERT INTO SELF` with `CHANGES(INFORMATION => APPEND_ONLY)` | [Example: insert-only](#label-dynamic-tables-ai-functions-insert-only) |
 | Can be inserted, updated, or deleted, and have a stable unique key | `MERGE INTO SELF` that compares each change with the stored row | [Example: update and delete rows with a stable key](#label-dynamic-tables-ai-functions-merge) |
 
 Expand
@@ -70,6 +70,10 @@ CREATE OR ALTER DYNAMIC TABLE dt_ticket_categories_ai (
 The `ai_fn` column labels the version of the AI function call that produced each row, and `ai_at` records when
 the call ran. Because `APPEND_ONLY` returns inserts only, updates and deletes in `raw_tickets` are ignored.
 
+If the base table is rewritten, for example with `INSERT OVERWRITE`, every row comes back as an insert, even when
+its values didn’t change. This pattern then calls the AI function again for each row and stores a second copy of
+each row. If the base table can be rewritten, use the [Example: update and delete rows with a stable key](#label-dynamic-tables-ai-functions-merge) pattern.
+
 ## Example: update and delete rows with a stable key
 
 If rows in the base table can be updated or deleted, use `MERGE INTO SELF`. The following definition calls
@@ -93,40 +97,43 @@ CREATE OR ALTER DYNAMIC TABLE dt_tickets_ai (
   REFRESH USING (
     MERGE INTO SELF AS t
     USING (
-      -- 1. Source and consolidation: keep one change row for each ticket_id.
-      -- The INSERT row wins over the DELETE row, so an update arrives as one row.
-      SELECT ticket_id, ticket_text, status, METADATA$ACTION AS action
-      FROM raw_tickets CHANGES(INFORMATION => DEFAULT)
-      QUALIFY ROW_NUMBER() OVER (
-        PARTITION BY ticket_id
-        ORDER BY IFF(METADATA$ACTION = 'INSERT', 0, 1)
-      ) = 1
-      ORDER BY ticket_id
+      -- 1. Source and consolidation: one change row for each ticket_id. The INSERT row wins over the DELETE row.
+      WITH changes AS (
+        SELECT ticket_id, ticket_text, status, METADATA$ACTION AS action
+        FROM raw_tickets CHANGES(INFORMATION => DEFAULT)
+        QUALIFY ROW_NUMBER() OVER (PARTITION BY ticket_id ORDER BY IFF(METADATA$ACTION = 'INSERT', 0, 1)) = 1
+      )
+      -- 2. The AI call is made here, only for new keys and for changed AI inputs.
+      SELECT c.ticket_id, c.ticket_text, c.status, c.action,
+        c.action = 'INSERT'
+          AND (cur.ticket_id IS NULL OR NOT EQUAL_NULL(cur.ticket_text, c.ticket_text)) AS needs_ai,
+        IFF(needs_ai,
+          AI_CLASSIFY(COALESCE(c.ticket_text, ''), ['billing', 'technical', 'account', 'other']), NULL) AS raw_category
+      FROM changes AS c
+      LEFT JOIN SELF AS cur ON cur.ticket_id = c.ticket_id
+      WHERE c.action = 'DELETE'
+        OR cur.ticket_id IS NULL
+        OR NOT EQUAL_NULL(cur.ticket_text, c.ticket_text)
+        OR NOT EQUAL_NULL(cur.status, c.status)
+      ORDER BY c.ticket_id
     ) AS s
-    -- 2. Match on the key.
     ON t.ticket_id = s.ticket_id
-    -- 3a. The ticket was deleted: delete the stored row.
+    -- 3a. The key was deleted.
     WHEN MATCHED AND s.action = 'DELETE' THEN DELETE
-    -- 3b. The ticket is new: call the AI function.
+    -- 3b. The key is new.
     WHEN NOT MATCHED AND s.action = 'INSERT' THEN INSERT
       (ticket_id, ticket_text, status, raw_category, ai_fn, ai_at)
-      VALUES (
-        s.ticket_id, s.ticket_text, s.status,
-        AI_CLASSIFY(COALESCE(s.ticket_text, ''), ['billing', 'technical', 'account', 'other']),
-        'classify:v1', CURRENT_TIMESTAMP()
-      )
-    -- 3c. The AI input changed: update every column and call the AI function again.
-    WHEN MATCHED AND s.action = 'INSERT'
-      AND NOT EQUAL_NULL(s.ticket_text, t.ticket_text) THEN UPDATE SET
-        ticket_text = s.ticket_text,
-        status = s.status,
-        raw_category = AI_CLASSIFY(COALESCE(s.ticket_text, ''), ['billing', 'technical', 'account', 'other']),
-        ai_fn = 'classify:v1',
-        ai_at = CURRENT_TIMESTAMP()
-    -- 3d. Only a non-AI column changed: update it in place, without calling the AI function.
-    WHEN MATCHED AND s.action = 'INSERT'
-      AND NOT EQUAL_NULL(s.status, t.status) THEN UPDATE SET
-        status = s.status
+      VALUES (s.ticket_id, s.ticket_text, s.status, s.raw_category, 'classify:v1', CURRENT_TIMESTAMP())
+    -- 3c. The AI input changed: update every column, with the new AI result.
+    WHEN MATCHED AND s.needs_ai THEN UPDATE SET
+      ticket_text = s.ticket_text,
+      status = s.status,
+      raw_category = s.raw_category,
+      ai_fn = 'classify:v1',
+      ai_at = CURRENT_TIMESTAMP()
+    -- 3d. Only a non-AI column changed: update it in place.
+    WHEN MATCHED AND s.action = 'INSERT' THEN UPDATE SET
+      status = s.status
   );
 ```
 
@@ -153,21 +160,24 @@ CREATE OR ALTER DYNAMIC TABLE dt_tickets
 
 The numbers in the following list match the comments in the definition of `dt_tickets_ai`.
 
-1. Source and consolidation. `CHANGES(INFORMATION => DEFAULT)` returns each change as an `INSERT` or
-   `DELETE` row. An update appears as a `DELETE` and `INSERT` pair, and so does a base table that’s rewritten
-   with identical data. The `QUALIFY` clause keeps one row for each key: the `INSERT` row if one exists,
-   otherwise the `DELETE` row. The `ORDER BY` clause lays out the table by key, which keeps later
-   refreshes small.
-2. Match. `ON` matches each change to the stored row with the same key.
-3. Clauses. Snowflake evaluates the `WHEN` clauses in order and runs the first one that matches. The following
-   table describes each clause:
+1. Source and consolidation. `CHANGES(INFORMATION => DEFAULT)` returns each change as an `INSERT` or `DELETE` row.
+   An update appears as a `DELETE` and `INSERT` pair, and so does a base table that’s rewritten with identical data.
+   The `QUALIFY` clause keeps one row for each key, the `INSERT` row when there is one. The `ORDER BY` clause
+   lays out the table by key, which keeps later refreshes small.
+2. AI function call. The `LEFT JOIN SELF` compares each change with the stored row, and the `WHERE` clause drops a
+   key whose values match the stored row. The `needs_ai` flag is set for a key that isn’t stored yet and for a key
+   whose `ticket_text` differs from the stored value. The `raw_category` column calls the AI function only when
+   `needs_ai` is set. For every other row the `IFF` returns `NULL` and the function isn’t called. The MERGE clauses
+   only write this column. They don’t call the function themselves.
+3. Match and clauses. `ON` matches each row to the stored row with the same key. Snowflake evaluates the `WHEN`
+   clauses in order and runs the first one that matches. The following table describes each clause:
 
 | Clause | Runs when | Calls the AI function |
 | --- | --- | --- |
 | 3a | The key was deleted from the base table. | No |
-| 3b | The key is new. | Yes |
-| 3c | The key exists and an AI input column differs from the stored row. | Yes |
-| 3d | The key exists, the AI input is unchanged, and another column differs from the stored row. | No |
+| 3b | The key is new. | Yes, in step 2 |
+| 3c | The key was updated and an AI input column changed. | Yes, in step 2 |
+| 3d | The key was updated, the AI input is unchanged, and another column changed. | No |
 
 Expand
 
@@ -175,6 +185,10 @@ Show lessSee more
 
 If the base table is rewritten with identical data, or an update leaves every column unchanged, no clause
 matches and the refresh doesn’t write any rows.
+
+Don’t put an AI function call in a `WHEN` clause. Snowflake computes the expressions of a clause for each matched
+row, even when the clause’s condition is false. A call written there runs for deletes and for non-AI updates, and
+its result is discarded.
 
 ## Pipeline structure
 
@@ -188,27 +202,33 @@ The examples on this page use two kinds of dynamic tables:
 
 ## Guidelines
 
-- Use a key that’s unique across all rows that feed the table and that doesn’t change when a row is
-  rewritten, such as an ID column. If two rows have the same key, the stored row is overwritten and the AI function
-  is called again.
-- Compare only the columns that you pass to the AI function in the AI-input clause (3c). Compare every other
-  column in the non-AI clause (3d). Set every column in the `INSERT` clause and in the AI-input `UPDATE` clause.
-- Use `EQUAL_NULL` to compare values. A comparison with `<>` returns NULL when either value is NULL, so
-  a change to or from NULL is missed.
 - Store the raw result as `VARIANT` and extract typed columns in a downstream SELECT-based dynamic table.
   You can’t change the type of a column in a custom incremental dynamic table later.
-- Write the AI function call only in the `INSERT` clause and the AI-input `UPDATE` clause, with identical
-  arguments in both. Use `COALESCE` on prompt arguments that can be NULL.
 - Use `CREATE OR ALTER` to change the definition. `CREATE OR REPLACE` discards the stored results, and the
   next refresh calls the AI function for every row.
-- To change the model or prompt, update the function call in both clauses with `CREATE OR ALTER` and change the
-  `ai_fn` label. Existing rows keep their results. Only new rows and rows with a changed AI input use the new
-  call.
+- To change the model or prompt, update the function call with `CREATE OR ALTER` and change the `ai_fn` label.
+  Existing rows keep their results. Only new rows and rows with a changed AI input use the new call.
+- Don’t replace the base table with `CREATE OR REPLACE TABLE`. Its rows arrive as new inserts, so the AI function
+  is called for every row.
 - Make sure change tracking is enabled on the base table, and that its data retention period is longer than the
   longest gap between refreshes. For more information, see
   [Usage notes](/user-guide/dynamic-tables/custom-incrementalization#label-dynamic-tables-custom-incremental-usage-notes).
 - To clean up stored AI results that you no longer need, use a storage lifecycle policy. For more information,
   see [Use storage lifecycle policies with dynamic tables](/user-guide/dynamic-tables/storage-lifecycle-policies).
+
+For the `MERGE INTO SELF` pattern, also follow these guidelines:
+
+- Use a key that’s unique across all rows that feed the table and that doesn’t change when a row is
+  rewritten, such as an ID column. If two rows have the same key, the stored row is overwritten and the AI function
+  is called again.
+- Compare only the columns that you pass to the AI function to set the `needs_ai` flag, which decides whether
+  the function is called. Compare every other column in the `WHERE` clause, so that unchanged rows are dropped,
+  and write it in the non-AI clause (3d). Set every column in the `INSERT` clause (3b) and in the
+  AI-input `UPDATE` clause (3c).
+- Use `EQUAL_NULL` to compare values. A comparison with `<>` returns `NULL` when either value is `NULL`, so
+  a change to or from `NULL` is missed.
+- Write the AI function call only once, in the `USING` select (the `raw_category` column in the example). Don’t
+  write it in a `WHEN` clause. Use `COALESCE` on prompt arguments that can be `NULL`.
 
 ## Verify AI function calls
 

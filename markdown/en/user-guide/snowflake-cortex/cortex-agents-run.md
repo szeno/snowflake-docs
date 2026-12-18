@@ -64,7 +64,6 @@ Show lessSee more
 | `background` | boolean | Whether to run the agent asynchronously. If `true`, the agent runs asynchronously in the background with a 6 hour timeout, even if the client disconnects. For a background run with `stream` set to `false`, the API returns immediately with `status: in_progress` and a `run_id`; retrieve the response after the run completes by streaming from the Stream Agent Run endpoint with the `run_id` (REST API) or by polling the THREAD\_MESSAGES SQL function with the thread ID. If `stream` is `true`, the response is streamed as Server-Sent Events. If `background` is `false`, the agent runs synchronously with a 15 minute timeout. Only available when using threads to manage conversation history. |
 | `stream` | boolean | Whether to return a streaming response (`text/event-stream`) or a non-streaming JSON response (`application/json`). If true, the response will be streamed as Server-Sent Events. If false, the response will be returned as JSON. |
 | `tool_choice` | [ToolChoice](#label-snowflake-agent-run-toolchoice) | Configures how the agent should select and use tools during the interaction. Controls whether tool use is automatic, required, or whether specific tools should be used. |
-| `client_metadata` | object | Free-form JSON object your application attaches to the request, for example to record which end user or client made it. Snowflake does not interpret it. It is not sent to the model. The serialized object must be at most 4096 bytes (UTF-8); larger requests are rejected, not truncated. It is recorded on the `CORTEX_AGENT_REQUEST` event in the agent’s AI Observability event table, under the attribute `snow.ai.observability.client_metadata`, as a JSON string. It is not a column in `CORTEX_AGENT_USAGE_HISTORY`; to attribute usage, join the event to that view on the request ID. Do not put secrets or personal data in it. Prefer opaque identifiers over emails. |
 
 Expand
 
@@ -102,10 +101,6 @@ Copy code
       "analyst_tool",
       "search_tool"
     ]
-  },
-  "client_metadata": {
-    "user_id": "u-1234",
-    "client": "CLIENT_A"
   }
 }
 ```
@@ -136,23 +131,6 @@ The request body supports an optional `stream` boolean field:
 Sends a user query to the Cortex Agents service provided in the request body and returns its response.
 Interacts with the agent without creating an agent object.
 
-Note
-
-Before September 1, 2025, the request and response schemas for the `agent:run` API were different from the schema listed in this document. Previously, the orchestration was static and the same sequence of tools was used to generate an answer. `agent:run` now has an updated schema for both the request and response. In addition, the API now dynamically orchestrates and iterates to arrive at the final response. We recommend using the schema described in this document for an improved end-user experience.
-
-To use the legacy schema and behavior, use the following schema:
-
-Copy code
-
-```
-{
-  "model": "claude-sonnet-4-6",
-  "messages": [
-     {"role":"user", "content": [] }
-  ]
-}
-```
-
 ### Request headers
 
 | Header | Description |
@@ -175,7 +153,6 @@ Show lessSee more
 | `background` | boolean | Whether to run the agent asynchronously. If `true`, the agent runs asynchronously in the background with a 6 hour timeout, even if the client disconnects. For a background run with `stream` set to `false`, the API returns immediately with `status: in_progress` and a `run_id`; retrieve the response after the run completes by streaming from the Stream Agent Run endpoint with the `run_id` (REST API) or by polling the THREAD\_MESSAGES SQL function with the thread ID. If `stream` is `true`, the response is streamed as Server-Sent Events. If `background` is `false`, the agent runs synchronously with a 15 minute timeout. Only available when using threads to manage conversation history. |
 | `stream` | boolean | Whether to return a streaming response (`text/event-stream`) or a non-streaming JSON response (`application/json`). If true, the response will be streamed as Server-Sent Events. If false, the response will be returned as JSON. |
 | `tool_choice` | [ToolChoice](#label-snowflake-agent-run-toolchoice) | Configures how the agent should select and use tools during the interaction. Controls whether tool use is automatic, required, or whether specific tools should be used. |
-| `client_metadata` | object | Free-form JSON object your application attaches to the request, for example to record which end user or client made it. Snowflake does not interpret it. It is not sent to the model. The serialized object must be at most 4096 bytes (UTF-8); larger requests are rejected, not truncated. It is recorded on the `CORTEX_AGENT_REQUEST` event in the agent’s AI Observability event table, under the attribute `snow.ai.observability.client_metadata`, as a JSON string. It is not a column in `CORTEX_AGENT_USAGE_HISTORY`; to attribute usage, join the event to that view on the request ID. Do not put secrets or personal data in it. Prefer opaque identifiers over emails. |
 | `models` | [ModelConfig](#label-snowflake-agent-run-modelconfig) | Model configuration for the agent. Includes the orchestration model (e.g., claude-4-sonnet). If not provided, a model is automatically selected. Currently only available for the `orchestration` step. |
 | `instructions` | [AgentInstructions](#label-snowflake-agent-run-agentinstructions) | Instructions for the agent’s behavior, including response, orchestration, and sample questions. |
 | `orchestration` | [OrchestrationConfig](#label-snowflake-agent-run-orchestrationconfig) | Orchestration configuration, including budget constraints (e.g., seconds, tokens). |
@@ -219,10 +196,6 @@ Copy code
       "analyst_tool",
       "search_tool"
     ]
-  },
-  "client_metadata": {
-    "user_id": "u-1234",
-    "client": "CLIENT_A"
   },
   "models": {
     "orchestration": "claude-4-sonnet"
@@ -475,7 +448,17 @@ Copy code
           "context_window": 128000,
           "model_role": "orchestration"
         }
-      ]
+      ],
+      "context": {
+        "model_name": "claude-opus-4-6",
+        "input_tokens": {
+          "total": 175,
+          "cache_read": 50,
+          "cache_write": 25,
+          "uncached": 100
+        },
+        "context_window_size": 1000000
+      }
     },
     "run_id": "4264-83472",
     "thread_id": 4264,
@@ -970,6 +953,38 @@ Copy code
 }
 ```
 
+## `response.subagent.event`
+
+An event forwarded from a server-side subagent, tagged with identity info for client-side correlation.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `subagent_id` | string | The tool\_use\_id of the parent agent’s tool call (agent\_router or task) that spawned this subagent, used for client-side correlation. |
+| `subagent_name` | string | The configured name of the subagent that emitted this event. For agent\_router this is the subagent’s configured name (the data agent’s fully qualified name); for task it is the subagent type. |
+| `display_name` | string | The human-facing label of the subagent that emitted this event, when one is configured. |
+| `inner_event` | string | The original SSE event type from the subagent stream (e.g., response.thinking.delta, response.text.delta). |
+| `inner_data` | object | The raw JSON payload from the subagent’s SSE event. The schema varies depending on inner\_event. |
+
+Expand
+
+Show lessSee more
+
+**Example**
+
+Copy code
+
+```
+{
+  "subagent_id": "toolu_abc123",
+  "subagent_name": "MY_DB.MY_SCHEMA.SALES_AGENT",
+  "display_name": "Sales Agent",
+  "inner_event": "response.text.delta",
+  "inner_data": {
+    "text": "Let me analyze..."
+  }
+}
+```
+
 ## `error`
 
 Sent when a fatal error is encountered.
@@ -1074,7 +1089,12 @@ Returns a `CancelAgentRunResponse` object. If partial output was saved to the th
 `metadata.assistant_message_id` will be present and can be used as the `parent_message_id`
 for follow-up requests to continue the conversation.
 
-If the run has already completed or been canceled, returns 409 Conflict.
+If the cancellation could not be confirmed in time (for example, because the run is being rescheduled
+for execution on a different node), this endpoint returns `202 Accepted` with a `message` and no `metadata`.
+The run will be canceled when it is picked up for processing. Follow the run stream (via `GET /api/v2/cortex/agent/runs/{run_id}`)
+or the thread for its final status. You may also retry the cancellation request, which is idempotent.
+
+If the run has already completed or been canceled for over 5 minutes, returns 409 Conflict.
 
 ### Path parameters
 
@@ -1093,6 +1113,7 @@ Run successfully canceled. Returns metadata about the canceled run.
 | Field | Type | Description |
 | --- | --- | --- |
 | `metadata` | [ResponseMetadata](#label-snowflake-agent-run-responsemetadata) | Metadata about the canceled run, including usage and message IDs. |
+| `message` | string | Set when the cancellation is pending (202 Accepted). |
 
 Expand
 
@@ -1121,13 +1142,24 @@ Copy code
           "context_window": 128000,
           "model_role": "orchestration"
         }
-      ]
+      ],
+      "context": {
+        "model_name": "claude-opus-4-6",
+        "input_tokens": {
+          "total": 175,
+          "cache_read": 50,
+          "cache_write": 25,
+          "uncached": 100
+        },
+        "context_window_size": 1000000
+      }
     },
     "run_id": "4264-83472",
     "thread_id": 4264,
     "user_message_id": 83472,
     "assistant_message_id": 83473
-  }
+  },
+  "message": "Cancellation pending."
 }
 ```
 
@@ -1307,6 +1339,37 @@ Copy code
 {
   "tool_use_id": "toolu_123",
   "chart_spec": "{\"$schema\":\"https://vega.github.io/schema/vega-lite/v5.json\",\"data\":{...},\"mark\":\"bar\"}"
+}
+```
+
+## `ContextUsage`
+
+How much of the model’s context window the conversation occupies, taken from the last agent planning call in this request. Use this, not `tokens_consumed`, to show context usage: `tokens_consumed` sums every model call in the request, so it counts the same conversation once per call and can exceed the context window. Calls that are not part of the agent’s planning loop (summarization, routing, classifiers, guardrails) are not considered. Omitted when no planning call completed.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `model_name` | string | Name of the model that served the last agent planning call. |
+| `input_tokens` | [InputTokens](#label-snowflake-agent-run-inputtokens) |  |
+| `context_window_size` | integer | The context window size (in tokens) of `model_name`. |
+
+Expand
+
+Show lessSee more
+
+**Example**
+
+Copy code
+
+```
+{
+  "model_name": "claude-opus-4-6",
+  "input_tokens": {
+    "total": 175,
+    "cache_read": 50,
+    "cache_write": 25,
+    "uncached": 100
+  },
+  "context_window_size": 1000000
 }
 ```
 
@@ -1962,7 +2025,17 @@ Copy code
         "context_window": 128000,
         "model_role": "orchestration"
       }
-    ]
+    ],
+    "context": {
+      "model_name": "claude-opus-4-6",
+      "input_tokens": {
+        "total": 175,
+        "cache_read": 50,
+        "cache_write": 25,
+        "uncached": 100
+      },
+      "context_window_size": 1000000
+    }
   },
   "run_id": "4264-83472",
   "thread_id": 4264,
@@ -2590,6 +2663,7 @@ Usage information for this request.
 | Field | Type | Description |
 | --- | --- | --- |
 | `tokens_consumed` | array of [TokensConsumed](#label-snowflake-agent-run-tokensconsumed) | Token consumption details per model used in this request. Does not include tokens consumed by subagent runs this request dispatched; each subagent run is a separate request billed on its own. |
+| `context` | [ContextUsage](#label-snowflake-agent-run-contextusage) |  |
 
 Expand
 
@@ -2616,7 +2690,17 @@ Copy code
       "context_window": 128000,
       "model_role": "orchestration"
     }
-  ]
+  ],
+  "context": {
+    "model_name": "claude-opus-4-6",
+    "input_tokens": {
+      "total": 175,
+      "cache_read": 50,
+      "cache_write": 25,
+      "uncached": 100
+    },
+    "context_window_size": 1000000
+  }
 }
 ```
 

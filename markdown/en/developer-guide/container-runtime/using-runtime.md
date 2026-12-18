@@ -112,7 +112,7 @@ from snowflake.ml import jobs
 @jobs.remote(
     "MY_COMPUTE_POOL",
     stage_name="payload_stage",
-    runtime_environment="3.0",
+    runtime_environment="3.1",
 )
 def train():
     ...
@@ -120,6 +120,10 @@ def train():
 
 ML Jobs use the full Container Runtime release number, not the SQL version label. Confirm the exact release number in
 [Snowflake Container Runtime release notes](/developer-guide/container-runtime/release-notes).
+
+For ML Jobs, only Stable versions and the newest minor release of the Latest major version receive security and bug
+fixes. For more information, see
+[Security and bug fixes for ML Jobs](/developer-guide/container-runtime/overview#label-container-runtime-ml-jobs-fixes).
 
 ## Change the runtime for a scheduled notebook
 

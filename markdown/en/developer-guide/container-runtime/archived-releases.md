@@ -7,6 +7,11 @@ and workloads that use these versions aren’t eligible for technical support.
 Snowflake recommends upgrading workloads from those versions to Stable version
 2.10 or to Latest.
 
+For ML Jobs that use these versions, Snowflake provides fixes in the Stable
+version or in newer versions. Snowflake recommends that you roll forward to one
+of those versions to receive critical fixes. For more information, see
+[Security and bug fixes for ML Jobs](/developer-guide/container-runtime/overview#label-container-runtime-ml-jobs-fixes).
+
 To change the runtime on an existing service, see [Using a runtime](/developer-guide/container-runtime/using-runtime).
 For Container Runtime 3, see [Version 3](/developer-guide/container-runtime/version-3).
 For Container Runtime 2.10, see [Version 2](/developer-guide/container-runtime/version-2).

@@ -63,7 +63,7 @@ See also:
 | DELETED | TIMESTAMP\_LTZ | Date and time when the column was deleted. |
 | DATA\_TYPE\_ALIAS | TEXT | The data type alias or synonym specified for the column when the table was created or when the column was last altered.  For example, the BIGINT type is synonymous with the NUMBER type. If BIGINT was specified as the type for a column, then BIGINT is displayed in this DATA\_TYPE\_ALIAS column.  For columns in tables that were created before the [2025\_07 behavior change bundle](/release-notes/bcr-bundles/2025_07_bundle) was enabled, and not altered after the behavior change, the value in this column is NULL. For more information, see [COLUMNS view (multiple schemas): New column](/release-notes/bcr-bundles/2025_07/bcr-2061). |
 | EXPRESSION | TEXT | The SQL expression that defines a virtual column. NULL for non-virtual columns. |
-| KIND | TEXT | The kind of column. Possible values:   - COLUMN: A regular table column. - VIRTUAL\_COLUMN: A computed column defined by an expression. - PARTITION\_COLUMN: An external table partition column. |
+| KIND | TEXT | The kind of column. Possible values:   - COLUMN: A regular table column. - VIRTUAL\_COLUMN: A non-materialized computed column defined by an expression. - VIRTUAL\_COLUMN\_MATERIALIZED: A [materialized virtual column](/sql-reference/virtual-columns#label-materialized-virtual-columns). - PARTITION\_COLUMN: An external table partition column. |
 
 Expand
 

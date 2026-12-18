@@ -32,7 +32,7 @@ CREATE [ OR REPLACE ]
 
   (
     -- Column definition
-    <col_name> <col_type> [ [ GENERATED ALWAYS ] AS ( <expr> ) [ VIRTUAL ] ]
+    <col_name> <col_type> [ [ GENERATED ALWAYS ] AS ( <expr> ) [ VIRTUAL | MATERIALIZED ] ]
       [ inlineConstraint ]
       [ NOT NULL ]
       [ COLLATE '<collation_specification>' ]
@@ -55,7 +55,7 @@ CREATE [ OR REPLACE ]
       [ COMMENT '<string_literal>' ]
 
     -- Additional column definitions
-    [ , <col_name> <col_type> [ [ GENERATED ALWAYS ] AS ( <expr> ) [ VIRTUAL ] ] [ ... ] ]
+    [ , <col_name> <col_type> [ [ GENERATED ALWAYS ] AS ( <expr> ) [ VIRTUAL | MATERIALIZED ] ] [ ... ] ]
 
     -- Out-of-line constraints
     [ , outoflineConstraint [ ... ] ]
@@ -89,7 +89,7 @@ Where:
 > `col_type` is one of the [Snowflake data types](/sql-reference-data-types), such as
 > [NUMBER](/sql-reference/data-types-numeric#label-data-type-number) or [VARCHAR](/sql-reference/data-types-text#label-data-types-text-varchar).
 >
-> `AS ( expr )` defines the column as a virtual column. Snowflake computes the column’s values from the expression at query time. For ANSI SQL compatibility, you can also use the equivalent `[ GENERATED ALWAYS ] AS ( expr ) [ VIRTUAL ]` form. When you specify `AS`, the `NOT NULL` and `DEFAULT` clauses, and `CHECK` constraints, can’t be applied to the same column. For the full list of allowed expressions, data type rules, and restrictions, see [Virtual Columns](/sql-reference/virtual-columns).
+> `AS ( expr )` defines the column as a virtual column. By default, or when you specify `VIRTUAL`, Snowflake computes the column’s values from the expression at query time. When you specify `MATERIALIZED`, Snowflake stores the computed values when rows are written. For ANSI SQL compatibility, you can also use the equivalent `[ GENERATED ALWAYS ] AS ( expr ) [ VIRTUAL | MATERIALIZED ]` form. When you specify `AS`, the `DEFAULT` clause and `CHECK` constraints can’t be applied to the same column. `NOT NULL` can’t be applied to a non-materialized virtual column, and it’s allowed on a materialized virtual column only when it matches the nullability of the expression. For the full list of allowed expressions, data type rules, and restrictions, see [Virtual Columns](/sql-reference/virtual-columns).
 >
 > Copy code
 >

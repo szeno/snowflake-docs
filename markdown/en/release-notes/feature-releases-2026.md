@@ -9,6 +9,7 @@ For more recent feature updates, see [Snowflake server release notes and feature
 - [Dec 14, 2026: Significant improvements to the data quality dashboard public preview](/release-notes/2026/other/2026-12-14-data-quality-dashboard-rbac)
 - [Dec 14, 2026: Embedding Streamlit in Snowflake apps over private connectivity (General availability)](/release-notes/2026/other/2026-12-14-sis-embedding-private-connectivity-ga)
 - [Dec 11, 2026: Hybrid tables in China (General availability)](/release-notes/2026/other/2026-12-11-hybrid-tables-china-ga)
+- [Dec 11, 2026: Materialized virtual columns (General availability)](/release-notes/2026/other/2026-12-11-materialized-virtual-columns)
 - [Dec 11, 2026: OpenAI GPT-6.3 Astra model (Preview)](/release-notes/2026/other/2026-12-11-openai-gpt-63-astra-preview)
 - [Dec 11, 2026: Caller’s-rights semantic views (Preview)](/release-notes/2026/other/2026-12-11-semantic-views-callers-rights-preview)
 - [Dec 11, 2026: Composable semantic views (Preview)](/release-notes/2026/other/2026-12-11-semantic-views-composability-preview)

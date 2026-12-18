@@ -389,3 +389,31 @@ InferenceSupported
 TrainingNot supported
 
 View recommended configurations
+
+### Muse-Spark-Open-816B-A42B
+
+`meta-models/Muse-Spark-Open-816B-A42B`Copy ID
+
+License: [Muse Model License](https://huggingface.co/meta-models/Muse-Spark-Open-816B-A42B/blob/main/LICENSE.md)
+
+InferenceSupported
+
+256K max · 16 GPUs
+
+TrainingNot supported
+
+View recommended configurations
+
+### Qwen4-35B-A3B
+
+`Qwen/Qwen4-35B-A3B`Copy ID
+
+License: [Apache 2.0](https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/LICENSE)
+
+InferenceSupported
+
+256K max · 8 GPUs
+
+TrainingNot supported
+
+View recommended configurations
