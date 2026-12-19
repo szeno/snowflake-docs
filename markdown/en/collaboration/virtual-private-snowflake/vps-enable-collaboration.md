@@ -28,7 +28,10 @@ account administrator to update your user details.
 
 ## How to enable VPS collaboration
 
-When ready to publish or obtain a private listing, both the provider and the
+To obtain a private listing from a provider outside your VPS, an organization administrator in
+your VPS can allow the provider by using SQL. See [Enabling the use of VPS Private Listings by using SQL](/collaboration/virtual-private-snowflake/listing-vps-consumer-provider).
+
+For other setups, when ready to publish or obtain a private listing, both the provider and the
 future consumer of the listing need to contact [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support) to authorize
 the new connection with a specific organization.
 

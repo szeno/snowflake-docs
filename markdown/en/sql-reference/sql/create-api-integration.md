@@ -88,22 +88,9 @@ Note that `google_api_gateway` should not be in quotation marks.
 
 ### For Git repository
 
-When integrating with a Git repository, you can use a personal access token or OAuth.
+When integrating with a Git repository, you can use the Snowflake GitHub app, OAuth, or a personal access token.
 
-TokenGitHub appOAuth2 parametersPrivate Link
-
-Copy code
-
-```
-CREATE [ OR REPLACE ] API INTEGRATION [ IF NOT EXISTS ] <integration_name>
-  API_PROVIDER = git_https_api
-  API_ALLOWED_PREFIXES = ('<...>')
-  [ API_BLOCKED_PREFIXES = ('<...>') ]
-  [ ALLOWED_AUTHENTICATION_SECRETS = ( { <secret_name> [, <secret_name>, ... ] } ) | all | none ]
-  ENABLED = { TRUE | FALSE }
-  [ COMMENT = '<string_literal>' ]
-  ;
-```
+GitHub appOAuthToken
 
 Copy code
 
@@ -131,10 +118,18 @@ CREATE [ OR REPLACE ] API INTEGRATION [ IF NOT EXISTS ] <integration_name>
     TYPE = OAUTH2
     {oauth_parameters}
   )
+  [ USE_PRIVATELINK_ENDPOINT = { TRUE | FALSE } ]
+  [ TLS_TRUSTED_CERTIFICATES = ( { <secret_name> [, <secret_name>, ... ] } ) ]
   ENABLED = { TRUE | FALSE }
   [ COMMENT = '<string_literal>' ]
   ;
 ```
+
+Replace `oauth_parameters` with the OAuth 2.0 parameters listed under
+[API\_USER\_AUTHENTICATION](/sql-reference/sql/create-api-integration#label-create-api-integration-git-api-user-authentication).
+
+To connect over a [private link](/developer-guide/git/git-setting-up-private), set `USE_PRIVATELINK_ENDPOINT = TRUE`.
+Add `TLS_TRUSTED_CERTIFICATES` only when the repository server uses a self-signed certificate.
 
 Copy code
 
@@ -144,12 +139,18 @@ CREATE [ OR REPLACE ] API INTEGRATION [ IF NOT EXISTS ] <integration_name>
   API_ALLOWED_PREFIXES = ('<...>')
   [ API_BLOCKED_PREFIXES = ('<...>') ]
   [ ALLOWED_AUTHENTICATION_SECRETS = ( { <secret_name> [, <secret_name>, ... ] } ) | all | none ]
-  USE_PRIVATELINK_ENDPOINT = { TRUE | FALSE }
+  [ USE_PRIVATELINK_ENDPOINT = { TRUE | FALSE } ]
   [ TLS_TRUSTED_CERTIFICATES = ( { <secret_name> [, <secret_name>, ... ] } ) ]
   ENABLED = { TRUE | FALSE }
   [ COMMENT = '<string_literal>' ]
   ;
 ```
+
+Store the username and personal access token in a [secret](/sql-reference/sql/create-secret). List that secret in
+`ALLOWED_AUTHENTICATION_SECRETS`, then pass it to [CREATE GIT REPOSITORY](/sql-reference/sql/create-git-repository) with the `GIT_CREDENTIALS` parameter.
+
+To connect over a [private link](/developer-guide/git/git-setting-up-private), set `USE_PRIVATELINK_ENDPOINT = TRUE`.
+Add `TLS_TRUSTED_CERTIFICATES` only when the repository server uses a self-signed certificate.
 
 Note that `git_https_api` should not be in quotation marks.
 

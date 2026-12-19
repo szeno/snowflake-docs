@@ -15,8 +15,9 @@ with this topic.
 ## Enable the consumption of VPS private listings
 
 If your organization uses Virtual Private Snowflake (VPS) and wants access to
-a data product provided as a private listing, contact [Snowflake Support](https://docs.snowflake.com/user-guide/contacting-support) to request
-that the provider be allowed to share private listings with your VPS environment.
+a data product provided as a private listing from a provider outside your VPS, an organization
+administrator in your VPS can allow the provider to share private listings with your VPS
+environment by using SQL. See [Enabling the use of VPS Private Listings by using SQL](/collaboration/virtual-private-snowflake/listing-vps-consumer-provider).
 
 The organization administrator needs to sign any terms and disclaimers that apply,
 as described in [Enable VPS collaboration with other organizations](/collaboration/virtual-private-snowflake/vps-enable-collaboration#label-vps-collab-enable-listings).

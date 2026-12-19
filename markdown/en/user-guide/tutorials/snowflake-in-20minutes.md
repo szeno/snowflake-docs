@@ -56,7 +56,7 @@ To set up Snowflake for this tutorial, complete the following before continuing:
    To install Snowflake CLI, see [Installing Snowflake CLI](/developer-guide/snowflake-cli/installation).
 3. Configure a connection
 
-   Before you can run SQL, define a connection to your Snowflake account. See [Configuring Snowflake CLI and connecting to Snowflake](/developer-guide/snowflake-cli/connecting/connect).
+   Before you can run SQL, define a connection to your Snowflake account. See [Sign in and run your first query](/developer-guide/snowflake-cli/connecting/connect).
 4. Download sample data files
 
    For this tutorial you download sample employee data files in CSV format that Snowflake provides.

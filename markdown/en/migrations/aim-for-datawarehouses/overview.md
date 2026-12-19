@@ -44,6 +44,65 @@ Show lessSee more
 
 ---
 
+## Supported source systems
+
+Not all capabilities are available for all source systems. The following tables show what is supported today and what is planned.
+
+### Data warehouses and databases
+
+| Capability | SQL Server | Redshift | Teradata | Oracle | PostgreSQL |
+| --- | --- | --- | --- | --- | --- |
+| Code extraction | Yes | Yes | Yes | Yes | Yes |
+| Code conversion | Yes | Yes | Yes | Yes | Yes |
+| Code deploy | Yes | Yes | Yes | Yes | Yes |
+| Cloud data migration | Yes | Yes | Yes | Yes | Yes |
+| Cloud data validation | Yes | Yes | Yes | Yes | Yes |
+| Testing | Yes | Yes | Yes | Yes | Planned |
+| Assessment and planning | Yes | Yes | Yes | Yes | Planned |
+
+Expand
+
+Show lessSee more
+
+### ETL tools
+
+| ETL tool | Assessment | Code conversion | Testing | Notes |
+| --- | --- | --- | --- | --- |
+| SSIS | Yes | Yes | Yes | Native |
+| Informatica PowerCenter | Yes | Yes | Yes | Native |
+| Apache Hop and Pentaho | Planned | AI-based | N/A | Model-assisted conversion (no native parser); each job must pass validation |
+| Other ETL platforms | Planned | AI-based | N/A | Model-assisted conversion only (no native parser) |
+
+Expand
+
+Show lessSee more
+
+Natively supported ETL tools (SSIS and Informatica PowerCenter) support both deterministic and AI-assisted conversion to dbt or Snowflake Scripting.
+
+### BI tools
+
+| BI tool | Supported source systems | Notes |
+| --- | --- | --- |
+| Power BI report repointing | SQL Server, Redshift, Teradata, Oracle, PostgreSQL, Azure Synapse | `.pbit` files only (not `.pbix`) |
+| Tableau repointing | SQL Server, Oracle | Workbooks (`.twb` / `.tds`) |
+| SSAS Multidimensional cube conversion | SQL Server | Converts to Snowflake views and semantic views |
+
+Expand
+
+Show lessSee more
+
+### Additional source systems
+
+- **Azure Synapse:** Full migration, including code extraction, deterministic code conversion, code deploy, testing, cloud data migration and validation, and Power BI report repointing.
+- **IBM DB2 (Linux, UNIX, and Windows):** Deterministic code conversion, testing, extraction scripts, and cloud data migration and validation. See [Migrating Data from IBM DB2](/migrations/aim-for-datawarehouses/data-migration-validation/migrate-db2) and [Validating Data from IBM DB2](/migrations/aim-for-datawarehouses/data-migration-validation/validate-db2).
+- **Google BigQuery:** Deterministic code conversion and cloud data migration.
+- **SAS (Preview):** AI-assisted assessment, code conversion, and `.sas7bdat` load. See [SAS Migration](/migrations/aim-for-datawarehouses/sas-migration).
+- **Other dialects with deterministic conversion support:** Sybase IQ, Greenplum, Netezza, Spark SQL, Databricks SQL, Vertica, Hive.
+- **Available standalone extraction scripts:** Teradata, SQL Server, Azure Synapse, Oracle, Redshift, Netezza, Vertica, IBM DB2, Hive, Google BigQuery, Databricks, Sybase IQ.
+- **Snowflake:** Snowflake-to-Snowflake cloud data validation.
+
+---
+
 ## How to use the Snowflake AIM Agent for Data Warehouses
 
 ### Prerequisites
@@ -122,40 +181,6 @@ Snowflake AIM Agent for Data Warehouses guides you through the full migration li
 Expand
 
 Show lessSee more
-
----
-
-## Supported source systems
-
-Not all capabilities are available for all source systems. The following table shows what is supported today and what is coming soon.
-
-| Capability | SQL Server | Redshift | Teradata | Oracle | PostgreSQL | Other source systems |
-| --- | --- | --- | --- | --- | --- | --- |
-| Code extraction | Yes | Yes | Planned | Planned | Yes | Planned |
-| Deterministic code conversion | Yes | Yes | Yes | Yes | Yes | Yes |
-| AI conversion and verification | Yes | Yes | Planned | Planned | Planned | Planned |
-| Code deploy | Yes | Yes | Planned | Planned | Yes | Planned |
-| SSIS to dbt (deterministic) | Yes | Yes | Yes | Yes | Yes | Yes |
-| Informatica to dbt (deterministic) | Yes | Yes | Yes | Yes | Yes | Yes |
-| AI conversion of SSIS to dbt | Yes | Yes | Yes | Yes | Yes | Yes |
-| AI conversion of Informatica to dbt | Yes | Yes | Yes | Yes | Yes | Yes |
-| Cloud data migration | Yes | Yes | Yes | Yes | Yes | Planned |
-| Cloud data validation | Yes | Yes | Yes | Yes | Yes | Planned |
-| Testing framework | Yes | Yes | Yes | Yes | Planned | Planned |
-| AI assessment (via Snowflake CoCo) | Yes | Yes | Yes | Planned | Planned | Planned |
-| Power BI report repointing | Yes | Yes | Yes | Yes | Yes | Synapse only |
-
-Expand
-
-Show lessSee more
-
-**Other dialects with deterministic conversion support:** Azure Synapse, Sybase IQ, Google BigQuery, Greenplum, Netezza, Spark SQL, Databricks SQL, Vertica, Hive, IBM DB2
-
-Cloud data migration and cloud data validation are supported for IBM DB2 for Linux, UNIX, and Windows. See [Migrating Data from IBM DB2](/migrations/aim-for-datawarehouses/data-migration-validation/migrate-db2) and [Validating Data from IBM DB2](/migrations/aim-for-datawarehouses/data-migration-validation/validate-db2).
-
-**Available extraction scripts:** Teradata, SQL Server, Synapse, Oracle, Redshift, Netezza, Vertica, DB2, Hive, BigQuery, Databricks, Sybase IQ
-
-**SAS:** AI-assisted assessment and code conversion are available in preview — see [SAS Migration](/migrations/aim-for-datawarehouses/sas-migration).
 
 ---
 

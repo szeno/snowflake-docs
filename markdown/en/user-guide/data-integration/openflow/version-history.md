@@ -6,6 +6,14 @@ To apply the latest updates to your deployment, runtimes, or connectors, see [Ma
 
 Show entries for:DeploymentRuntime / ConnectorControl Plane
 
+## December 17, 2026
+
+### Runtime Server 2026.12.17.11
+
+- Applied security patches and dependency upgrades.
+- Connector upgrades: Fixed connector upgrades that run a pre-upgrade flow. The pre-upgrade flow now sees properties that the new connector version no longer declares, and those properties are kept if the pre-upgrade flow fails to install. The active configuration is now loaded only when a pre-upgrade flow is installed, so connectors without one are no longer compared against mismatched configuration during the update.
+- Connector upgrades: Fixed an issue where upgrading a runtime from a version earlier than `2026.11.20.20` to `2026.12.11.13` could put gen 2 connectors into `UPDATE_FAILED`, with an error such as `<Property> cannot be changed after the connector has been started`, even though the setting had not been changed. During the upgrade, the connector configuration could be read with default values instead of the saved values for settings that cannot change after the connector starts. Upgrades now keep the saved configuration and the connector continues running. If a connector is already in `UPDATE_FAILED` for this reason, contact Snowflake Support.
+
 ## December 11, 2026
 
 ### Runtime Server 2026.12.11.13 + Runtime Extensions 2026.12.11.15

@@ -1,8 +1,6 @@
 # Installing Snowflake CLI
 
-Snowflake CLI is how you develop on Snowflake from the command line, from running SQL to building Snowpark, Streamlit, DCM and Native App projects. Run the [Snowflake installer](#label-snowcli-install-direct), and use [`snow upgrade`](#label-snowcli-upgrade) to move to the latest release of the same major version.
-
-Snowflake CLI runs on all [supported platforms](/release-notes/requirements#label-client-operating-system-support).
+Check the [supported operating systems](/release-notes/requirements#label-client-operating-system-support) before installing Snowflake CLI.
 
 ## Install the CLI
 
@@ -31,7 +29,7 @@ macOSLinuxWindows
    ```
    snow --version
    ```
-4. [Configure the Snowflake connection](/developer-guide/snowflake-cli/connecting/connect).
+4. [Sign in and run your first query](/developer-guide/snowflake-cli/connecting/connect#connect-to-snowflake-for-the-first-time).
 
 1. Run the installer:
 
@@ -56,7 +54,7 @@ macOSLinuxWindows
    ```
    snow --version
    ```
-4. [Configure the Snowflake connection](/developer-guide/snowflake-cli/connecting/connect).
+4. [Sign in and run your first query](/developer-guide/snowflake-cli/connecting/connect#connect-to-snowflake-for-the-first-time).
 
 1. In PowerShell, run the installer:
 
@@ -72,7 +70,7 @@ macOSLinuxWindows
    ```
    snow --version
    ```
-3. [Configure the Snowflake connection](/developer-guide/snowflake-cli/connecting/connect).
+3. [Set up a connection and run your first query](/developer-guide/snowflake-cli/connecting/connect#set-up-a-connection-on-windows).
 
 ### Upgrade an installation
 

@@ -2,6 +2,18 @@
 
 Deprecated
 
+Declarative Sharing is deprecated. Don’t use it for new listings. This documentation
+remains available for providers and consumers of existing Declarative Sharing
+applications.
+
+- To share data, semantic views, Cortex Agents, or secure UDFs, use a
+  [Secure Share listing](/collaboration/provider-listings-choose-product-type).
+- To share data together with code, such as stored procedures, a custom UI, or
+  containerized services, use a
+  [Native App](/developer-guide/native-apps/native-apps-about).
+
+Deprecated
+
 Sharing individual notebooks with `application_content.notebooks` shares
 [Legacy Notebooks](/user-guide/ui-snowsight/notebooks), and is deprecated. Starting
 August 18, 2026, you can’t create new application packages that share notebooks this way. Starting
@@ -17,10 +29,6 @@ This topic applies only to Legacy Notebooks shared with `application_content.not
 shared in a workspace install their Python packages at run time with `!pip install`, so they don’t
 need an `environment.yml` file or an Anaconda package list. For more information, see
 [Install Python packages in a shared notebook](/developer-guide/declarative-sharing/workspaces#label-dsna-workspace-notebook-packages).
-
-Feature — Generally Available
-
-Support for Snowflake Declarative Shares is available to all accounts.
 
 The notebook environment includes a set of pre-installed Anaconda packages, such as Python and Streamlit.
 

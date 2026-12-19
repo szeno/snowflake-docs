@@ -10,6 +10,8 @@ pipelines, and don’t add them to new ones.
 
 Tests all expectations defined in the DCM project. It applies only to deployed objects.
 
+To show `snow dcm test` in `snow dcm --help`, set `SNOWFLAKE_CLI_FEATURES_ENABLE_DCM_PREVIEW_FEATURES=true`.
+
 ## Syntax
 
 Copy code

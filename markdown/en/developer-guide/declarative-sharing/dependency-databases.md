@@ -1,8 +1,16 @@
 # Dependency databases: Managing cross-database references
 
-Feature — Generally Available
+Deprecated
 
-Support for Snowflake Declarative Shares is available to all accounts.
+Declarative Sharing is deprecated. Don’t use it for new listings. This documentation
+remains available for providers and consumers of existing Declarative Sharing
+applications.
+
+- To share data, semantic views, Cortex Agents, or secure UDFs, use a
+  [Secure Share listing](/collaboration/provider-listings-choose-product-type).
+- To share data together with code, such as stored procedures, a custom UI, or
+  containerized services, use a
+  [Native App](/developer-guide/native-apps/native-apps-about).
 
 With Snowflake Declarative Shares, providers can share data products using a manifest-driven model. In many apps, secure views reference objects in other provider databases. In classic secure sharing, you (the provider) grant REFERENCE\_USAGE on each referenced database to the share. In Declarative Shares, you declare those dependency databases in the manifest using `required_databases`, thus ensuring that installs, especially in other regions, can resolve cross-database references reliably. This also applies to semantic views, user-defined functions (UDFs), or procedures used by secure views.
 

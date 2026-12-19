@@ -83,7 +83,7 @@ The output can be large. Snowflake can help you interpret it. After you review t
 
 At the end, the skill asks whether to continue into the full migration. Answer **No** for an assessment-only engagement. The workspace stays saved, and the skill can resume from the completed assessment later if you re-invoke it on the same source.
 
-If you want to go beyond assessment, such as converting your workload or validating that it runs in Snowflake, you can continue with the remaining spark-migration steps. See [Apply fixes](/migrations/sma-docs/migrating-with-cortex-code/end-to-end-migration#label-spark-migration-apply-fixes) for conversion and [Validation](/migrations/sma-docs/migrating-with-cortex-code/end-to-end-migration#label-spark-migration-validation) on the [Agentic end-to-end migration](/migrations/sma-docs/migrating-with-cortex-code/end-to-end-migration) page.
+If you want to go beyond assessment, such as converting your workload or validating that it runs in Snowflake, you can continue with the remaining spark-migration steps. See [Conversion](/migrations/sma-docs/migrating-with-cortex-code/end-to-end-migration#label-coco-e2e-conversion) and [Validation](/migrations/sma-docs/migrating-with-cortex-code/end-to-end-migration#label-coco-e2e-validation) on the [Agentic end-to-end migration](/migrations/sma-docs/migrating-with-cortex-code/end-to-end-migration) page.
 
 ## Related documentation
 

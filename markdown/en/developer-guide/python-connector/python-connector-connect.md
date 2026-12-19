@@ -541,7 +541,7 @@ For more information on how to configure key pair authentication and key rotatio
 >   - `path`: Specifies the local path to the private key file you created.
 > - Update the connection parameters:
 >
->   - `user`: Specifies your Snowflake login name.
+>   - `user`: Specifies your Snowflake login name (the user’s `LOGIN_NAME` property). See [CREATE USER](/sql-reference/sql/create-user).
 >   - `account_identifier`: Specifies your [account identifier](/user-guide/gen-conn-config).
 >
 >     For more details, see [Usage notes for the `account` parameter (for the `connect` method)](/developer-guide/python-connector/python-connector-api#label-account-format-info).

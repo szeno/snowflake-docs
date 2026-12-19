@@ -10,6 +10,8 @@ See [Universal Core](/developer-guide/universal-core/universal-core).
 Using languages such as Go, C#, JavaScript, and Python, you can write applications that perform operations on Snowflake. Use the drivers described in
 this section to access Snowflake from applications written in the driver’s supported language.
 
+For the recommended, minimum supported, and end-of-support versions of each driver, see [Client versions & support policy](/release-notes/requirements). For new driver releases, see [Snowflake connector, driver, and library monthly releases](/release-notes/clients-drivers/monthly-releases).
+
 [Go Snowflake Driver](/developer-guide/golang/go-driver)
 :   Connect to Snowflake and perform all standard operations with an interface for developing applications using the Go programming language.
 

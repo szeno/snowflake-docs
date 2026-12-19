@@ -1,73 +1,84 @@
 # Enabling the use of VPS Private Listings by using SQL
 
-This topic explains how to enable using VPS Private Listings with the use of
-security tokens.
+This topic explains how to enable Private Listings from a provider outside your
+Virtual Private Snowflake (VPS) deployment, by using SQL.
 
-## SQL Reference: Functions
+An organization administrator in the VPS allows the provider’s organization by calling the
+[SYSTEM$ENABLE\_SHARING\_FROM\_PROVIDER\_ACCOUNT](/sql-reference/functions/system_enable_sharing_from_provider_account)
+system function. The provider is identified by its organization name and the account locator of
+any one of its accounts.
 
-Programmatically enabling sharing between one or more VPS environments requires
-the use of system functions to generate or accept a security token. The token
-contains information about the provider and is valid for one week after it is created.
+This process involves two parties. The provider sends its organization information, the VPS
+consumer’s organization administrator allows the provider organization, and then the provider
+creates and shares the private listing. Each section below says who performs it.
 
-### Enable the provisioning of VPS Private Listings by using SQL
+## Provider: send your organization information to the VPS consumer
 
-When you want to enable sharing with a consumer, use the following system function
-to generate a token to give to the new consumer.
+When you want to enable sharing with a consumer in a VPS, give the consumer your organization
+information.
 
-For information about this function, see
-[SYSTEM$GENERATE\_CROSS\_REGION\_GROUP\_SHARING\_TOKEN](/sql-reference/functions/system_generate_cross_region_group_sharing_token).
-
-1. Call the SYSTEM$GENERATE\_CROSS\_REGION\_GROUP\_SHARING\_TOKEN function to generate a secure token
-   with information about your organization. The token is valid for valid for one week.
+1. Run the following statement in any one of your accounts and send the results to the consumer:
 
    Copy code
 
    ```
-   CALL SYSTEM$GENERATE_CROSS_REGION_GROUP_SHARING_TOKEN('PUBLIC_PROVIDER');
+   SELECT CURRENT_ORGANIZATION_NAME() AS organization_name,
+          CURRENT_ACCOUNT() AS account_locator;
    ```
-2. Create a private listing for the consumer. See [About providing VPS Private Listings](/collaboration/virtual-private-snowflake/vps-collaboration-for-providers).
-   Save the listing as a draft.
-3. After the VPS consumer contacts you to let you know that you have permission to
-   share listings with them, share the private listing into the accounts requested
-   by the VPS consumer. The consumer is automatically notified.
 
-### Enable the consumption of VPS Private Listings by using SQL
+   If the consumer asks for your account’s region, send the Snowflake region without the region
+   group prefix. For example, if `SELECT CURRENT_REGION();` returns `PUBLIC.AWS_US_EAST_1`, send
+   `AWS_US_EAST_1`.
 
-Before you begin, you must collect a security token which
-contains information about the provider. The token is valid for one week after
-the provider creates it. The provider should contact you to give you the token.
+## VPS consumer: enable the consumption of VPS Private Listings by using SQL
 
-After you enable collaboration with a specific provider, allow the provider to share listings
-with your VPS.
+Before you begin:
+
+- Your organization must have accepted the cross-region disclaimer, as described in
+  [Enable VPS collaboration with other organizations](/collaboration/virtual-private-snowflake/vps-enable-collaboration#label-vps-collab-enable-listings), and the provider organization must have accepted the
+  Provider and Consumer Terms.
+- Work with your data provider to get their organization name and the
+  [account locator](/user-guide/admin-account-identifier#label-account-locator-identifier-find) of any one of its accounts.
 
 Switch to the ORGADMIN role to perform these steps. If you don’t have access to the
 ORGADMIN role, contact your organization administrator.
 
 For information about this function, see
-[SYSTEM$ALLOW\_PROVIDER\_TO\_SHARE\_INTO\_VPS](/sql-reference/functions/system_allow_provider_to_share_into_vps).
+[SYSTEM$ENABLE\_SHARING\_FROM\_PROVIDER\_ACCOUNT](/sql-reference/functions/system_enable_sharing_from_provider_account).
 
-1. Call the SYSTEM$ALLOW\_PROVIDER\_ORG\_SHARING\_INTO\_VPS function, passing in the security token
-   and the string DRY\_RUN to confirm that the function adds the provider you intend:
-
-   Copy code
-
-   ```
-   SELECT SYSTEM$ALLOW_PROVIDER_ORG_SHARING_INTO_VPS('<token>', 'DRY_RUN');
-   ```
-2. If the provider name that you expect to see is listed in the output, call the system
-   function without using DRY\_RUN to allow the provider to share listings with your
-   VPS account:
+1. Call the SYSTEM$ENABLE\_SHARING\_FROM\_PROVIDER\_ACCOUNT function, passing in the provider
+   organization name and account locator:
 
    Copy code
 
    ```
-   select system$allow_provider_org_sharing_into_vps('<token>');
+   USE ROLE ORGADMIN;
+
+   SELECT SYSTEM$ENABLE_SHARING_FROM_PROVIDER_ACCOUNT('<provider_organization_name>', '<provider_account_locator>');
    ```
-3. After you call the
-   SYSTEM$ALLOW\_PROVIDER\_ORG\_SHARING\_INTO\_VPS function, any account with a provider profile in the
-   provider’s organization can share a private listing into your VPS.
-   This change should propagate through the system in less than 12 hours. Contact the provider to
-   update them on your progress. The provider needs to know that they will be able to
-   start sharing private listings into accounts in your organization.
+2. If the function returns an error that asks you to specify the account’s region, pass the
+   Snowflake region as the third argument. Don’t include a region group prefix:
+
+   Copy code
+
+   ```
+   SELECT SYSTEM$ENABLE_SHARING_FROM_PROVIDER_ACCOUNT('<provider_organization_name>', '<provider_account_locator>', 'AWS_US_EAST_1');
+   ```
+3. Check the result. A result that starts with `Provider account added` means that the provider
+   organization is now allowed. A result that contains `is already allowed` means that it was
+   allowed before.
+
+After the provider organization is allowed, any account in the provider’s organization can share a
+private listing into your VPS. Contact the provider to let them know that they can start sharing
+private listings into accounts in your organization.
 
 Repeat these steps for any other provider that you want to allow to share listings with your VPS.
+
+## Provider: share a private listing into the VPS consumer’s VPS
+
+Do these steps after the provider organization is allowed, as described in the previous section.
+
+1. Create a private listing for the consumer. See [About providing VPS Private Listings](/collaboration/virtual-private-snowflake/vps-collaboration-for-providers).
+   Save the listing as a draft.
+2. Share the private listing into the accounts requested by the VPS consumer. The consumer is
+   automatically notified.

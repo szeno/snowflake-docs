@@ -141,7 +141,7 @@ A non-streaming response is always returned.
 
 Asynchronous (background) runs
 
-You can run the agent asynchronously by setting `"background": true` in the request body. Background runs are generally available on AWS and Azure. When you do:
+You can run the agent asynchronously by setting `"background": true` in the request body. Background runs are generally available. When you do:
 
 - A `thread_id` is required in the request body.
 - The function returns immediately with a response containing `"status": "in_progress"` and a `run_id`.

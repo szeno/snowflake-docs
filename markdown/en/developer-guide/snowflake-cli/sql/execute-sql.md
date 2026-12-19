@@ -43,6 +43,8 @@ select 'c', 'd';
 +-----------+
 ```
 
+For common operations such as listing warehouses, [`snow object`](/developer-guide/snowflake-cli/objects/manage-objects) provides shortcuts for supported object types. Use `snow sql` for operations or options those shortcuts don’t cover.
+
 You can also execute [scripting blocks](/developer-guide/snowflake-scripting/running-examples) in Snowflake CLI with a caveat relating to the `$$` delimiter.
 
 For example:

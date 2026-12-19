@@ -181,7 +181,7 @@ None
 
 ## Usage notes
 
-The `snow connection test` command tests the connection in your default `config.toml` file. For more information, see [Configuring Snowflake CLI and connecting to Snowflake](/developer-guide/snowflake-cli/connecting/connect).
+The `snow connection test` command tests the connection in your default `config.toml` file. For more information, see [Sign in and run your first query](/developer-guide/snowflake-cli/connecting/connect).
 
 If your account requires multi-factor authentication (MFA), this command prompts you to approve the login, and so does every subsequent `snow` command that opens a new connection. To approve once and reuse the cached token, enable [MFA caching](/developer-guide/snowflake-cli/connecting/configure-connections#label-snowcli-mfa-caching). On Linux, caching also requires secure credential storage. To supply a passcode directly instead of using the push mechanism, use the `--mfa-passcode` option.
 

@@ -1,8 +1,16 @@
 # Application roles: Allow consumers to share different views of the same data
 
-Feature — Generally Available
+Deprecated
 
-Support for Snowflake Declarative Shares is available to all accounts.
+Declarative Sharing is deprecated. Don’t use it for new listings. This documentation
+remains available for providers and consumers of existing Declarative Sharing
+applications.
+
+- To share data, semantic views, Cortex Agents, or secure UDFs, use a
+  [Secure Share listing](/collaboration/provider-listings-choose-product-type).
+- To share data together with code, such as stored procedures, a custom UI, or
+  containerized services, use a
+  [Native App](/developer-guide/native-apps/native-apps-about).
 
 As a provider, you can enhance the consumer experience by including application roles in your Declarative Share. An application role is a credential created within the context of a Declarative Share. For information about application roles, see [About application roles](/developer-guide/native-apps/creating-setup-script#label-native-apps-app-roles-about).
 

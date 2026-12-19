@@ -6,6 +6,10 @@ Snowflake CLI supports commands for the following objects and activities:
 - AI commands
 
   - [snow ai commands](/developer-guide/snowflake-cli/command-reference/ai-commands/overview)
+- Authentication commands
+
+  - [Sign in with `snow auth login` (preview)](/developer-guide/snowflake-cli/connecting/connect#sign-in-on-macos-and-linux)
+  - [snow auth oidc commands](/developer-guide/snowflake-cli/command-reference/auth-commands/overview)
 - Bootstrap commands
 
   - [snow bootstrap commands](/developer-guide/snowflake-cli/command-reference/bootstrap-commands/overview)
@@ -45,6 +49,9 @@ Snowflake CLI supports commands for the following objects and activities:
 - Snowflake Native App Framework commands
 
   - [snow app commands](/developer-guide/snowflake-cli/command-reference/native-apps-commands/overview)
+- Snowflake App Runtime commands
+
+  - [Snowflake App Runtime CLI commands](/developer-guide/snowflake-cli/command-reference/snowflake-app-runtime-commands/overview)
 - Snowflake objects commands
 
   - [snow object commands](/developer-guide/snowflake-cli/command-reference/object-commands/overview)

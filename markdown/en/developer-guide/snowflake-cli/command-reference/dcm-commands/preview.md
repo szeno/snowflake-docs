@@ -10,6 +10,8 @@ pipelines, and don’t add it to new ones.
 
 Returns rows from any table, view, or dynamic table.
 
+To show `snow dcm preview` in `snow dcm --help`, set `SNOWFLAKE_CLI_FEATURES_ENABLE_DCM_PREVIEW_FEATURES=true`.
+
 ## Syntax
 
 Copy code

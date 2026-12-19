@@ -1,103 +1,23 @@
 # Configuring Snowflake CLI
 
-Snowflake CLI uses a global configuration file called `config.toml` to configure connections and logs for Snowflake CLI.
-If the file does not exist, running any `snow` command for the first time automatically creates an
-empty `config.toml` file that you can then populate with the desired connections.
-For more information about `toml` file formats, see [TOML (Tom’s Obvious Minimal Language)](https://toml.io/en/).
-Snowflake Python libraries currently support TOML version 1.0.0.
+Use `config.toml` to change how Snowflake CLI behaves, including output, logging, encoding, and updates. To sign in, choose an authentication method, or manage saved connections, see [Managing Snowflake connections](/developer-guide/snowflake-cli/connecting/configure-connections).
 
-The `config.toml` supports the following sections:
+## Find and edit `config.toml`
 
-- `[connections]` for defining and managing connections
-- `[logs]` for configuring which types of messages are saved to log files
+Run `snow --info` and check `default_config_file_path` to find the default file. If the file doesn’t exist, Snowflake CLI creates it when a command initializes its configuration. The file uses [TOML](https://toml.io/en/) 1.0.0.
 
-A Snowflake CLI configuration file has the following structure:
+Snowflake CLI looks for its default configuration directory in this order:
 
-Copy code
+1. If `SNOWFLAKE_HOME` is set and points to an existing directory, use it.
+2. If `SNOWFLAKE_HOME` isn’t set and `~/.snowflake` exists, use `~/.snowflake`.
+3. Otherwise, use the operating system’s configuration directory:
+   - Linux: `~/.config/snowflake/` by default, or `snowflake/` under `XDG_CONFIG_HOME` if set.
+   - macOS: `~/Library/Application Support/snowflake/`.
+   - Windows: `%USERPROFILE%\AppData\Local\snowflake\`.
 
-```
-default_connection_name = "myconnection"
+If `SNOWFLAKE_HOME` points to a directory that doesn’t exist, Snowflake CLI skips `~/.snowflake` and uses the operating system’s configuration directory.
 
-[connections]
-[connections.myconnection]
-account = "myorganization-myaccount"
-user = "jdoe"
-# authenticator = "SNOWFLAKE"
-
-[connections.testingconnection]
-account = "myorganization-myaccount"
-user = "jdoe"
-# authenticator = "SNOWFLAKE"
-
-[cli.logs]
-save_logs = true
-level = "info"
-path = "/home/<username>/.snowflake/logs"
-```
-
-A connection definition supports the same configuration options as
-the Snowflake Connector for Python, such as `password`, `role`, `warehouse`, `database`, `schema`, `authenticator`, and
-`private_key_file`. For more information about defining connections, and about the values that `snow connection add` prompts for, see
-[Managing Snowflake connections](/developer-guide/snowflake-cli/connecting/configure-connections) and
-[snow connection add](/developer-guide/snowflake-cli/command-reference/connection-commands/add-connection).
-
-For the full list of supported connection parameters, see the
-[Snowflake Connector for Python connection parameters](/developer-guide/python-connector/python-connector-api#connect).
-
-You can generate the basic settings for the TOML configuration file in Snowsight. For information, see
-[Configuring a client, driver, library, or third-party application to connect to Snowflake](/user-guide/gen-conn-config).
-
-Note
-
-Other Snowflake tools (VS Code Extension, Cortex Code, SnowConvert) also read `connections.toml`. If it exists, Snowflake CLI uses connections from it instead of `config.toml`.
-
-## Enable automatic upgrades
-
-Automatic upgrades are off until you opt in. They apply only to a standalone install, and they stay on the same major version.
-
-- Add the `auto_upgrade` setting to the `config.toml` file:
-
-  Copy code
-
-  ```
-  [cli]
-  auto_upgrade = true
-  ```
-- Set the `SNOWFLAKE_CLI_AUTO_UPGRADE` environment variable. The variable overrides `config.toml`. `1`, `true`, `yes`, and `on` turn it on. Any other value turns it off.
-
-  Copy code
-
-  ```
-  export SNOWFLAKE_CLI_AUTO_UPGRADE=1
-  ```
-
-`--no-auto-upgrade` skips the upgrade for that command.
-
-Set `auto_upgrade_allow_major = true` in the same `[cli]` section to install the next major version. [`snow upgrade`](/developer-guide/snowflake-cli/command-reference/upgrade-commands/upgrade) ignores this setting.
-
-Automatic upgrades are disabled when `cli.air_gapped` or `SNOWFLAKE_CLI_AIR_GAPPED` is set.
-
-## Location of the `.toml` configuration file
-
-By default Snowflake CLI chooses a configuration directory and reads `config.toml` from that directory.
-You can select a specific file with the `--config-file` flag.
-
-- If you specify the `--config-file` option (such as `snow --config-file ./my-config-file-path`), Snowflake CLI uses that file as `config.toml`.
-- Otherwise Snowflake CLI chooses the directory as follows:
-  - If `SNOWFLAKE_HOME` is set, that path is the candidate directory. If `SNOWFLAKE_HOME` isn’t set, the candidate is `~/.snowflake`.
-  - If the candidate directory exists, Snowflake CLI uses `config.toml` in that directory.
-  - If the candidate directory doesn’t exist, Snowflake CLI uses `config.toml` in one of the following locations, based on your operating system:
-    - Linux: `~/.config/snowflake/config.toml`, but you can update it with XDG vars
-    - Windows: `%USERPROFILE%\AppData\Local\snowflake\config.toml`
-    - macOS: `~/Library/Application Support/snowflake/config.toml`
-
-`SNOWFLAKE_HOME` is used only when that directory already exists. A missing `SNOWFLAKE_HOME` directory doesn’t fall back to `~/.snowflake`. Snowflake CLI uses the operating-system path in the previous list. Create the directory before you rely on it.
-`--config-file` doesn’t change where `connections.toml` is read. If `connections.toml` exists in the configuration directory chosen by those rules, connections come from that file, and connection entries in `config.toml` are ignored. `default_connection_name` is still read from `config.toml`.
-Run `snow --info` and read `default_config_file_path` to see the `config.toml` path for this installation.
-
-Note
-
-For macOS and Linux systems, Snowflake CLI requires the `config.toml` file to limit its file permissions to read and write for the file owner only. To set the required file permissions, execute the following commands:
+On macOS and Linux, keep `config.toml` readable and writable only by its owner. If you create the file yourself, run these commands from its directory:
 
 Copy code
 
@@ -108,170 +28,92 @@ chmod 0600 config.toml
 
 ### Choose a different configuration file
 
-In some situations, such as continuous integration and continuous deployment (CI/CD) environments, you might prefer to create dedicated configuration files for testing and deployment pipelines instead of defining all of the possible configurations in a single Snowflake default configuration file.
-
-To use a different configuration file than your default file, you can use the `--config-file` option for the `snow` command, as shown:
+Use `--config-file` to load a different `config.toml` for one command:
 
 Copy code
 
 ```
-snow --config-file="my_config.toml" connection test
+snow --config-file ./my_config.toml connection list
 ```
 
-### Support for system environment variables
+The flag doesn’t change where Snowflake CLI looks for `connections.toml`. If that file exists in the default configuration directory, it still supplies the saved connections. `default_connection_name` remains a `config.toml` setting. See [Connection files](/developer-guide/snowflake-cli/connecting/configure-connections#label-snowcli-define-connections).
 
-Snowflake CLI supports using system environment variables to override parameter values defined in your `config.toml` file, using the following format:
+### Override settings with environment variables
+
+To override a setting in `config.toml`, use an uppercase environment variable with the `SNOWFLAKE_` prefix. Replace periods in the section name with underscores:
 
 Copy code
 
 ```
-SNOWFLAKE_<config-section>_<variable>=<value>
+SNOWFLAKE_<SECTION>_<SETTING>=<VALUE>
 ```
 
-where:
-
-- `<config-section>` is the name of a section in the configuration file with periods (`.`) replaced with underscores (`_`), such as `CLI_LOGS`.
-- `<variable>` is the name of a variable defined in that section, such as `path`.
-
-Write environment variable names in uppercase, including the connection name. For a connection named `myconnection`, use the prefix `SNOWFLAKE_CONNECTIONS_MYCONNECTION_`, even though the connection name in the TOML file is lowercase. Use uppercase parameter suffixes, such as `PRIVATE_KEY_FILE`, consistently. This convention works without relying on platform- or configuration-provider-specific case handling.
-
-Some examples include:
-
-- Override the `path` parameter in the `[cli.logs]` section in the `config.toml` file:
-
-  Copy code
-
-  ```
-  export SNOWFLAKE_CLI_LOGS_PATH="/Users/jondoe/snowcli_logs"
-  ```
-- Select key-pair authentication for an existing `myconnection` definition and override its private-key path:
-
-  Copy code
-
-  ```
-  export SNOWFLAKE_CONNECTIONS_MYCONNECTION_AUTHENTICATOR="SNOWFLAKE_JWT"
-  export SNOWFLAKE_CONNECTIONS_MYCONNECTION_PRIVATE_KEY_FILE="/path/to/rsa_key.p8"
-  snow connection test -c myconnection
-  ```
-
-  Replace the path with your existing private-key file. The corresponding public key must be configured for the Snowflake user. See [key-pair authentication](/developer-guide/snowflake-cli/connecting/configure-connections#label-snowcli-private-key).
-
-  To use a programmatic access token (PAT) instead, configure the connection as described in [PAT authentication](/developer-guide/snowflake-cli/connecting/configure-connections#label-snowcli-pat), then select it explicitly with `snow connection test -c myconnection`.
-- Set the default connection name:
-
-  Copy code
-
-  ```
-  export SNOWFLAKE_DEFAULT_CONNECTION_NAME="myconnection"
-  ```
-
-## Add an authentication policy that limits access to Snowflake CLI only
-
-Users can create an [authentication policy](/user-guide/authentication-policies) that limits access permission to drivers, as well as Snowflake CLI.
-If you want to allow access to Snowflake CLI only (and exclude the drivers), you can do the following:
-
-- Create a new authentication policy that limits access strictly to Snowflake CLI.
-- Enable the policy in the `config.toml` file.
-
-### Create an authentication policy limited to Snowflake CLI
-
-To create a new authentication policy for only Snowflake CLI, follow these steps:
-
-1. Execute the [CREATE AUTHENTICATION POLICY](/sql-reference/sql/create-authentication-policy) SQL command, setting the CLIENT\_TYPES parameter to include `'SNOWFLAKE_CLI'`.
-
-   Copy code
-
-   ```
-   CREATE AUTHENTICATION POLICY snowflake_cli_only
-     CLIENT_TYPES = ('SNOWFLAKE_CLI');
-   ```
-2. Add the policy to the user, as shown:
-
-   Copy code
-
-   ```
-   ALTER USER user1
-     SET AUTHENTICATION POLICY snowflake_cli_only;
-   ```
-
-### Enable the policy in the Snowflake CLI configuration
-
-The `enable_separate_authentication_policy_id` configuration parameter lets you enable access to Snowflake CLI separately from the drivers.
-When this access is enabled, specified users can access Snowflake CLI but not the other Snowflake drivers.
-
-Warning
-
-If you already have an authentication policy that allows access only to drivers and don’t have one that allows access to Snowflake CLI only, enabling the `enable_separate_authentication_policy_id` parameter will cause the users to lose access to Snowflake CLI if you don’t create the new policy first. Make sure to add SNOWFLAKE\_CLI to your authentication policy before enabling the configuration parameter.
-
-To enable the SNOWFLAKE\_CLI policy, add the `enable_separate_authentication_policy_id` parameter to the `[cli.features]` section in the `config.toml` file, as shown:
+For example, to override `path` in `[cli.logs]`, set:
 
 Copy code
 
 ```
-[cli.features]
-enable_separate_authentication_policy_id = true
+export SNOWFLAKE_CLI_LOGS_PATH="/path/to/snowcli_logs"
 ```
 
-Note
+For a top-level setting, omit the section name. For example, set `SNOWFLAKE_DEFAULT_CONNECTION_NAME=myconnection` to select an existing connection. For variables that set connection parameters or credentials, see [Use environment variables for Snowflake credentials](/developer-guide/snowflake-cli/connecting/configure-connections#label-snowcli-environment-creds).
 
-Enabling this parameter affects all connections made by Snowflake CLI.
+## Manage version updates
 
-## Use a proxy server
+### Enable automatic upgrades
 
-To use a proxy server, configure the following environment variables:
+Automatic upgrades are off until you opt in. They apply only to a standalone install and stay on the same major version.
 
-- HTTP\_PROXY
-- HTTPS\_PROXY
-- NO\_PROXY
+Set `auto_upgrade` in `config.toml`:
 
-For example:
+Copy code
 
-Linux or macOS:
-:   Copy code
+```
+[cli]
+auto_upgrade = true
+```
 
-    ```
-    export HTTP_PROXY='http://username:password@proxyserver.example.com:80'
-    export HTTPS_PROXY='http://username:password@proxyserver.example.com:80'
-    ```
+Or set `SNOWFLAKE_CLI_AUTO_UPGRADE=1` in your environment. The variable overrides `config.toml`: `1`, `true`, `yes`, and `on` enable automatic upgrades. Any other value disables them.
 
-Windows:
-:   Copy code
+Use `--no-auto-upgrade` to skip the upgrade for one command.
 
-    ```
-    set HTTP_PROXY=http://username:password@proxyserver.example.com:80
-    set HTTPS_PROXY=http://username:password@proxyserver.example.com:80
-    ```
+To allow automatic upgrades to the next major version, set `auto_upgrade_allow_major = true` in `[cli]`. The manual [`snow upgrade`](/developer-guide/snowflake-cli/command-reference/upgrade-commands/upgrade) command ignores this setting.
 
-Tip
+Snowflake CLI disables automatic upgrades in air-gapped mode (`cli.air_gapped` or `SNOWFLAKE_CLI_AIR_GAPPED`).
 
-Snowflake’s security model does not allow Secure Sockets Layer (SSL) proxies (using an HTTPS certificate). Your proxy server must use a publicly available Certificate Authority (CA), reducing potential security risks such as a MITM (Man In The Middle) attack through a compromised proxy.
+### Suppress version update notifications
 
-If you must use your SSL proxy, we strongly recommend that you update the server policy to pass through the Snowflake certificate such that no certificate is altered in the middle of
-communications.
+By default, Snowflake CLI checks for a newer version and displays a notification when one is available. To turn off the notification, set `ignore_new_version_warning` in `config.toml`:
 
-Optionally `NO_PROXY` can be used to bypass the proxy for specific communications. For example, access to Amazon S3 can bypass the proxy server by specifying `NO_PROXY=".amazonaws.com"`.
+Copy code
 
-`NO_PROXY` does not support wildcards. Each value specified should be one of the following:
+```
+[cli]
+ignore_new_version_warning = true
+```
 
-- The end of a hostname (or a complete hostname), for example:
+Or set `SNOWFLAKE_CLI_IGNORE_NEW_VERSION_WARNING=true` in your environment.
 
-  - .amazonaws.com
-  - myorganization-myaccount.snowflakecomputing.com
-- An IP address, for example:
+## Configure output and logging
 
-  - 192.196.1.15
+### Set a default output format
 
-If more than one value is specified, values should be separated by commas, for example:
+By default, Snowflake CLI prints command results as a table. To change the default, use `TABLE`, `JSON`, `JSON_EXT`, `CSV`, or `PLAIN`. The `--format` option overrides the default for one command.
 
-> Copy code
->
-> ```
-> localhost,.example.com,.snowflakecomputing.com,192.168.1.15,192.168.1.16
-> ```
+Set `output_format` in `config.toml`:
 
-## Configure logging
+Copy code
 
-By default, Snowflake CLI automatically saves `INFO`, `WARNING`, and `ERROR` level messages to log files. To disable or customize logging, create a `[cli.logs]` section in your `config.toml` file:
+```
+[cli]
+output_format = "JSON"
+```
+
+Or set `SNOWFLAKE_CLI_OUTPUT_FORMAT=JSON` in your environment.
+
+### Configure logging
+
+Snowflake CLI saves messages at `info` level and above to log files by default. To change these settings, edit `[cli.logs]` in `config.toml`:
 
 Copy code
 
@@ -279,76 +121,39 @@ Copy code
 [cli.logs]
 save_logs = true
 level = "info"
-path = "/home/<username>/.snowflake/logs"
+path = "/path/to/snowcli_logs"
 ```
 
-where:
+- `save_logs`: Set to `false` to stop writing log files. The default is `true`.
+- `level`: Set the minimum severity to log. From lowest to highest: `debug`, `info` (default), `warning`, `error`, and `critical`.
+- `path`: Set an absolute directory path. On Windows, use single quotes around a path with backslashes, such as `path = 'C:\Users\yourname\snowcli_logs'`. If you omit `path`, Snowflake CLI uses a `logs` directory next to `config.toml`.
 
-- `save_logs` indicates whether to save logs to files. Default: `true`.
-- `level` specifies which levels of messages to save to log files. Choose from the following levels, which include all levels below the selected one:
+Warning
 
-  - `debug`
+Debug logs can contain sensitive information, such as SQL queries. Review the logs before sharing them.
 
-    Warning
+Snowflake CLI writes to `snowflake-cli.log` and renames a rotated log to `snowflake-cli.log.YYYY-MM-DD`.
 
-    Switching to the `debug` logging level can expose sensitive information, such as executed SQL queries. Use caution when enabling this level.
-  - `info`
-  - `warning`
-  - `error`
-
-  Default: `info`
-- `path` specifies the absolute path to save the log files. The format of the path varies based on your operating system, as shown:
-
-  - Linux: `path = "/home/<your_username>/.config/snowflake/logs"`
-  - macOS: `path = "/Users/<your_username>/Library/Application Support/snowflake/logs"`
-  - Windows: `path = "C:\\Users\\<your_username>\\AppData\\Local\\snowflake\\logs"`
-
-  If not specified, the command creates a `logs` directory in the default `config.toml` file location.
-
-If your `config.toml` was created automatically, the `config.toml` file contains the `[cli.logs]` section filled with default values.
-
-Logs from a single day are appended to file `snowflake-cli.log`, which is later renamed to `snowflake-cli.log.YYYY-MM-DD`, as shown.
-
-Copy code
-
-```
-ls logs/
-```
-
-```
-snowflake-cli.log            snowflake-cli.log.2024-10-22
-```
-
-For troubleshooting purposes, you’ll typically also need to configure logging for the Snowflake Connector for Python by adding a `[log]` section to the `config.toml` file, as shown in the following example:
+To collect Snowflake Connector for Python logs when troubleshooting, add a separate `[log]` section in `config.toml`. See [Snowflake Connector for Python logging](/developer-guide/python-connector/python-connector-example#label-python-easy-logging).
 
 Copy code
 
 ```
 [log]
 save_logs = true
-path = "/home/<username>/.snowflake/logs"
+path = "/path/to/snowcli_logs"
 level = "DEBUG"
 ```
 
-For more information about logging for the Snowflake Connector for Python, see [Driver troubleshooting logs](/developer-guide/python-connector/python-connector-example#label-python-easy-logging) in the Snowflake Connector for Python documentation.
+### Configure encoding
 
-## Configure encoding
+By default, Snowflake CLI uses the operating system’s default text encoding to read files, decode output from external processes, and write to standard output. On modern Linux and macOS systems, this is usually UTF-8. Run `locale` to check.
 
-By default, Snowflake CLI uses your operating system’s default text encoding when reading files, decoding output from external processes, and writing to standard output. On modern Linux and macOS systems, this default is UTF-8 and no configuration is needed. To confirm, run `locale` and check that it reports `UTF-8`. On Windows, the default is a legacy code page (such as `cp1252` on Western European systems or `cp932` on Japanese systems), which can silently corrupt non-ASCII characters in:
+On Windows, a legacy code page can corrupt non-ASCII characters in SQL files or output. If you aren’t already using a UTF-8 environment such as Windows Subsystem for Linux (WSL), choose one of the following options. If you use Windows PowerShell 5.x, see [Additional step for Windows PowerShell 5.x](#additional-step-for-windows-powershell-5x) too.
 
-- SQL files containing Unicode identifiers or string literals.
-- Query results redirected to a file with `>`.
-- Output captured from external processes such as `pip` or `docker`.
+#### Option 1: Enable Python UTF-8 mode
 
-To avoid these issues on Windows, choose **one** of the following options.
-
-Note
-
-If you run Snowflake CLI inside the Windows Subsystem for Linux (WSL), you already have a UTF-8 environment and don’t need any of the configuration below.
-
-### Option 1: Enable Python UTF-8 mode
-
-Set the `PYTHONUTF8` environment variable to `1` before running Snowflake CLI. This applies UTF-8 to all of Python’s input and output, so it’s the broadest fix.
+Set the `PYTHONUTF8` environment variable to `1` before running Snowflake CLI. This applies UTF-8 to all of Python’s input and output.
 
 - PowerShell (add to your `$PROFILE` to make it permanent):
 
@@ -372,7 +177,7 @@ Set the `PYTHONUTF8` environment variable to `1` before running Snowflake CLI. T
   export PYTHONUTF8=1
   ```
 
-### Option 2: Set encodings in `config.toml`
+#### Option 2: Set encodings in `config.toml`
 
 Add a `[cli.encoding]` section to your `config.toml` file:
 
@@ -385,13 +190,11 @@ subprocess = "utf-8"
 stdout = "utf-8"
 ```
 
-where:
+- `file_io` controls how Snowflake CLI reads and writes project files such as SQL scripts and `snowflake.yml`.
+- `subprocess` controls how Snowflake CLI decodes output from external processes such as `pip` or `docker`.
+- `stdout` controls how Snowflake CLI writes to standard output.
 
-- `file_io` is the encoding Snowflake CLI uses to read and write project files such as SQL scripts and `snowflake.yml`.
-- `subprocess` is the encoding Snowflake CLI uses to decode output of external processes such as `pip` or `docker`.
-- `stdout` is the encoding Snowflake CLI uses when writing output to standard output.
-
-### Option 3: Set encodings using environment variables
+#### Option 3: Set encodings using environment variables
 
 Set the matching environment variables instead of editing `config.toml`. For example, in PowerShell:
 
@@ -403,24 +206,11 @@ $env:SNOWFLAKE_CLI_ENCODING_SUBPROCESS='utf-8'
 $env:SNOWFLAKE_CLI_ENCODING_STDOUT='utf-8'
 ```
 
-### Additional step for Windows PowerShell 5.x
+#### Additional step for Windows PowerShell 5.x
 
-Note
+PowerShell 7 or later defaults to UTF-8 without a byte order mark (BOM). In Windows PowerShell 5.x, set PowerShell’s encoding as well as the CLI’s. Otherwise, the shell can corrupt non-ASCII characters when you pipe or redirect CLI output, even if Snowflake CLI emits UTF-8.
 
-This applies to Windows PowerShell 5.x only. Skip this section if you use PowerShell 7 or later, which defaults to UTF-8 without a byte order mark (BOM).
-
-Windows PowerShell has encoding settings of its own that Snowflake CLI configuration doesn’t reach. `[Console]::OutputEncoding`
-controls what the console passes to and from native executables, `$OutputEncoding` controls what PowerShell sends through
-the pipeline, and `$PSDefaultParameterValues['Out-File:Encoding']` controls which text encoding `Out-File` and the `>` operator use to write their output to disk.
-If any of these is left on a legacy code page, non-ASCII characters are silently corrupted even when Snowflake CLI emits UTF-8.
-This issue can occur in the following scenarios:
-
-- Saving the output of a Snowflake CLI command to a file using the `>` operator.
-- Storing the output of a Snowflake CLI command in a variable for further processing in a script.
-- Passing the output of a Snowflake CLI command to another native command using the `|` operator.
-
-To prevent these issues, apart from applying one of the three options described earlier, you need to force PowerShell to use UTF-8
-by adding the following to your PowerShell session or profile (`$PROFILE`):
+Add the following to your PowerShell session or profile (`$PROFILE`):
 
 Copy code
 
@@ -430,67 +220,84 @@ $OutputEncoding = [Text.UTF8Encoding]::new()
 $PSDefaultParameterValues['Out-File:Encoding'] = 'utf8'
 ```
 
-The `Out-File:Encoding` setting above applies to files you create to capture or read Snowflake CLI output. It does not
-make it safe to use `>` or `Out-File` to create files you feed *into* a Snowflake CLI command because in Windows PowerShell 5.x
-the `utf8` encoding always writes a BOM at the start of the file, which Snowflake CLI does not strip.
-To create BOM-free UTF-8 files in Windows PowerShell 5.x we recommend using `[System.IO.File]::WriteAllLines`:
+In Windows PowerShell 5.x, `>` and `Out-File` with `utf8` write a BOM, which Snowflake CLI doesn’t strip. To create a BOM-free UTF-8 input file or rewrite an existing UTF-8 file without a BOM, use `[System.IO.File]::WriteAllText`:
 
 Copy code
 
 ```
-$Path = "C:\Users\<your_username>\<path_to_your_file>\<file_name>"
-[System.IO.File]::WriteAllLines($Path, "SELECT 1;")
-```
-
-If a file in UTF-8 encoding already has a byte order mark, for example from `Out-File -Encoding utf8`, you can strip it to get BOM-free UTF-8:
-
-Copy code
-
-```
-$Path = "C:\Users\<your_username>\<path_to_your_file>\<file_name>"
-$Content = Get-Content -Raw $Path
+$Path = "C:\path\to\file.sql"
+$Content = "SELECT 1;" # Or use (Get-Content -Raw -Encoding UTF8 $Path) for an existing UTF-8 file.
 [System.IO.File]::WriteAllText($Path, $Content)
 ```
 
-For files created under a different encoding entirely, for example cp932, use a third-party tool (like Notepad++)
-to convert to BOM-free UTF-8 instead.
+If the existing file uses another encoding, convert it to UTF-8 without a BOM in a text editor that supports both encodings.
 
-## Set a default output format
+## Configure network and access
 
-By default, Snowflake CLI prints command results as a table. You can change the default to `TABLE`, `JSON`, `JSON_EXT`, `CSV`, or `PLAIN`. `--format` on a command still overrides the default.
+### Use a proxy server
 
-- Add the `output_format` setting to the `config.toml` file:
+Set `HTTP_PROXY` and `HTTPS_PROXY` for the protocols you want to proxy. For example:
 
-  Copy code
+Linux or macOS:
+:   Copy code
 
-  ```
-  [cli]
-  output_format = "JSON"
-  ```
-- Set the `SNOWFLAKE_CLI_OUTPUT_FORMAT` environment variable:
+    ```
+    export HTTP_PROXY='http://username:password@proxyserver.example.com:80'
+    export HTTPS_PROXY='http://username:password@proxyserver.example.com:80'
+    ```
 
-  Copy code
+Windows:
+:   Copy code
 
-  ```
-  export SNOWFLAKE_CLI_OUTPUT_FORMAT=JSON
-  ```
+    ```
+    set HTTP_PROXY=http://username:password@proxyserver.example.com:80
+    set HTTPS_PROXY=http://username:password@proxyserver.example.com:80
+    ```
 
-## Suppress version update notifications
+Note
 
-By default, Snowflake CLI checks for newer versions and displays a notification message when a newer version is available. You can suppress these notifications using either a configuration file setting or an environment variable, as follows:
+Snowflake doesn’t support proxies that intercept TLS and replace the Snowflake certificate. If you use a TLS proxy, configure it to pass the Snowflake certificate through unchanged.
 
-- Add the `ignore_new_version_warning` setting to the `config.toml` file:
+Use `NO_PROXY` to bypass the proxy for specific destinations. Specify a hostname, hostname suffix, or IP address. Separate multiple values with commas. Wildcards aren’t supported.
 
-  Copy code
+```
+NO_PROXY=localhost,.amazonaws.com,.snowflakecomputing.com,192.168.1.15
+```
 
-  ```
-  [cli]
-  ignore_new_version_warning = true
-  ```
-- Set the `SNOWFLAKE_CLI_IGNORE_NEW_VERSION_WARNING` environment variable:
+### Add an authentication policy that limits access to Snowflake CLI only
 
-  Copy code
+To let specific users connect with Snowflake CLI without allowing access from other Snowflake drivers, set up an [authentication policy](/user-guide/authentication-policies) first. Then configure Snowflake CLI to identify itself separately from the driver.
 
-  ```
-  export SNOWFLAKE_CLI_IGNORE_NEW_VERSION_WARNING=true
-  ```
+#### Create an authentication policy limited to Snowflake CLI
+
+1. Use [CREATE AUTHENTICATION POLICY](/sql-reference/sql/create-authentication-policy) with `CLIENT_TYPES` set to `('SNOWFLAKE_CLI')`:
+
+   Copy code
+
+   ```
+   CREATE AUTHENTICATION POLICY snowflake_cli_only
+     CLIENT_TYPES = ('SNOWFLAKE_CLI');
+   ```
+2. Apply the policy to the user:
+
+   Copy code
+
+   ```
+   ALTER USER user1
+     SET AUTHENTICATION POLICY snowflake_cli_only;
+   ```
+
+#### Enable the policy in the Snowflake CLI configuration
+
+Warning
+
+If a user’s current policy allows drivers but doesn’t allow `SNOWFLAKE_CLI`, enabling this setting blocks that user from connecting with Snowflake CLI. Make sure the user’s policy allows `SNOWFLAKE_CLI` first.
+
+Set `enable_separate_authentication_policy_id` in `config.toml`. This setting affects all connections from this Snowflake CLI configuration:
+
+Copy code
+
+```
+[cli.features]
+enable_separate_authentication_policy_id = true
+```

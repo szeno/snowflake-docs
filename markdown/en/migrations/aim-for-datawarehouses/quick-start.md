@@ -49,11 +49,14 @@ At this point, simply follow the AIM agent’s guidance. If you’re not sure wh
 In the screenshots above, you may have noticed a **Feedback** tab at the bottom left of the app. Use it to report a bug or to send any other feedback, which we would greatly appreciate. Select **Feedback**, or press ⌘K (macOS) or Ctrl+K (Windows), to open the **Send feedback** form.
 [![](/static/images/migrations/migration-agent-assets/quick-start-point6.png)](/static/images/migrations/migration-agent-assets/quick-start-point6.png)
 
-1. Describe the issue: what you did, what you expected, and what happened.
+1. Describe the issue: what you did, what you expected, and what happened. A counter under the description shows how many of the 16,000 characters you have used. If you write more, only the first 16,000 characters are sent.
 2. Optionally, select a **Severity**: **Low**, **Medium** or **High**.
-3. Select **Submit**.
+3. Optionally, select **Include this conversation (redacted) with my feedback**. The box is cleared each time you open the form.
+4. Select **Submit**.
 
-The app sends the AIM team your description and severity, along with recent diagnostics: the latest SnowConvert AI log, recent Snowflake CoCo and app errors, the versions of the tools AIM uses, and your machine’s CPU count and memory. Before anything is sent, secrets, email addresses and URLs in that text are masked. Your conversation is not sent, and neither is a screenshot.
+The app sends the AIM team your description and severity, along with recent diagnostics: the latest SnowConvert AI log, recent Snowflake CoCo and app errors, the versions of the tools AIM uses, and your machine’s CPU count and memory. Before anything is sent, secrets, email addresses and URLs in that text are masked. A screenshot is never sent.
+
+Your conversation is sent only when you select **Include this conversation (redacted) with my feedback**. The app then sends the most recent part of the conversation, up to 16,000 characters: your messages, the agent’s replies, and the name of each tool the agent ran. It doesn’t send tool input or output, the contents of files, or what background agents wrote. Secrets, email addresses and URLs in the conversation are masked the same way.
 
 The app doesn’t save a feedback file for you to send. When your feedback is delivered, the form shows **Sent to the AIM team**. If it can’t be delivered right away, the form shows **Queued — it will send the next time the app connects to Snowflake**. The feedback then stays on your computer until the app can deliver it.
 

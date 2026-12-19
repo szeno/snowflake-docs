@@ -125,7 +125,7 @@ client.automations.create(
 )
 ```
 
-In addition to `name`, `prompt`, `schedule`, `enabled`, and `resumeThread`, CoCo automations accept these options:
+In addition to `name`, `prompt`, `schedule`, and `enabled`, CoCo automations accept these options:
 
 | Option (TypeScript / Python) | Default | Description |
 | --- | --- | --- |
@@ -167,8 +167,7 @@ These rules apply to both kinds of automation:
 - **Creation and enabling are separate steps.** If the automation is created but can’t be enabled, the call fails with
   that error, and the SDK doesn’t delete the automation. Check its state with `describe` or `list`, and then call
   `resume`.
-- **Each run starts a new conversation.** To continue the previous run’s conversation instead, set `resumeThread`
-  (TypeScript) or `resume_thread` (Python) to `true`.
+- **Each run starts a new conversation.**
 
 ## Manage automations
 

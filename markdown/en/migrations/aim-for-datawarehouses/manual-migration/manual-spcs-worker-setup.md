@@ -286,7 +286,7 @@ secrets:
   envVarName: TERADATA_JWT_TOKEN
 ```
 
-The role that owns the service needs `USAGE` on each secret. See [Workers on Snowpark Container Services](../data-migration-validation/required-privileges#workers-on-snowpark-container-services).
+The role that owns the service needs `READ` on each secret. See [Workers on Snowpark Container Services](../data-migration-validation/required-privileges#workers-on-snowpark-container-services).
 
 ## Driver download hosts by platform
 
@@ -338,6 +338,8 @@ The Worker installs the `teradatasql` driver from PyPI on every container start.
 - `files.pythonhosted.org:443`
 
 The Worker installs the `teradatasql` Python driver from PyPI when the container starts. Without these hosts, the Worker can’t connect to Teradata.
+
+If your network rules can’t allow PyPI, build a custom Worker image with the driver installed and deploy it with `--custom-image` and `--skip-egress`. The network rule then only needs your Teradata host and port. See [Running a Worker without driver downloads](../data-migration-validation/deploy-workers-custom-image).
 
 The image doesn’t include `tbuild`, so Teradata TPT doesn’t run on SPCS. See [Teradata TPT selection](./data-migration-configuration-reference#teradata-tpt-selection).
 
@@ -392,6 +394,7 @@ When a table uses `cloud_direct` with an Azure Blob target, the Worker writes to
 ## Related content
 
 - [Deploying workers](../data-migration-validation/deploy-workers)
+- [Running a Worker without driver downloads](../data-migration-validation/deploy-workers-custom-image)
 - [Data migration (CLI)](./data-migration)
 - [Data migration configuration reference](./data-migration-configuration-reference)
 - [Environment variables](./data-migration-configuration-reference#environment-variables)

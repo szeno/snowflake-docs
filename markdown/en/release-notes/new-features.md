@@ -138,13 +138,5 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 - [Nov 19, 2026: Snowflake Data Clean Rooms updates](/release-notes/2026/other/2026-11-19-dcr)
 - [Nov 19, 2026: Snowflake App Runtime serverless compute and Workspaces development (Preview)](/release-notes/2026/other/2026-11-19-snowflake-app-runtime-serverless-workspaces-preview)
 - [Snowpark Python (v1.58.0)](/release-notes/clients-drivers/snowpark-python-2026)
-- [Nov 18, 2026: AI\_EXTRACT citations (Preview)](/release-notes/2026/other/2026-11-18-ai-extract-citations)
-- [Nov 18, 2026: Cortex Agent SDK (General availability)](/release-notes/2026/other/2026-11-18-cortex-agent-sdk-ga)
-- [Nov 18, 2026: Prompt caching for Cortex AI Functions](/release-notes/2026/other/2026-11-18-cortex-prompt-caching)
-- [Nov 18, 2026: Retrieve Cortex Search (General availability)](/release-notes/2026/other/2026-11-18-cortex-search-retrieve-ga)
-- [Nov 18, 2026: Writes to the AWS Glue Data Catalog with a native catalog integration (General availability)](/release-notes/2026/other/2026-11-18-glue-native-catalog-writes)
-- [Nov 18, 2026: Log mode for prompt injection guardrails](/release-notes/2026/other/2026-11-18-prompt-injection-guardrails-log-mode)
-- [Nov 18, 2026: Spark Monitoring UI (General availability)](/release-notes/2026/other/2026-11-18-spark-monitoring-ui-ga)
-- [Nov 18, 2026: Schema detection and evolution for structured types (General availability)](/release-notes/2026/other/2026-11-18-structured-type-inference)
 
 For earlier feature updates, see [Feature updates earlier in 2026](/release-notes/feature-releases-2026).

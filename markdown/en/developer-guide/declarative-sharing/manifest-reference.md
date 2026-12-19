@@ -1,8 +1,16 @@
 # Declarative Share manifest reference
 
-Feature — Generally Available
+Deprecated
 
-Support for Snowflake Declarative Shares is available to all accounts.
+Declarative Sharing is deprecated. Don’t use it for new listings. This documentation
+remains available for providers and consumers of existing Declarative Sharing
+applications.
+
+- To share data, semantic views, Cortex Agents, or secure UDFs, use a
+  [Secure Share listing](/collaboration/provider-listings-choose-product-type).
+- To share data together with code, such as stored procedures, a custom UI, or
+  containerized services, use a
+  [Native App](/developer-guide/native-apps/native-apps-about).
 
 A manifest file is a text-based [YAML](https://yaml.org/spec/) file with the filename: `manifest.yml`. The manifest file is used to define a Declarative Share and its associated data and logic. It also defines [app roles](/developer-guide/declarative-sharing/app-roles), which app owners can use to share a subset of the app’s data and features with teams in their organization by role.
 

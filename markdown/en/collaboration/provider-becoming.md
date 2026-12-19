@@ -200,20 +200,6 @@ See [Use listings as a consumer](/collaboration/consumer-becoming) for more info
 
 ## The Snowflake Marketplace Capacity Drawdown program
 
-The Snowflake Marketplace Capacity Drawdown (MCD) program allows Snowflake consumers to use a percentage of their Snowflake Capacity commitment
-as an additional payment method for Snowflake Marketplace [paid listings](/collaboration/consumer-listings-paying).
-
-The MCD program is now generally available to all US-based consumers purchasing from US-based providers (excluding Florida for both
-providers and consumers). The MCD program is also available as Private Preview in the United Kingdom, Switzerland, and Mexico.
-
-Eligible providers using on-platform monetization, such as paid listings, who are not outside the US or who are using a Florida address for billing or shipping can accept MCD program payments. For more information about paid listings, see [Paid listings pricing models](/collaboration/provider-listings-pricing-model). See [Pay for Snowflake Marketplace listings](/collaboration/consumer-listings-paying) to learn more about how consumers pay for listings.
-
-The following consumers are excluded from enrollment in the MCD Program:
-
-- Consumers purchasing Snowflake through a reseller
-- Priority Support consumers
-
-To enroll in the MCD program, consumers can opt-in by submitting an MCD program order form at the start of a new contract, when they renew a contract, or when they amend an existing MCD program contract. To enroll in the MCD program, consumers must agree to the [Marketplace Capacity Drawdown Program Terms](https://www.snowflake.com/legal/snowflake-marketplace-capacity-drawdown-terms/) and the [Provider and Consumer Terms](https://www.snowflake.com/legal/snowflake-provider-and-consumer-terms/).
-
-A consumer can apply an unused MCD program balance to their service consumption payment. Any invoice that *exceeds* the consumer’s MCD program balance must be paid in
-full using other payment methods such as a credit card, ACH transfer, wire transfer or a SWIFT transfer. The consumer’s MCD program balance is applied first and then one of their alternate listed payment methods is used to pay any remaining balance.
+The Snowflake Marketplace Capacity Drawdown (MCD) program lets consumers use a portion of their Snowflake Capacity commitment
+to pay for Snowflake Marketplace [paid listings](/collaboration/consumer-listings-paying). For availability, eligibility, and enrollment
+details, see [About committed capacity and Snowflake Marketplace Capacity Drawdown](/collaboration/marketplace-capacity-drawdown).

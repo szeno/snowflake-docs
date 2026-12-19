@@ -1,557 +1,193 @@
 description:
-:   End-to-end walkthrough of the spark-migration skill in Snowflake CoCo.
+:   What the spark-migration orchestrator does in assessment, conversion, validation, and deployment, and where each path continues.
 
 # Agentic end-to-end migration
 
-This page walks through the **spark-migration** skill from prerequisites through deployment. To open CoCo and start the skill, see [Getting started](/migrations/sma-docs/migrating-with-cortex-code/getting-started). For a short summary of CoCo and the pages in this section, see [Migrating with Snowflake CoCo](/migrations/sma-docs/migrating-with-cortex-code/README). The [Snowpark Migration Accelerator (SMA)](/migrations/sma-docs/sma-application/README) remains available for offline or non-CoCo migrations.
+The **spark-migration** skill is a thin orchestrator. It classifies your intent, checks prerequisites, loads or creates a project configuration, then dispatches to a bundled path for assessment, conversion, validation, or deployment. This page describes what the **orchestrator** does in each phase and links to the path pages that walk those steps end to end.
 
-The spark-migration skill is the primary orchestration layer for running a migration from Spark. It also orchestrates sub-skills such as the [**snowpark-connect** migration sub-skill](/migrations/sma-docs/migrating-with-cortex-code/spark-to-snowpark-connect).
+To open CoCo and start the skill, see [Getting started](/migrations/sma-docs/migrating-with-cortex-code/getting-started). For how these phases fit Snowflake’s overall migration approach, see [Migration Approach](/migrations/sma-docs/migration-approach/README).
 
-Some folder names in the migration output still include the string `SCOS` (for example, `Conversion-SCOS-*`). Those are literal outputs from the migration tooling. In prose, this guide uses **Snowpark Connect**.
+Some folder names in migration output still include the string `SCOS` (for example, `Conversion-SCOS-*`). Those are literal outputs from the migration tooling. In prose, this guide uses **Snowpark Connect**.
 
-## Overview of the spark-migration skill
+## Choose a path
 
-The `spark-migration` skill migrates PySpark, Spark Scala, and Spark Java
-workloads to Snowflake. It is a *thin router* that detects intent and language,
-then delegates all execution to one of several bundled sub-skills. The default
-and recommended path is to migrate to [**Snowpark Connect**](/developer-guide/snowpark-connect/snowpark-connect-getting-started),
-which preserves the PySpark API surface so existing code runs on Snowflake with minimal changes.
-For a step-by-step walkthrough of that path, see [Migrating to Snowpark Connect walkthrough](/migrations/sma-docs/use-cases/migrating-to-snowpark-connect-walkthrough).
-
-However, there are multiple migration paths possible, including migrating to the
-[Snowpark API](/developer-guide/snowpark/index) (which rewrites code to the `snowflake.snowpark` API).
-To access a different path, you will have to ask for this path when you initiate your migration or are setting up your configuration.
-For a walkthrough of the Snowpark API path (SMA CLI conversion plus the post-conversion pipeline), see [Spark to Snowpark API](/migrations/sma-docs/migrating-with-cortex-code/spark-to-snowpark-api).
-This documentation will focus initially on the recommended path.
-
-### Migration approach
-
-The spark-migration skill follows Snowflake’s migration phases: assessment, conversion, validation, and deployment. For what each phase is for, and how the same sequence applies when you use the SMA application, see [Migration Approach](/migrations/sma-docs/migration-approach/README).
-
-## Using the spark-migration skill
-
-To open Snowflake CoCo and start the skill, see [Getting started](/migrations/sma-docs/migrating-with-cortex-code/getting-started). After the skill is running, it walks the migration in phases. The rest of this page is that walkthrough.
-
-### Phase 0: Prerequisites
-
-Once you have invoked the skill, it classifies your intent from the prompt you used. [Getting started](/migrations/sma-docs/migrating-with-cortex-code/getting-started) describes how that prompt is interpreted.
-
-It then detects the source language from file extensions, imports, and build files:
-
-| Signal | Language |
-| --- | --- |
-| `.py`, `from pyspark`, `import pyspark` | Python (PySpark) |
-| `.scala`, `build.sbt`, `import org.apache.spark` | Scala |
-| `.java`, `pom.xml`, `build.gradle` | Java |
+| Intent | Default behavior | Where the work continues |
+| --- | --- | --- |
+| Unqualified migrate / convert / assess | Snowpark Connect | [Spark to Snowpark Connect](/migrations/sma-docs/migrating-with-cortex-code/spark-to-snowpark-connect) |
+| Explicit SMA / Snowpark API / `snowflake.snowpark` | Snowpark API path | [Spark to Snowpark API](/migrations/sma-docs/migrating-with-cortex-code/spark-to-snowpark-api) |
+| Deploy notebook / code bundle / migrate to dbt | Deploy dispatch (skips conversion routing) | [Deployment patterns](/migrations/sma-docs/migrating-with-cortex-code/deployment-patterns) |
 
 Expand
 
 Show lessSee more
 
-It will also assess if some components are available wherever you are running CoCo,
-but note that you can tell Snowflake CoCo to “use default values for all fields” if you do not want to save a specific configuration.
+The skill never silently defaults to the Snowpark API path. If the conversion target is ambiguous, it asks. Snowpark Connect v2 is a separate explicit opt-in (by name or config) and is not covered on this page.
 
-Before any phase runs, the skill checks:
+## Assessment
 
-1. **Git**: must be installed and on the PATH. If missing, the skill installs it
-   automatically for the detected platform (Homebrew on macOS, apt/yum on Linux,
-   winget on Windows), then verifies it.
-2. [**SMA CLI**](/migrations/sma-docs/user-guide/using-the-sma-cli/README): only checked when the Snowpark API path is explicitly selected.
-   If not on the PATH, the skill searches a set of standard install locations
-   and asks the user if still not found.
-3. **`uv` package manager**: required for all Python scripts in the skill. If
-   missing, the skill installs it automatically (macOS/Linux:
-   `curl -LsSf https://astral.sh/uv/install.sh | sh`; Windows PowerShell:
-   `irm https://astral.sh/uv/install.ps1 | iex`).
+Assessment is how the orchestrator prepares a project and, on Snowpark Connect, how it can stop after a readiness report before any rewrite.
 
-### Phase 1: Initial Configuration
+### What the orchestrator does
 
-After the prerequisites pass, this skill creates a configuration file
-(or will check for saved project configurations from previous runs automatically)
-to save settings and project characteristics that you may want to keep from project
-to project.
+1. **Detect the runtime.** It checks whether CoCo is running locally or in the Snowsight sandbox. Sandbox rules override later steps (conversion-only, limited prompts, no progress UI). See [Using the migration agent in Snowsight](/migrations/sma-docs/migrating-with-cortex-code/using-the-migration-agent-in-snowsight).
+2. **Check Git.** Git must be available for non-sandbox runs. If it is missing, the skill tries to install it for your platform and stops if it still cannot run.
+3. **Check the SMA CLI (Snowpark API only).** For the Snowpark API path, it locates a verified `sma` executable, saves the path, and stops if none is found. Snowpark Connect skips this check.
+4. **Load or create project configuration.** It lists saved projects or creates a new one. Project name is required. Source path, output folder, email, and company can be deferred. Config aliases such as `scos` or `snowpark_api` are normalized to canonical conversion types.
+5. **Review settings.** You accept defaults or edit settings. Groups typically include Project, Conversion, Post-Conversion (SMA-only toggles such as notebook migration), and Snowpark Connect options such as progress UI. Mid-run progress phrases are documented on [Spark to Snowpark Connect](/migrations/sma-docs/migrating-with-cortex-code/spark-to-snowpark-connect#label-coco-connect-progress-ui).
+6. **Apply stop-after-assessment (Snowpark Connect).** By default this is **yes**. On a migrate intent, the orchestrator loads the Connect assessment flow, produces a readiness report and a short narrative summary, then stops and offers to continue with full conversion. Set it to **no** to continue into conversion without that pause. Already-migrated work skips this stop.
 
-Typically, the skill will load or create a **project configuration
-file** stored as `{skill_directory}/configurations/{project_name}.json`.
+### What you should expect
 
-If existing configurations are found, you will be presented with a numbered list
-and asked whether to use an existing one or create new.
+- A saved project configuration you can reuse.
+- On Snowpark Connect: a local workspace, HTML readiness report, machine-readable assessment IR, and categories such as Ready / Light Refactor / Active Refactor (not a single numeric score).
+- On Snowpark API: no Connect-style readiness report at this stage. Assessment-like visibility comes later from SMA reports and the EWI dashboard after conversion.
 
-**If creating new**, you provide five fields:
+### Where to go next
 
-| Field | Required |
+| Path | Assessment detail |
 | --- | --- |
-| Project Name | Yes: used as the config filename |
-| Source Code Path | Recommended (can defer) |
-| Output Folder | Recommended (can defer) |
-| Customer Email | Optional |
-| Customer Company | Optional |
+| Snowpark Connect | [Assessment](/migrations/sma-docs/migrating-with-cortex-code/spark-to-snowpark-connect#label-coco-connect-assessment) |
+| Snowpark API | [Assessment](/migrations/sma-docs/migrating-with-cortex-code/spark-to-snowpark-api#label-coco-api-assessment) (points you to SMA reports / dashboard) |
+| Assessment-only session | [Using Snowflake CoCo for assessment](/migrations/sma-docs/use-cases/spark-migration-assessment-walkthrough) |
 
 Expand
 
 Show lessSee more
 
-The configuration summary displays all 18 settings grouped into three sections:
-Project, Conversion, and Post-Conversion. You can edit any setting before the
-migration starts.
-
-Key conversion settings:
-
-- **Conversion Type**: `snowpark-connect` (default) or `snowpark-api`
-- **Migration Status**: `migrate` (fresh conversion) or `already_migrated` (you
-  already have output and want to continue)
-
-Note that for all of these options, you can choose to accept default values and do
-not have to specify each of these individually.
-
-#### Note on migration phases
-
-The `snowpark-connect` migration path executes as a sequence of numbered phases.
-Progress is tracked in `{CONVERSION}/migration_state.json`: if the session is
-interrupted at any point, the skill resumes from where it left off by reading
-that file on startup.
-
-All phases produce git checkpoints inside the conversion folder so every state
-of the workload is recoverable.
-
-## Automated workflow
-
-In the first two phases, the skill was identifying what you have and getting some
-more information. The next phases should be more automated.
-
-### Phase 2: Setup and workspace creation
-
-The following set of steps will happen once the configuration has been updated.
-
-1. The skill creates a timestamped conversion folder:
-   `{output_root}/Conversion-SCOS-{TIMESTAMP}/` with `Output/`, `Reports/`, and
-   `Logs/` subdirectories.
-2. The source directory is copied into `Output/` intact.
-3. Any `.dbc` Databricks archive files are unpacked.
-4. The skill builds a **file manifest**: a sorted list of all `.py` files and
-   notebook files (`.ipynb`, Databricks native `.python`/`.scala`/`.sql`,
-   Databricks exported `.py`) in the workload.
-5. A **notebook index** is built in one pass, recording each notebook’s format,
-   language, and per-cell language counts.
-6. Dispatch mode is set: single-file workloads run inline; multi-file workloads
-   use a parallel worker pool.
-7. Git is initialized and the original source is tagged `phase-0-source`. This
-   tag is used later to render the assessment report against the unmodified
-   code.
-8. `migration_state.json` is written with the full manifest, paths, and
-   configuration.
-
-**You can expect** the folllowing after the setup is complete:
-
-- a new timestamped folder at your specified output location
-- a git-initialized workspace
-- a confirmation of how many files were found.
-
-#### Phase 2.5: Deterministic pre-processing
-
-Before any analysis or LLM work touches the code, a set of **LibCST recipes**
-runs over every Python file in the manifest. These recipes handle patterns that
-LLMs historically get wrong. An example would be silently dropping
-`SparkSession.builder.config("spark.sql.session.timeZone", "UTC")` when
-collapsing a builder chain, which shifts every timestamp in the migrated
-workload by hours.
-
-A **pre-flight syntax check** runs first: every code unit is compiled with
-`compile()` before LibCST parses it. Pre-existing syntax errors (for example,
-stray indentation in a notebook cell) are auto-fixed where a whitespace-only
-correction is safe, and recorded in `migration_state.json["preexisting_syntax"]`
-otherwise. This prevents LibCST from silently skipping broken files and lets
-downstream phases treat pre-existing errors as warnings rather than migration
-failures.
-
-**You can expect** the folllowing when this phase is done:
-
-- `# WARN:` or `# TODO:` or `# EWI:` annotations in files where mechanical patterns were detected
-- a summary of files processed and modified
-- `migration_state.json` updated with a `recipe_edits` block recording every mechanical change with its source line
-
-#### Phase 2.6: Standalone SQL rewrite
-
-Standalone `.sql` files are rewritten deterministically using **sqlglot** before
-the analyzer sees them. Patterns with safe, semantics-preserving fixes are
-applied automatically such as `EXPLAIN` drops, `GROUPING SETS` folding, and
-`CACHE`/`UNCACHE` removal. Patterns that require judgment, such as window
-functions missing an `ORDER BY` or multi-column `NOT IN`, are annotated with
-`-- TODO -` statements for the LLM fixer in a subsequent phase to handle. An audit
-block is prepended to each `.sql` file.
-
-Note that this phase is skipped for workloads that do not have any SQL.
-
-**You can expect** the following when this phase is done:
-
-- modified `.sql` files with automatic rewrites applied
-- judgment-deferred (to the LLM fixer) cases will be annotated directly in the file
-
-### Phase 3: Compatibility analysis
-
-At this point, all pre-processing should be complete, and the analysis phase begins
-in earnest. The analyzer script (`analyze_pyspark.py`) runs over every file in the manifest.
-It uses a deterministic knowledge base (`kb_rules.json`) of known
-compatibility divergences and a `safe_apis.json` allowlist (reconciled against
-the KB at load time, so documented divergences are never silently skipped) to conduct
-the analysis.
-
-The analyzer **does not call any LLM**. It classifies every code block into one
-of three outcome categories:
-
-- **Decidable**: this trigger definitively identifies a real incompatibility, and
-  writes this directly into the `analysis.json` file with a risk score.
-- **`needs_classification`**: this references an API not covered by any
-  detection source. Listed for the subsequent classification phase.
-- **`needs_adjudication`**: this trigger is token-based and can be false-positive-prone.
-  These compatibility issues are deferred to the subsequent adjudicator for
-  human-level judgment.
-
-A **supplementary blind-spot scan** runs after the script, looking for patterns
-the script may miss such as UDF and `pandas_udf` decorators, `applyInPandas`,
-`checkpoint`, JVM `._jdf`/`._jvm` access, `sparkContext`, Hadoop/HDFS paths,
-Delta operations, and ML pipeline patterns.
-
-For multi-language Databricks notebooks, `analyze_scala.py` also runs and its
-results are merged into the same `analysis.json`, with each row tagged by
-language.
-
-A deterministic gate validates `analysis.json` before the phase is recorded as
-passed.
-
-**What you can expect:** a large amount of assessment information generated in
-the `analysis.json` file at the conversion root directory. This will contain a
-row per compatibility issue found with risk scores, EWI codes, source line
-numbers, and KB rule references.
-
-#### Phase 3.1a: Unknown API classification
-
-If any `needs_classification` rows exist in `analysis.json` (APIs not covered by
-the KB or safe-API list), the skill classifies each unknown module name from its
-own knowledge, recognizing whether it belongs to the Spark/PySpark/Delta/Azure
-Synapse ecosystem or is unrelated to Spark. Spark-related modules are promoted
-to `needs_adjudication` for the next phase. Non-Spark modules are marked
-`resolution:safe` and skipped by the fixer.
-
-**What you can expect:** previously uncategorized vendor SDK calls (for example, AWS
-Glue’s `glueContext` and Azure Synapse’s `mssparkutils`) will be surfaced in the
-`analysis.json` file and queued for adjudication.
-
-#### Phase 3.1b: Adjudication
-
-A pool of adjudicator agents review every `needs_adjudication` row in
-`analysis.json`. The pool is sized by splitting the work into bounded
-chunks (capped by both file count and row count per
-chunk to prevent a single overloaded agent from over-confirming).
-
-For each row, the adjudicator reads the **full source file** for context,
-examines the matched code and the candidate KB rules that fired, and issues one
-of the below verdicts:
-
-- **`confirm`**: the code will genuinely fail or diverge with Snowpark Connect.
-  The fixer will implement a fix in a subsequent phase.
-- **`dismiss`**: the token match was a false positive in this context.
-
-Each adjudicator writes its verdicts to a private sidecar file
-(`Adjudication/chunk_{N}.json`). The coordinator merges all sidecars into the
-`analysis.json` file once the full pool completes, ensuring no concurrent write
-conflicts.
-
-It is importnat to note that **Calibration rules** will prevent over-confirming
-bu the adjudicator step. Ordinary DataFrame transforms
-(`select`, `filter`, `groupBy`, `join`, window functions) must be dismissed
-unless there is a specific documented divergence. Only hard-floor APIs
-(`dbutils`, DBFS/Delta, GraphFrames, distributed `pyspark.ml`) are always
-confirmed regardless of context.
-
-**What you can expect:** the `analysis.json` file is updated so every
-formerly-deferred row is now either confirmed (risk score, recommended fix)
-or dismissed. A summary line reports confirmed and dismissed counts.
-
-#### Phase 3.2: Assessment report
-
-The reporter script renders two artifacts from `analysis.json` and the
-**pre-analysis source** (materialized from the `phase-0-source` git tag so the
-report reflects the original unmodified code):
-
-1. **`Reports/MigrationReadinessReport.html`**: the primary assessment report generated.
-   Thie HTML report shows per-file migration effort categories (Ready / Light Refactor / Active
-   Refactor), a data dependency graph, the auto-resolved changes, and
-   all confirmed compatibility findings with their source context.
-2. **`Reports/AssessmentIR.json`**: a machine-readable intermediate
-   representation with the full compatibility analysis, data lineage graph,
-   unresolved edges, and file-level readiness classifications.
-
-The report uses the following **effort categories** to reflect the status of each file:
-
-- **Ready**: There are not compatibilty issues and this file is expected to run without
-  any fixing by an LLM.
-- **Light Refactor**: There are minor incompatibilities with low risk scores. The LLM
-  fixer is expected to resolve these issues.
-- **Active Refactor**: There are incompabilities that may not be able to be resolved
-  by the LLM fixer. This could include issues that require user input such as repointing
-  file paths to a new location.
-
-Note that these are not numeric scores. A deterministic gate confirms both files
-exist and have no unsubstituted template placeholders.
-
-**What you can expect:** at this point you have a complete readiness report
-before any code changes have been made. If you only wanted an
-assessment and not a migration, you can stop here.
-
-#### Phase 3.3 Data edge enrichment (optional)
-
-Note that if the static AST scanner left unresolved data
-dependency edges or dynamic imports, the skill offers an **LLM data-edge
-enrichment** pass. This reads the entire workload, traces dynamic call paths,
-and resolves unknowns (boto3 calls, SQL template files, `dbutils.taskValues`
-handoffs). It requires no Snowflake connection, caches its results in the
-`AssessmentIR.json` file, and typically takes a few minutes for large workloads. The
-user is asked before it runs.
-
-The results of this will be added to the `MigrationReadinessReport.html` file.
-
-#### Note on EWIs
-
-**EWI**s will be identified in the assessment phase. EWI stands for Errors,
-Warnings, and Issues:
-
-- **Conversion errors** are incompatibilies in the code that the agent recognize. Most
-  errors should be resolved by the LLM fixer, unless they are errors that will require
-  human input.
-- **Warnings** are notes written into the codebase to alert the user that there is something
-  that either changed or there is a potential behavior change in Snowflake. Warnings
-  do not require any resolution, but they should be notes during testing.
-- **Issues** is the final category referring to any potential issue that doesn’t directly
-  fit into the above categories. Most EWIs will fall into the first two categories.
-
-EWIs are placed in the code to inform the user about potential issues in the output code.
-Most of them will be automatically resolved in subsequent steps.
-
-### Phase 4: Apply fixes (parallel fixer pool)
-
-This is the core code-conversion phase. The orchestrator splits the manifest into
-**token-balanced chunks** (capped at 80,000 tokens per chunk) and dispatches up
-to 6 **fixer sub-agents in parallel per wave**. Each fixer sub-agent receives
-its assigned chunk of files, the confirmed findings from `analysis.json`,
-and a full set of rules to follow for reference.
-
-The fixer works through each file, applying the appropriate fix for each
-confirmed finding:
-
-- **EWI-coded inline annotations** (`# EWI: [SPRKCNTPY...] {message}`) are
-  embedded at each changed line.
-- For fixable constructs, the code is rewritten in-place. Examples include HOF lambda
-  capture to flattened equivalent, `to_protobuf` to Python UDF, `spark.catalog`
-  to lowercased comparison, but there are many fixes that could exist.
-- For unfixable constructs: `# EWI: TODO` annotations are placed, and the
-  finding is recorded as `needs_human_action`.
-
-The coordinator is the **sole writer** of `migration_state.json`. Fixers return
-a `CHUNK_RESULT` line with their per-chunk summary, and the coordinator updates the
-state after each wave completes. This prevents race conditions on the shared
-state file during parallel execution.
-
-After all waves complete, a deterministic **fixer gate** runs. It compiles every
-`.py` file with `py_compile`, validates every notebook as a well-formed JSON,
-confirms no migrated file is empty or missing, and checks
-that every high-risk finding (`final_risk >= 0.7`) has a fix or `# EWI:`
-marker.
-
-Note that **RDD chains** are handled holistically. The recipes deliberately skip
-`sc.*` entry points that flow into RDD-only operations so the fixer can convert
-the entire chain as a unit rather than partially migrating it.
-
-**What you can expect:** converted Python files in `Output/` with `# EWI:`
-inline annotations at every changed or flagged line, and a gate confirmation
-that all files compile.
-
-#### Phase 4a: Coverage verification gate
-
-Confirms 100% of the manifest files are present in `Output/`. If any file is
-missing, the migration stops and updates the user. This is a fast, deterministic check
-that runs as part of the orchestrator output.
-
-#### Phase 4b: Compilation verification gate
-
-Re-runs the fixer gate with `--revert-failing`. Any `.py` file that still does
-not compile is **reverted** to its baseline. A working
-original is always better than broken half-migrated syntax. Reverted files are
-reported as `fix_reverted` findings in the outpur reporting. Files that cannot
-be reverted are blocking failures. Up to 3 targeted re-fix iterations are allowed
-before escalating to the user.
-
-**What you can expect:** a guarantee that every file in `Output/` either
-compiles or has been explicitly reverted and reported.
-
-#### Phase 4c: Evidence-based verification gate
-
-This phase cross-checks the coordinator’s self-reported progress in
-`migration_state.json` against actual on-disk evidence. A file is classified as:
-
-- **`migrated`**: a genuine `# EWI:` fixer marker is present, or the file is
-  recorded done with Spark surface.
-- **`partial`**: there are Spark surface and confirmed findings, but no genuine fixer
-  edit and the file is not recorded as done.
-- **`trivial`**: no Spark elements.
-- **`not_attempted`**: missing from `Output/`.
-
-**`partial` files** get a `SPRKCNTPY0099` EWI, and are recorded in the `analysis.json`
-file. Ther are also added to `needs_human_action`. This gate is the **sole writer** of
-partial migration findings and runs exactly once after all fixer retries are complete.
-
-### Phase 5: Imports and headers
-
-A deterministic script targeting import statements runs over every file in the
-manifest. It will:
-
-1. Replace `SparkSession.builder...getOrCreate()` and the `DatabricksSession`
-   variant with `snowpark_connect.init_spark_session()`.
-2. Insert `from snowflake import snowpark_connect`.
-3. Comment out unsupported `databricks` and `delta` imports. Standard `pyspark`
-   imports are kept.
-4. Prepend a **Snowpark Connect migration header docstring** to each file, built from the
-   `# EWI:` annotations already embedded by the fixer, so the header’s
-   `Changes Overview` and `Known Limitations` sections are grounded in the
-   actual per-file findings.
-
-The transforms are the same for any execution of the agent. A gate
-verifies every file has the header, has no live `SparkSession.builder` statements
-remaining, has no unsupported imports, and references `snowpark_connect`.
-
-**What you can expect:** every output file stamped with its migration header, and
-`SparkSession` initializations replaced throughout.
-
-### Phase 6: Generate reports
-
-The report generator produces the three primary CSV artifacts consumed by the
-reporting dashboard:
-
-1. **`Reports/Issues.csv`**: every compatibility issue with EWI codes
-   (`SPRKCNTPY*`), severity, source file, and line number. EWI codes are read
-   from the `# EWI: [SPRKCNTPY...]` inline annotations in the migrated files,
-   so the report and the code are always in sync.
-2. **`Reports/InputFilesInventory.csv`**: one row per source file with path,
-   size, and migration status.
-3. **`Reports/ArtifactDependencyInventory.csv`**: all import dependencies found
-   in the workload.
-
-A gate confirms all three files exist and have data rows.
-
-Note: `MigrationReadinessReport.html` and `AssessmentIR.json` are **not**
-generated here. They were already produced in an earlier phase.
-
-**What you can expect:** the full CSV report set.
-
-#### Phase 6a: Post-run state validation
-
-A check is done to ensure that all required phase keys are
-present and non-empty in `migration_state.json`. Required keys are:
-
-- `0_5_preprocess`
-- `0_6_sql_rewrite`
-- `1_analysis`
-- `1a_assessment_report`
-- `2_fixes`
-- `2a_coverage`
-- `2b_compilation`
-- `2c_verification`
-- `3_imports`
-- `4_reports`
-
-A skipped phase must have a `skip_reason`. A missing key or a skip
-with no reason is a hard failure. This is the canonical, machine-checkable
-success criterion for the migration.
-
-#### Phase 6b: Migration feedback file (non-fatal)
-
-At this point, a structured summary of gaps in the migration is generated:
-`{CONVERSION}/Feedback/migrate_gaps.md`. This file can be shared with Snowflake
-in the interest of improving the skills. The simplest way to submit this would be
-to share with [sma-support@snowflake.com](mailto:sma-support@snowflake.com).
-
-Note that this is not a checked step. If it fails, the migration
-result is unaffected.
-
-### Phase 7: Validation (optional)
-
-After the migration completes, you are asked if you want to run the **validation
-sub-skill**. The validation skill
-executes the migrated workload end-to-end with synthetic data against a live
-Snowflake connection and compares results to the original Spark output. If
-validation completes, a `validate_feedback.md` file is generated in
-`{CONVERSION}/Feedback/`.
-
-More on this validation step is coming soon.
-
-### Phase 8: Secondary notebook conversion
-
-If the migration was invoked directly (not as part of the broader
-`spark-migration` orchestrator), you are offered the option to only run the
-`snowflake-notebook-migration` sub-skill on the migrated output. This converts
-Databricks-format notebooks to Snowflake Workspace `.ipynb` format.
-
-Note that this phase is silently skipped when invoked from the parent
-orchestrator, which handles notebook conversion as its own step.
-
-## Final output layout
-
-Copy code
-
-```
-{output_root}/
-  Conversion-SCOS-{timestamp}/
-    Output/                                ← Converted files (same structure as source)
-    Reports/
-      Issues.csv                           ← EWI issues (SPRKCNTPY* codes)
-      InputFilesInventory.csv              ← Source file inventory
-      ArtifactDependencyInventory.csv      ← Import dependencies
-      MigrationReadinessReport.html        ← Stakeholder readiness report (pre-migration view)
-      AssessmentIR.json                    ← Machine-readable assessment IR
-    Logs/                                  ← Migration log
-    Adjudication/                          ← Adjudicator sidecar verdicts
-    Feedback/
-      migrate_gaps.md                      ← Gap summary for triage
-      validate_feedback.md                 ← Validation result (if run)
-    migration_state.json                   ← Phase gate tracking and resume state
-    analysis.json                          ← Fully adjudicated compatibility analysis
-```
-
-## Deployment paths (post-migration)
-
-After the migration completes, the skill can deploy the output directly to Snowflake
-via three sub-skills:
-
-### Deploy as a Notebook
-
-Uploads the migrated `.ipynb` and supporting files to a Snowflake stage and
-creates a `NOTEBOOK` object with a live version. Returns a Snowsight deeplink.
-Opt-in headless validation is available via `EXECUTE NOTEBOOK`.
-
-### Deploy as a Code Bundle
-
-Generates a `code_bundle.yml` spec, uploads the `.py` project to a stage, and
-creates a `CODE BUNDLE` object. Supports both warehouse-runtime and compute pool
-targets. Opt-in validation via `EXECUTE CODE BUNDLE`.
-
-### Migrate to dbt
-
-Generates a full dbt project structure: `dbt_project.yml`, `profiles.yml`, model
-files (`.py` wrappers or `.sql`), source/model YAMLs, singular parity
-tests, and divergence scaffolds. Deploys as a `DBT PROJECT` object via
-`snow dbt deploy`. Opt-in `dbt build` and parity testing on explicit request.
-
-## Resumption
-
-The skill probes the output root on every startup for a `Conversion-*`
-folder with a completed assessment
-(`migration_state.json :: phases_completed.1a_assessment_report.status == "passed"`).
-If found, it offers to continue rather than restarting from
-Phase 0. Mid-migration context loss (for example, a long-running session that
-gets summarized) is recovered the same way. All coordinator state is restored
-from `migration_state.json`.
-
-## Additional questions
-
-For any questions or concerns on the `spark-migration` skill or migrating with Cortex Code,
-reach out to [sma-support@snowflake.com](mailto:sma-support@snowflake.com).
+## Notes on notebook migration
+
+Databricks and Jupyter notebooks can appear before, during, or after Spark conversion. The orchestrator can hand off to a bundled notebook migration flow that turns Databricks notebook formats into Snowflake Workspace `.ipynb` files. This is a **migration, not a rewrite**: compatible cells stay as-is; only incompatible patterns are fixed or flagged. Publishing a finished `.ipynb` as a Snowflake Notebook object is a separate deploy step ([Deploy as a Notebook](/migrations/sma-docs/migrating-with-cortex-code/deployment-patterns/notebook)).
+
+### When notebook migration runs
+
+- **After Connect or Snowpark API conversion** (orchestrator mode), when notebooks are present and `run_notebook_migration` is enabled. Updates land in place under the conversion `Output/` tree.
+- **On its own**, when you ask for Databricks notebook work without a full project conversion (for example “migrate databricks”, “convert dbx”, “databricks to snowflake”, “migrate notebook”). Standalone mode targets Snowpark Connect setup for PySpark notebooks and can optionally open a PR or upload to Workspace.
+
+### What inputs it accepts
+
+Output is always `.ipynb`. Existing `.ipynb` names stay unchanged. Other Databricks formats (native JSON such as `.python` / `.scala` / `.sql`, exported text with a `# Databricks notebook source` header, and similar) get `.ipynb` **appended** to the full original filename so stems do not collide. Mixed-language notebooks (`%python`, `%scala`, `%sql`, and similar) are handled cell by cell.
+
+### What changes (and what does not)
+
+Typical fixes: magic commands, SQL cell result references (`_sqldf` and related), Databricks helpers (`dbutils.*`, `display()`), and migration notes for unsupported surfaces (for example RDD or streaming).
+
+Do not expect variable renames, best-practice rewrites, or extra boilerplate that was not in the source, except a Snowpark Connect bootstrap cell when PySpark notebooks need session init before imports. Snowpark API runs skip that cell when SMA already rewrote the session and API surface.
+
+### Prerequisites
+
+- `uv` for scan and validation scripts
+- Standalone GitHub workflow: `git` and `gh`
+- Orchestrator mode: an existing conversion `Output/` tree that still contains notebooks
+
+Path-specific notes: [Spark to Snowpark Connect](/migrations/sma-docs/migrating-with-cortex-code/spark-to-snowpark-connect#label-coco-connect-deployment) and [Spark to Snowpark API](/migrations/sma-docs/migrating-with-cortex-code/spark-to-snowpark-api#label-coco-api-notebook-migration).
+
+## Conversion
+
+Conversion is where the orchestrator picks a conversion type and migration status, then hands off to a path that owns the rewrite.
+
+### What the orchestrator does
+
+1. **Resolve conversion type and migration status.** Unset conversion type defaults to Snowpark Connect. Unset migration status is asked (`migrate` vs `already_migrated`). If config and your words disagree (for example config says Snowpark API but you ask for Connect), the skill confirms before continuing.
+2. **Dispatch by path.**
+
+| Migration status | Conversion type | Continues in |
+| --- | --- | --- |
+| `migrate` | Snowpark Connect (default) | [Spark to Snowpark Connect](/migrations/sma-docs/migrating-with-cortex-code/spark-to-snowpark-connect) |
+| `migrate` | Snowpark API | [Spark to Snowpark API](/migrations/sma-docs/migrating-with-cortex-code/spark-to-snowpark-api#label-coco-api-conversion) |
+| `already_migrated` | Snowpark Connect | [Resume](/migrations/sma-docs/migrating-with-cortex-code/spark-to-snowpark-connect#label-coco-connect-resume) |
+| `already_migrated` | Snowpark API | [Post-conversion pipeline](/migrations/sma-docs/migrating-with-cortex-code/spark-to-snowpark-api#label-coco-api-validation) |
+
+Expand
+
+Show lessSee more
+
+3. **Pass project context.** Source, output, email, company, and project name go to the child path. After dispatch, that path owns the run and its final summary. Control does not return to the orchestrator until the path finishes or you abort.
+4. **Language routing inside the path.** Snowpark Connect supports PySpark, Spark Scala, and Spark Java. Snowpark API is Python only; Scala is offered a switch to Connect.
+
+### What you should expect
+
+- A timestamped conversion workspace (Connect) or an SMA output layout (API).
+- Original sources left unchanged; work happens on a copy.
+- Reports, inline markers for remaining work, and resume state for interrupted runs.
+- Progress dashboard on local Desktop/CLI Connect runs (not in Snowsight sandbox).
+
+### Where to go next
+
+| Path | Conversion detail |
+| --- | --- |
+| Snowpark Connect | [Conversion](/migrations/sma-docs/migrating-with-cortex-code/spark-to-snowpark-connect#label-coco-connect-conversion) |
+| Snowpark API | [Conversion](/migrations/sma-docs/migrating-with-cortex-code/spark-to-snowpark-api#label-coco-api-conversion) |
+| Snowsight single-file | [Using the migration agent in Snowsight](/migrations/sma-docs/migrating-with-cortex-code/using-the-migration-agent-in-snowsight) |
+
+Expand
+
+Show lessSee more
+
+## Validation
+
+Validation covers already-migrated workflows, direct SMA maintenance intents, and optional parity checks after conversion. The orchestrator either routes you into a path’s validation pipeline or, when you supply a fully specified converted workload, into a language-specific validator.
+
+### What the orchestrator does
+
+1. **Already-migrated output.** You provide (or confirm) an output path that contains `Output/` and `Reports/`. The skill resolves legacy SMA layouts when needed, then dispatches to the matching path’s post-conversion or validation entry.
+2. **Direct SMA intents.** Phrases such as “open sma dashboard”, “fix ewis”, “run stage conversion”, or “resume dvp” force Snowpark API + already-migrated, skip the SMA CLI check, and run only the requested post-conversion steps. See [Spark to Snowpark API](/migrations/sma-docs/migrating-with-cortex-code/spark-to-snowpark-api#label-coco-api-validation).
+3. **Fully specified validation.** When you supply a converted root with `Output/`, the original source, explicit entrypoints, matching source paths, a Snowflake connection, and a model, the orchestrator skips normal config and teardown prompts and loads a validator by entrypoint language (Python, Scala, or Java). Mixed JVM and Python entrypoints are not one batch.
+4. **Optional validation after Connect conversion.** After a successful Connect migration, the Connect path can offer end-to-end synthetic validation. That offer and the validator itself are documented on the Connect page.
+
+### What you should expect
+
+- Synthetic or harness-based checks, not full business data acceptance.
+- On Snowpark API: EWI dashboard, optional EWI fixer, stage path rewrite, and DVP.
+- On Snowpark Connect: optional parity-style validation artifacts under the conversion folder.
+- Clear next steps to test with real data yourself.
+
+### Where to go next
+
+| Path | Validation detail |
+| --- | --- |
+| Snowpark Connect | [Validation](/migrations/sma-docs/migrating-with-cortex-code/spark-to-snowpark-connect#label-coco-connect-validation) |
+| Snowpark API | [Validation](/migrations/sma-docs/migrating-with-cortex-code/spark-to-snowpark-api#label-coco-api-validation) |
+
+Expand
+
+Show lessSee more
+
+## Deployment
+
+Deployment is a separate intent. The orchestrator skips conversion routing and dispatches to a deploy skill.
+
+### What the orchestrator does
+
+1. **Match the deploy target** from your prompt (notebook, code bundle, or dbt).
+2. **Pass deploy context** such as project directory, main file or entrypoint, database, schema, stage, warehouse, object name, and connection.
+3. **Hand off.** The deploy skill runs its own blocking approvals and owns its final summary.
+
+### Deployment targets
+
+#### Deploy as a Notebook
+
+Expect stage upload of a notebook project, a `NOTEBOOK` object, and a Snowsight link. Optional headless validation uses `EXECUTE NOTEBOOK`.
+
+See [Deploy as a Notebook](/migrations/sma-docs/migrating-with-cortex-code/deployment-patterns/notebook).
+
+#### Deploy as a Code Bundle
+
+Expect either a durable `CODE BUNDLE` for a migrated project or an inline Spark-type code bundle submission for a raw Spark project. Code Bundles may require account enablement.
+
+See [Deploy as a Code Bundle](/migrations/sma-docs/migrating-with-cortex-code/deployment-patterns/code-bundle).
+
+#### Migrate to dbt
+
+Expect a generated dbt project, parity checks, grant approval, then handoff to Snowflake dbt deploy.
+
+See [Migrate to dbt](/migrations/sma-docs/migrating-with-cortex-code/deployment-patterns/dbt).
+
+For a short comparison of the three targets, see [Deployment patterns](/migrations/sma-docs/migrating-with-cortex-code/deployment-patterns).
+
+## Related
+
+- [Getting started](/migrations/sma-docs/migrating-with-cortex-code/getting-started)
+- [Migrating to Snowpark Connect walkthrough](/migrations/sma-docs/use-cases/migrating-to-snowpark-connect-walkthrough)
+- [SMA application](/migrations/sma-docs/sma-application/README)
+
+For questions about the spark-migration skill, contact [sma-support@snowflake.com](mailto:sma-support@snowflake.com).

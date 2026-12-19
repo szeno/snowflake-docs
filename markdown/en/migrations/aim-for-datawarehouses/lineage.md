@@ -20,12 +20,22 @@ Show lessSee more
 
 ### Open the Migration Dashboard
 
-- **In the AIM app**: Select the **Tracker** tab, then select **Assessment**. The dashboard opens in the app.
-- **In Snowflake CoCo CLI**: When the assessment finishes, the Snowflake AIM Agent for Data Warehouses opens the Migration Dashboard in your browser. To open it later, ask the agent:
+You can open the Migration Dashboard from the AIM app or from Snowflake CoCo CLI, where the Snowflake AIM Agent for Data Warehouses is bundled. Both show the same dashboard and the same lineage views.
 
-  ```
-  Open the Migration Dashboard for my current migration project
-  ```
+**In the AIM app**
+
+1. Select the **Tracker** tab.
+2. Select **Assessment**. The dashboard opens in the app.
+
+**In Snowflake CoCo CLI**
+
+1. From your migration project directory, start Snowflake CoCo CLI and run an assessment with the Snowflake AIM Agent for Data Warehouses. When the assessment finishes, the agent opens the Migration Dashboard in your browser and tells you its address, for example `http://127.0.0.1:<port>/assessment`.
+2. To open the dashboard later, ask the agent:
+
+   ```
+   Open the Migration Dashboard for my current migration project
+   ```
+3. To go straight to Object lineage, add `/discovery?lineage=object` to the dashboard address in your browser, for example `http://127.0.0.1:<port>/assessment/discovery?lineage=object`.
 
 The static HTML assessment report in the `assessment/report` folder also has a **Lineage** section. It includes the Data Lineage map. Object Lineage is available only in the interactive Migration Dashboard, so the report shows a prompt you can copy to open it.
 
@@ -69,7 +79,7 @@ Each arrow carries badges for its relation, such as `SELECT`, `INSERT`, `UPDATE`
 
 ### Explore the lineage of an object
 
-1. Open the Migration Dashboard, select **Discovery**, and then select **Lineage** › **Object lineage**.
+1. [Open the Migration Dashboard](#label-open-the-migration-dashboard) in the AIM app or in Snowflake CoCo CLI, select **Discovery**, and then select **Lineage** › **Object lineage**.
 
    Until you choose a root, the view shows **Start with a registry object**.
 2. In **Find a root object…**, type part of an object’s name, then select the object in the list to add it as a root.
@@ -106,13 +116,13 @@ Select **Refresh** to reload the graph after the agent changes your project.
 
 ## Business use case lineage
 
-**Wave planning** is a preview section of the Migration Dashboard. It lists the business use cases found in your workload; each one groups the objects that serve one business flow. To see a use case’s lineage, open **Wave planning**, select the business use case, and then select the **Lineage** tab.
+**Wave planning** is a preview section of the Migration Dashboard. It lists the business use cases found in your workload; each one groups the objects that serve one business flow. To see a use case’s lineage, [open the Migration Dashboard](#label-open-the-migration-dashboard) in the AIM app or in Snowflake CoCo CLI, select **Wave planning**, select the business use case, and then select the **Lineage** tab.
 
 The graph works like Object lineage, with the use case’s own objects in place of roots. Use **Search objects in this graph…** to find an object, and **Object limit** to cap how many objects the graph draws.
 
 ## Export lineage to CSV files
 
-To use lineage outside the dashboard, for example in a spreadsheet or a data catalog, ask the agent to export it. Copy this prompt into the Snowflake AIM Agent for Data Warehouses, in the AIM app or in Snowflake CoCo CLI:
+To use lineage outside the dashboard, for example in a spreadsheet or a data catalog, ask the agent to export it. Copy this prompt into the Snowflake AIM Agent for Data Warehouses. In the AIM app, send it to the agent of your migration project. In Snowflake CoCo CLI, start CoCo from your migration project directory and paste it at the prompt.
 
 ```
 Export the lineage of my current migration project to three CSV files in a lineage-export folder in the project. Use the assessment results and the source code in the project; don't connect to the source database.

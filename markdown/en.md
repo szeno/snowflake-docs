@@ -104,7 +104,7 @@ Write applications that extend Snowflake, act as a client, or act as an integrat
 
 [Snowpark API](/en/developer-guide/snowpark/index)
 
-[Snowflake CLI](/en/developer-guide/snowflake-cli/index)
+[Snowflake CLI](/en/developer-guide/snowflake-cli)
 
 [Snowflake-managed MCP server](/en/user-guide/snowflake-cortex/cortex-agents-mcp)
 
@@ -160,45 +160,53 @@ New features, enhancements, and important behavior changes introduced in the mos
 
 ### Recent Release Highlights
 
+[generally available
+
+November 18, 2026
+
+Cortex Agent SDK
+
+The Cortex Agent SDK is now generally available for Python and TypeScript with version 1.0.0. Use the SDK to build applications that run Cortex Agents and Cortex Code, stream responses, maintain…](/en/release-notes/2026/other/2026-11-18-cortex-agent-sdk-ga)
+
+[generally available
+
+November 11, 2026
+
+Semantic view materializations
+
+Semantic view materializations are now generally available and are no longer in Preview. With materializations, you can pre-aggregate frequently queried dimensions and metrics in a semantic view to…](/en/release-notes/2026/other/2026-11-11-semantic-view-materializations-ga)
+
+[generally available
+
+November 2, 2026
+
+CoCo automations
+
+CoCo automations are now generally available and are no longer in Preview. Automations let you schedule recurring, unattended CoCo runs that execute in a Snowflake-managed sandbox. Each run creates a…](/en/release-notes/2026/other/2026-11-02-cortex-code-automations-ga)
+
+[generally available
+
+November 2, 2026
+
+Open Data Sharing
+
+Sharing live Iceberg table data with non-Snowflake consumers through Iceberg REST Catalog APIs is now generally available.](/en/release-notes/2026/other/2026-11-02-open-data-sharing-ga)
+
 [preview
 
-On September 30th, 2025
+December 15, 2026
 
-Declarative Sharing - Preview
+DeepSeek V4.1 Flash 1214 model
 
-Snowflake is pleased to announce the preview of Declarative Sharing. Declarative Sharing in the Snowflake Native App Framework enables providers to share and sell data products, and to enhance those apps by including notebooks that help Snowflake consumers visualize data.](/en/developer-guide/declarative-sharing/about)
+The deepseek-v4.1-flash-1214 model is now available in Public Preview in Cortex Inference.](/en/release-notes/2026/other/2026-12-15-deepseek-v4-1-flash-1214-preview)
 
 [preview
 
-On June 2nd, 2025
+December 14, 2026
 
-Snowpipe Streaming with High-Performance Architecture
+Adaptive RSS in Snowflake CoCo
 
-Snowflake is pleased to announce the preview of the Snowpipe Streaming high-performance architecture. This next-generation implementation delivers significantly enhanced throughput and optimized streaming performance with a predictable, throughput-based pricing model.](/en/user-guide/snowpipe-streaming/snowpipe-streaming-high-performance-overview)
-
-[generally available
-
-On May 5th, 2025
-
-Release channels for Snowflake Native Apps](/en/developer-guide/native-apps/release-channels)
-
-[generally available
-
-On May 23rd, 2025
-
-Search optimization: Support for Apache Iceberg™ tables](/en/user-guide/search-optimization/queries-that-benefit.html#label-search-optimization-service-iceberg)
-
-[generally available
-
-On May 23rd, 2025
-
-Query Acceleration Service: Support for Apache Iceberg™ tables](/en/user-guide/query-acceleration-service)
-
-[generally available
-
-On May 23rd, 2025
-
-Triggered tasks: Support for streams hosted on directory tables and data shares](/en/user-guide/tasks-triggered)
+Adaptive RSS is now available in preview for CoCo in Snowsight across all accounts. Support for CoCo mode, CoCo Desktop, and CoCo CLI is coming soon.](/en/release-notes/2026/other/2026-12-14-coco-adaptive-preview)
 
 ### Announcements
 

@@ -2,7 +2,7 @@
 
 Note
 
-By default, requests to the Cortex Agent REST API time out after 15 minutes. To run longer requests, set the `background` field to `true` in the request body. Background runs time out after 6 hours, and you can reconnect to them with the [Stream Agent Run](#stream-agent-run) endpoint. Background runs are generally available on AWS and Azure, and they’re only available when you use threads to manage conversation history.
+By default, requests to the Cortex Agent REST API time out after 15 minutes. To run longer requests, set the `background` field to `true` in the request body. Background runs time out after 6 hours, and you can reconnect to them with the [Stream Agent Run](#stream-agent-run) endpoint. Background runs are generally available, and they’re only available when you use threads to manage conversation history.
 
 Requests are subject to [Cortex Agents rate limits](/user-guide/snowflake-cortex/cortex-agents#label-cortex-agents-rate-limits).
 

@@ -218,7 +218,7 @@ The command ends with a period (.), which specifies the current working director
       1. We recommend using [Snowflake CLI](/developer-guide/snowflake-cli/index)
          to authenticate your local Docker instance with the image
          registry for your Snowflake account. Make sure that you configured Snowflake CLI to connect to Snowflake. For more information,
-         see [Configuring Snowflake CLI and connecting to Snowflake](/developer-guide/snowflake-cli/connecting/connect).
+         see [Sign in and run your first query](/developer-guide/snowflake-cli/connecting/connect).
       2. To authenticate, execute the following Snowflake CLI command:
 
          Copy code

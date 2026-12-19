@@ -27,7 +27,6 @@ SELECT SYSTEM$TYPEOF('a');
 | [SYSTEM$ADD\_EVENT (for Snowflake Scripting)](/sql-reference/functions/system_add_event) |  |
 | [SYSTEM$ADD\_PRIVATELINK\_ENDPOINT\_HOSTNAME](/sql-reference/functions/system_add_privatelink_endpoint_hostname) |  |
 | [SYSTEM$ADD\_REFERENCE](/sql-reference/functions/system_add_reference) |  |
-| [SYSTEM$ALLOW\_PROVIDER\_TO\_SHARE\_INTO\_VPS](/sql-reference/functions/system_allow_provider_to_share_into_vps) |  |
 | [SYSTEM$AUTHORIZE\_PRIVATELINK](/sql-reference/functions/system_authorize_privatelink) |  |
 | [SYSTEM$AUTHORIZE\_STAGE\_PRIVATELINK\_ACCESS](/sql-reference/functions/system_authorize_stage_privatelink_access) |  |
 | [SYSTEM$AUTHORIZE\_SNOWFLAKE\_MANAGED\_STORAGE\_VOLUME\_PRIVATELINK\_ACCESS](/sql-reference/functions/system_authorize_snowflake_managed_storage_volume_privatelink_access) |  |
@@ -64,13 +63,13 @@ SELECT SYSTEM$TYPEOF('a');
 | [SYSTEM$ENABLE\_FEATURE\_GROUPS](/sql-reference/functions/system_enable_feature_groups) |  |
 | [SYSTEM$ENABLE\_GLOBAL\_DATA\_SHARING\_FOR\_ACCOUNT](/sql-reference/functions/system_enable_global_data_sharing_for_account) |  |
 | [SYSTEM$ENABLE\_PREVIEW\_ACCESS](/sql-reference/functions/system_enable_preview_access) |  |
+| [SYSTEM$ENABLE\_SHARING\_FROM\_PROVIDER\_ACCOUNT](/sql-reference/functions/system_enable_sharing_from_provider_account) |  |
 | [SYSTEM$END\_DEBUG\_APPLICATION](/sql-reference/functions/system_end_debug_application) |  |
 | [SYSTEM$ENFORCE\_PRIVATELINK\_ACCESS\_ONLY](/sql-reference/functions/system_enforce_privatelink_access_only) |  |
 | [SYSTEM$FINISH\_OAUTH\_FLOW](/sql-reference/functions/system_finish_oauth_flow) |  |
 | [SYSTEM$GDS\_CREATE\_DATABASE\_FROM\_LISTING](/sql-reference/functions/system_gds_create_database_from_listing) |  |
 | [SYSTEM$GDS\_GET\_AVAILABLE\_LISTINGS](/sql-reference/functions/system_gds_get_available_listings) |  |
 | [SYSTEM$GDS\_REQUEST\_LISTING](/sql-reference/functions/system_gds_request_listing) |  |
-| [SYSTEM$GENERATE\_CROSS\_REGION\_GROUP\_SHARING\_TOKEN](/sql-reference/functions/system_generate_cross_region_group_sharing_token) |  |
 | [SYSTEM$GET\_REMOTE\_STANDARD\_LISTING\_STATUS](/sql-reference/functions/system_get_remote_standard_listing_status) |  |
 | [SYSTEM$GLOBAL\_ACCOUNT\_SET\_PARAMETER](/sql-reference/functions/system_global_account_set_parameter) |  |
 | [SYSTEM$INGEST\_REBIND\_PIPE](/sql-reference/functions/system_ingest_rebind_pipe) |  |
@@ -115,7 +114,6 @@ SELECT SYSTEM$TYPEOF('a');
 | [SYSTEM$SET\_REFERENCE](/sql-reference/functions/system_set_reference) |  |
 | [SYSTEM$SET\_ROW\_TIMESTAMP\_ON\_ALL\_SUPPORTED\_TABLES](/sql-reference/functions/system_set_row_timestamp_on_all_supported_tables) |  |
 | [SYSTEM$SET\_ZEROCOPY\_METADATA\_AUTO\_REFRESH\_INTERVAL](/sql-reference/functions/system_set_zerocopy_metadata_auto_refresh_interval) |  |
-| [SYSTEM$SHOW\_ALLOWED\_PROVIDER\_ORGANIZATIONS](/sql-reference/functions/system_show_allowed_provider_organizations) |  |
 | [SYSTEM$SNOWFLAKE\_MANAGED\_STORAGE\_VOLUME\_PUBLIC\_ACCESS\_STATUS](/sql-reference/functions/system_snowflake_managed_storage_volume_public_access_status) |  |
 | [SYSTEM$SNOWPIPE\_STREAMING\_UPDATE\_CHANNEL\_OFFSET\_TOKEN](/sql-reference/functions/system_snowpipe_streaming_update_channel_offset_token) |  |
 | [SYSTEM$START\_OAUTH\_FLOW](/sql-reference/functions/system_start_oauth_flow) |  |

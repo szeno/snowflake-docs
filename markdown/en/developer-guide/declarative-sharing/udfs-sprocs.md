@@ -1,8 +1,16 @@
 # User-Defined Functions and Stored Procedures in Declarative Shared Native Applications
 
-Feature — Generally Available
+Deprecated
 
-Support for Snowflake Declarative Shares is available to all accounts.
+Declarative Sharing is deprecated. Don’t use it for new listings. This documentation
+remains available for providers and consumers of existing Declarative Sharing
+applications.
+
+- To share data, semantic views, Cortex Agents, or secure UDFs, use a
+  [Secure Share listing](/collaboration/provider-listings-choose-product-type).
+- To share data together with code, such as stored procedures, a custom UI, or
+  containerized services, use a
+  [Native App](/developer-guide/native-apps/native-apps-about).
 
 Declarative Shares can include [stored procedures](/developer-guide/stored-procedure/stored-procedures-overview) and [user-defined functions](/developer-guide/udf/udf-overview) (UDFs) to
 query, visualize, and explore the data. This topic describes how to include

@@ -88,7 +88,7 @@ Tip
 
 Useful links:
 
-- [Configuring Snowflake CLI and connecting to Snowflake](/developer-guide/snowflake-cli/connecting/connect) documentation
+- [Sign in and run your first query](/developer-guide/snowflake-cli/connecting/connect) documentation
 
 ### Differences in the configuration files
 
@@ -102,16 +102,16 @@ Useful links:
 
   Snowflake CLI uses TOML [configuration files](/developer-guide/snowflake-cli/connecting/configure-cli) for connections and tool settings.
   By default, the configuration has no SQL `[variables]` section. For variables, use `-D` or `--variable` on `snow sql`, or define an `env` section in a `snowflake.yml` [project definition file](/developer-guide/snowflake-cli/project-definitions/use-sql-variables).
-  `config.toml` lives in the directory described in [Location of the `.toml` configuration file](/developer-guide/snowflake-cli/connecting/configure-cli#label-cli-config-locations). That directory is `$SNOWFLAKE_HOME` when the variable is set and the directory exists. When `SNOWFLAKE_HOME` isn’t set, the directory is `~/.snowflake` if that directory exists. Otherwise it is a system directory: `~/.config/snowflake` on Linux, `~/Library/Application Support/snowflake` on macOS, or `%USERPROFILE%\AppData\Local\snowflake` on Windows.
+  `config.toml` lives in the directory described in [Find and edit `config.toml`](/developer-guide/snowflake-cli/connecting/configure-cli#label-cli-config-locations). That directory is `$SNOWFLAKE_HOME` when the variable is set and the directory exists. When `SNOWFLAKE_HOME` isn’t set, the directory is `~/.snowflake` if that directory exists. Otherwise it is a system directory: `~/.config/snowflake` on Linux, `~/Library/Application Support/snowflake` on macOS, or `%USERPROFILE%\AppData\Local\snowflake` on Windows.
   A `SNOWFLAKE_HOME` value that points at a missing directory is ignored, and Snowflake CLI doesn’t then use `~/.snowflake`. Create the directory first.
   If `connections.toml` exists in that directory, connections are read from it and connection entries in `config.toml` are ignored. `default_connection_name` is still read from `config.toml`.
   `--config-file` selects a specific `config.toml`. It doesn’t move `connections.toml`.
   Run `snow --info` and read `default_config_file_path` to see the file this installation uses.
-  For more information, see [Location of the `.toml` configuration file](/developer-guide/snowflake-cli/connecting/configure-cli#label-cli-config-locations) and the [snow](/developer-guide/snowflake-cli/command-reference/snow) command reference.
+  For more information, see [Find and edit `config.toml`](/developer-guide/snowflake-cli/connecting/configure-cli#label-cli-config-locations) and the [snow](/developer-guide/snowflake-cli/command-reference/snow) command reference.
 
 ### Find the Snowflake CLI default configuration file
 
-The location of the default Snowflake CLI configuration depends on your system and is determined by the order specified in [Location of the `.toml` configuration file](/developer-guide/snowflake-cli/connecting/configure-cli#label-cli-config-locations).
+The location of the default Snowflake CLI configuration depends on your system and is determined by the order specified in [Find and edit `config.toml`](/developer-guide/snowflake-cli/connecting/configure-cli#label-cli-config-locations).
 
 - To find the value of the `default_config_file_path` parameter for your Snowflake CLI installation, run the `snow --info` command as shown:
 
@@ -187,7 +187,7 @@ If `connections.toml` exists, add the connection there as a top-level `[your_con
         Write integers and Booleans as described in [Values saved on the connection](/developer-guide/snowflake-cli/command-reference/helpers-commands/import-snowsql-connections#label-snowcli-import-snowsql-saved-values). If the value is left as the string `"false"`, the connector treats it as true.
      4. Add or set `default_connection_name = "your_connection_name"` at the top level of `config.toml`, including when the connection itself was written to `connections.toml` (see [Set the default connection](/developer-guide/snowflake-cli/connecting/configure-connections#label-cli-set-default-connection)).
    - Use the `snow connection add` and `snow connection set-default` commands.
-     For more information, see [Manage or add your connections to Snowflake with the `snow connection` commands](/developer-guide/snowflake-cli/connecting/configure-connections#label-snowcli-snow-connection-command).
+     For more information, see [Manage and troubleshoot connections](/developer-guide/snowflake-cli/connecting/configure-connections#label-snowcli-snow-connection-command).
 
 ### Manually migrate your named connection configurations
 
@@ -214,7 +214,7 @@ If `connections.toml` exists, add each connection there as a top-level `[your_co
         Copying only `[connections.dev]` doesn’t include the account that lived on `[connections]`. The import doesn’t copy those unnamed keys onto a named connection either. Include the account and any other keys that lived only on the unnamed section. The import copies `login_timeout`, `client_session_keep_alive`, `ocsp_fail_open`, `insecure_mode`, and `client_store_temporary_credential` from `[options]` when the connection omits them. Copying the connection yourself doesn’t include those values, so add them when you want them.
      3. Rename the parameters as described in [Manually migrate the default connection configuration](#label-snowsql-migration-set-default-config).
    - Use the `snow connection add` command.
-     For more information, see [Manage or add your connections to Snowflake with the `snow connection` commands](/developer-guide/snowflake-cli/connecting/configure-connections#label-snowcli-snow-connection-command).
+     For more information, see [Manage and troubleshoot connections](/developer-guide/snowflake-cli/connecting/configure-connections#label-snowcli-snow-connection-command).
 
 ### Configure logs
 
@@ -657,7 +657,7 @@ The following table shows how SnowSQL features are integrated into Snowflake CLI
 
 | SnowSQL feature | Snowflake CLI implementation |
 | --- | --- |
-| Global configuration file (`~/.snowsql/config`) in an INI-style format. | Configuration uses TOML. For the directory, `connections.toml`, and `--config-file`, see [Location of the `.toml` configuration file](/developer-guide/snowflake-cli/connecting/configure-cli#label-cli-config-locations). |
+| Global configuration file (`~/.snowsql/config`) in an INI-style format. | Configuration uses TOML. For the directory, `connections.toml`, and `--config-file`, see [Find and edit `config.toml`](/developer-guide/snowflake-cli/connecting/configure-cli#label-cli-config-locations). |
 | Connection configuration through command-line options supports everything the Snowflake Connector for Python supports. | Runtime connection flags on commands such as `snow sql` override the connection for that run; they don’t save a connection. To save a connection, use [snow connection add](/developer-guide/snowflake-cli/command-reference/connection-commands/add-connection). |
 | Connection testing via the `--probe-connection` command-line option. This option is mainly used to print out the TLS/SSL certificate chain. | `snow connection test` tests whether a session can be created. `--enable-diag` writes a diagnostic report; `--print-diag` prints that diagnostic. This isn’t a drop-in TLS chain dump. For more information, see [snow connection test](/developer-guide/snowflake-cli/command-reference/connection-commands/test-connection). |
 | Ability to generate and display a JWT token based on the `user`, `account`, and `private-key-path` parameters. | Use the `snow connection generate-jwt` command. For more information, see [snow connection generate-jwt](/developer-guide/snowflake-cli/command-reference/connection-commands/generate-jwt). |

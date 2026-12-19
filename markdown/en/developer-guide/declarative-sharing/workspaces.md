@@ -1,8 +1,16 @@
 # Share a workspace in a Declarative Share
 
-Feature — Generally Available
+Deprecated
 
-Support for Snowflake Declarative Shares is available to all accounts.
+Declarative Sharing is deprecated. Don’t use it for new listings. This documentation
+remains available for providers and consumers of existing Declarative Sharing
+applications.
+
+- To share data, semantic views, Cortex Agents, or secure UDFs, use a
+  [Secure Share listing](/collaboration/provider-listings-choose-product-type).
+- To share data together with code, such as stored procedures, a custom UI, or
+  containerized services, use a
+  [Native App](/developer-guide/native-apps/native-apps-about).
 
 With workspace sharing, you can share a whole directory of files and folders as part of your
 Declarative Share. You point a workspace at a directory in your application package, and

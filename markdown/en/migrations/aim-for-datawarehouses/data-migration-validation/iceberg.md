@@ -45,7 +45,7 @@ Every Iceberg extract requires `extraction.externalStage`, unless the table sets
 | --- | --- |
 | Azure Synapse (dedicated and serverless) | `cet_as` or `cloud_direct` |
 | Google BigQuery | `export_data` |
-| IBM DB2 | `cloud_direct` only, with `storageMode: compatible`. `regular` and `storageMode: native` are rejected. |
+| IBM DB2 | `cloud_direct` only. `regular` is rejected. |
 | Oracle | `regular` or `cloud_direct`. `dbms_cloud` is not supported for Iceberg. |
 | SQL Server | `cet_as`, `cloud_direct`, or `regular` with `use_bcp = false` |
 
@@ -280,12 +280,17 @@ Some sources have their own native mappings:
 | Azure Synapse | `DATETIME2(n)` with `n` up to 6 | `TIMESTAMP_NTZ(6)` |
 | Azure Synapse | `TIME(n)` with `n` up to 6 | `TIME` |
 | Azure Synapse | `DATE`, `DATETIME`, `SMALLDATETIME`, `DATETIMEOFFSET` | `VARCHAR` |
+| IBM DB2 | `TIMESTAMP(0)` to `TIMESTAMP(6)` | `TIMESTAMP_NTZ(6)` |
+| IBM DB2 | `TIMESTAMP(7)` to `TIMESTAMP(9)` | `TIMESTAMP_NTZ(9)` |
+| IBM DB2 | `DECFLOAT`, `GRAPHIC` | `VARCHAR` |
 
 Expand
 
 Show lessSee more
 
-An Oracle `TIMESTAMP(7)` to `TIMESTAMP(9)` value must fall between 1677-09-21 and 2262-04-11. The Worker stops the extract with an error for a value outside that range.
+An Oracle or IBM DB2 `TIMESTAMP(7)` to `TIMESTAMP(9)` value must fall between 1677-09-21 and 2262-04-11. The Worker stops the extract with an error that names the column for a value outside that range.
+
+An IBM DB2 `TIMESTAMP(10)` to `TIMESTAMP(12)` column has no native Iceberg type, because Iceberg keeps at most nine fractional digits. The workflow fails before it creates the table and names the column. Use `storageMode: compatible` for that table.
 
 On Azure Synapse, configuration validation rejects a `columnTypeMappings` entry or a `customColumnTransforms` rule that would store a `DATETIMEOFFSET`, or a `TIME` or `DATETIME2` column with more than six fractional digits, as a time or timestamp type under `storageMode: native`. Those values can’t be stored without losing digits or the offset. Keep them as `VARCHAR`, or use `storageMode: compatible`.
 
@@ -404,7 +409,7 @@ What each level does against this profile:
 
 - **Schema (L1)** checks names, types, and precision against the spec v2 types. Expected differences are widened integers, `FLOAT` and `REAL` as `DOUBLE`, and time, timestamps, and large character values as `VARCHAR`.
 - **Metrics (L2)** runs on Iceberg tables. A column that the profile stores as `VARCHAR` when its source type isn’t text is left out of the metrics query, unless a metric reads that text as the source type. Each column left out gets a `WARNING` row whose `EVALUATION_CRITERIA` names the reason: `NO_COMPARABLE_METRIC` when no metric reads the stored text, or `CAST_NOT_TOTAL` when the parser can’t read every source value. Results written by an earlier release show `FLATTENED_TO_VARCHAR` instead. Row validation still compares those columns.
-- **Rows (L3)** compares cells. Cell mismatches must not appear. A row-count or byte-size difference can be tolerated when the cells still match. Redshift `TIMESTAMP` and `TIMESTAMPTZ` are compared as the UTC ISO text UNLOAD wrote. Redshift `TIME`, `TIMETZ`, and `VARBYTE` source values are normalized to that same UNLOAD text. Semi-structured values stored as `VARCHAR` are compared as canonical JSON. Geospatial values stored as `VARCHAR` are compared as text.
+- **Rows (L3)** compares cells. Cell mismatches must not appear. A row-count or byte-size difference can be tolerated when the cells still match. Redshift `TIMESTAMP` and `TIMESTAMPTZ` are compared as the UTC ISO text UNLOAD wrote. Redshift `TIME`, `TIMETZ`, and `VARBYTE` source values are normalized to that same UNLOAD text. Semi-structured values stored as `VARCHAR` are compared as canonical JSON. Geospatial values stored as `VARCHAR` are compared as text. IBM DB2 `DECFLOAT` columns, and `TIME` and `TIMESTAMP` columns stored as `VARCHAR`, are compared as the text the migration wrote: `TIME` as `HH:MM:SS` and `TIMESTAMP` with six fractional digits. With `storageMode: native`, `TIME` and `TIMESTAMP` are compared as temporal values.
 
 Schema, metrics, and row validation all run on Oracle Iceberg tables.
 

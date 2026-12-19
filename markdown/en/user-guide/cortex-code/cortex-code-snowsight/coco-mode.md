@@ -58,8 +58,8 @@ Show lessSee more
 - Your active role must have the privileges required to use CoCo in Snowsight. For more information, see
   [Access control requirements](/user-guide/cortex-code/cortex-code-snowsight#label-cortex-code-snowsight-access-control).
 - To work with GitHub repositories, an administrator must
-  [set up the GitHub integration](/LIMITEDACCESS/cortex-code-github-integration#label-cortex-code-github-admin-setup), and you must
-  [connect your GitHub account](/LIMITEDACCESS/cortex-code-github-integration#label-cortex-code-github-user-setup).
+  [set up the GitHub integration](/user-guide/cortex-code/cortex-code-snowsight/cortex-code-github-integration#label-cortex-code-github-admin-setup), and you must
+  [connect your GitHub account](/user-guide/cortex-code/cortex-code-snowsight/cortex-code-github-integration#label-cortex-code-github-user-setup).
 
 ## Switch between Snowsight and CoCo mode
 
@@ -91,8 +91,8 @@ continue one of them, open it in the CoCo side panel.
 ## Work in a GitHub repository
 
 Before you can work in a repository, an administrator must
-[set up the GitHub integration](/LIMITEDACCESS/cortex-code-github-integration#label-cortex-code-github-admin-setup) for your account, and you
-must [connect your GitHub account](/LIMITEDACCESS/cortex-code-github-integration#label-cortex-code-github-user-setup).
+[set up the GitHub integration](/user-guide/cortex-code/cortex-code-snowsight/cortex-code-github-integration#label-cortex-code-github-admin-setup) for your account, and you
+must [connect your GitHub account](/user-guide/cortex-code/cortex-code-snowsight/cortex-code-github-integration#label-cortex-code-github-user-setup).
 
 To work in a repository, select it from the project menu in the message box when you start a session. CoCo checks out
 the repository in the session’s sandbox, so you and your team can work from the same repositories. You can then ask
@@ -252,7 +252,7 @@ Show lessSee more
 
 The account menu also contains **MCP Connectors**, where you manage the external services that CoCo can connect to.
 To manage your GitHub connection, select **Git settings** in the project menu of the message box. For more
-information, see [Connect your GitHub account](/LIMITEDACCESS/cortex-code-github-integration#label-cortex-code-github-user-setup).
+information, see [Connect your GitHub account](/user-guide/cortex-code/cortex-code-snowsight/cortex-code-github-integration#label-cortex-code-github-user-setup).
 
 ## Access control
 

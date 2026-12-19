@@ -1,5 +1,17 @@
 # Business Continuity and Disaster Recovery for Declarative Sharing
 
+Deprecated
+
+Declarative Sharing is deprecated. Don’t use it for new listings. This documentation
+remains available for providers and consumers of existing Declarative Sharing
+applications.
+
+- To share data, semantic views, Cortex Agents, or secure UDFs, use a
+  [Secure Share listing](/collaboration/provider-listings-choose-product-type).
+- To share data together with code, such as stored procedures, a custom UI, or
+  containerized services, use a
+  [Native App](/developer-guide/native-apps/native-apps-about).
+
 Business Continuity and Disaster Recovery (BCDR) for Declarative Shares allows providers to include app packages of type `DATA` in [failover groups](/user-guide/account-replication-intro). When a regional outage occurs, your app package, reference databases, and listing automatically replicate to a secondary provider account, keeping consumers connected to your data with minimal disruption.
 
 Without BCDR, providers must manually re-create listings after a failover, which causes extended downtime for consumers and requires them to remount to new listing URLs.

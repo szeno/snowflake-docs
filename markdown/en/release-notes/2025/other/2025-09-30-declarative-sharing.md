@@ -14,4 +14,4 @@ Key features include:
 - **Consumer-managed resources**: The application runs in the consumer’s account, allowing them to manage resource usage and costs.
 - **Secure execution**: Declaratively shared applications operate within a tightly controlled environment, ensuring strict limitations on their actions and data access.
 
-For more information, see .
+For more information, see [About Declarative Sharing in the Native Application Framework](/developer-guide/declarative-sharing/about).

@@ -702,12 +702,21 @@ scai connection add-oracle [OPTIONS]
 
 - Standard: Username/password authentication
 
+**Connection modes:**
+
+- `--host` and `--service-name`: connects over TCP (default), or over TLS with `--protocol tcps`
+- `--tns-alias`: connects to an alias from `tnsnames.ora`, read from the directory in `--tns-admin`
+- `--connect-descriptor`: connects with a full `(DESCRIPTION=...)` connect descriptor
+- For TLS, `--wallet-dir` names the Oracle wallet directory, for example an unzipped Autonomous Database wallet. Pass `--wallet-password` (or `--wallet-password-env`) only for a wallet that isn’t auto-login.
+
+With `--tns-alias` or `--connect-descriptor`, `--protocol` doesn’t apply: set `PROTOCOL=TCPS` in the alias or descriptor instead. With `--host` and `--service-name`, a wallet is used only over TLS, so add `--protocol tcps` to connect with it.
+
 **Operation modes:**
 
 - Interactive: Prompts for all required information (recommended)
 - Inline: Use command-line options for automation/CI
 
-**Output:** Connection saved to ~/.snowflake/connections.toml (or project-local)
+**Output:** Connection saved to ~/.snowflake/scai/connections/oracle.toml
 
 | Option | Description | Required |
 | --- | --- | --- |
@@ -717,8 +726,17 @@ scai connection add-oracle [OPTIONS]
 | `--host <HOST>` | Oracle host | No |
 | `--service-name <SERVICE_NAME>` | Oracle service name | No |
 | `--port <PORT>` | Port number (default: 1521) | No |
+| `--protocol <PROTOCOL>` | Transport for `--host`/`--service-name`: `tcp` or `tcps` (TLS) (default: `tcp`) | No |
+| `--tns-alias <TNS_ALIAS>` | `tnsnames.ora` alias to connect to, instead of `--host`/`--service-name` | No |
+| `--tns-admin <TNS_ADMIN>` | Directory holding `tnsnames.ora` (`TNS_ADMIN`) | No |
+| `--connect-descriptor <CONNECT_DESCRIPTOR>` | Full connect descriptor, `(DESCRIPTION=...)`, instead of `--host`/`--service-name` | No |
+| `--wallet-dir <WALLET_DIR>` | Oracle wallet directory, for TLS (for example, an unzipped Autonomous Database wallet) | No |
+| `--wallet-password <WALLET_PASSWORD>` | Wallet password; not needed for an auto-login wallet (`cwallet.sso`). Requires `--wallet-dir`. | No |
+| `--wallet-password-env <WALLET_PASSWORD_ENV>` | Read the wallet password from this environment variable | No |
 | `--password <PASSWORD>` | Password | No |
 | `--connection-timeout <SECONDS>` | Connection timeout in seconds | No |
+| `-c, --connection <CONNECTION>` | Name of the Snowflake connection to use (from connections.toml). Uses default if not specified. | No |
+| `--replace` | Update the connection profile in place when one with this name already exists | No |
 
 Expand
 
@@ -734,6 +752,12 @@ scai connection add-oracle
 
 # Standard Authentication
 scai connection add-oracle --source-connection my-oracle --auth standard --host myhost --service-name ORCL --user scott
+
+# TLS (TCPS) with a wallet
+scai connection add-oracle --source-connection my-adb --auth standard --host adb.us-ashburn-1.oraclecloud.com --port 1522 --service-name abc_high.adb.oraclecloud.com --protocol tcps --wallet-dir /path/to/wallet --user admin
+
+# TNS alias from a wallet's tnsnames.ora
+scai connection add-oracle --source-connection my-adb --auth standard --tns-alias abc_high --tns-admin /path/to/wallet --wallet-dir /path/to/wallet --user admin
 ```
 
 ---
@@ -931,6 +955,88 @@ scai connection add-bigquery --source-connection my-bq --auth service-account --
 
 # Application Default Credentials
 scai connection add-bigquery --source-connection dev-bq --auth adc --project my-gcp-project-dev
+```
+
+---
+
+#### scai connection add-informatica-pmcmd
+
+Add an Informatica PowerCenter connection that holds the repository credentials `scai test etl-validate` passes to pmcmd when it launches workflows.
+
+Copy code
+
+```
+scai connection add-informatica-pmcmd [OPTIONS]
+```
+
+**Prerequisites:**
+
+- The pmcmd executable, installed on this machine or on a host you can reach over SSH (Informatica client or server tools)
+- An Informatica repository user and password
+- The Integration Service and domain names the workflows run under
+- For `scai test etl-validate --deploy-units` only: the pmrep executable and the repository name (`--pmrep-path`, `--repository`, `--security-domain`). `scai connection test` then also checks that pmrep can connect to that repository.
+
+**Authentication methods:**
+
+- pmcmd: pmcmd runs on this machine with the Informatica repository user name and password.
+- pmcmd-ssh: pmcmd runs on a remote host that you reach over SSH. Give an SSH user and a password or private key (`--ssh-host`, `--ssh-user`, and `--ssh-password` or `--ssh-key-path`), then the same pmcmd fields as paths on that host. The host key must already be in `known_hosts` or in the file you pass with `--ssh-known-hosts-file`. `--deploy-units` isn’t supported over SSH.
+
+**Operation modes:**
+
+- Interactive: Prompts for all required information (recommended; passwords are never echoed)
+- Inline: Requires `--auth pmcmd` with all of `--pmcmd-path`, `--user`, `--password`, `--service`, and `--domain`; omitting any one fails with `MissingRequiredParameters`. With `--auth pmcmd-ssh`, `--ssh-host`, `--ssh-user`, and `--ssh-password` or `--ssh-key-path` are required too. `--password` and `--ssh-password` leave the secret in your shell history, so prefer interactive mode outside CI.
+
+**Behavior:**
+
+- With `--auth pmcmd`, any `--ssh-*` option is not saved, and scai prints a warning.
+- With `--auth pmcmd-ssh`, `--pmrep-path`, `--repository`, and `--security-domain` are not saved, and scai prints a warning.
+
+**Output:** Connection saved to `~/.snowflake/scai/connections/informatica.toml` (or project-local)
+
+| Option | Description | Required |
+| --- | --- | --- |
+| `-s, --source-connection <SOURCE_CONNECTION>` | Name for this source connection profile | No |
+| `--auth <AUTH>` | Authentication method (`pmcmd` or `pmcmd-ssh`) | No |
+| `--pmcmd-path <PMCMD_PATH>` | Full path to the pmcmd executable (PowerCenter server bin directory). With `--auth pmcmd-ssh`, the path on the SSH host. | No |
+| `--user <USER>` | Informatica repository user name used by pmcmd. | No |
+| `--password <PASSWORD>` | Password for the Informatica repository user. Stored in plain text in `informatica.toml`, like every other scai connection. | No |
+| `--service <SERVICE>` | Integration Service name passed to pmcmd as `-sv`. | No |
+| `--domain <DOMAIN>` | Informatica domain name passed to pmcmd as `-d`. | No |
+| `--infa-domains-file <INFA_DOMAINS_FILE>` | Optional path to `domains.infa`. Exported to pmcmd as the `INFA_DOMAINS_FILE` environment variable when set. With `--auth pmcmd-ssh`, the path on the SSH host. | No |
+| `--pmrep-path <PMREP_PATH>` | Optional path to the pmrep executable, used by `scai test etl-validate --deploy-units` to import workflow exports. When omitted, pmrep is looked up next to `--pmcmd-path`, then on `PATH`. | No |
+| `--repository <REPOSITORY>` | Optional PowerCenter repository name passed to `pmrep connect` as `-r`. Required only for `scai test etl-validate --deploy-units`; when set, `scai connection test` also checks that pmrep can connect to it. | No |
+| `--security-domain <SECURITY_DOMAIN>` | Optional security domain of the repository user, passed to `pmrep connect` as `-s`. Defaults to `Native`. | No |
+| `--ssh-host <SSH_HOST>` | pmcmd-ssh only. The host pmcmd runs on. Its host key must already be in `known_hosts` (the system file or `--ssh-known-hosts-file`). | No |
+| `--ssh-port <SSH_PORT>` | pmcmd-ssh only. The SSH port. Defaults to 22. | No |
+| `--ssh-user <SSH_USER>` | pmcmd-ssh only. The account to log in to the SSH host as. | No |
+| `--ssh-password <SSH_PASSWORD>` | pmcmd-ssh only. The SSH account’s password; give it or `--ssh-key-path`. Stored in plain text in `informatica.toml`, like `--password`. | No |
+| `--ssh-key-path <SSH_KEY_PATH>` | pmcmd-ssh only. Path on this machine to the SSH private key; give it or `--ssh-password`. | No |
+| `--ssh-key-passphrase <SSH_KEY_PASSPHRASE>` | pmcmd-ssh only. Passphrase of an encrypted private key. Stored in plain text in `informatica.toml`, like `--password`. | No |
+| `--ssh-known-hosts-file <SSH_KNOWN_HOSTS_FILE>` | pmcmd-ssh only. A `known_hosts` file to trust besides the system one. A host in neither file is refused. | No |
+| `--ssh-env-file <SSH_ENV_FILE>` | pmcmd-ssh only. A script on the SSH host that runs before pmcmd, for `INFA_HOME`, `PATH`, or library paths that a non-interactive SSH session doesn’t load. | No |
+| `-c, --connection <CONNECTION>` | Name of the Snowflake connection to use (from `connections.toml`). Uses the default if not specified. | No |
+| `--replace` | Update the connection profile in place when one with this name already exists. | No |
+
+Expand
+
+Show lessSee more
+
+**Examples:**
+
+Copy code
+
+```
+# Add connection interactively (recommended)
+scai connection add-informatica-pmcmd
+
+# pmcmd on this machine
+scai connection add-informatica-pmcmd --source-connection my-infa --auth pmcmd --pmcmd-path /opt/informatica/10.5/server/bin/pmcmd --user infa_admin --password <PASSWORD> --service IS_PC_01 --domain Domain_infa01
+
+# With pmrep metadata for --deploy-units
+scai connection add-informatica-pmcmd --source-connection my-infa --auth pmcmd --pmcmd-path /opt/informatica/10.5/server/bin/pmcmd --user infa_admin --password <PASSWORD> --service IS_PC_01 --domain Domain_infa01 --repository PC_REPO_01
+
+# pmcmd on a remote host over SSH
+scai connection add-informatica-pmcmd --source-connection my-infa-ssh --auth pmcmd-ssh --ssh-host infa01.example.com --ssh-user etl --ssh-key-path ~/.ssh/id_ed25519 --pmcmd-path /opt/informatica/10.5/server/bin/pmcmd --user infa_admin --password <PASSWORD> --service IS_PC_01 --domain Domain_infa01
 ```
 
 ---
@@ -1197,7 +1303,7 @@ scai code extract [OPTIONS]
 **Prerequisites:**
 
 - A migration project initialized with ‘scai init’
-- Source database connection configured (use ‘scai connection add-redshift’, ‘scai connection add-sql-server’, ‘scai connection add-teradata’, ‘scai connection add-oracle’, or ‘scai connection add-postgresql’)
+- Source database connection configured (use ‘scai connection add-redshift’, ‘scai connection add-sql-server’, ‘scai connection add-teradata’, ‘scai connection add-oracle’, ‘scai connection add-postgresql’, ‘scai connection add-bigquery’, or ‘scai connection add-synapse’)
 - Network access to the source database
 
 **Behavior:**
@@ -1322,13 +1428,14 @@ Show lessSee more
 
 Each dialect has specific conversion options. Common options across dialects include:
 
-- Supported dialects: BigQuery, Databricks, Db2, Greenplum, Hive, Netezza, Oracle, Postgresql, Redshift, Spark, SqlServer, Sybase, Teradata, Vertica
+- Supported dialects: BigQuery, Databricks, Db2, Druid, Greenplum, Hive, Netezza, Oracle, Postgresql, Redshift, Spark, SqlServer, Sybase, Teradata, Vertica
 - Common options include: `-m, --comments`, `--encoding <ENCODING>`, `-s, --customschema <SCHEMA>`, `-d, --database <DATABASE>`, `--useexistingnamequalification`, `--renamingfile <PATH>`, `--arrange`, `-t, --pltargetlanguage <LANGUAGE>`, `-w, --warehouse <NAME>`, `--targetlag <VALUE>`, `--previewflags <FLAGS>`, `--createestimationreports`
 - Teradata examples: `--splitperioddatatype`, `--generatestoredproceduretags`, `--disabletopologicallevelreorder`, `--disableCollateForCaseSpecification`, `--disable-use-database-generation`, `--sessionMode <Tera|Ansi>`, `--scripttargetlanguage <Python|SnowScript>`, `--displacedatabaseasschema`
 - Oracle examples: `--disablesynonym`, `--disablepackagesasschemas`, `--disabledateastimestamp`, `--outerjoinstoonlyansisyntax`, `--dataTypeCustomizationFile <PATH>`
 - SqlServer examples: `--disable-use-database-generation`, `--TargetLag <TargetLag|Downstream>`, `--targetlagnumber <NUMBER>`, `--targetlagtime <seconds|minutes|hours|days>`
 - Sybase examples: `--disable-use-database-generation`
 - Netezza examples: `--disable-use-database-generation`
+- Druid examples: `--druidtimeepochmillis` (the Snowflake column for the Druid `__time` column holds epoch milliseconds, so native-query time references read it with `TO_TIMESTAMP(<column>, 3)`; off by default)
 - Databricks examples: `--transformexternaltablestoregular`, `--addpartitionedcolumnstotabledefinition`
 - Spark examples: `--transformexternaltablestoregular`, `--addpartitionedcolumnstotabledefinition`
 
@@ -1382,7 +1489,7 @@ Add source code from an input file or directory to the project’s Source folder
 Copy code
 
 ```
-scai code add -i <INPUT_PATH> [--code-already-split] [OPTIONS]
+scai code add -i <INPUT_PATH> [--code-already-split] [--resolve-informatica-parameters-pm-root <DIR>] [OPTIONS]
 ```
 
 **Prerequisites:**
@@ -1396,8 +1503,10 @@ scai code add -i <INPUT_PATH> [--code-already-split] [OPTIONS]
 - SqlServer, Redshift, and Teradata: runs arrange-only, produces artifacts/source\_raw\_Processed/, merges into source/
 - Other languages: copies source directly into source/
 - When –code-already-split is used (SqlServer, Redshift, and Teradata), skips the arrange/split phase, promotes raw source directly to source/, runs assessment only for code unit registry generation, and marks the project as project type: Full (new folder structure)
+- When –resolve-informatica-parameters-pm-root is set, that directory is substituted for `$PMRootDir` while Informatica PowerCenter XML is arranged. Parameter Filename references are resolved under the directory and those values are baked into the arranged XML. If the directory doesn’t exist, the command fails before anything is arranged
 - Checks for conflicting files when destination folders are non-empty (unless –overwrite is set)
 - Reports up to 10 conflicting file names if conflicts are detected
+- When an object is defined in more than one file, fails with CVT0008, adds nothing, and names the file each object would keep; with –dedup keep-first, adds that file (one already in the project, else the first by path), leaves the others out of source/, and lists each one left out
 
 **Options:**
 
@@ -1407,6 +1516,8 @@ scai code add -i <INPUT_PATH> [--code-already-split] [OPTIONS]
 | `--overwrite` | Overwrite existing files in the project’s Source folder if they conflict with files being added | No | False |
 | `--code-already-split` | Skip the arrange/split phase when source code is already split (SqlServer, Redshift, and Teradata). Proceeds directly to code unit registry generation and marks the project as project type: Full (new folder structure). | No | False |
 | `--source-id <SOURCE_ID>` | Identifier for the source system where the code originates (e.g., server hostname or instance name). Recorded in the code unit registry under codeStatus.registration.sourceId. Defaults to the local machine name if not provided. | No |  |
+| `--dedup <MODE>` | When an object is defined in more than one file: ‘keep-first’ adds one file of each object (one already in the project, else the first by path) and leaves the others out. Without it the add fails, nothing is added, and the error names the file each object would keep. | No |  |
+| `--resolve-informatica-parameters-pm-root <DIR>` | Directory substituted for `$PMRootDir` while arranging Informatica PowerCenter XML. Parameter Filename references are resolved under this directory and those values are baked into the arranged XML. | No |  |
 
 Expand
 
@@ -1444,6 +1555,12 @@ scai code add -i /path/to/source/code --overwrite
 
 # Add code with a source identifier for traceability
 scai code add -i /path/to/source/code --source-id prod-sql-server-01
+
+# Keep one file of each duplicated object
+scai code add -i /path/to/source/code --dedup keep-first
+
+# Arrange Informatica XML using parameter files under a $PMRootDir stand-in
+scai code add -i /path/to/informatica --resolve-informatica-parameters-pm-root /path/to/pmroot
 ```
 
 ---
@@ -1523,6 +1640,7 @@ scai code deploy [OPTIONS]
 - Uses Snowflake connection from connections.toml, config.toml, or project default
 - –warehouse, –schema, –role temporarily set missing connection fields (in-memory only, TOML is not modified)
 - If the connection already has a value for an overridden field, an error is returned
+- When an ETL package’s task graph waits for tasks of other packages (Execute Package), deploy creates placeholder tasks for the tasks of the other packages in the same deploy. With `--etl-cross-package-placeholders`, it also creates them for the tasks of the project’s other packages, so you can deploy each package on its own, in any order. A placeholder never replaces an existing task, and the other package’s own deploy replaces it. A package that still waits for a task the target doesn’t have isn’t deployed and fails with `DEP0041`
 - `--database-bindings` and `-d/--database` can be used together: `-d` sets the database for `AIM_DB`, and each package is created in the database its own binding names
 - `-d` is rejected when an `AIM_DB` binding names a different database; a `-d` value that is a bindings key is compared by the database it binds to
 - With several databases bound, each ETL package is created, with its helpers, in its own database: its `target.database`; else the one database bound to the objects it writes to and names without a database in its SQL; else, when it writes nothing, the one database bound to the objects it reads that way; else the `AIM_DB` database. A package that reads from one database and loads into another is created with what it loads. When the objects it writes to (or, if it writes nothing, the objects it reads) are in several databases, the package fails with `DEP0037` and is not deployed
@@ -1544,6 +1662,7 @@ scai code deploy [OPTIONS]
 | `-r, --retry <N>` | Number of retry attempts for failed object deployments. | No | 1 |
 | `--continue-on-error` | Continue deploying remaining objects even if some fail. | No | True |
 | `--include-dependencies` | When used with –where, also deploy the dependencies of the filtered code units. Has no effect without –where, since all code units are already included. | No | False |
+| `--etl-cross-package-placeholders` | Deploy an ETL package whose task graph is linked to other ETL packages (Execute Package) on its own, in any order. Before it deploys, the tasks of the project’s other packages that its graph waits for, and that the target doesn’t have, are created as placeholders. Without it, placeholders are created only for the packages in this deploy. | No | False |
 | `--driver-path <DRIVER_PATH>` | Path to the source database driver (.dll or .nupkg). Required for Oracle and Teradata if not previously cached. | No |  |
 | `--database-bindings <PATH_OR_NAME>` | A file path, or a name listed under `database_bindings` in `.scai/config/project.local.yml`. The file is a `database-bindings.yaml` file written by a bindable-format conversion. Replaces each canonical database name’s token in the deployed SQL with the real database for this run, reading the `snow:` section for `-t snowflake` or the `source:` section for `-t source`. Can be combined with `-d/--database`, which then only sets the database for `AIM_DB`. | No |  |
 
@@ -1784,6 +1903,7 @@ scai data migrate start [--config <DATA_MIGRATION_CONFIG_PATH>] [-c <CONNECTION>
 - Reads the migration configuration and runs the data migration workflow
 - When –config is omitted, the generated workflow config is written to the OS temp directory and deleted when the run finishes
 - Waits for the workflow to finish, and exits with a failure when the finished workflow has failed partitions or tables that were never preprocessed. See [Exit status for a finished workflow](#exit-status-for-a-finished-workflow).
+- Fails with error DMG0083 when the local orchestrator exits, or when the workflow stays pending for 10 minutes. The error shows the last lines of the orchestrator’s output and the path of its log. To let a workflow stay pending longer, set the `SCAI_WORKFLOW_PENDING_TIMEOUT_MINUTES` environment variable to the limit in minutes (`0` turns the limit off), then run the command again.
 
 **Options:**
 
@@ -2007,14 +2127,14 @@ scai data migrate generate-config [--where <WHERE>] [-o <OUTPUT_PATH>] [--affini
 | `-o, --output` | Output file path for the generated YAML configuration. Defaults to .scai/config/data-migration-config.yaml. | No | .scai/config/data-migration-config.yaml |
 | `--affinity` | Affinity tag written to the workflow YAML. Matching Workers pick up the workflow’s tasks. See [Affinity](/migrations/aim-for-datawarehouses/manual-migration/data-migration-configuration-reference#affinity). | No | [Project default affinity](/migrations/aim-for-datawarehouses/manual-migration/data-migration-configuration-reference#project-default-affinity) |
 | `--sync-strategy <STRATEGY>` | Synchronization strategy for every table: `none` (one full load) or `full-replace` (deletes the target partition before loading, so a re-run overwrites instead of appending). | No | `none` |
-| `--extraction-strategy <STRATEGY>` | Extraction strategy for every table. Omit it, or pass `regular`, to keep the default. Other values: `unload` (Redshift, S3), `export_data` (BigQuery, Google Cloud Storage), `cet_as` (SQL Server and Azure Synapse, Azure), `write_nos` (Teradata; requires `--object-store`), `dbms_cloud` (Oracle), and `cloud_direct` (requires `--object-store`). | No | `regular` |
+| `--extraction-strategy <STRATEGY>` | Extraction strategy for every table. Omit it, or pass `regular`, to keep the default. Other values: `unload` (Redshift, S3), `export_data` (BigQuery, Google Cloud Storage), `cet_as` (SQL Server and Azure Synapse, Azure), `write_nos` (Teradata; requires `--object-store`), `dbms_cloud` (Oracle), `cloud_direct` (requires `--object-store`), and `prestaged` (any source, native target tables only), which loads Parquet files already behind the stage, with no extraction. | No | `regular` |
 | `--object-store <STORE>` | Object store for `cloud_direct` or `write_nos`: `s3`, `gcs`, or `azure`. For `cloud_direct`, writes a `[connections.target.s3]`, `[connections.target.gcs]`, or `[connections.target.blob]` section with placeholders. For `write_nos`, sets `write_nos_location_scheme` to `/s3/`, `/gs/`, or `/az/`. `unload`, `export_data`, and `cet_as` imply their store and don’t take this option. | No |  |
 | `--export-data-gcs-bucket <BUCKET>` | BigQuery only. Google Cloud Storage bucket, without `gs://`, that `EXPORT DATA` writes to. Written as `exportDataGcsBucket`, which `scai data migrate start` copies into the Worker config. `extraction.externalStage` must point at the same bucket. | No |  |
 | `--export-data-gcs-prefix <PREFIX>` | BigQuery only. Path inside `--export-data-gcs-bucket` that `EXPORT DATA` writes under. Written as `exportDataGcsPrefix`. | No |  |
 | `-d, --target-database <TARGET_DATABASE>` | Target database for every table, replacing the database names recorded in the Code Unit Registry. Use it when the deploy target database differs. | No |  |
 | `--target-schema <TARGET_SCHEMA>` | Target schema for every table, replacing the schema names recorded in the Code Unit Registry. Use it when the deploy target schema differs, for example when SQL Server keeps the source `dbo` schema. | No |  |
 | `--database-bindings <PATH_OR_NAME>` | A `database-bindings.yaml` file written by a bindable-format conversion, or a name listed under `database_bindings` in `.scai/config/project.local.yml`. Resolves each table’s target database from its `snow:` section and its source database from its `source:` section. `--target-database` overrides the target half. | No |  |
-| `--iceberg` | Target Snowflake-managed Iceberg tables instead of native tables. SQL Server, Redshift, and Teradata sources only. Requires a cloud `--extraction-strategy`; `regular` is rejected. | No | False |
+| `--iceberg` | Target Snowflake-managed Iceberg tables instead of native tables. SQL Server, Redshift, Teradata, Azure Synapse, BigQuery, and PostgreSQL sources only. PostgreSQL accepts only `cloud_direct`, `icebergSpec` v2 with `storageMode` `compatible`, and `loadMode` `ADD_FILES_COPY`. Requires a cloud `--extraction-strategy`; `regular` is rejected. | No | False |
 | `-y, --yes` | Skip the confirmation prompt. | No | False |
 
 Expand
@@ -2046,8 +2166,11 @@ scai data migrate generate-config --target-database MY_DATABASE --target-schema 
 # Stream extracts straight to Google Cloud Storage with cloud_direct
 scai data migrate generate-config --extraction-strategy cloud_direct --object-store gcs
 
-# Generate an Iceberg config
+# Generate an Iceberg config for Redshift
 scai data migrate generate-config --iceberg --extraction-strategy unload
+
+# Generate an Iceberg config for BigQuery
+scai data migrate generate-config --iceberg --extraction-strategy export_data
 
 # Generate a config outside a project from a SQL Server source connection
 scai data migrate generate-config --source-language sqlserver --source-connection my-sqlserver
@@ -2607,7 +2730,7 @@ Create the Data Exchange Worker SPCS service on the specified compute pool.
 Copy code
 
 ```
-scai data worker setup --compute-pool <COMPUTE_POOL> [--connection <SNOWFLAKE_CONNECTION>] [--role <ROLE>] [--warehouse <WAREHOUSE>] [--source-connection <SOURCE_CONNECTION>] [--service-name <SERVICE_NAME>] [--affinity <AFFINITY>] [--skip-egress | --dcp <PROXY_NAME>] [--resume-compute-pool] [--custom-image <IMAGE>] [-y]
+scai data worker setup --compute-pool <COMPUTE_POOL> [--connection <SNOWFLAKE_CONNECTION>] [--role <ROLE>] [--warehouse <WAREHOUSE>] [--source-connection <SOURCE_CONNECTION>] [--service-name <SERVICE_NAME>] [--affinity <AFFINITY>] [--skip-egress [--external-access-integration <NAME>] [--source-secret <SECRET_FQN>] | --dcp <PROXY_NAME>] [--resume-compute-pool] [--custom-image <IMAGE>] [-y]
 ```
 
 **Prerequisites:**
@@ -2627,6 +2750,7 @@ scai data worker setup --compute-pool <COMPUTE_POOL> [--connection <SNOWFLAKE_CO
 - `<PROXY_NAME>` is an unquoted Snowflake identifier. The CLI stores it in uppercase. A quoted or invalid name fails before any object is created. The source host must be a DNS name. An IP address fails before any object is created.
 - `--dcp` applies only when the Worker service is created. If the service already exists and `--yes` is omitted, setup doesn’t attach the tunnel. It warns that `--dcp` applies only when the Worker is created, and tells you to run the command again with `--yes`. `--yes` drops and recreates the service from the CLI specification, including the tunnel integrations. Integrations and the network rule that already match are left in place.
 - Privileges, the agent command that setup prints, and the route check are on [Reach a private source with Data Connectivity Proxy](/migrations/aim-for-datawarehouses/data-migration-validation/deploy-workers#reach-a-private-source-with-data-connectivity-proxy).
+- To run a Worker whose network rule doesn’t allow the driver download hosts, deploy a custom image with the driver installed, with `--custom-image` and `--skip-egress`. See [Running a Worker without driver downloads](/migrations/aim-for-datawarehouses/data-migration-validation/deploy-workers-custom-image).
 
 **Options:**
 
@@ -2638,7 +2762,9 @@ scai data worker setup --compute-pool <COMPUTE_POOL> [--connection <SNOWFLAKE_CO
 | `--role <ROLE>` | Role to use. Overrides the value specified for the Snowflake connection. | No |
 | `--custom-image` | Custom container image path to use instead of auto-resolving the latest. Format: /db/schema/repo/image\_name:tag | No |
 | `-s, --source-connection <SOURCE_CONNECTION>` | Name of the source database connection the Worker reads from (managed with `scai connection`). Uses the default source connection if not specified. | No |
-| `--skip-egress` | Don’t create the source secret, network rule, or external access integration. Setup assumes they already exist with the derived names. Mutually exclusive with `--dcp`. | No |
+| `--skip-egress` | Don’t create the source secret, network rule, or external access integration. Setup assumes they already exist, with the derived names unless you pass `--external-access-integration` and `--source-secret`. The derived names are `SNOWCONVERT_AI.PUBLIC.<SOURCE>_SECRET`, `SNOWCONVERT_AI.PUBLIC.<SOURCE>_EGRESS_RULE`, and `SCAI_EAI_<SOURCE>_SNOWCONVERT_AI`. A custom `--service-name` prefixes `<SOURCE>` with `<SERVICE>_`. Mutually exclusive with `--dcp`. | No |
+| `--external-access-integration <NAME>` | With `--skip-egress`, an existing external access integration to attach to the Worker instead of the derived name. It must allow egress to the source host and port and any driver download hosts the Worker uses, and list the source secret in `ALLOWED_AUTHENTICATION_SECRETS`. Unquoted identifier. | No |
+| `--source-secret <SECRET_FQN>` | With `--skip-egress`, an existing source secret to mount instead of the derived name, as `DATABASE.SCHEMA.NAME`. It must be `TYPE = PASSWORD` with the source login’s user name and password, readable by the setup role. Unquoted identifiers. | No |
 | `--dcp <PROXY_NAME>` | Reach the source through the named Data Connectivity Proxy tunnel, creating or reusing that proxy. Mutually exclusive with `--skip-egress`. | No |
 | `--affinity <AFFINITY>` | Affinity written to the service’s `AGENT_AFFINITY`. Only workflows with a matching affinity are picked up. Supports `*` wildcards (for example `team-*`). Defaults to the [project default affinity](/migrations/aim-for-datawarehouses/manual-migration/data-migration-configuration-reference#project-default-affinity). | No |
 | `--service-name <SERVICE_NAME>` | Name of the Worker SPCS service, so multiple Workers can coexist in one account. Sanitized to a safe SQL identifier and uppercased. Defaults to `DATA_EXCHANGE_WORKER_SERVICE`. A name other than the default prefixes the derived secret, network rule, and integration names with that name and an underscore. Because those names don’t collide, a distinct `--service-name` is what lets several Workers for the same source dialect run side by side, for example one per source server, each with its own `--source-connection` and `--affinity`. See [Affinity](/migrations/aim-for-datawarehouses/manual-migration/data-migration-configuration-reference#affinity). | No |
@@ -2671,6 +2797,9 @@ scai data worker setup --compute-pool MY_COMPUTE_POOL --source-connection sql-we
 
 # Reach a private source through a Data Connectivity Proxy
 scai data worker setup --compute-pool MY_COMPUTE_POOL --source-connection my-source --dcp MY_PROXY
+
+# Run a custom image with the driver installed, on network objects you created
+scai data worker setup --compute-pool MY_COMPUTE_POOL --source-connection my-teradata --custom-image /my_db/my_schema/my_repo/teradata-worker:v1 --skip-egress --external-access-integration MY_TD_EAI --source-secret MY_DB.MY_SCHEMA.MY_TD_SECRET
 ```
 
 ---
@@ -4096,7 +4225,7 @@ scai query -q <QUERY> -s <CONNECTION> [-l <LANGUAGE>]
 
 **Prerequisites:**
 
-- Source database connection configured via ‘scai connection add-sql-server’, ‘scai connection add-redshift’, ‘scai connection add-teradata’, ‘scai connection add-oracle’, or ‘scai connection add-postgresql’
+- Source database connection configured via ‘scai connection add-sql-server’, ‘scai connection add-redshift’, ‘scai connection add-teradata’, ‘scai connection add-oracle’, ‘scai connection add-postgresql’, ‘scai connection add-bigquery’, or ‘scai connection add-synapse’
 - Network access to the source database
 
 **Behavior:**
@@ -4214,7 +4343,9 @@ scai test seed [--execution-log <EXECUTION_LOG>] [--source-connection <SOURCE_CO
 - When –execution-log is omitted: generates a stub YAML with a commented test\_cases placeholder for every converted code unit
 - Validates source connection (–source-connection or default source connection)
 - Validates Snowflake connection (–connection, project connection, or default connection)
+- Procedures whose only effect is a bulk load from an external data source (`OPENROWSET`, `BULK INSERT`, `EXTERNAL DATA SOURCE`, or a converted `COPY INTO` from a stage) return no result to compare, so they’re flagged `not_testable` and routed to manual validation instead of getting a test case stub. ‘scai test capture’ and ‘scai test validate’ skip them.
 - By default, existing test files are overwritten (use –append to add instead)
+- A procedure, function, macro, or BTEQ script with no artifacts path in the code unit registry is skipped and listed under Skipped Code Units (`skippedCodeUnits` with `--json`). An ETL unit with no artifacts path is skipped and counted under ETL Skipped (`etlSkipReasons` with `--json`). The other units are still generated
 
 **Behavior — ETL units:**
 
@@ -4475,7 +4606,7 @@ scai test etl-validate [--connection <CONNECTION>] [--source-connection <SOURCE_
 | `--skip-ssis-execution` | Skip the source-platform execution step and only run Snowflake-side validation tracks. | No |
 | `--with-lineage` | Order validations by ETL lineage, generating the lineage report first when it does not exist. Only workflows in the lineage run, level by level; an existing report is reused as-is. | No |
 | `--informatica-connection <NAME>` | Named Informatica pmcmd connection to use for launching workflows. Overrides the connection selected by project configuration. | No |
-| `--database-bindings <PATH>` | A file path, or a name listed under `database_bindings` in `.scai/config/project.local.yml`. The file maps canonical database names to physical databases, so parallel workers can run the same seeded ETL tests against their own database, or a whole run can be pointed at one ephemeral database. Routes execution only: results and skip reasons are unaffected. | No |
+| `--database-bindings <PATH>` | A file path, or a name listed under `database_bindings` in `.scai/config/project.local.yml`. The file maps canonical database names to physical databases, so parallel workers can run the same seeded ETL tests against their own database, or a whole run can be pointed at one ephemeral database. Routes execution only: results and skip reasons are unaffected. The project’s `.scai/bindings/database-bindings.yaml`, if present, binds any name this file doesn’t map, or the whole run when you omit the option. | No |
 | `-c, --connection <CONNECTION>` | Named Snowflake connection to use (from connections.toml). Overrides the value in test\_config.yaml when supplied. | No |
 | `-s, --source-connection <SOURCE_CONNECTION>` | Named source-database connection to use. Overrides the value in test\_config.yaml when supplied. | No |
 

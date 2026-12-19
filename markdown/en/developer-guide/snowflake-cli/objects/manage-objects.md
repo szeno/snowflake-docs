@@ -1,32 +1,19 @@
 # Managing Snowflake objects
 
-The `snow object` commands provide you with a convenient way of managing most Snowflake objects, such as stages, Snowpark functions, or Streamlit apps. Instead of using separate commands for each type of object, you can use these commands to perform common tasks, including the following:
+Use `snow object` as a shortcut for common operations on supported Snowflake objects. For example, `snow object list warehouse` lists the warehouses visible to your role. Use [`snow sql`](/developer-guide/snowflake-cli/sql/execute-sql) for SQL operations and options that `snow object` doesn’t cover.
 
 - [Create an object of a specific type](#label-snowcli-object-create)
 - [List available objects of a specified type](#label-snowcli-object-list).
 - [Display the description of an object](#label-snowcli-object-describe).
 - [Delete an object](#label-snowcli-object-drop).
 
-To see a list of supported types use the `--help` option for any of the `snow object` commands, such as the following:
+Supported types vary by subcommand. Run `--help` for the subcommand you’re using, or see the [supported types for `snow object create`](#label-snowcli-object-create). For example:
 
 Copy code
 
 ```
 snow object list --help
 ```
-
-```
-Usage: snow object list [OPTIONS] OBJECT_TYPE
-
-Lists all available Snowflake objects of given type.
-Supported types: compute-pool, database, function, image-repository, integration, network-rule,
-procedure, role, schema, secret, service, stage, stream, streamlit, table, task,
-user, view, warehouse
-
-...
-```
-
-The object subcommands let you perform common operations, while leaving service-specific commands groups dedicated to service-specific operations.
 
 ## Create an object of a specific type
 

@@ -263,14 +263,14 @@ A Worker created with `scai data worker setup --dcp` also needs privileges on th
 Copy code
 
 ```
--- Source credential secret
-GRANT USAGE ON SECRET <db>.<schema>.<secret_name> TO ROLE <migration_role>;
+-- Source credential secret mounted into the Worker service
+GRANT READ ON SECRET <db>.<schema>.<secret_name> TO ROLE <migration_role>;
 
 -- External access integration for network egress to the source database
 GRANT USAGE ON INTEGRATION <eai_name> TO ROLE <migration_role>;
 ```
 
-Grant `USAGE` on every other secret bound into the Worker service too, such as an Azure `cloud_direct` credential or a Teradata token. For which Worker variables are secrets, see [Environment variables](../manual-migration/data-migration-configuration-reference#environment-variables).
+Grant `READ` on every other secret bound into the Worker service too, such as an Azure `cloud_direct` credential or a Teradata token. For which Worker variables are secrets, see [Environment variables](../manual-migration/data-migration-configuration-reference#environment-variables).
 
 ## Quick-start role setup
 

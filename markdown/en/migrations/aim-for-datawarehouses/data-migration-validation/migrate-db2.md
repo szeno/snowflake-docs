@@ -100,7 +100,74 @@ Checksum hashes column values. It skips `BLOB`, `CLOB`, `DBCLOB`, and `XML`. If 
 
 ### Iceberg targets
 
-You can land IBM DB2 tables in **Apache Iceberg™** tables on Snowflake. Set `target.tableType` to `"iceberg"` and supply `target.icebergConfig`. Use the `cloud_direct` extraction strategy with a Snowflake external stage in `extraction.externalStage`. The stage URL must cover the bucket and prefix in the Worker’s `[connections.target.s3]` section, because that is where the Worker writes the Parquet. `regular` is rejected for Iceberg targets, because it uploads to an internal stage. Use spec v2 with `storageMode: compatible` and `loadMode: ADD_FILES_COPY`. `storageMode: native` and `FULL_INGEST` are rejected. As with other sources, the target name must not exist on the first load. See [Apache Iceberg™ tables (spec v2 and v3)](./iceberg).
+You can land IBM DB2 tables in **Apache Iceberg™** tables on Snowflake. Set `target.tableType` to `"iceberg"` and supply `target.icebergConfig`. Use the `cloud_direct` extraction strategy with a Snowflake external stage in `extraction.externalStage`. The stage URL must cover the bucket and prefix in the Worker’s `[connections.target.s3]` section, because that is where the Worker writes the Parquet. `regular` is rejected for Iceberg targets, because it uploads to an internal stage. Use spec v2 or spec v3 with `loadMode: ADD_FILES_COPY`. Spec v3 accepts `storageMode: compatible` or `storageMode: native`. `FULL_INGEST` is rejected. With `storageMode: native`, `DATE`, `TIME`, and `TIMESTAMP` columns stay native: `TIMESTAMP(0)` to `TIMESTAMP(6)` land as `TIMESTAMP_NTZ(6)`, and `TIMESTAMP(7)` to `TIMESTAMP(9)` land as `TIMESTAMP_NTZ(9)` with every digit kept. A `TIMESTAMP(10)` to `TIMESTAMP(12)` column stops the workflow before the table is created; see [Native storage](./iceberg#native-storage). As with other sources, the target name must not exist on the first load. See [Apache Iceberg™ tables (spec v2 and v3)](./iceberg).
+
+**Example workflow (spec v2, compatible):**
+
+Copy code
+
+```
+{
+  "defaultTableConfiguration": {
+    "source": { "databaseName": "SAMPLE", "schemaName": "MYSCHEMA" },
+    "target": {
+      "databaseName": "TARGET_DB",
+      "schemaName": "PUBLIC",
+      "tableType": "iceberg",
+      "icebergConfig": {
+        "catalog": "SNOWFLAKE",
+        "externalVolume": "MY_ICEBERG_EXT_VOL",
+        "baseLocationPrefix": "migrations/db2",
+        "icebergSpec": "v2",
+        "storageMode": "compatible",
+        "loadMode": "ADD_FILES_COPY"
+      }
+    },
+    "extraction": {
+      "strategy": "cloud_direct",
+      "externalStage": "TARGET_DB.PUBLIC.DB2_ICEBERG_LANDING"
+    }
+  },
+  "tables": [
+    {
+      "source": { "tableName": "CUSTOMERS" },
+      "target": { "tableName": "CUSTOMERS" },
+      "columnNamesToPartitionBy": ["CUSTOMER_ID"]
+    }
+  ]
+}
+```
+
+The workflow holds no credentials. Keep them in the Worker configuration as secret references, and point `[connections.target.s3]` at the same bucket and prefix as the external stage:
+
+Copy code
+
+```
+[connections.source.db2]
+username = "aws-sm:///aim-dmv/prod/db2#username"
+password = "aws-sm:///aim-dmv/prod/db2#password"
+database = "SAMPLE"
+host = "db2.example.com"
+port = "50000"
+```
+
+See [Supported vaults](../manual-migration/data-migration-configuration-reference#supported-vaults) for the other secret stores.
+
+To use spec v3, change only `icebergConfig`:
+
+- **Spec v3, compatible:** set `"icebergSpec": "v3"`. Column types are the same as spec v2.
+- **Spec v3, native:** set `"icebergSpec": "v3"` and `"storageMode": "native"`. `DATE`, `TIME`, and `TIMESTAMP` keep their types. See the `TIMESTAMP` scale rules above.
+
+Use a different `baseLocationPrefix` for each profile, so the tables don’t share a location.
+
+**Not supported for IBM DB2 Iceberg targets:**
+
+- The `regular` extraction strategy, including a workflow that omits `extraction.strategy`.
+- `loadMode: FULL_INGEST`.
+- A target table that already exists on the first load.
+- `storageMode: native` with `TIMESTAMP(10)` to `TIMESTAMP(12)` columns.
+
+**Type fallbacks:** `DECFLOAT`, `GRAPHIC`, and `XML` land as `VARCHAR` in every profile. With `storageMode: compatible`, `TIME` and `TIMESTAMP` also land as `VARCHAR`, and a `TIMESTAMP(7)` to `TIMESTAMP(12)` value keeps its first six fractional digits. See [Data types on spec v2](./iceberg#data-types-on-spec-v2).
 
 ## Data type mappings
 

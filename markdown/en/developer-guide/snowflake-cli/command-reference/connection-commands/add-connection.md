@@ -129,7 +129,7 @@ None
 
 ## Usage notes
 
-The `snow connection add` command adds the connection to your default `config.toml` file. For more information, see [Configuring Snowflake CLI and connecting to Snowflake](/developer-guide/snowflake-cli/connecting/connect).
+The `snow connection add` command adds the connection to your default `config.toml` file. For more information, see [Sign in and run your first query](/developer-guide/snowflake-cli/connecting/connect).
 
 ## Examples
 

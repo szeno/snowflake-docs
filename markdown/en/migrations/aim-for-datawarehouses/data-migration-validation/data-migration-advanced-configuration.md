@@ -113,6 +113,28 @@ The agent sets `synchronization.strategy: checksum`. When the source has a cheap
 
 Each incremental strategy has blind spots. `checksum` skips some legacy large-object types and can round some floating-point values, and `watermark` misses rows that changed without advancing the watermark.
 
+## Taking over a target that another tool already loaded
+
+If another migration tool, a manual `COPY INTO`, or an interrupted run already loaded rows into the Snowflake tables, tell the agent before the first incremental run. Without adoption, the first `checksum` run clears and reloads every partition, and the first `watermark` run appends a second copy of the rows already in the target.
+
+**Prompt:**
+
+Copy code
+
+```
+The ORDERS and CUSTOMERS tables in Snowflake were already loaded by another tool. Keep the rows that match the source and only sync the changes.
+```
+
+The agent never turns on adoption by itself. It explains the choices and records the one you pick. What adoption does depends on the table’s strategy:
+
+- **`checksum`:** each partition that already holds rows is compared with the source. With **Adopt**, a partition that matches is kept and one that doesn’t is reloaded (`onMismatch: reload`). With **Adopt and report**, a partition that doesn’t match is neither loaded nor cleared. AIM DMV lists it in the `ADOPTION_REPORT` table on every run until you fix the target or switch to **Adopt** (`onMismatch: report`).
+- **`watermark`:** nothing is compared with the source. AIM DMV takes the highest watermark value already in each target partition and loads only the source rows above it. Rows at or below that value stay as they are, even if they’re missing from the target or hold different values there. Choose it only when you trust that the other tool loaded every row up to that value.
+- **Reload:** no adoption. Each partition is loaded again from the source.
+
+Adoption needs the `checksum` or `watermark` strategy and a native Snowflake table. The agent refuses it with `none` or `full-replace`, and for Apache Iceberg™ targets. For `checksum` tables with float or decimal columns, ask the agent to set a relative tolerance, so that rounding in the compare doesn’t reload partitions that match. The default compare uses aggregates, so a partition whose data differs slightly can still pass. Ask for an exact row check when the rows must match exactly. While adoption is on, resetting partitions adopts them again instead of reloading them: `checksum` partitions are checked against the source again, and `watermark` partitions take the target’s highest watermark again. To force a full reload, ask the agent to turn off adoption for that run.
+
+See [Adopting an existing target](../manual-migration/data-migration-configuration-reference#adopting-an-existing-target) for the `adoption` fields and how each strategy uses them.
+
 ## Repeatable full reloads
 
 `checksum` already avoids a second copy without a watermark, at the cost of computing a checksum for every partition on every run. Use a full reload when you want every partition extracted and replaced on every run, with no checksum.

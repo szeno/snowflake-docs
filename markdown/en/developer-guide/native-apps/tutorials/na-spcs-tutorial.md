@@ -695,7 +695,7 @@ Along the way, you:
 - Used Snowsight and Snowflake CLI to build an application using the
   Snowflake Native App Framework.
 
-  - See [Configuring Snowflake CLI and connecting to Snowflake](/developer-guide/snowflake-cli/connecting/connect) for more information
+  - See [Sign in and run your first query](/developer-guide/snowflake-cli/connecting/connect) for more information
     on how to configure the connections used by Snowflake CLI.
   - For more information about Snowsight, refer to
     [Getting started with worksheets](/user-guide/ui-snowsight-worksheets-gs) and

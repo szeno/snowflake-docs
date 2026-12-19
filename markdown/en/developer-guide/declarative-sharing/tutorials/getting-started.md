@@ -1,8 +1,16 @@
 # Tutorial: Getting started with Declarative Shares
 
-Feature — Generally Available
+Deprecated
 
-Support for Snowflake Declarative Shares is available to all accounts.
+Declarative Sharing is deprecated. Don’t use it for new listings. This documentation
+remains available for providers and consumers of existing Declarative Sharing
+applications.
+
+- To share data, semantic views, Cortex Agents, or secure UDFs, use a
+  [Secure Share listing](/collaboration/provider-listings-choose-product-type).
+- To share data together with code, such as stored procedures, a custom UI, or
+  containerized services, use a
+  [Native App](/developer-guide/native-apps/native-apps-about).
 
 ## Introduction
 
@@ -105,7 +113,7 @@ After Snowflake CLI is installed, you need to configure a connection to Snowflak
 - macOS: `~/.snowflake/connections.toml`
 - Windows: `%USERPROFILE%\.snowflake\connections.toml`.
 
-For more information on configuring Snowflake CLI connections, see [Define connections](/developer-guide/snowflake-cli/connecting/configure-connections#label-snowcli-define-connections).
+For more information on configuring Snowflake CLI connections, see [Connection files](/developer-guide/snowflake-cli/connecting/configure-connections#label-snowcli-define-connections).
 
 To add and test a connection:
 

@@ -9,7 +9,7 @@ Split one long MCP tool call into a fast submit and a bounded fetch over backgro
 | Status | GA |
 | Time to complete | 45min |
 | Edition | Enterprise |
-| Regions | AWS or Azure (background agent runs are GA there); Cortex Agents available in the region or through cross-region inference |
+| Regions | Cortex Agents available in the region or through cross-region inference |
 | Privileges | ACCOUNTADMIN to create the recipe roles, warehouse, and database; everything else runs as COOKBOOK\_LONG\_RUNNING\_AGENTS\_OVER\_MCP\_ADMIN |
 | Related skills | `check-agent-access` ([Snowflake-Labs/coco-skills](https://github.com/Snowflake-Labs/coco-skills)) |
 | Last verified | 2026-10-04 |
@@ -32,13 +32,12 @@ Since November 4, 2026, `CORTEX_AGENT_RUN` and `CODING_AGENT` tools on a managed
 
 - An MCP client you do not control enforces a per-call time limit, and your agent’s runs can exceed it.
 - The runs need to stay governed per user: row access and masking policies keyed on the caller must still apply.
-- You are on AWS or Azure, where background agent runs are generally available.
 
 When not to use this:
 
 - Your runs already finish inside the client’s limit. One `CORTEX_AGENT_RUN` tool is simpler and better. This pattern changes how a slow run is delivered; it does not make the run faster.
 - You own the front end. Call the agent REST API with `background: true` and reconnect with the Stream Agent Run endpoint instead of polling through MCP.
-- Your account is on GCP, or your latency is only slightly over the limit. Reducing latency (verified queries, a narrower semantic view, fewer tools, a right-sized warehouse) is cheaper.
+- Your latency is only slightly over the limit. Reducing latency (verified queries, a narrower semantic view, fewer tools, a right-sized warehouse) is cheaper.
 
 ## How it works
 
@@ -56,7 +55,6 @@ Key concepts:
 
 | Requirement | Notes |
 | --- | --- |
-| Account on AWS or Azure | Background agent runs are GA on AWS and Azure. |
 | Cortex Agents | Available in your region, or cross-region inference enabled. The agents use `orchestration: auto`. |
 | ACCOUNTADMIN for setup | Only to create the two recipe roles, the warehouse, and the database in `01_setup.sql` and to drop them in teardown. |
 | A SQL session that stays open for a whole run | Only for the SQL checks in Verify, where submit and fetch must share one session that keeps the user role until fetch returns: a Snowsight worksheet, or one `snow sql -f` file. Separate `snow sql -q` calls do not work. The setup scripts can each run in their own session. |
@@ -298,8 +296,7 @@ Show me each changed file before you run anything, then run the recipe's Verify 
 ```
 Deploy the recipe in long-running-agents-over-mcp/.
 1. Run SELECT CURRENT_ACCOUNT(), CURRENT_REGION(), CURRENT_ROLE(); and show me
-   the result. Stop unless I confirm the account, and stop if the region is not
-   on AWS or Azure.
+   the result. Stop unless I confirm the account.
 2. Install or enable the check-agent-access skill (coco-skills) and use it if a
    call fails with 399513 or a missing privilege.
 3. Run sql/01_setup.sql through sql/05_mcp_server.sql in order, each with

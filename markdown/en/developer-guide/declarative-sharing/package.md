@@ -1,8 +1,16 @@
 # Application Packages in Declarative Sharing in the Native Application Framework
 
-Feature — Generally Available
+Deprecated
 
-Support for Snowflake Declarative Shares is available to all accounts.
+Declarative Sharing is deprecated. Don’t use it for new listings. This documentation
+remains available for providers and consumers of existing Declarative Sharing
+applications.
+
+- To share data, semantic views, Cortex Agents, or secure UDFs, use a
+  [Secure Share listing](/collaboration/provider-listings-choose-product-type).
+- To share data together with code, such as stored procedures, a custom UI, or
+  containerized services, use a
+  [Native App](/developer-guide/native-apps/native-apps-about).
 
 As a provider, you create an application package to bundle your data content and notebooks into a Declarative Share.
 This topic explains what an app package is and describes the high-level steps to create one, from creating the initial package to adding your manifest and notebook files.

@@ -432,13 +432,14 @@ Copy code
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `strategy` | `String` |  | Extraction method. See the table below. Defaults to `"regular"`. |
-| `externalStage` | `String` | See description | Required when `strategy` is `"unload"`, `"write_nos"`, `"dbms_cloud"`, `"cet_as"`, `"export_data"`, or `"cloud_direct"`. Snowflake external stage whose URL matches the bucket or container that receives the extracted files. |
+| `externalStage` | `String` | See description | Required when `strategy` is `"unload"`, `"write_nos"`, `"dbms_cloud"`, `"cet_as"`, `"export_data"`, `"cloud_direct"`, or `"prestaged"`. Snowflake external stage whose URL matches the bucket or container that receives the extracted files. With `"prestaged"`, it’s the stage over the bucket that already holds your files. |
+| `path` | `String` |  | Only with `"prestaged"`. The prefix under `externalStage` that holds the table’s files. Defaults to the source table name. See [Loading files you extracted yourself](../data-migration-validation/prestaged-files#configure-the-workflow). |
 
 Expand
 
 Show lessSee more
 
-The `extraction` object accepts only `strategy` and `externalStage`; any other key fails workflow validation. A custom extraction plugin isn’t set in the workflow. Set `plugin_class` on the Worker’s `[connections.source.*]` section instead. See [Using a custom extraction plugin](#using-a-custom-extraction-plugin).
+The `extraction` object accepts only `strategy`, `externalStage`, and `path`; any other key fails workflow validation. A custom extraction plugin isn’t set in the workflow. Set `plugin_class` on the Worker’s `[connections.source.*]` section instead. See [Using a custom extraction plugin](#using-a-custom-extraction-plugin).
 
 **Accepted values for `strategy`:**
 
@@ -452,6 +453,7 @@ The `extraction` object accepts only `strategy` and `externalStage`; any other k
 | `"export_data"` | BigQuery only | BigQuery `EXPORT DATA` writes Parquet to GCS; Snowflake loads from the external stage. See [Migrating Data from Google BigQuery](../data-migration-validation/migrate-bigquery). |
 | `"cloud_direct"` | SQL Server, Azure Synapse, Redshift, Oracle, Teradata, PostgreSQL, and IBM DB2 | Worker streams results directly to S3, GCS, or Azure Blob and Snowflake loads from the external stage. |
 | `"tpt"` | Teradata only | Legacy alias for `"regular"`. The Orchestrator treats `tpt` as `"regular"`. The Worker uses Teradata Parallel Transporter only when its own configuration allows it and `tbuild` is installed, which is never the case on SPCS. See [Teradata TPT selection](#teradata-tpt-selection). `externalStage` is not required. |
+| `"prestaged"` | All | Nothing is extracted from the source. Snowflake loads Parquet files that you already wrote to the external stage, once a `_SUCCESS` or `manifest.json` file marks them ready. Native Snowflake targets only. See [Loading files you extracted yourself](../data-migration-validation/prestaged-files). |
 
 Expand
 
@@ -935,6 +937,7 @@ Each table can set **`extraction.strategy`** (or inherit from **`defaultTableCon
 | **`cloud_direct`** | SQL Server, Azure Synapse, Redshift, Oracle, Teradata, PostgreSQL, and IBM DB2 | Worker streams query results directly to S3, GCS, or Azure Blob, skipping local disk and re-upload. On **IBM DB2** this is the preferred extract when an object store and external stage are available. See [Migrating Data from IBM DB2](../data-migration-validation/migrate-db2). |
 | **`regular`** (default) | All | Worker pulls data over the source connection, then uploads to the Snowflake internal stage. On **PostgreSQL**, **`regular`** with COPY (`use_copy = true`) is the recommended extract. On **IBM DB2**, **`regular`** is the default when the workflow omits a strategy. |
 | **`tpt`** | Teradata only | Legacy alias for **`regular`**. The Orchestrator treats `tpt` as `regular`. A Teradata Worker uses Teradata Parallel Transporter only when its own configuration allows it and `tbuild` is installed, which is never the case on SPCS. Use `write_nos` for a server-side export. See [Teradata TPT selection](#teradata-tpt-selection). |
+| **`prestaged`** | All | You already exported the tables to a bucket with your own tools. Nothing is extracted: Snowflake loads the Parquet files from your external stage. See [Loading files you extracted yourself](../data-migration-validation/prestaged-files). |
 
 Expand
 
@@ -1019,6 +1022,24 @@ defaultTableConfiguration:
   extraction:
     strategy: cloud_direct
     externalStage: TARGET_DB.DATA_MIGRATION.CLOUD_LANDING
+```
+
+**Files you extracted yourself (`prestaged`):**
+
+Copy code
+
+```
+defaultTableConfiguration:
+  extraction:
+    strategy: prestaged
+    externalStage: "@LANDING_DB.RAW.S3_EXPORT_STAGE"
+tables:
+  - source:
+      tableName: orders
+    target:
+      tableName: ORDERS
+    extraction:
+      path: exports/orders/
 ```
 
 **Teradata tpt (legacy alias for `regular`):**
@@ -1246,7 +1267,7 @@ secrets:
 For a single value, such as a Teradata JWT, a `write_nos` access key, or a BigQuery service-account key, use a `GENERIC_STRING` secret and bind its `secret_string` key. Bind every value marked **Secret** in [Environment variables](#environment-variables) this way.
 
 - **Snowflake credentials.** Services on SPCS connect to Snowflake with the OAuth token SPCS issues to the service (`@SPCS_CONNECTION`), so you don’t need a secret for the Snowflake connection.
-- **Privileges.** The role that owns the service needs `USAGE` on each secret it binds. See [Workers on Snowpark Container Services](../data-migration-validation/required-privileges#workers-on-snowpark-container-services).
+- **Privileges.** The role that owns the service needs `READ` on each secret it binds. See [Workers on Snowpark Container Services](../data-migration-validation/required-privileges#workers-on-snowpark-container-services).
 - **Rotation.** Snowflake doesn’t update secrets passed as environment variables after the service is created. After you change a secret, re-create the Worker service so it gets the new value. See [Using Snowflake secrets to pass credentials to a container](/developer-guide/snowpark-container-services/working-with-services#label-snowpark-containers-additional-considerations-pass-secrets).
 - **Windows authentication.** SQL Server with Windows authentication uses Kerberos keytab secrets instead of a password secret. See [Windows authentication](../data-migration-validation/migrate-sql-server#windows-authentication).
 

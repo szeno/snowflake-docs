@@ -32,25 +32,28 @@ The following limitations apply to MCD program listings and payments:
 - If MCD is available for a listing, the MCD payment method displays on the purchasing page.
 - A provider does not need to enroll in the MCD program, but they must be located in one of the following geographic areas where MCD is available to accept MCD payments:
 
-> - Japan (providers and consumers must be located in Japan and have Japanese billing and shipping addresses)
-> - Mexico (by Private Preview only)
-> - Switzerland (by Private Preview only)
-> - United Kingdom (by Private Preview only)
-> - United States (excluding Florida)
+  - Japan (by Private Preview only)
+  - Mexico (by Private Preview only)
+  - Switzerland (by Private Preview only)
+  - United Kingdom (by Private Preview only)
+  - United States (excluding Florida)
 
 The following limitations apply to MCD program enrollment:
 
 - Not available to international consumers outside Japan, Mexico, the United Kingdom, or Switzerland, where it’s in private preview.
 - Not available to consumers in Florida.
-- Not available to commercial resellers or consumers who purchase Snowflake Capacity through a commercial reseller.
+- Not available to consumers who purchase Snowflake capacity through a commercial reseller, except on a limited, exceptions-only basis for consumers who meet strict eligibility criteria. See [Customers who purchase Snowflake through a reseller](#label-mcd-commercial-resellers).
 - Not supported in Snowflake Government Regions.
 - Not available for Snowflake contracts made through the Google Cloud Marketplace.
-- Not compatible with Snowflake Priority Support.
 - Not available to consumers with monthly billing frequency.
 - Not available to consumers using On Demand accounts.
 
-### Commercial resellers
+### Customers who purchase Snowflake through a reseller
 
-Snowflake supports commercial resellers through the Snowflake Partner Network (SPN) Reseller Program. However, the
-MCD program is not available to resellers. If this restriction applies to you, you can still purchase listings
-using other payment methods. Committed capacity will still cover the applicable consumption of data products.
+MCD is available on a limited, exceptions-only basis to customers who purchased Snowflake capacity through a commercial reseller in
+the Snowflake Partner Network (SPN) Reseller Program. Eligibility criteria are strict, and not all customers who purchased
+Snowflake through a reseller qualify. To find out whether you’re eligible, contact your Snowflake account executive. If you don’t have an account executive, use the
+**Contact Marketplace Operations** button in [Provider Studio](https://app.snowflake.com/#/provider-studio).
+
+If you aren’t eligible for MCD, you can still purchase listings using other payment methods. Committed capacity
+still covers the applicable consumption of data products.

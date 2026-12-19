@@ -118,7 +118,7 @@ Snowflake CLI:
 
     You can also specify this information in the `account` parameter for the connection in the Snowflake CLI `config.toml` configuration file.
 
-    For additional information, see [Configuring Snowflake CLI and connecting to Snowflake](/developer-guide/snowflake-cli/connecting/connect).
+    For additional information, see [Sign in and run your first query](/developer-guide/snowflake-cli/connecting/connect).
 
 SnowSQL:
 :   - Account name: `snowsql -a orgname-account_name`

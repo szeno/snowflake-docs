@@ -10,8 +10,10 @@ allowing both cooperation and data security.
 ## How collaboration works with VPS
 
 Collaborative data, offered by a *data provider* and accessed by a *data consumer*, can be made
-available for collaboration even if one or both parties use VPS. Snowflake Support is always
-involved in this process to ensure that all security protocols are strictly followed.
+available for collaboration even if one or both parties use VPS. To receive private listings from
+a provider outside your VPS, an organization administrator in your VPS can allow the provider by
+using SQL. See [Enabling the use of VPS Private Listings by using SQL](/collaboration/virtual-private-snowflake/listing-vps-consumer-provider). For other setups, Snowflake Support is
+involved to ensure that all security protocols are strictly followed.
 The VPS environment provides strong and flexible options for securely sharing data,
 maintaining the highest levels of security and compliance across all data-sharing activities.
 

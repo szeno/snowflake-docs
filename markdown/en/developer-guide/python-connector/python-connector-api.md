@@ -66,7 +66,7 @@ connect(parameters…)
         | Parameter | Required | Description |
         | --- | --- | --- |
         | `account` | Yes | Your account identifier. The account identifier does not include the `snowflakecomputing.com` suffix.     For details and examples, see [Usage Notes](#label-account-format-info) (in this topic). |
-        | `user` | Yes | Login name for the user. |
+        | `user` | Yes | Login name for the user. Specify the user’s `LOGIN_NAME` property, not the user’s `NAME`, when the values differ. See [CREATE USER](/sql-reference/sql/create-user). |
         | `password` | Yes | Password for the user. |
         | `application` |  | Name that identifies the application making the connection. |
         | `region` |  | Unknown connection parameter. `connect()` warns and forwards the value as a login session parameter named `REGION`. It is not used to build the hostname, and `Connection` has no `region` property. Pass a fully qualified `account` identifier, such as `myaccount.us-east-1`, or set `host`.  Note  Before version 5.0, `region` was used to build the Snowflake hostname, and reading `Connection.region` returned the value and emitted a `PendingDeprecationWarning`. |

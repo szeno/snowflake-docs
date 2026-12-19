@@ -62,7 +62,7 @@ If you want to expose multiple service endpoints behind a single host name, you 
 
 ### Ingress connection timeout
 
-Ingress endpoints have a timeout of 90 seconds. If there is no activity on a connection to an ingress endpoint for 90 seconds, Snowflake terminates the connection. If your application needs longer connectivity, use polling or WebSockets.
+Ingress endpoints have a timeout of 90 seconds. This is an absolute limit on the total duration of a single request, measured from when the request begins. Activity on the connection doesn’t reset it, so streaming a response doesn’t prevent termination. If a single operation needs longer, submit it asynchronously and poll for the result.
 
 ### Ingress web browser authentication logout
 
