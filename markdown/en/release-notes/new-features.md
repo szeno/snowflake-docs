@@ -132,11 +132,5 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 - [Nov 20, 2026: Semantic View Autopilot import from Horizon Catalog connectors (Preview)](/release-notes/2026/other/2026-11-20-semantic-view-autopilot-connected-bi-import-preview)
 - [Nov 20, 2026: Failover group refreshes continue when a stream has an unsupported source object](/release-notes/2026/other/2026-11-20-stream-replication-unsupported-source-objects)
 - [Nov 20, 2026: Container runtime for Streamlit apps in Snowflake Native Apps (General availability)](/release-notes/2026/other/2026-11-20-streamlit-container-runtime-native-apps-ga)
-- [Nov 19, 2026: AI Governance (Preview)](/release-notes/2026/other/2026-11-19-ai-governance-preview)
-- [Nov 19, 2026: Code Bundles (General availability)](/release-notes/2026/other/2026-11-19-code-bundles-ga)
-- [Nov 19, 2026: Error logging and CHECK constraint enforcement for COPY INTO and Snowpipe (General availability)](/release-notes/2026/other/2026-11-19-copy-snowpipe-error-logging-check-constraints-ga)
-- [Nov 19, 2026: Snowflake Data Clean Rooms updates](/release-notes/2026/other/2026-11-19-dcr)
-- [Nov 19, 2026: Snowflake App Runtime serverless compute and Workspaces development (Preview)](/release-notes/2026/other/2026-11-19-snowflake-app-runtime-serverless-workspaces-preview)
-- [Snowpark Python (v1.58.0)](/release-notes/clients-drivers/snowpark-python-2026)
 
 For earlier feature updates, see [Feature updates earlier in 2026](/release-notes/feature-releases-2026).
