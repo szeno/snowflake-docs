@@ -124,13 +124,5 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 - [Nov 23, 2026: CoCo Desktop v2.1.0](/release-notes/2026/other/2026-11-23-coco-desktop-v2-1-0)
 - [Nov 23, 2026: Support for multiple tag-based row access policies (Preview)](/release-notes/2026/other/2026-11-23-multiple-tag-based-row-access-policies)
 - [ODBC Driver (v4.4.0)](/release-notes/clients-drivers/odbc-2026)
-- [Nov 20, 2026: AI\_COMPLETE adds support for Snowflake Decision (Preview)](/release-notes/2026/other/2026-11-20-ai-complete-snowflake-decision-public-preview)
-- [Nov 20, 2026: AI\_EXTRACT accuracy improvements (Preview)](/release-notes/2026/other/2026-11-20-ai-extract-accuracy)
-- [Nov 20, 2026: AUTO refresh mode for dynamic tables resolves to ADAPTIVE](/release-notes/2026/other/2026-11-20-dynamic-tables-auto-resolves-to-adaptive)
-- [Nov 20, 2026: Simplify selective data replacement with DELETING WHERE in SQL and Dynamic Tables with custom incrementalization](/release-notes/2026/other/2026-11-20-insert-overwrite-deleting-where)
-- [Nov 20, 2026: Postgres access roles for token authentication (General availability)](/release-notes/2026/other/2026-11-20-postgres-token-access-roles-ga)
-- [Nov 20, 2026: Semantic View Autopilot import from Horizon Catalog connectors (Preview)](/release-notes/2026/other/2026-11-20-semantic-view-autopilot-connected-bi-import-preview)
-- [Nov 20, 2026: Failover group refreshes continue when a stream has an unsupported source object](/release-notes/2026/other/2026-11-20-stream-replication-unsupported-source-objects)
-- [Nov 20, 2026: Container runtime for Streamlit apps in Snowflake Native Apps (General availability)](/release-notes/2026/other/2026-11-20-streamlit-container-runtime-native-apps-ga)
 
 For earlier feature updates, see [Feature updates earlier in 2026](/release-notes/feature-releases-2026).
