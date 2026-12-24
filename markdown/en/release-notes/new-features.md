@@ -121,8 +121,5 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 - [Nov 24, 2026: CoCo Desktop v2.1.1](/release-notes/2026/other/2026-11-24-coco-desktop-v2-1-1)
 - [Nov 24, 2026: Migrate Tableau and Power BI dashboards from Horizon Catalog connectors (Preview)](/release-notes/2026/other/2026-11-24-dashboards-connected-bi-migration-preview)
 - [Nov 24, 2026: Inline DCM (Preview)](/release-notes/2026/other/2026-11-24-inline-dcm-public-preview)
-- [Nov 23, 2026: CoCo Desktop v2.1.0](/release-notes/2026/other/2026-11-23-coco-desktop-v2-1-0)
-- [Nov 23, 2026: Support for multiple tag-based row access policies (Preview)](/release-notes/2026/other/2026-11-23-multiple-tag-based-row-access-policies)
-- [ODBC Driver (v4.4.0)](/release-notes/clients-drivers/odbc-2026)
 
 For earlier feature updates, see [Feature updates earlier in 2026](/release-notes/feature-releases-2026).
