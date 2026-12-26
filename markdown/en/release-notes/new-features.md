@@ -117,6 +117,5 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 - [Snowpark Python (v1.59.0)](/release-notes/clients-drivers/snowpark-python-2026)
 - [Nov 30, 2026: Orphan file deletion for Snowflake-managed Apache Iceberg™ tables (Preview)](/release-notes/2026/other/2026-11-30-iceberg-orphan-file-deletion-preview)
 - [November 26, 2026: Map charts in Workspaces (Preview)](/release-notes/2026/other/2026-11-26-workspaces-map-charts-preview)
-- [Nov 25, 2026: Snowflake Native Apps support for FedRAMP on Azure for apps with containers (General availability)](/release-notes/2026/other/2026-11-25-native-apps-spcs-azure-gov-ga)
 
 For earlier feature updates, see [Feature updates earlier in 2026](/release-notes/feature-releases-2026).
