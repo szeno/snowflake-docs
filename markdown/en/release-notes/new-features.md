@@ -115,6 +115,5 @@ For earlier server releases, see [Server releases earlier in 2026](/release-note
 - [JDBC Driver (v5.0.0)](/release-notes/clients-drivers/jdbc-2026)
 - [Snowflake ML Python (v2.11.0)](/release-notes/clients-drivers/snowpark-ml-2026)
 - [Snowpark Python (v1.59.0)](/release-notes/clients-drivers/snowpark-python-2026)
-- [Nov 30, 2026: Orphan file deletion for Snowflake-managed Apache Iceberg™ tables (Preview)](/release-notes/2026/other/2026-11-30-iceberg-orphan-file-deletion-preview)
 
 For earlier feature updates, see [Feature updates earlier in 2026](/release-notes/feature-releases-2026).
