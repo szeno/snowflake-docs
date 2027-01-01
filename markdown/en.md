@@ -232,4 +232,4 @@ All features that can improve performance and make queries run faster](/en/relea
 
 [Get your own certification](https://learn.snowflake.com)
 
-[Privacy Notice](https://www.snowflake.com/privacy-policy/)[Site Terms](https://www.snowflake.com/legal/snowflake-site-terms/)Cookies Settings© 2026 Snowflake, Inc. All Rights Reserved.
+[Privacy Notice](https://www.snowflake.com/privacy-policy/)[Site Terms](https://www.snowflake.com/legal/snowflake-site-terms/)Cookies Settings© 2027 Snowflake, Inc. All Rights Reserved.
