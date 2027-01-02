@@ -176,22 +176,6 @@ Semantic view materializations
 
 Semantic view materializations are now generally available and are no longer in Preview. With materializations, you can pre-aggregate frequently queried dimensions and metrics in a semantic view to…](/en/release-notes/2026/other/2026-11-11-semantic-view-materializations-ga)
 
-[generally available
-
-November 2, 2026
-
-CoCo automations
-
-CoCo automations are now generally available and are no longer in Preview. Automations let you schedule recurring, unattended CoCo runs that execute in a Snowflake-managed sandbox. Each run creates a…](/en/release-notes/2026/other/2026-11-02-cortex-code-automations-ga)
-
-[generally available
-
-November 2, 2026
-
-Open Data Sharing
-
-Sharing live Iceberg table data with non-Snowflake consumers through Iceberg REST Catalog APIs is now generally available.](/en/release-notes/2026/other/2026-11-02-open-data-sharing-ga)
-
 [preview
 
 December 15, 2026
@@ -207,6 +191,20 @@ December 14, 2026
 Adaptive RSS in Snowflake CoCo
 
 Adaptive RSS is now available in preview for CoCo in Snowsight across all accounts. Support for CoCo mode, CoCo Desktop, and CoCo CLI is coming soon.](/en/release-notes/2026/other/2026-12-14-coco-adaptive-preview)
+
+[December 14, 2026
+
+Significant improvements to the data quality dashboard public preview
+
+The Snowsight data quality monitoring dashboard adds external checks, new setup workflows, simpler privileges, and a lower multiplier for freshness checks without a column.](/en/release-notes/2026/other/2026-12-14-data-quality-dashboard-rbac)
+
+[generally available
+
+December 14, 2026
+
+Embedding Streamlit in Snowflake apps over private connectivity
+
+You can now serve an embedded Streamlit in Snowflake app over private connectivity instead of the public internet.](/en/release-notes/2026/other/2026-12-14-sis-embedding-private-connectivity-ga)
 
 ### Announcements
 
